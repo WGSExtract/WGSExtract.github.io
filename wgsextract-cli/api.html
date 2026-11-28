@@ -5703,7 +5703,8 @@ Certification: Tested. AlphaMissense scores checked on fixture variants.</p>
 <p>CLI: <code>wgsextract vcf gtex</code>.
 Certification: Tested. Exact-ALT GTEx associations checked on fixtures and HG002 GRCh38.</p>
 <p>Write exact-ALT GTEx associations without changing the VCF.</p>
-<p><code>VcfGtexParams</code>: Write research GTEx v10 SuSiE exact-ALT matches to <code>gtex_eqtl.tsv</code>.</p>
+<p><code>VcfGtexParams</code>: Write exact-ALT GTEx v10 matches to <code>gtex_eqtl.tsv</code> (SuSiE) or
+<code>gtex_eqtl_pairs.tsv</code> (significant pairs for a selected tissue).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -5756,6 +5757,13 @@ Certification: Tested. Exact-ALT GTEx associations checked on fixtures and HG002
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
 <td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+</tr>
+<tr>
+<td><code>pairs</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--pairs</code></td>
+<td>GTEx significant pairs tissue (e.g. Whole_Blood), instead of SuSiE.</td>
 </tr>
 </tbody>
 </table></div>
@@ -6095,6 +6103,13 @@ explicitly requested SCREEN or GTEx tracks. A step journal supports resuming.</p
 <td><code>'clinvar,revel,phylop,gnomad,vep'</code></td>
 <td><code>--annotations</code></td>
 <td>Distinct comma-separated annotations (default: clinvar,revel,phylop,gnomad,vep). Include gtex to write a separate TSV for the final variants.</td>
+</tr>
+<tr>
+<td><code>pairs</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--pairs</code></td>
+<td>GTEx significant pairs tissue (e.g. Whole_Blood), instead of SuSiE.</td>
 </tr>
 <tr>
 <td><code>keep_intermediates</code></td>
@@ -8941,7 +8956,7 @@ a time).</p>
 <p>CLI: <code>wgsextract ref gtex</code>.
 Certification: Tested. Pinned GTEx archive installation checked on fixtures and the full release.</p>
 <p>Check or install the pinned GTEx track; output role <code>gtex_track</code>.</p>
-<p><code>RefGtexParams</code>: Verify or explicitly download the GRCh38 GTEx v10 SuSiE eQTL archive.</p>
+<p><code>RefGtexParams</code>: Verify or explicitly download a GRCh38 GTEx v10 eQTL track.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -8972,7 +8987,14 @@ Certification: Tested. Pinned GTEx archive installation checked on fixtures and 
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--download</code></td>
-<td>Fetch the pinned public archive (174 MB) from storage.googleapis.com.</td>
+<td>Fetch the pinned archive from storage.googleapis.com (SuSiE: 174 MB; --pairs: 2.56 GB to install one tissue).</td>
+</tr>
+<tr>
+<td><code>pairs</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--pairs</code></td>
+<td>GTEx significant pairs tissue (e.g. Whole_Blood), instead of SuSiE.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
