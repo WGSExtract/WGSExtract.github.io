@@ -38,32 +38,31 @@
       <div class="wrap">
         <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract GUI</a> / <a href="index.html">User Docs</a> / <span>Settings</span></nav>
 <h1 id="settings">Settings</h1>
-<p>The <strong>Settings</strong> page (at the bottom of the sidebar) controls initial CLI setup, appearance and language, bug reporting, and — in <a href="modes.html">Advanced mode</a> — your workspace location and <code>config.toml</code> preferences.</p>
+<p>The <strong>Settings</strong> page (at the bottom of the sidebar) controls initial CLI setup, appearance, language and network mode, bug reporting, and your workspace location and <code>config.toml</code> preferences.</p>
+<p>The app's version shows under its name at the top of the sidebar. It turns red when it is out of date: when a newer release is available, and always in a development run (a server started from a source checkout), which shows the latest release's version followed by <strong>Dev</strong>.</p>
 <h2 id="setup">Setup<a class="heading-anchor" href="#setup" aria-label="Link to section">#</a></h2>
 <p>The <strong>Setup</strong> card at the top of Settings installs and verifies the bundled WGS Extract CLI and its core bioinformatics tools:</p>
 <ul>
-<li><strong>Run Setup / Rerun Setup:</strong> Installs the locked WGS Extract CLI runtime into the app's data folder and verifies its core dependencies. You can cancel a running setup at any time.</li>
+<li><strong>Run Setup / Rerun Setup:</strong> Installs the locked WGS Extract CLI runtime into the app's data folder and verifies its core dependencies. You can cancel a running setup at any time. Setup needs a <strong>Network mode</strong> other than <strong>Off</strong>.</li>
+<li><strong>Check for app updates:</strong> The first step. It shows the result of the desktop app's update check at startup, and rerunning setup checks again, so one click also tells you whether the app itself has an update. It shows <strong>Off</strong> when <strong>Allow check for updates</strong> is unchecked or <strong>Network mode</strong> is <strong>Off</strong>. The browser development server has no updater and shows <strong>Unavailable</strong>.</li>
 <li><strong>Step list:</strong> Expands automatically before first setup, while setup is running, or if a step fails; collapses cleanly once setup succeeds (click the chevron to inspect steps anytime).</li>
 <li><strong>Open Bundle Workspace:</strong> Opens the app's internal bundle workspace folder (run logs and saved UI state) in Finder / File Explorer.</li>
+<li><strong>Network mode</strong> (at the bottom of the card): <strong>Automatic</strong> (the default) uses Low on metered, constrained or unknown-cost connections, and Full otherwise. <strong>Full</strong> has no restrictions; <strong>Low</strong> asks before large downloads. <strong>Off</strong> is the one switch for all network activity, including the update checks at startup and during setup; a red <strong>NETWORK OFF</strong> badge shows while it is on.</li>
+<li><strong>Allow check for updates</strong> (below Network mode): On by default; choosing <strong>Not now</strong> at first launch turns it off. It lets the app check GitHub for a newer version at launch and when setup runs, so you can use <strong>Low</strong> without update checks. <strong>File → Check for Updates...</strong> still works while it is off. It is greyed out and unchecked while Network mode is <strong>Off</strong>.</li>
 </ul>
+<p>WGS Extract cannot run its commands until setup has completed once.</p>
 <blockquote>
 <p><strong>Windows note:</strong> Setup installs Pixi tool environments under <code>%LOCALAPPDATA%\WGSExtractPixi</code> for the current Windows user account. If you switch Windows user accounts or delete that folder, rerun <strong>Setup</strong>.</p>
 </blockquote>
-<h2 id="standard-options-appearance-and-language">Standard Options (Appearance and Language)<a class="heading-anchor" href="#standard-options-appearance-and-language" aria-label="Link to section">#</a></h2>
-<p>Always visible in both Basic and Advanced mode:</p>
+<h2 id="standard-ui-options-appearance-and-language">Standard UI Options (Appearance and Language)<a class="heading-anchor" href="#standard-ui-options-appearance-and-language" aria-label="Link to section">#</a></h2>
+<p>Available in both Basic and Advanced mode, collapsed by default (click the chevron to open it):</p>
 <ul>
 <li><strong>Language:</strong> Defaults to <strong>Use system default</strong> (matching your OS language). You can switch explicitly among available languages; AI-translated locales are labeled clearly in the dropdown.</li>
 <li><strong>Icon Set:</strong> Choose between <strong>Bootstrap Icons</strong> (crisp vector icons) and <strong>Emoji</strong> icons.</li>
 <li><strong>Color Theme:</strong> Follow your OS (<strong>System</strong>), or force <strong>Light</strong> or <strong>Dark</strong> mode.</li>
 <li><strong>Web Font:</strong> Choose the default system font priority or prefer <strong>SF Pro</strong> when available.</li>
 </ul>
-<h2 id="network-privacy">Network &amp; Privacy<a class="heading-anchor" href="#network-privacy" aria-label="Link to section">#</a></h2>
-<ul>
-<li><strong>Network mode:</strong> Automatic uses Low on metered or constrained connections, or when the connection cost is unknown. Low defers large downloads; Full keeps the usual consent rules, and Off blocks network operations.</li>
-<li><strong>Check for updates at launch:</strong> Off on a fresh install until you choose <strong>OK</strong> in the first-launch prompt. It checks GitHub for a newer desktop app.</li>
-<li><strong>Privacy mode:</strong> Pauses automatic network activity without changing the launch-check preference. A red <strong>PRIVACY</strong> badge shows while it is on.</li>
-</ul>
-<p>Privacy mode still lets you use <strong>File → Check for Updates...</strong> or start a download yourself, subject to the selected network mode. See <a href="privacy.html">Privacy and network access</a>.</p>
+<p>See <a href="privacy.html">Privacy and network access</a>.</p>
 <h2 id="report-an-issue">Report an Issue<a class="heading-anchor" href="#report-an-issue" aria-label="Link to section">#</a></h2>
 <p>Collapsed by default in both Basic and Advanced mode. Expand it when something fails and you want to report a bug:</p>
 <ul>
@@ -80,19 +79,18 @@
 <li><strong>Bundle Workspace</strong> (in your OS Application Support / AppData folder): Holds the app's internal bundle copy, UI state, and session logs. You do not need to move it, and uninstalling removes it while keeping your Users Workspace unless you explicitly ask to delete it.</li>
 </ul>
 <p>If <code>~/wgs-extract</code> already exists and belongs to something else, the app never overwrites it — it chooses <code>~/wgs-extract-2</code> (or the next free name) instead.</p>
-<h2 id="users-workspace-location-advanced-mode">Users Workspace Location (Advanced mode)<a class="heading-anchor" href="#users-workspace-location-advanced-mode" aria-label="Link to section">#</a></h2>
-<p>In <a href="modes.html">Advanced mode</a>, the <strong>Users Workspace Location</strong> card lets you move your entire Users Workspace (for example, to a larger or faster SSD):</p>
+<h2 id="users-workspace-settings-configtoml">Users Workspace Settings (<code>config.toml</code>)<a class="heading-anchor" href="#users-workspace-settings-configtoml" aria-label="Link to section">#</a></h2>
+<p>Available in both Basic and Advanced mode, collapsed by default. The <strong>Users Workspace Settings</strong> card starts with the users workspace itself. <strong>Current {{usersWorkspace}}</strong> shows where it is; use <strong>Change {{usersWorkspace}}</strong> to move it (for example, to a larger or faster SSD):</p>
 <ol>
 <li>Click <strong>Choose...</strong> (or edit the path) to select a new folder.</li>
-<li>Click <strong>Move</strong> and confirm. Everything inside the Users Workspace moves together, and paths inside <code>config.toml</code> update automatically. Folders you had already pointed elsewhere stay where they are.</li>
+<li>Click <strong>Move</strong> and confirm. Everything still inside the users workspace moves together, and paths inside <code>config.toml</code> update automatically. Folders you had already moved out of it stay where they are.</li>
 <li>Click <strong>Use Default</strong> to move back to the default location if desired.</li>
 </ol>
-<h2 id="users-workspace-settings-configtoml-advanced-mode">Users Workspace Settings (<code>config.toml</code>, Advanced mode)<a class="heading-anchor" href="#users-workspace-settings-configtoml-advanced-mode" aria-label="Link to section">#</a></h2>
-<p>In <a href="modes.html">Advanced mode</a>, the <strong>Users Workspace Settings</strong> card edits your shared <code>config.toml</code> directly (see the CLI <a href="https://wgse.bio/wgsextract-cli/configuration.html" target="_blank" rel="noopener noreferrer">Configuration reference</a> for every key):</p>
+<p>Below that, the card edits your shared <code>config.toml</code> directly (see the CLI <a href="https://wgse.bio/wgsextract-cli/configuration.html" target="_blank" rel="noopener noreferrer">Configuration reference</a> for every key):</p>
 <ul>
 <li><strong>Folder paths</strong> (changing any folder asks <strong>Move / Change Setting Only / Cancel</strong>):
 <ul>
-<li><strong>Output Directory</strong> (<code>output_directory</code>) — Advanced-only override; ignored in Basic mode so Basic runs always use the <code>WGSEv6/</code> folder beside each input.</li>
+<li><strong>Output Directory</strong> (<code>output_directory</code>) — Advanced-only override; ignored in Basic mode so Basic runs always use the <code>WGSEv6/</code> folder beside each input. Left empty, it shows <code>{{inputs}}/WGSEv6</code> as a reminder of that default.</li>
 <li><strong>My Genomes Library</strong> (<code>mygenomes_library</code>)</li>
 <li><strong>Reference Data Library</strong> (<code>reference_library</code>)</li>
 <li><strong>Reference Genome Library</strong> (<code>reference_genome_library</code>)</li>
@@ -105,11 +103,8 @@
 <li><strong>Keep awake</strong> (<code>keep_awake</code>) — best-effort sleep prevention during long runs.</li>
 <li><strong>Allow missing public-data downloads</strong> (<code>allow_reference_downloads</code>, <strong>off by default</strong>) — lets CLI commands fetch missing public references/trees automatically without prompting. See <a href="privacy.html">Privacy and network access</a> for the exact hosts and request metadata before enabling.</li>
 </ul></li>
-<li><strong>Default inputs &amp; tools:</strong>
-<ul>
-<li>Default <strong>Reference FASTA</strong>, default <strong>Input VCF</strong>, <strong>Mother VCF</strong> / <strong>Father VCF</strong> (for trio workflows), and custom <strong>Haplogrep</strong> executable path.</li>
-</ul></li>
 </ul>
+<p>Per-command inputs, such as the reference genome or the input, mother and father VCFs, are chosen on each command's own page. Haplogrep is part of the installed CLI and needs no path.</p>
       </div>
     </main>
     <footer class="footer">

@@ -39,6 +39,14 @@
         <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract GUI</a> / <a href="index.html">User Docs</a> / <span>Basic and Advanced mode</span></nav>
 <h1 id="basic-and-advanced-mode">Basic and Advanced mode</h1>
 <p>The <strong>Basic / Advanced</strong> switch sits at the top of the left sidebar. It controls how much of the desktop interface is shown without changing the underlying WGS Extract CLI engine.</p>
+<h2 id="sidebar-pages">Sidebar pages<a class="heading-anchor" href="#sidebar-pages" aria-label="Link to section">#</a></h2>
+<p>The sidebar groups the WGS Extract pages by what they do with each kind of file:</p>
+<ul>
+<li><strong>Analyze:</strong> <strong>FASTQ</strong>, <strong>BAM/CRAM</strong>, <strong>VCF</strong> and <strong>RAW</strong> pages analyze and report on a file: quality reports, file information, breadth of coverage, haplogroups, annotation, and identifying a microarray RAW file's chip.</li>
+<li><strong>Extract:</strong> <strong>FASTQ</strong>, <strong>BAM/CRAM</strong>, <strong>VCF</strong> and <strong>RAW</strong> pages extract or transform a file into another: aligning FASTQs, managing, subsetting and realigning BAM/CRAMs, calling variants, generating microarray RAW files, repairing VCFs, variant tables and consensus genomes.</li>
+<li><strong>Explore:</strong> <strong>Genome viewer</strong> and <strong>Gene page</strong>, then, in Advanced mode, <strong>Gene Region BED</strong> and <strong>Workflows</strong>.</li>
+</ul>
+<p>Each page's heading names its group, for example <strong>Analyze: BAM/CRAM</strong>. The <strong>Extract: RAW</strong> page holds only Advanced-mode tools for now.</p>
 <h2 id="basic-mode-default">Basic mode (default)<a class="heading-anchor" href="#basic-mode-default" aria-label="Link to section">#</a></h2>
 <p>New installs start in <strong>Basic</strong> mode. Basic mode is designed for everyday genomics tasks with safe defaults:</p>
 <ul>
@@ -50,7 +58,7 @@
 <h2 id="advanced-mode">Advanced mode<a class="heading-anchor" href="#advanced-mode" aria-label="Link to section">#</a></h2>
 <p>Switch to <strong>Advanced</strong> mode whenever you need full control over CLI options or workspace settings:</p>
 <ul>
-<li><strong>Every user option exposed:</strong> Reveals advanced-only sections, dropdowns, checkboxes, and fields across pages — for example, aligner index choice on <a href="reference-genomes.html">Reference Genomes</a>, VEP cache mirror/version overrides and custom URL downloads on <a href="reference-data.html">Reference Data</a>, and the <strong>Users Workspace Location</strong> and <strong>Users Workspace Settings (<code>config.toml</code>)</strong> editors on <a href="settings.html">Settings</a>.</li>
+<li><strong>Every user option exposed:</strong> Reveals advanced-only sections, dropdowns, checkboxes, and fields across pages — for example, aligner index choice on <a href="reference-genomes.html">Reference Genomes</a>, VEP cache mirror/version overrides and custom URL downloads on <a href="reference-data.html">Reference Data</a>, and the <strong>Output Directory</strong> setting under <strong>Users Workspace Settings</strong> on <a href="settings.html">Settings</a>.</li>
 <li><strong>Output Directory override:</strong> Only Advanced mode lets you set a custom <strong>Output Directory</strong> override in the GUI. Switching back to Basic mode hides and ignores that GUI override without erasing it. (Note: if you save an <code>output_directory</code> in <code>config.toml</code>, standalone CLI commands run from a terminal still read <code>config.toml</code>.)</li>
 <li><strong>Collapsible sections:</strong> In Advanced mode, titled sections start collapsed to their header rows (except always-open sections such as <strong>Inputs</strong>) so pages with many options remain easy to scan. Click a section's header or chevron to expand or collapse it.</li>
 <li><strong>Detailed action titles:</strong> Some actions display a more specific technical title in Advanced mode when one is defined.</li>

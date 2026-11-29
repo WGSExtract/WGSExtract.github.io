@@ -78,29 +78,29 @@
 <div class="table-wrap"><table>
 <thead><tr><th>v44.2 action</th><th>Desktop page</th><th>CLI command</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>Select BAM, Stats</td><td>BAM: Detailed Info</td><td><code>info --detailed</code></td><td>Placed-unmapped reads are no longer counted as mapped</td></tr>
-<tr><td>Stats: WGS/WES/Poz coverage bins</td><td>BAM: Detailed Coverage</td><td><code>info calculate-coverage</code>, <code>--by BED</code></td><td>Bins and denominators differ</td></tr>
-<tr><td>Header (view, save)</td><td>BAM: Basic Info</td><td><code>bam identify</code>, <code>info</code></td><td>No header-text export</td></tr>
-<tr><td>Index, Sort, To BAM/CRAM</td><td>BAM / CRAM Management</td><td><code>bam index</code>, <code>bam sort</code>, <code>bam to-cram</code>, <code>bam to-bam</code></td><td></td></tr>
-<tr><td>Realign</td><td>Realign BAM/CRAM</td><td><code>realign</code></td><td></td></tr>
-<tr><td>Extract WES (TruSeq/xGen BED)</td><td>Extract: Custom Extract</td><td><code>extract custom --region targets.bed</code></td><td>Bring the BED; no named exome presets</td></tr>
-<tr><td>Microarray: formats, Recommended, Generate</td><td>Microarray: Generate</td><td><code>microarray --formats ...</code></td><td><code>all</code> means CombinedKit only (below)</td></tr>
-<tr><td>MT FASTA / BAM / VCF</td><td>Extract: MT-only</td><td><code>extract mito-fasta</code>, <code>extract mt-bam</code>, <code>extract mito-vcf</code></td><td></td></tr>
-<tr><td>Y BAM; Y+MT BAM</td><td>Extract: Y-only; Y and MT</td><td><code>extract ydna-bam</code>, <code>extract y-mt-extract</code></td><td>No <code>chrY_KI270740v1_random</code> reads (#1184)</td></tr>
-<tr><td>Y BAM (Poz)</td><td>Extract</td><td><code>extract ydna-bam --poz</code></td><td></td></tr>
-<tr><td>Targeted Y VCF (yBrowse)</td><td>Extract</td><td><code>extract ydna-vcf --ybrowse</code></td><td>GRCh38; GRCh37 after <code>ref ybrowse --install --grch37</code>, lifted from GRCh38, not YBrowse's GRCh37 file (<a href="lineage.html#grch37">lineage</a>)</td></tr>
-<tr><td>Y haplogroup (Yleaf)</td><td>Ancestry: Run Yleaf</td><td><code>lineage y-haplogroup</code></td><td>Yleaf 4.1.6-derived engine; trees selectable</td></tr>
-<tr><td>mt haplogroup (Haplogrep)</td><td>Ancestry: Run Mito Haplogrep</td><td><code>lineage mt-haplogroup</code></td><td>Haplogrep 3, not 2.4.0</td></tr>
-<tr><td>Unmapped export</td><td>Extract: Unmapped</td><td><code>extract unmapped</code>, <code>--fastq</code></td><td>Paired singletons kept as a separate output</td></tr>
-<tr><td>Unalign</td><td>BAM: Unalign to FASTQ</td><td><code>bam unalign</code></td><td></td></tr>
-<tr><td>Align (BWA, minimap2)</td><td>FASTQ: Run Align</td><td><code>align</code></td><td>Also BWA-MEM2 and pbmm2; platform checks</td></tr>
-<tr><td>fastp; FastQC (+MultiQC)</td><td>FASTQ: FastP; FastQC</td><td><code>qc fastp</code>, <code>qc fastqc --multiqc</code></td><td></td></tr>
-<tr><td>Whole-genome SNP VCF</td><td>VCF: BCFTools</td><td><code>vcf snp</code></td><td>Sex-aware ploidy</td></tr>
-<tr><td>InDel VCF</td><td>VCF: BCFTools</td><td><code>vcf indel</code></td><td>v44.2 wrote no indels (below)</td></tr>
-<tr><td>Annotate / Filter / VariantQC ("Coming Soon" in v4)</td><td>VCF; Annotate</td><td><code>vcf annotate</code>, <code>vcf filter</code>, <code>qc vcf</code></td><td>New in practice: v4's buttons were stubs</td></tr>
-<tr><td>CNV / SV (hidden in v4)</td><td>VCF (Advanced)</td><td><code>vcf cnv</code>, <code>vcf sv</code></td><td>New</td></tr>
-<tr><td>DEBUG: subset</td><td>Extract: BAM Subset</td><td><code>extract bam-subset --fraction 0.1</code></td><td></td></tr>
-<tr><td>DEBUG: parallel CombinedKit</td><td>Microarray</td><td><code>microarray</code> (parallel with <code>--threads</code> above 1)</td><td>v4 kept its parallel path off; its comments report about 1% wrong values</td></tr>
+<tr><td>Select BAM, Stats</td><td>Analyze: BAM/CRAM: Detailed Info</td><td><code>info --detailed</code></td><td>Placed-unmapped reads are no longer counted as mapped</td></tr>
+<tr><td>Stats: WGS/WES/Poz coverage bins</td><td>Analyze: BAM/CRAM: Detailed Coverage</td><td><code>info calculate-coverage</code>, <code>--by BED</code></td><td>Bins and denominators differ</td></tr>
+<tr><td>Header (view, save)</td><td>Analyze: BAM/CRAM: Basic Info</td><td><code>bam identify</code>, <code>info</code></td><td>No header-text export</td></tr>
+<tr><td>Index, Sort, To BAM/CRAM</td><td>Extract: BAM/CRAM: BAM / CRAM Management</td><td><code>bam index</code>, <code>bam sort</code>, <code>bam to-cram</code>, <code>bam to-bam</code></td><td></td></tr>
+<tr><td>Realign</td><td>Extract: BAM/CRAM: Realign BAM/CRAM</td><td><code>realign</code></td><td></td></tr>
+<tr><td>Extract WES (TruSeq/xGen BED)</td><td>Extract: BAM/CRAM: Custom Extract</td><td><code>extract custom --region targets.bed</code></td><td>Bring the BED; no named exome presets</td></tr>
+<tr><td>Microarray: formats, Recommended, Generate</td><td>Extract: BAM/CRAM: Generate</td><td><code>microarray --formats ...</code></td><td><code>all</code> means CombinedKit only (below)</td></tr>
+<tr><td>MT FASTA / BAM / VCF</td><td>Extract: BAM/CRAM: MT-only</td><td><code>extract mito-fasta</code>, <code>extract mt-bam</code>, <code>extract mito-vcf</code></td><td></td></tr>
+<tr><td>Y BAM; Y+MT BAM</td><td>Extract: BAM/CRAM: Y-only; Y and MT</td><td><code>extract ydna-bam</code>, <code>extract y-mt-extract</code></td><td>No <code>chrY_KI270740v1_random</code> reads (#1184)</td></tr>
+<tr><td>Y BAM (Poz)</td><td>Extract: BAM/CRAM</td><td><code>extract ydna-bam --poz</code></td><td></td></tr>
+<tr><td>Targeted Y VCF (yBrowse)</td><td>Extract: BAM/CRAM</td><td><code>extract ydna-vcf --ybrowse</code></td><td>GRCh38; GRCh37 after <code>ref ybrowse --install --grch37</code>, lifted from GRCh38, not YBrowse's GRCh37 file (<a href="lineage.html#grch37">lineage</a>)</td></tr>
+<tr><td>Y haplogroup (Yleaf)</td><td>Analyze: BAM/CRAM: Run Yleaf</td><td><code>lineage y-haplogroup</code></td><td>Yleaf 4.1.6-derived engine; trees selectable</td></tr>
+<tr><td>mt haplogroup (Haplogrep)</td><td>Analyze: BAM/CRAM: Run Mito Haplogrep</td><td><code>lineage mt-haplogroup</code></td><td>Haplogrep 3, not 2.4.0</td></tr>
+<tr><td>Unmapped export</td><td>Extract: BAM/CRAM: Unmapped</td><td><code>extract unmapped</code>, <code>--fastq</code></td><td>Paired singletons kept as a separate output</td></tr>
+<tr><td>Unalign</td><td>Extract: BAM/CRAM: To FASTQ (Advanced)</td><td><code>bam unalign</code></td><td></td></tr>
+<tr><td>Align (BWA, minimap2)</td><td>Extract: FASTQ: Run Align</td><td><code>align</code></td><td>Also BWA-MEM2 and pbmm2; platform checks</td></tr>
+<tr><td>fastp; FastQC (+MultiQC)</td><td>Analyze: FASTQ: FastP; FastQC</td><td><code>qc fastp</code>, <code>qc fastqc --multiqc</code></td><td></td></tr>
+<tr><td>Whole-genome SNP VCF</td><td>Extract: BAM/CRAM: BCFTools</td><td><code>vcf snp</code></td><td>Sex-aware ploidy</td></tr>
+<tr><td>InDel VCF</td><td>Extract: BAM/CRAM: BCFTools</td><td><code>vcf indel</code></td><td>v44.2 wrote no indels (below)</td></tr>
+<tr><td>Annotate / Filter / VariantQC ("Coming Soon" in v4)</td><td>Analyze: VCF</td><td><code>vcf annotate</code>, <code>vcf filter</code>, <code>qc vcf</code></td><td>New in practice: v4's buttons were stubs</td></tr>
+<tr><td>CNV / SV (hidden in v4)</td><td>Extract: BAM/CRAM (Advanced)</td><td><code>vcf cnv</code>, <code>vcf sv</code></td><td>New</td></tr>
+<tr><td>DEBUG: subset</td><td>Extract: BAM/CRAM: BAM Subset</td><td><code>extract bam-subset --fraction 0.1</code></td><td></td></tr>
+<tr><td>DEBUG: parallel CombinedKit</td><td>Extract: BAM/CRAM: Generate</td><td><code>microarray</code> (parallel with <code>--threads</code> above 1)</td><td>v4 kept its parallel path off; its comments report about 1% wrong values</td></tr>
 <tr><td>DEBUG: memory/threads</td><td>Settings</td><td><code>cpu_threads</code>, <code>memory_limit</code>, <code>--threads</code></td><td></td></tr>
 <tr><td>Language, fonts, Save Window (JPEG)</td><td>Settings</td><td>none</td><td>No Finnish locale or screenshot save yet</td></tr>
 </tbody>
