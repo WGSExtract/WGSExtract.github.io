@@ -86,8 +86,9 @@ make tauri      # run the desktop app in dev mode</code></pre>
 <tr><td><code>make dev</code></td><td>Serve the Web UI with TypeScript watch and server reload.</td></tr>
 <tr><td><code>make tauri</code></td><td>Run the Tauri desktop app in dev mode.</td></tr>
 <tr><td><code>make build</code> / <code>make build-tauri</code></td><td>Compile the Web UI / build the desktop app.</td></tr>
-<tr><td><code>make lint</code></td><td>Typecheck, validate example bundles, lint locales, compile Python tooling, check duplication.</td></tr>
+<tr><td><code>make lint</code></td><td>Typecheck, validate example bundles, lint locales and Python tooling, check duplication.</td></tr>
 <tr><td><code>make test</code></td><td>Run TypeScript and Python tooling tests.</td></tr>
+<tr><td><code>make tauri-check</code></td><td>Run Tauri unit tests and Clippy without packaging the app.</td></tr>
 <tr><td><code>make ci</code></td><td>Lint and test, as CI does.</td></tr>
 <tr><td><code>make package</code></td><td>Build Tauri distributables for this host into <code>out/release/tauri/</code>.</td></tr>
 <tr><td><code>make package-windows-cross</code></td><td>Cross-build the Windows installer from macOS or Linux.</td></tr>
