@@ -470,7 +470,8 @@ Certification: Tested. Chip revision identification and listing checked on fixtu
 <p>Identify a raw-data file's chip; <code>details</code> holds the candidates and
 <code>metrics</code> the best <code>revision</code>, <code>match</code> and <code>confidence</code>.</p>
 <p><code>ChipParams</code>: Identify the vendor, chip and revision of a consumer microarray
-raw-data file, or list the catalogued revisions.</p>
+raw-data file, or list the catalogued revisions (saved as
+<code>known_chips.html</code> in the output folder unless html is off).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -511,11 +512,25 @@ raw-data file, or list the catalogued revisions.</p>
 <td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
 </tr>
 <tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise config.toml's folder (for --list)).</td>
+</tr>
+<tr>
 <td><code>list_revisions</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--list</code></td>
 <td>List the catalogued chip revisions and their matching templates.</td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--html</code></td>
+<td>With list_revisions, save the list as <code>known_chips.html</code> in the output folder.</td>
 </tr>
 </tbody>
 </table></div>
