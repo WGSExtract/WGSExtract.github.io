@@ -48,6 +48,12 @@ wgsextract ref imputation --install --chromosomes chr20      # once per chromoso
 wgsextract vcf impute --input lowpass.cram --chromosomes chr20
 wgsextract vcf impute --vcf-input chip.vcf.gz</code></pre>
 <p>Above about 8x, call the reads directly (<code>vcf snp</code>, <code>vcf deepvariant</code>): imputation adds little there and can only find variants the panel holds. <code>vcf impute</code> warns (<code>high_depth_imputation</code>) when the reads are deeper.</p>
+<h2 id="low-pass-autosomal-workflow">Low-pass autosomal workflow<a class="heading-anchor" href="#low-pass-autosomal-workflow" aria-label="Link to section">#</a></h2>
+<p>Start with your GRCh38 BAM or CRAM. Try <code>chr20</code> using the commands above, then use <code>--chromosomes chr1-22</code> in both commands for all autosomes. <code>ref imputation --install</code> downloads public panel data; your reads stay local.</p>
+<p>For a <a href="microarray.html">chip export</a>, disable the read depth and genotype quality thresholds because GLIMPSE2 does not supply those fields:</p>
+<pre><code class="language-sh">wgsextract microarray --input imputed.vcf.gz --min-dp 0 --min-gq 0</code></pre>
+<p>The imputation-confidence filter still applies. Run <a href="personal-report.html"><code>report</code></a> on the sample folder or workspace to summarize the analyses you ran. Expect no-calls at chip sites outside the panel or below the genotype confidence cutoff. Imputation tends to work better for common variants and for samples whose ancestry the panel represents. Confirm any important finding with direct sequencing or a targeted test.</p>
+<p>Use your original alignment for <a href="lineage.html#low-pass-wgs">mtDNA and Y-DNA placement</a>; the autosomal panel covers neither.</p>
 <h2 id="the-reference-panel">The reference panel<a class="heading-anchor" href="#the-reference-panel" aria-label="Link to section">#</a></h2>
 <p><code>ref imputation --install --chromosomes chr20</code> (or <code>chr1-22</code>, or <code>all</code>) downloads each chromosome's panel VCF from IGSR and GLIMPSE's genetic map, checks both against pinned SHA-256 digests, keeps the panel's biallelic SNPs and writes GLIMPSE2's binary reference chunks. The download is deleted; the SNP panel plus binary references require roughly 70 GB for all autosomes. It checks for free space of 2.5 times the requested downloads first.</p>
 <div class="table-wrap"><table>
