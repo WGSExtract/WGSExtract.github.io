@@ -356,6 +356,38 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
+<tr id="command-vcf-index">
+<td><code>vcf index</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Tabix and CSI indexes of fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-unindex">
+<td><code>vcf unindex</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Index removal on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-bgzf">
+<td><code>vcf bgzf</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Gzip and plain fixture VCFs recompressed as BGZF, content unchanged. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-gvcf-to-vcf">
+<td><code>vcf gvcf-to-vcf</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Variant calls of fixture GATK and bcftools gVCFs checked with bcftools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
 <tr id="command-vcf-variantqc">
 <td><code>vcf variantqc</code></td>
 <td>core</td>
@@ -1123,6 +1155,22 @@
 <td>Archive integrity and byte-exact FASTQ restoration on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fastq_archive.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
+</tr>
+<tr id="command-fastq-merge">
+<td><code>fastq merge</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Per-lane and per-run fixture FASTQs merged and interleaved; reads checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fastq_sets.py">1</a></td>
+<td>—</td>
+<td>2026-11-29</td>
+</tr>
+<tr id="command-fastq-split">
+<td><code>fastq split</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Interleaved and mixed-run fixture FASTQs split by mate, lane and run. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fastq_sets.py">1</a></td>
+<td>—</td>
+<td>2026-11-29</td>
 </tr>
 <tr id="command-cohort-summarize">
 <td><code>cohort summarize</code></td>

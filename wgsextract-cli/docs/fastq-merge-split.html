@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Merging and splitting FASTQs | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/fastq-merge-split.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Merging and splitting FASTQs</span></nav>
+<h1 id="merging-and-splitting-fastqs">Merging and splitting FASTQs</h1>
+<p>Vendors rarely deliver a sample as the one pair of FASTQs an aligner wants. Nucleus Genomics sends a NovaSeq X sample as 16 files, an R1/R2 pair per lane (<code>sample_S16_L001_R1_001.fastq.gz</code> to <code>_L008_R2_001</code>). A 30x genome is often sequenced on more than one run (flowcell). Some files are interleaved, and some vendors merge runs into one file: DANTE has merged a WGS and an exome run, and even two samples. <code>fastq merge</code> and <code>fastq split</code> handle both directions, and neither changes its inputs. In the app they are <strong>Merge FASTQs</strong> and <strong>Split FASTQ</strong> under <strong>FASTQ Management</strong> on <strong>Extract: FASTQ</strong>, working from <strong>FASTQ R1</strong>.</p>
+<h2 id="merge">Merge<a class="heading-anchor" href="#merge" aria-label="Link to section">#</a></h2>
+<p><code>fastq merge --input &lt;any one file&gt;</code> finds the sample's other FASTQs beside it: the files whose names differ only in the read token (<code>_R1</code>, <code>_1</code>), the lane token (<code>_L001</code>, <code>_L01</code>) and Illumina's chunk number (<code>_001</code>). Each file's run and lane come from its first read name: the flowcell and lane of an Illumina (Casava 1.8 or later) or MGI/DNBSEQ name, else the file name.</p>
+<ul>
+<li><code>--merge-lanes</code> joins the lanes of each run into one file per mate.</li>
+<li><code>--merge-runs</code> joins different runs too. Without it, runs stay apart and each output name gains <code>_&lt;flowcell&gt;</code>, so a WGS and an exome run are never mixed by accident.</li>
+<li><code>--interleave</code> writes each pair's reads alternately into one file, checking that the mates' names agree.</li>
+</ul>
+<p>A lane's chunks are always joined. R1 and R2 are joined in the same order (run, lane, chunk), the order the Nucleus instructions ask for, and the command refuses files that don't pair up or merged mates whose read counts differ. The output is decompressed and recompressed as BGZF rather than byte-concatenated: concatenated gzip files are valid, but not every tool reads them. Outputs are <code>&lt;sample&gt;_R1.fastq.gz</code> and <code>_R2</code>, <code>&lt;sample&gt;_interleaved.fastq.gz</code>, or <code>&lt;sample&gt;.fastq.gz</code> for single-end reads, with each one's <code>reads</code> in the result manifest.</p>
+<h2 id="split">Split<a class="heading-anchor" href="#split" aria-label="Link to section">#</a></h2>
+<p><code>fastq split --input &lt;file&gt;</code> reads every record and sends it where its own name says:</p>
+<ul>
+<li><code>--split-pairs</code> splits an interleaved file into R1 and R2, by each read's mate (<code>1:N:0</code> or <code>/1</code>), else by alternation.</li>
+<li><code>--split-lanes</code> writes each lane to its own files.</li>
+<li><code>--split-runs</code> writes each run (flowcell) to its own files, which disentangles a file that mixes runs or samples.</li>
+</ul>
+<p>Parts are named <code>&lt;sample&gt;[_&lt;flowcell&gt;][_L&lt;lane&gt;][_R1|_R2].fastq.gz</code> and listed with their read counts. Reads whose names give no run or lane go to <code>unknown</code> files with a <code>fastq_split_unknown_origin</code> warning, and pairs whose counts don't match are a <code>fastq_split_unpaired</code> warning. A file with nothing to split (one run, one lane, not interleaved) is refused, which itself answers whether a vendor's file mixes runs.</p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/fastq-merge-split.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/fastq-merge-split.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

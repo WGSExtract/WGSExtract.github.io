@@ -1519,9 +1519,11 @@ Certification: Tested. Index removal checked on fixture alignments.</p>
 <h3><code>api.bam.unsort(BamUnsortParams)</code></h3>
 <p>CLI: <code>wgsextract bam unsort</code>.
 Certification: Tested. BAM and CRAM sort-order headers are relabeled without changing any records.</p>
-<p>Write the copy marked unsorted (output role <code>unsorted_alignment</code>).</p>
-<p><code>BamUnsortParams</code>: A copy marked unsorted (<code>SO:unsorted</code>) as <code>&lt;input&gt;_unsorted.bam</code>
-(or <code>.cram</code>); the reads are unchanged.</p>
+<p>Write the name-sorted copy (output role <code>unsorted_alignment</code>).</p>
+<p><code>BamUnsortParams</code>: A name-sorted copy as <code>&lt;input&gt;_unsorted.bam</code> (or <code>.cram</code>): Picard
+and GATK's queryname order (<code>SO:queryname</code>), so mates sit side by side
+as in an interleaved FASTQ. An unaligned BAM is refused: its reads are in
+this order already.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2091,7 +2093,172 @@ without read groups gets one from <code>sample</code>, <code>library</code> and
 </tbody>
 </table></div>
 <h2><code>api.fastq</code></h2>
-<p>Create and restore lossless, reference-free FASTQ archives.</p>
+<p>Create and restore lossless, reference-free FASTQ archives, and merge or
+split a sample's FASTQs by lane, run and mate.</p>
+<h3><code>api.fastq.merge(FastqMergeParams)</code></h3>
+<p>CLI: <code>wgsextract fastq merge</code>.
+Certification: Tested. Per-lane and per-run fixture FASTQs merged and interleaved; reads checked.</p>
+<p>Write the merged FASTQs (roles <code>fastq_r1</code>, <code>fastq_r2</code>,
+<code>fastq_interleaved</code> or <code>fastq</code>, each with its <code>reads</code>).</p>
+<p><code>FastqMergeParams</code>: Merge a sample's FASTQs, found from any one of them: the files beside
+it whose names differ only in the read (<code>_R1</code>/<code>_1</code>), lane (<code>_L001</code>)
+and chunk (<code>_001</code>) tokens. Each file's run (flowcell) and lane come from
+its first read, else its name. A lane's chunks are always joined; R1 and
+R2 are joined in the same order, and their read counts must match. The
+output is recompressed as BGZF (<code>&lt;sample&gt;_R1.fastq.gz</code> and <code>_R2</code>,
+<code>&lt;sample&gt;_interleaved.fastq.gz</code>, or <code>&lt;sample&gt;.fastq.gz</code> for
+single-end reads; a run or lane kept apart adds <code>_&lt;flowcell&gt;</code> or
+<code>_L&lt;lane&gt;</code>). The inputs are never changed.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Any one of the sample's FASTQ files.</td>
+</tr>
+<tr>
+<td><code>merge_lanes</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--merge-lanes</code></td>
+<td>Join the lanes of a run into one file per mate.</td>
+</tr>
+<tr>
+<td><code>merge_runs</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--merge-runs</code></td>
+<td>Join different sequencing runs (flowcells) too; kept apart otherwise.</td>
+</tr>
+<tr>
+<td><code>interleave</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--interleave</code></td>
+<td>Write each pair's R1 and R2 reads alternately into one file.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.fastq.split(FastqSplitParams)</code></h3>
+<p>CLI: <code>wgsextract fastq split</code>.
+Certification: Tested. Interleaved and mixed-run fixture FASTQs split by mate, lane and run.</p>
+<p>Write each part (role <code>fastq_part</code>, with its <code>reads</code>, <code>run</code>,
+<code>lane</code> and <code>mate</code>).</p>
+<p><code>FastqSplitParams</code>: Split one FASTQ by each read's own name: an interleaved file into R1
+and R2 (by the read's mate, else by alternation), and reads by lane or by
+sequencing run (flowcell). Splitting by run disentangles files a vendor
+merged from different runs, such as a WGS and an exome run, or even two
+samples. Writes BGZF FASTQs named <code>&lt;sample&gt;[_&lt;flowcell&gt;][_L&lt;lane&gt;] [_R1|_R2].fastq.gz</code> and reports each one's reads; the input is never
+changed. Nothing to split (one run, one lane, not interleaved) is an
+error.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>The FASTQ file to split.</td>
+</tr>
+<tr>
+<td><code>split_pairs</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--split-pairs</code></td>
+<td>Split interleaved pairs into R1 and R2 files.</td>
+</tr>
+<tr>
+<td><code>split_lanes</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--split-lanes</code></td>
+<td>Write each lane's reads to their own files.</td>
+</tr>
+<tr>
+<td><code>split_runs</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--split-runs</code></td>
+<td>Write each sequencing run's (flowcell's) reads to their own files.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+</tr>
+</tbody>
+</table></div>
 <h3><code>api.fastq.archive(FastqArchiveParams)</code></h3>
 <p>CLI: <code>wgsextract fastq archive</code>.
 Certification: Tested. Byte-preserving FASTQ archive round trips on fixtures.</p>
@@ -7280,6 +7447,244 @@ Certification: Tested. VCF statistics and build checks on fixtures.</p>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
 <td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.vcf.index(VcfIndexParams)</code></h3>
+<p>CLI: <code>wgsextract vcf index</code>.
+Certification: Tested. Tabix and CSI indexes of fixture VCFs.</p>
+<p>Index the VCF in place (output role <code>vcf_index</code>).</p>
+<p><code>VcfIndexParams</code>: Index a bgzipped VCF (<code>.tbi</code>, or <code>.csi</code> for contigs over 512 Mb)
+or a BCF (<code>.csi</code>) in place, replacing any index it has. A plain or
+gzip (not BGZF) VCF can't be indexed: <code>vcf bgzf</code> recompresses it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+</tr>
+<tr>
+<td><code>vcf_input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--vcf-input</code></td>
+<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.vcf.unindex(VcfUnindexParams)</code></h3>
+<p>CLI: <code>wgsextract vcf unindex</code>.
+Certification: Tested. Index removal on fixture VCFs.</p>
+<p>Delete the VCF's indexes (metric <code>removed_indexes</code>).</p>
+<p><code>VcfUnindexParams</code>: Delete the VCF's index files (<code>.tbi</code>, <code>.csi</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+</tr>
+<tr>
+<td><code>vcf_input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--vcf-input</code></td>
+<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.vcf.bgzf(VcfBgzfParams)</code></h3>
+<p>CLI: <code>wgsextract vcf bgzf</code>.
+Certification: Tested. Gzip and plain fixture VCFs recompressed as BGZF, content unchanged.</p>
+<p>Write the VCF recompressed as BGZF (role <code>bgzf_vcf</code>) and its index
+(<code>bgzf_vcf_index</code>), or warn <code>vcf_bgzf_unindexed</code> when it can't be.</p>
+<p><code>VcfBgzfParams</code>: Recompress a gzip (not BGZF) or uncompressed VCF as BGZF, which most
+tools need, and index it. Only the compression changes: <code>bgzip</code> keeps
+every byte of the VCF. Written under the input's name (plus <code>.gz</code>) in
+the output folder, or <code>&lt;stem&gt;_bgzf.vcf.gz</code> where that would be the
+input; the input is never changed. A BGZF VCF or a BCF is refused.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+</tr>
+<tr>
+<td><code>vcf_input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--vcf-input</code></td>
+<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--output</code></td>
+<td>BGZF VCF to write (default: the input's name in <code>outdir</code>, with <code>.gz</code> added to an uncompressed one); never the input itself.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.vcf.gvcf_to_vcf(VcfGvcfToVcfParams)</code></h3>
+<p>CLI: <code>wgsextract vcf gvcf-to-vcf</code>.
+Certification: Tested. Variant calls of fixture GATK and bcftools gVCFs checked with bcftools.</p>
+<p>Write the gVCF's variant calls as a VCF (role <code>variant_vcf</code>, with its
+<code>records</code>) and its index (<code>variant_vcf_index</code>).</p>
+<p><code>VcfGvcfToVcfParams</code>: A regular VCF of a gVCF's variant calls, with its index: reference
+blocks and no-calls are dropped, the symbolic <code>&lt;NON_REF&gt;</code>/<code>&lt;*&gt;</code>
+alleles trimmed, and <code>END</code> and the gVCF header lines removed. Written
+as <code>&lt;stem&gt;.vcf.gz</code> (<code>sample.g.vcf.gz</code> gives <code>sample.vcf.gz</code>), else
+<code>&lt;stem&gt;_variants.vcf.gz</code>. A VCF that isn't a gVCF is refused.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+</tr>
+<tr>
+<td><code>vcf_input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--vcf-input</code></td>
+<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--output</code></td>
+<td>VCF to write, ending in .vcf.gz (default: <code>&lt;outdir&gt;/&lt;stem&gt;.vcf.gz</code>); never the input itself.</td>
 </tr>
 </tbody>
 </table></div>
