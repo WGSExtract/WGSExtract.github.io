@@ -105,6 +105,9 @@
 </ul></li>
 </ul>
 <p>Per-command inputs, such as the reference genome or the input, mother and father VCFs, are chosen on each command's own page. Haplogrep is part of the installed CLI and needs no path.</p>
+<h3 id="choose-drives-for-large-runs">Choose drives for large runs<a class="heading-anchor" href="#choose-drives-for-large-runs" aria-label="Link to section">#</a></h3>
+<p>Set <strong>Temporary Directory</strong>, <strong>Reference Data Library</strong>, and <strong>Reference Genome Library</strong> to folders on a fast local SSD with ample free space. Source BAM/CRAM files and finished results can live on a slower external or network drive once the temporary folder is on the SSD. If you leave <strong>Temporary Directory</strong> unset, large jobs can write temporary files alongside the results.</p>
+<p>Avoid active work in OneDrive, iCloud Drive (including Desktop and Documents if synced), Dropbox, and Google Drive. Settings warns when a folder path looks cloud-synced, but you can still save it. Copy completed files to the synced folder after the run if you need them there.</p>
       </div>
     </main>
     <footer class="footer">

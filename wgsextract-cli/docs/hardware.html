@@ -45,6 +45,16 @@
 <li><strong>estimate</strong>: a model or expectation, not a timing.</li>
 </ul>
 <p>For memory and disk planning, see <a href="resource_estimates.html">resource estimates</a>.</p>
+<h2 id="where-to-put-large-files">Where to put large files<a class="heading-anchor" href="#where-to-put-large-files" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>What</th><th>Drive to use</th></tr></thead>
+<tbody>
+<tr><td>Temporary work (sort spills, realignment, variant calling)</td><td>Your fastest local SSD with ample free space. Set <code>temp_directory</code> or pass <code>--tmp-dir</code>.</td></tr>
+<tr><td>Reference genomes and indexes</td><td>A fast local SSD; these files are read repeatedly during a run.</td></tr>
+<tr><td>Source BAM/CRAM and finished results</td><td>A larger, slower external or network drive is fine once temporary work is on a local SSD.</td></tr>
+</tbody>
+</table></div>
+<p>Keep active work out of OneDrive, iCloud Drive (including Desktop and Documents if synced), Dropbox and Google Drive. Sync can slow a run or make a file unavailable partway through. Copy finished results there after the run instead. See <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/data/configuration-guide.md#temporary-files-and-atomic-outputs" target="_blank" rel="noopener noreferrer">temporary files and atomic outputs</a> for how to set the paths and what happens if you leave scratch unset.</p>
 <h2 id="genotype-imputation">Genotype imputation<a class="heading-anchor" href="#genotype-imputation" aria-label="Link to section">#</a></h2>
 <p>GLIMPSE2 in the optional <code>imputation</code> environment runs natively on Apple Silicon and Linux ARM64 using NEON. On the M1 Pro, native phasing of a typical HG002 chr20 chunk took 14.6 s versus 28 s under Rosetta in the <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1118" target="_blank" rel="noopener noreferrer">#1118 speed study</a>. For installation, thread sizing and chr20 results, see <a href="imputation.html">imputation</a>.</p>
 <h2 id="cpu-aligners">CPU aligners<a class="heading-anchor" href="#cpu-aligners" aria-label="Link to section">#</a></h2>

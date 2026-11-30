@@ -133,6 +133,16 @@ paths; remove it after recovery. <code>--keep-fastq</code> instead keeps extract
 in the output directory. Unset defaults/tool arguments are unchanged.
 Native pbmm2's sorter cannot honor this option: omit it or use minimap2.
 This controls placement/capacity, not promised speed.</p>
+<p>For large runs, put <code>temp_directory</code>, <code>reference_library</code> and
+<code>reference_genome_library</code> on a fast local SSD with plenty of space. Source
+BAM/CRAM files and final <code>--outdir</code> may live on a slower external or network
+drive. If no temporary directory is set, alignment, realignment and sorting
+can spill into <code>--outdir</code>, so set one explicitly when the output is on a share.</p>
+<p>Keep scratch, references and active outputs out of cloud-synced folders.
+Alignment, sorting and variant callers warn about known cloud-sync paths or
+network-mounted scratch and references using local system information only.
+The warning codes are <code>cloud_synced_storage</code> and <code>network_storage</code>. Warnings
+do not block the run or guarantee that an unflagged path is local.</p>
 <p>BWA/bwa-mem2 indexes require all nonempty index files, build under an exclusive
 lock with a staged prefix, and rebuild after interruption rather than trusting
 partial files. See <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hardware.md#cpu-aligners">hardware-specific index requirements</a>
