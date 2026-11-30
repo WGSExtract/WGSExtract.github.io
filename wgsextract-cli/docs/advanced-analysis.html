@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Choose an advanced analysis | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/advanced-analysis.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Choose an advanced analysis</span></nav>
+<h1 id="choose-an-advanced-analysis">Choose an advanced analysis</h1>
+<p>Start with the file you have and the question you want answered. These analyses do different jobs; you don't need to run all of them. In the desktop app, switch to <a href="../app/docs/modes.html">Advanced mode</a> for additional options. For a CLI command below, use <code>wgsextract help &lt;command&gt;</code> to check the exact inputs and options before running it.</p>
+<h2 id="variant-calling">Variant calling<a class="heading-anchor" href="#variant-calling" aria-label="Link to section">#</a></h2>
+<p><strong>Question:</strong> Where do the sequencing reads differ from the reference?</p>
+<p>Start with a BAM or CRAM, its index and the exact reference used to align it. Use <code>vcf snp</code> and <code>vcf indel</code> for small variants with bcftools, or choose a caller suited to your sequencing platform (for example <code>vcf deepvariant</code> or <code>vcf clair3</code>). Use <code>vcf sv</code> for larger rearrangements. Start with a small region if the caller supports one to verify the input, reference and options before a whole-genome run.</p>
+<p>A variants VCF lists differences. It usually can't tell you whether unlisted bases were confidently reference or simply not assessed. If that matters, read <a href="reference-evidence.html">reference evidence</a> before choosing your output. See <a href="calling-reference.html">calling reference</a> and <a href="variants.html">variant calling options</a>.</p>
+<h2 id="annotation">Annotation<a class="heading-anchor" href="#annotation" aria-label="Link to section">#</a></h2>
+<p><strong>Question:</strong> What is known about variants already in my VCF?</p>
+<p>Use <code>vep run</code> for effects on transcripts, <code>vcf clinvar</code> for matching ClinVar records, or <code>vcf gnomad</code> for population frequencies. Each answers a different question. Check that the VCF and annotation resource use compatible builds, and record the resource's release. An annotation is information about a variant, not confirmation that the call is correct or that it affects your health.</p>
+<p>See <a href="vep-engines.html">VEP engines and caches</a> and <a href="variants.html#annotation-resources">annotation resources</a>.</p>
+<h2 id="phasing">Phasing<a class="heading-anchor" href="#phasing" aria-label="Link to section">#</a></h2>
+<p><strong>Question:</strong> Which variants are on the same copy of a chromosome?</p>
+<p>Use <code>vcf phase</code> with a variants VCF and supporting reads. The sample and reference must match. Phasing can connect variants that reads span; it usually cannot establish who a chromosome copy came from without additional evidence. A phase block connects only the variants in that block. Don't compare the order of the two copies across unrelated blocks.</p>
+<p>See <a href="ont.html">long-read workflows</a> and <a href="error-codes.html#no_variants_phased"><code>no_variants_phased</code></a>.</p>
+<h2 id="imputation">Imputation<a class="heading-anchor" href="#imputation" aria-label="Link to section">#</a></h2>
+<p><strong>Question:</strong> Can I estimate genotypes that were not directly measured?</p>
+<p><code>vcf impute</code> can infer genotypes at sites in a reference panel from a GRCh38 low-coverage alignment or genotype-only VCF. It requires a local panel that covers the chromosomes being analysed. If you have enough sequence coverage, call the variants from the reads instead. Keep imputed genotypes labeled and don't use them to confirm a rare finding. See <a href="imputation.html">inputs, setup and limits</a>.</p>
+<h2 id="typing">Typing<a class="heading-anchor" href="#typing" aria-label="Link to section">#</a></h2>
+<p><strong>Question:</strong> What allele, copy count or repeat length is supported at a particular locus?</p>
+<p>Use the tool for the locus and data type: <code>typing hla</code> for HLA, <code>typing str</code> for supported short tandem repeats, or <code>vcf pharmcat</code> for supported pharmacogenes. These commands do not all take the same inputs or support the same sequencing platforms. Check the tool's requirements and review no-calls separately from calls. Do not make health or medication decisions from an unconfirmed result.</p>
+<p>See <a href="variants.html#pharmacogenomics-and-repeat-typing">pharmacogenomics and repeat typing</a>.</p>
+<h2 id="research-panels">Research panels<a class="heading-anchor" href="#research-panels" aria-label="Link to section">#</a></h2>
+<p><strong>Question:</strong> How can I apply the same set of genes, sites or rules to my sample?</p>
+<p>Use <code>panel check --panel my_panel.toml</code> to validate the panel and resolve its genes. Add <code>--json</code> to see the resolved gene spans. Use <code>panel audit</code> to apply the panel to a sample. Check the reference build, units and any required annotations before interpreting a result. Use <a href="reference-evidence.html">reference evidence</a> if the distinction between a reference call and no evidence matters. See the <a href="panel.html">panel guide</a> for a worked example and interpretation limits.</p>
+<p>For adaptive sampling, <code>panel bed</code> makes padded intervals from a gene list or preset. It does not read research panel definitions.</p>
+<h2 id="glossary">Glossary<a class="heading-anchor" href="#glossary" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Term</th><th>What it means here</th></tr></thead>
+<tbody>
+<tr><td>Reference build</td><td>The version of the reference sequence and its coordinate system, such as GRCh38.</td></tr>
+<tr><td>BAM / CRAM</td><td>Sequencing reads aligned to a reference; CRAM may need the matching reference to decode.</td></tr>
+<tr><td>VCF / gVCF</td><td>A table of variant calls. A gVCF can also describe evidence at sites without a variant call.</td></tr>
+<tr><td>Genotype</td><td>The alleles called for one sample at a site. A no-call means the alleles couldn't be assigned.</td></tr>
+<tr><td>Haplotype</td><td>Alleles carried together on one chromosome copy. Phasing tries to identify which copy carries each allele.</td></tr>
+<tr><td>Allele frequency (AF)</td><td>How common an allele was in a studied population. It is not a probability that your call is correct.</td></tr>
+<tr><td>Reference panel</td><td>A set of observed genotypes or haplotypes used as a model for other samples.</td></tr>
+<tr><td>Research panel</td><td>A recipe defining the genes, sites and rules to inspect in a sample. It is not a reference population.</td></tr>
+</tbody>
+</table></div>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/advanced-analysis.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/advanced-analysis.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
