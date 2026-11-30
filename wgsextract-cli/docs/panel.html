@@ -132,7 +132,7 @@ seed = 1287                          # default 0</code></pre>
 <tr><td><code>missing_filter</code></td><td>With <code>pass_only</code>, <code>drop</code> (default) or <code>keep</code> records with FILTER <code>.</code> (not applied). <code>keep</code> still rejects named filters such as <code>LowQual</code>.</td></tr>
 <tr><td><code>missing_confidence</code></td><td>With <code>min_confidence</code>, <code>drop</code> (default) or <code>keep</code> records with no confidence label. <code>keep</code> still rejects labels below the minimum.</td></tr>
 <tr><td><code>missing_scores</code></td><td>What to do when a clause needs a score the variant lacks: <code>unscored</code> (list it, never count it; the default) or <code>drop</code>.</td></tr>
-<tr><td><code>score_order</code></td><td>Optional fallback order from <code>revel</code>, <code>alphamissense</code>, <code>cadd_phred</code>, <code>spliceai</code>. An allele uses the first present, valid score, even if it fails that predictor's thresholds.</td></tr>
+<tr><td><code>score_order</code></td><td>Optional fallback order over the listed predictors (<code>revel</code>, <code>alphamissense</code>, <code>cadd_phred</code>, <code>spliceai</code>). Unlisted predictors are evaluated independently.</td></tr>
 <tr><td><code>exclude_clinvar_benign</code></td><td>When <code>true</code>, veto an otherwise qualifying allele with an unambiguous allele-matched ClinVar germline benign or likely benign aggregate. Default <code>false</code>.</td></tr>
 <tr><td><code>qualify</code></td><td>Clauses; a variant qualifies when it passes any clause.</td></tr>
 </tbody>
@@ -149,7 +149,17 @@ seed = 1287                          # default 0</code></pre>
 </tbody>
 </table></div>
 <p>Scores use three-valued logic. A failed condition rules out its clause even if that clause also needs a missing score. A passing clause qualifies the variant regardless of what other clauses say. If no clause passes and one is undecided, the variant is <code>unscored</code>, listed but never counted by default.</p>
-<p>With <code>score_order</code>, every score-bearing clause must test exactly one predictor from the list. A valid score is finite and in its documented range; the presence of a higher-priority score disables clauses for lower-priority predictors even when the higher-priority score fails. If none is valid, applicable score clauses still use the missing-score logic above. Clauses without a score test are independent. Predictor values are not interchangeable probabilities. See the <a href="variant-table.html#in-silico-scores">score annotation notes</a> for local inputs and track-specific terms.</p>
+<p>With <code>score_order</code>, every score-bearing clause must test exactly one predictor. For predictors in the list, the first finite, in-range score on the ALT wins, even if it is zero, fails its threshold, or has no applicable clause for that ALT. Other listed predictors' clauses are disabled. If no listed score is valid, applicable listed clauses use the missing-score logic above.</p>
+<p>Omission from <code>score_order</code> is meaningful: a clause for an unlisted predictor uses its own score, regardless of which listed score wins. A missing, non-finite, or out-of-range value is missing, not zero. An independent clause still has to meet its own conditions and the group-wide filters. For example, these clauses let a splice prediction qualify an ALT separately from the missense fallback:</p>
+<pre><code class="language-toml">[defaults]
+score_order = [&quot;revel&quot;, &quot;alphamissense&quot;, &quot;cadd_phred&quot;]
+qualify = [
+  { consequences = [&quot;missense_variant&quot;], min_revel = 0.5 },
+  { consequences = [&quot;missense_variant&quot;], min_alphamissense = 0.5 },
+  { consequences = [&quot;missense_variant&quot;], min_cadd_phred = 25 },
+  { min_spliceai = 0.8 }
+]</code></pre>
+<p>Listing <code>spliceai</code> instead keeps it in the fallback order. Older CLI versions reject panels that combine an order with an unlisted score clause. The example thresholds are not defaults. <code>min_spliceai</code> tests the ALT's <code>spliceai_max</code>; if its row gene was not scored, that value may come from another gene. A hit does not establish a splice effect in the counted gene or transcript. Predictor values are not interchangeable probabilities. See the <a href="variant-table.html#in-silico-scores">score annotation notes</a> for local inputs and track-specific terms.</p>
 <p>The ClinVar veto uses the direct germline <code>CLNSIG</code>, ClinVar Variation ID and review annotation written by local <code>vcf clinvar</code> matching. The evidence must be ALT-specific: <code>vcf clinvar</code> now writes a per-ALT germline tag so scalar fields copied by VCF splitting don't qualify as independent evidence. Re-run local <code>vcf clinvar</code> matching if an older VCF lacks this evidence. It accepts exact benign, likely benign or combined benign/likely benign aggregates only. VEP-only <code>CLIN_SIG</code>, ambiguous multiallelic fields, conflicting assertions, pathogenicity and missing evidence never veto an ALT. Missing annotation does not imply benignity. The audit lists vetoed ALTs and warns when the group has no usable matched annotation. When a missing FILTER or confidence policy is explicit and active, the audit counts missing labels on observed group ALTs and warns when it finds any; these counts precede other filters. No annotation or downloads are done by these options.</p>
 <h3 id="optional-weighted-burden">Optional weighted burden<a class="heading-anchor" href="#optional-weighted-burden" aria-label="Link to section">#</a></h3>
 <p>Set <code>weight</code> on qualifying clauses or set a group-level <code>dosage</code> table to enable weighted burden for that group. For example, after a panel's header:</p>
@@ -216,7 +226,7 @@ wgsextract panel audit --panel my_panel.toml --vcf-input sample.vcf.gz \
 <tr><td><code>missing_key</code></td><td>A required key is absent.</td></tr>
 <tr><td><code>wrong_type</code></td><td>A value of the wrong type (a string where a number belongs).</td></tr>
 <tr><td><code>bad_value</code></td><td>A value out of range, not allowed, empty or in the wrong form.</td></tr>
-<tr><td><code>bad_qualify_rule</code></td><td>A weighted clause lacks a condition, or a score clause does not test exactly one predictor from the effective <code>score_order</code>.</td></tr>
+<tr><td><code>bad_qualify_rule</code></td><td>A weighted clause lacks a condition, or a clause tests multiple predictors when <code>score_order</code> is set.</td></tr>
 <tr><td><code>duplicate</code></td><td>A repeated id, gene, site, list item or allele combination.</td></tr>
 <tr><td><code>empty_panel</code></td><td>No groups, sites or haplotypes.</td></tr>
 <tr><td><code>no_qualify_rule</code></td><td>A group without <code>qualify</code> clauses.</td></tr>
