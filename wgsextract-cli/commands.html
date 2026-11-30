@@ -159,7 +159,7 @@
 <tr>
 <td><code>extract ydna-vcf</code></td>
 <td>Call variants specifically for the Y-chromosome.</td>
-<td>&lt;input stem&gt;_Y.vcf.gz (+ .tbi).</td>
+<td>&lt;input stem&gt;_Y.vcf.gz (+ .tbi), or _Y_associated.vcf.gz with --y-scope associated, or _Y_ybrowse.vcf.gz with --ybrowse (primary Y only).</td>
 <td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract ydna-vcf --input sample.cram</code></td>
 </tr>

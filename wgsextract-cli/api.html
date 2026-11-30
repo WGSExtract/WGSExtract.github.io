@@ -920,10 +920,12 @@ whose chrY reads are mismapped.</p>
 <h3><code>api.extract.ydna_vcf(YdnaVcfParams)</code></h3>
 <p>CLI: <code>wgsextract extract ydna-vcf</code>.
 Certification: Tested. Haploid Y calling checked against a planted SNP.</p>
-<p>Call Y-chromosome variants (output role <code>y_vcf</code>; the <code>variants</code>
-metric counts them).</p>
-<p><code>YdnaVcfParams</code>: Y-chromosome variants as <code>&lt;input&gt;_Y.vcf.gz</code>, called haploid, or with
-<code>ybrowse</code> the installed yBrowse SNP targets as <code>&lt;input&gt;_Y_ybrowse.vcf.gz</code>.</p>
+<p>Call haploid variants on the selected Y contigs (output role <code>y_vcf</code>;
+the <code>variants</code> metric counts them).</p>
+<p><code>YdnaVcfParams</code>: Y-chromosome variants as <code>&lt;input&gt;_Y.vcf.gz</code>, called haploid.
+<code>y_scope=&quot;associated&quot;</code> also calls the reference's Y-associated contigs,
+writing <code>&lt;input&gt;_Y_associated.vcf.gz</code>. <code>ybrowse</code> instead calls the
+installed primary-Y SNP targets as <code>&lt;input&gt;_Y_ybrowse.vcf.gz</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -990,6 +992,13 @@ metric counts them).</p>
 <td><code>False</code></td>
 <td><code>--ybrowse</code></td>
 <td>Call installed, allele-annotated yBrowse SNP targets (GRCh38, or GRCh37 after ref ybrowse --grch37; no downloads).</td>
+</tr>
+<tr>
+<td><code>y_scope</code></td>
+<td><code>str</code></td>
+<td><code>'primary'</code></td>
+<td><code>--y-scope</code></td>
+<td>Y contigs to read: primary (chrY only) or associated (also the reference's qualified Y-associated contigs, as WGS Extract v4 did; GRCh38 chrY_KI270740v1_random). Written as &lt;input&gt;_..._associated. One of: <code>primary</code>, <code>associated</code></td>
 </tr>
 </tbody>
 </table></div>
