@@ -43,6 +43,7 @@
 python3 scripts/build_site.py
 open site/index.html</code></pre>
 <p>The generator writes deployable HTML files into <code>site/</code>. It is intentionally small and dependency-free, matching the static-site technique used by the WGSExtract CLI repository: Markdown sources, simple front matter, a Python generator, committed CSS, and generated static HTML output.</p>
+<p>The source check uses the repository's shared front-matter validator. Unlike the <a href="../../docs/site_generation.html">CLI site check</a>, it does not check abbreviation TOML or render generated references.</p>
 <p>The generated site is focused on the public product story: what WGS Extract GUI does, how the TypeScript and Tauri app is put together, and how WGSExtract became the first real app for the toolkit.</p>
       </div>
     </main>
