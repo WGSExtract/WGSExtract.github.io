@@ -104,7 +104,7 @@
 <td><code>microarray</code></td>
 <td>Make 23andMe/AncestryDNA-style raw-data files to upload.</td>
 <td>&lt;input stem&gt;_&lt;format&gt;.txt (or the vendor's extension) per format, such as sample_23andMe_V5.txt, and &lt;input stem&gt;_CombinedKit.txt; with --format also &lt;input stem&gt;_genotypes.tsv or .parquet. Each output gets an &lt;output&gt;.inputs.json of the inputs and options that made it; a rerun reuses outputs whose inputs are unchanged.</td>
-<td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: curl; minutes on a 30x genome</td>
+<td>bcftools, bgzip, samtools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract microarray --input sample.cram --formats 23andme_v5</code></td>
 </tr>
 <tr>
@@ -125,7 +125,7 @@
 <td><code>lineage mt-haplogroup</code></td>
 <td>Predict your maternal haplogroup using Haplogrep 3, optionally checking mtDNA contamination with haplocheck.</td>
 <td>haplogrep_results.txt; prints the mtDNA haplogroup and Haplogrep 3 tree. With --contamination, also haplocheck_contamination.txt (+ .raw.txt, .html).</td>
-<td>bcftools, haplogrep3, java, samtools; depending on options and inputs, also: curl, haplocheck, tabix; minutes on a 30x genome</td>
+<td>bcftools, haplogrep3, java, samtools; depending on options and inputs, also: haplocheck, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract lineage mt-haplogroup --input sample.cram</code></td>
 </tr>
 <tr>
@@ -195,14 +195,14 @@
 <td><code>realign</code></td>
 <td>Re-map a BAM/CRAM to another build, e.g. hg19 to hg38.</td>
 <td>&lt;input stem&gt;_aligned.bam or .cram (+ index); with --keep-fastq, also &lt;input stem&gt;_R1/_R2.fastq.gz (single-end ONT/PacBio: &lt;input stem&gt;.fastq.gz). Completed steps are recorded in &lt;output&gt;.steps.json, so a rerun resumes after a crash.</td>
-<td>samtools; depending on options and inputs, also: bcftools, bgzip, bonefish, bwa, bwa-mem2, bwa-mem3, curl, gatk, minimap2, pbmm2, sambamba, samblaster; hours on a 30x genome</td>
+<td>samtools; depending on options and inputs, also: bcftools, bgzip, bonefish, bwa, bwa-mem2, bwa-mem3, gatk, minimap2, pbmm2, sambamba, samblaster; hours on a 30x genome</td>
 <td><code>wgsextract realign --input sample_hg19.bam --ref hs38.fa</code></td>
 </tr>
 <tr>
 <td><code>align</code></td>
 <td>Map raw FASTQ reads to a reference, making a BAM/CRAM.</td>
 <td>&lt;reads stem&gt;_aligned.bam or .cram (+ index).</td>
-<td>samtools; depending on options and inputs, also: bcftools, bonefish, bwa, bwa-mem2, bwa-mem3, curl, gatk, minimap2, pbmm2, sambamba, samblaster; hours on a 30x genome</td>
+<td>samtools; depending on options and inputs, also: bcftools, bonefish, bwa, bwa-mem2, bwa-mem3, gatk, minimap2, pbmm2, sambamba, samblaster; hours on a 30x genome</td>
 <td><code>wgsextract align --r1 sample_R1.fastq.gz --r2 sample_R2.fastq.gz --ref hs38.fa</code></td>
 </tr>
 <tr>
@@ -363,7 +363,7 @@
 <td><code>vep download</code></td>
 <td>Build vep-rs's VEP cache from Ensembl's files (GRCh37/38, T2T-CHM13v2.0), or download Ensembl VEP's with --engine ensembl, for offline annotation.</td>
 <td>Into the VEP cache directory (vep_cache, or --vep-cache).</td>
-<td>samtools, vep-cache-builder; depending on options and inputs, also: curl, tar; depends on download speed</td>
+<td>samtools, vep-cache-builder; depending on options and inputs, also: tar; depends on download speed</td>
 <td><code>wgsextract vep download --assembly GRCh38</code></td>
 </tr>
 <tr>
@@ -391,7 +391,7 @@
 <td><code>report</code></td>
 <td>Summarise a sample's results in one local HTML report.</td>
 <td>&lt;sample&gt;_personal_report.html, .md and .json and &lt;sample&gt;_personal_report_findings.tsv (or .parquet with --format parquet) in the sample folder (or --outdir); evidence links are relative to the sample folder.</td>
-<td>no external tools; depending on options and inputs, also: curl; seconds from existing results</td>
+<td>no external tools; seconds from existing results</td>
 <td><code>wgsextract report --genome HG002</code></td>
 </tr>
 </tbody>
@@ -412,7 +412,7 @@
 <td><code>ref aadr</code></td>
 <td>Explicitly fetch the hash-pinned CC0 AADR v66.p1 2M SNP panel.</td>
 <td>Into the reference library (reflib): the AADR 2M SNP panel (--delete removes it).</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref aadr --install</code></td>
 </tr>
 <tr>
@@ -426,21 +426,21 @@
 <td><code>ref somalier</code></td>
 <td>Explicitly fetch somalier's hash-pinned sites and 1000 Genomes sketches for qc relate.</td>
 <td>Into the reference library (reflib): somalier's sites files and the 1000 Genomes sketches (--delete removes them).</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref somalier --install</code></td>
 </tr>
 <tr>
 <td><code>ref ancestry</code></td>
 <td>Fetch the hash-pinned ancestry reference for qc ancestry.</td>
 <td>Into the reference library (reflib): the HGDP+1KG ancestry reference (--delete removes it).</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref ancestry --install</code></td>
 </tr>
 <tr>
 <td><code>ref gnomad-sv</code></td>
 <td>Explicitly fetch hash-pinned gnomAD SV tables for vcf sv-freq.</td>
 <td>Into the reference library (reflib): gnomAD SV tables in gnomad-sv/ (--delete removes them).</td>
-<td>bcftools, bgzip, tabix; depending on options and inputs, also: curl; depends on download speed</td>
+<td>bcftools, bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref gnomad-sv --install --source lr</code></td>
 </tr>
 <tr>
@@ -454,14 +454,14 @@
 <td><code>ref download</code></td>
 <td>Download a reference FASTA from a URL (--url) to a path (--out).</td>
 <td>The FASTA at --out.</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref download --url https://example.org/genome.fa.gz --out genome.fa.gz</code></td>
 </tr>
 <tr>
 <td><code>ref index</code></td>
 <td>Prepare a FASTA file for use by indexing it.</td>
 <td>Beside the FASTA: .fai, .dict and the aligner's index files.</td>
-<td>samtools; depending on options and inputs, also: bwa, bwa-mem2, curl; hours, once per reference</td>
+<td>samtools; depending on options and inputs, also: bwa, bwa-mem2; hours, once per reference</td>
 <td><code>wgsextract ref index --ref hs38.fa</code></td>
 </tr>
 <tr>
@@ -489,7 +489,7 @@
 <td><code>ref library</code></td>
 <td>Opens the interactive reference manager to help you organize and download genomic data.</td>
 <td>Into the reference library (reflib): the chosen reference genome and its indexes.</td>
-<td>bcftools, bgzip, curl, htsfile, samtools, tabix; depends on download speed</td>
+<td>bcftools, bgzip, htsfile, samtools, tabix; depends on download speed</td>
 <td><code>wgsextract ref library --list</code></td>
 </tr>
 <tr>
@@ -510,7 +510,7 @@
 <td><code>ref test-genome</code></td>
 <td>Report, install (--install) or delete (--delete) the small hg19 test genome in the dataset library.</td>
 <td>In the dataset library: wgsextract-benchmark-hg19-mini/ with its genome-config.toml, and the verified zip in .downloads (--delete removes both). Without --install or --delete, prints its status.</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref test-genome --install</code></td>
 </tr>
 <tr>
@@ -524,105 +524,105 @@
 <td><code>ref gene-map</code></td>
 <td>Download or delete lightweight gene-to-coordinate mapping files (hg19/hg38), enabling you to filter VCFs by gene name (e.g. BRCA1), with the RefSeq transcript and exon models the genome viewer and info gene show.</td>
 <td>Into the reference library (reflib): the hg19 and hg38 gene maps and their indexed RefSeq transcript and exon models, transcripts_&lt;build&gt;.bed.gz, for the genome viewer and info gene (--delete removes them).</td>
-<td>no external tools; depending on options and inputs, also: bgzip, curl, tabix; depends on download speed</td>
+<td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref gene-map</code></td>
 </tr>
 <tr>
 <td><code>ref cytobands</code></td>
 <td>Validate installed hg19/hg38 UCSC cytobands; download missing data only with --download.</td>
 <td>Into the reference library (reflib)/downloads/cytobands_hg19.tsv or cytobands_hg38.tsv; validated zero-based UCSC primary-chromosome bands for offline viewing.</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref cytobands --build hg38 --download</code></td>
 </tr>
 <tr>
 <td><code>ref regulatory</code></td>
 <td>Check, download or import the GRCh38 SCREEN cCRE track.</td>
 <td>Into the reference library (reflib)/downloads/screen-v4-hg38.bed.gz, tabix index and provenance.</td>
-<td>no external tools; depending on options and inputs, also: bgzip, tabix, curl; depends on download speed</td>
+<td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref regulatory --download</code></td>
 </tr>
 <tr>
 <td><code>ref gtex</code></td>
 <td>Check or download the GTEx v10 eQTL track.</td>
 <td>Into the reference library (reflib)/downloads: a GTEx SQLite track and checksum receipt.</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref gtex --download</code></td>
 </tr>
 <tr>
 <td><code>ref clinvar</code></td>
 <td>Download official ClinVar VCF for hg19 and hg38.</td>
 <td>Into the reference library (reflib): ClinVar VCFs for hg19 and hg38.</td>
-<td>no external tools; depending on options and inputs, also: bgzip, curl, tabix; depends on download speed</td>
+<td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref clinvar</code></td>
 </tr>
 <tr>
 <td><code>ref dbsnp</code></td>
 <td>Download NCBI dbSNP b151 common human rsIDs (~37M SNPs, VCF + offline rsID search index) for hg38 and hg19, or delete them.</td>
 <td>Into the reference library (reflib)/downloads/dbsnp_common_&lt;build&gt;.vcf.gz (+ .tbi) and dbsnp_common_&lt;build&gt;.rsid.sqlite (~37M common human rsIDs; --delete removes them).</td>
-<td>no external tools; depending on options and inputs, also: bgzip, curl, tabix; depends on download speed</td>
+<td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref dbsnp</code></td>
 </tr>
 <tr>
 <td><code>ref revel</code></td>
 <td>Download REVEL pathogenicity scores for hg19 and hg38.</td>
 <td>Into the reference library (reflib): REVEL score files.</td>
-<td>no external tools; depending on options and inputs, also: bgzip, curl, tabix; depends on download speed</td>
+<td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref revel</code></td>
 </tr>
 <tr>
 <td><code>ref phylop</code></td>
 <td>Download UCSC's PhyloP 100-way conservation scores (~10 GB bigWig).</td>
 <td>Into the reference library (reflib): the PhyloP bigWig.</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref phylop --build hg38</code></td>
 </tr>
 <tr>
 <td><code>ref gnomad</code></td>
 <td>Download gnomAD population allele frequencies.</td>
 <td>Into the reference library (reflib): gnomAD allele-frequency files.</td>
-<td>no external tools; depending on options and inputs, also: bcftools, bgzip, curl, tabix; depends on download speed</td>
+<td>no external tools; depending on options and inputs, also: bcftools, bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref gnomad --download</code></td>
 </tr>
 <tr>
 <td><code>ref spliceai</code></td>
 <td>Download SpliceAI scores for hg38 (Ensembl, MANE SNVs); index a manual hg19 download.</td>
 <td>Into the reference library (reflib): SpliceAI score files (--delete removes them).</td>
-<td>no external tools; depending on options and inputs, also: bgzip, curl, tabix; depends on download speed</td>
+<td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref spliceai</code></td>
 </tr>
 <tr>
 <td><code>ref alphamissense</code></td>
 <td>Download AlphaMissense scores for hg19 and hg38.</td>
 <td>Into the reference library (reflib): AlphaMissense score files (--delete removes them).</td>
-<td>no external tools; depending on options and inputs, also: bgzip, curl, tabix; depends on download speed</td>
+<td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref alphamissense</code></td>
 </tr>
 <tr>
 <td><code>ref pharmgkb</code></td>
 <td>Download PharmGKB annotations.</td>
 <td>Into the reference library (reflib): PharmGKB annotation files (--delete removes them).</td>
-<td>no external tools; depending on options and inputs, also: bgzip, curl, tabix; depends on download speed</td>
+<td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref pharmgkb</code></td>
 </tr>
 <tr>
 <td><code>ref cadd</code></td>
 <td>Download CADD v1.7 deleteriousness scores (all possible SNVs plus gnomAD indels, ~85 GB per build) with their tabix indexes.</td>
 <td>Into the reference library (reflib): CADD score files and tabix indexes.</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref cadd --build hg38</code></td>
 </tr>
 <tr>
 <td><code>ref gerp</code></td>
 <td>Download GERP++ conservation scores as a bigWig (hg38 from Ensembl, ~9.6 GB; hg19 from UCSC, ~7.6 GB).</td>
 <td>Into the reference library (reflib): the GERP++ bigWig.</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref gerp --build hg38</code></td>
 </tr>
 <tr>
 <td><code>ref bootstrap</code></td>
 <td>Download and initialize the reference library bootstrap (liftover chains, chip templates, etc.).</td>
 <td>Into the reference library (reflib): the bootstrap liftover chains, chip templates and other small files.</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref bootstrap</code></td>
 </tr>
 <tr>
@@ -685,7 +685,7 @@
 <td><code>example-genome download</code></td>
 <td>Download curated 1000 Genomes examples into the dataset library.</td>
 <td>Into &lt;mygenomes_library&gt;/test-1000genomes/&lt;example id&gt;/, with a genome config file.</td>
-<td>no external tools; depending on options and inputs, also: curl; depends on download speed</td>
+<td>no external tools; depends on download speed</td>
 <td><code>wgsextract example-genome download na12878-lowcov-bam</code></td>
 </tr>
 <tr>
@@ -762,7 +762,7 @@
 <td><code>vcf callability</code></td>
 <td>Which coding exons of a gene list (ACMG SF by default) the sample's gVCF could read: callable, partial, not readable, specialist or not run.</td>
 <td>exon_callability.json (per gene: callable, partial, not readable or not run, with the sources and thresholds) and exon_callability.tsv (one row per coding exon).</td>
-<td>bcftools; depending on options and inputs, also: curl; seconds on a 30x genome</td>
+<td>bcftools; seconds on a 30x genome</td>
 <td><code>wgsextract vcf callability --vcf-input snps.vcf.gz</code></td>
 </tr>
 <tr>
@@ -881,7 +881,7 @@
 <td><code>vcf pharmcat</code></td>
 <td>Call star-allele diplotypes and drug-response phenotypes (CYP2C19, CYP2C9, DPYD, ...) with PharmCAT, and write its prescribing report.</td>
 <td>&lt;stem&gt;.report.html and &lt;stem&gt;.phenotype.json from PharmCAT. With supplemental reference evidence, also &lt;stem&gt;.reference-evidence.json.</td>
-<td>bcftools, pharmcat, samtools, tabix; depending on options and inputs, also: bgzip, curl; minutes on a 30x genome</td>
+<td>bcftools, pharmcat, samtools, tabix; depending on options and inputs, also: bgzip; minutes on a 30x genome</td>
 <td><code>wgsextract vcf pharmcat --vcf-input sample.vcf.gz</code></td>
 </tr>
 <tr>
@@ -1007,7 +1007,7 @@
 <td><code>qc ancestry</code></td>
 <td>Admixture-style ancestry proportions (HGDP+1KG reference components) from a BAM/CRAM, VCF or microarray file.</td>
 <td>&lt;stem&gt;.ancestry.tsv: K=7 and K=12 proportions with confidence intervals.</td>
-<td>samtools; depending on options and inputs, also: bcftools, curl; minutes on a 30x genome</td>
+<td>samtools; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
 <td><code>wgsextract qc ancestry --input sample.cram</code></td>
 </tr>
 <tr>
@@ -1133,7 +1133,7 @@
 <td><code>typing target-cnv</code></td>
 <td>Screen BED targets for GC-normalized copy number from short-read WGS.</td>
 <td>&lt;stem&gt;.target-cnv.tsv: copy-number class, confidence and callability per BED interval.</td>
-<td>samtools; depending on options and inputs, also: bcftools, curl; seconds on a 30x genome</td>
+<td>samtools; depending on options and inputs, also: bcftools; seconds on a 30x genome</td>
 <td><code>wgsextract typing target-cnv -i sample.bam --bed targets.bed --ref hg38.fa.gz</code></td>
 </tr>
 <tr>
@@ -1147,7 +1147,7 @@
 <td><code>methylation regions</code></td>
 <td>Summarize CpG calls over promoters, CpG islands or imprinted DMRs.</td>
 <td>&lt;input stem&gt;.&lt;build&gt;.&lt;preset&gt;.methylation.tsv (or .parquet) and its run manifest. With --partition-hp, writes .methylation.hp.tsv (or .parquet) instead.</td>
-<td>samtools; depending on options and inputs, also: modkit, curl; minutes on a 30x genome</td>
+<td>samtools; depending on options and inputs, also: modkit; minutes on a 30x genome</td>
 <td><code>wgsextract methylation regions -i ont.cpg.bedmethyl.gz --ref hg38.fa --build hg38 --preset promoters</code></td>
 </tr>
 <tr>
@@ -1175,7 +1175,7 @@
 <td><code>panel audit</code></td>
 <td>Audit a local annotated genome: variant filters, optional weighted burden, coding callability and phased watches.</td>
 <td>&lt;sample&gt;.panel_audit.json, &lt;sample&gt;.panel_audit.tsv (or Parquet) and a result manifest.</td>
-<td>bcftools; depending on options and inputs, also: curl; seconds on a 30x genome</td>
+<td>bcftools; seconds on a 30x genome</td>
 <td><code>wgsextract panel audit --panel my_panel.toml --vcf-input sample.vcf.gz --research-panel</code></td>
 </tr>
 <tr>
@@ -1203,7 +1203,7 @@
 <td><code>score pgs</code></td>
 <td>Score an additive PGS Catalog or custom file locally.</td>
 <td>&lt;input stem&gt;_&lt;PGS ID&gt;_pgs.json and .tsv: raw score, variant match rate, licence and citation; for curated GRCh38 scores, an ancestry-adjusted percentile.</td>
-<td>bcftools; depending on options and inputs, also: plink2, curl; minutes on a 30x genome</td>
+<td>bcftools; depending on options and inputs, also: plink2; minutes on a 30x genome</td>
 <td><code>wgsextract score pgs --input sample.vcf.gz --build GRCh38 --trait height</code></td>
 </tr>
 <tr>
@@ -1224,7 +1224,7 @@
 <td><code>benchmark</code></td>
 <td>Time the main workflows on test data.</td>
 <td>runs/&lt;timestamp&gt;/ under --outdir (default out/benchmark): benchmark_report.md and benchmark_results.json (timings, tool versions) and per-step logs.</td>
-<td>no external tools; depending on options and inputs, also: bcftools, bgzip, curl, samtools, tabix; hours for the full suite</td>
+<td>no external tools; depending on options and inputs, also: bcftools, bgzip, samtools, tabix; hours for the full suite</td>
 <td><code>wgsextract benchmark --profile smoke</code></td>
 </tr>
 <tr>
