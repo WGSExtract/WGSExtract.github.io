@@ -467,11 +467,15 @@ Certification: Tested. Sampled chromosome breadth checked on fixture alignments 
 <h3><code>api.info.chip(ChipParams)</code></h3>
 <p>CLI: <code>wgsextract info chip</code>.
 Certification: Tested. Chip revision identification and listing checked on fixture kits.</p>
-<p>Identify a raw-data file's chip; <code>details</code> holds the candidates and
-<code>metrics</code> the best <code>revision</code>, <code>match</code> and <code>confidence</code>.</p>
+<p>Identify a raw-data file's chip or (with <code>detailed=True</code>) compute its
+full per-chromosome, reference-comparison, ploidy, and allele summary.
+<code>details</code> holds the candidates (and summary tables in detailed mode) and
+<code>metrics</code> the headline counts and rates.</p>
 <p><code>ChipParams</code>: Identify the vendor, chip and revision of a consumer microarray
-raw-data file, or list the catalogued revisions (saved as
-<code>known_chips.html</code> in the output folder unless html is off).</p>
+raw-data file, compute a detailed per-chromosome/allele/reference summary
+with <code>--detailed</code> (saved as <code>&lt;stem&gt;_raw_info.html</code> unless html is off),
+or list the catalogued revisions (saved as <code>known_chips.html</code> unless html
+is off).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -516,7 +520,14 @@ raw-data file, or list the catalogued revisions (saved as
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>output_directory</code>)</td>
 <td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise config.toml's folder (for --list)).</td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise WGSEv6/ beside input (for --detailed) or config.toml's folder (for --list)).</td>
+</tr>
+<tr>
+<td><code>detailed</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--detailed</code></td>
+<td>Compute a detailed RAW file summary (per-chromosome calls, zygosity, reference/half-variant/variant rates, ploidy, and allele table) and write an HTML report alongside the result card.</td>
 </tr>
 <tr>
 <td><code>list_revisions</code></td>
@@ -530,7 +541,7 @@ raw-data file, or list the catalogued revisions (saved as
 <td><code>bool</code></td>
 <td><code>True</code></td>
 <td><code>--html</code></td>
-<td>With list_revisions, save the list as <code>known_chips.html</code> in the output folder.</td>
+<td>Save the HTML report (<code>known_chips.html</code> for list_revisions or <code>&lt;stem&gt;_raw_info.html</code> for detailed) in the output folder.</td>
 </tr>
 </tbody>
 </table></div>

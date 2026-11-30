@@ -96,8 +96,8 @@
 <tr>
 <td><code>info chip</code></td>
 <td>Identify the vendor, chip and revision of a consumer microarray raw-data file (23andMe, AncestryDNA, MyHeritage, FTDNA, ...) from its header and marker set, with a confidence score and the matching --formats template.</td>
-<td>Prints the vendor, chip and matching --formats template; --list also saves known_chips.html (default: config output_directory, else config.toml's folder).</td>
-<td>no external tools; seconds for a raw-data file</td>
+<td>Prints the vendor, chip and matching --formats template; --detailed adds per-chromosome calls, zygosity, reference/variant rates, ploidy and allele breakdown and saves &lt;stem&gt;_raw_info.html; --list also saves known_chips.html (default: config output_directory, else config.toml's folder).</td>
+<td>no external tools; depending on options and inputs, also: samtools; seconds for a raw-data file</td>
 <td><code>wgsextract info chip --input genome_raw_data.txt</code></td>
 </tr>
 <tr>
