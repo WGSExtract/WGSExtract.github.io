@@ -236,6 +236,19 @@
 <p>Double precision fixes the earlier ordinary-slice float regression, but is <strong>insufficient for exact difficult-region parity</strong>. Native likelihood/vector tolerance tests and passing software certification do not establish this scientific gate. Do not infer whole-chromosome/WGS equivalence, extend this speedup to other chips, or conclude PairHMM can never remain a bottleneck.</p>
 <h3 id="around-the-aligner">Around the aligner<a class="heading-anchor" href="#around-the-aligner" aria-label="Link to section">#</a></h3>
 <p>On a four-core Linux HG002 slice, <code>--output-profile fast</code> reduced the post-alignment time (samblaster, sort and indexed CRAM) by 7.3% while increasing CRAM size by 21%. Level-1 BAM was 61.5% faster to encode on its own and 12% larger; the fast profile uses it for the raw BAM in staged alignment only. Neither timing includes mapping. See the <a href="resource_estimates.html#fast-profile-on-a-linux-hg002-slice">paired measurements and disk allowance</a>.</p>
+<p>The <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1130#issuecomment-7304261643" target="_blank" rel="noopener noreferrer">whole-genome follow-up</a> used the same 30× HG002 sample on a Ryzen 3 PRO 5350GE with a six-core, 9 GiB lease and an SSD. Query collation and duplicate marking ran separately to fit RAM. Each CRAM arm sorted the same marked BAM with <code>samtools sort -@ 3</code> and wrote its index inline. The BAM arms re-encoded the original coordinate-sorted BAM with <code>samtools view -@ 5</code> and wrote their indexes inline. There was one run per arm, using samtools/HTSlib 1.24 with libdeflate. Timing excludes mapping, the shared preparation, and verification.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Output and setting</th><th>Wall min</th><th>Peak RSS GiB</th><th>Peak spill GiB / files</th><th>Output GiB</th></tr></thead>
+<tbody>
+<tr><td>CRAM 3.1 stock, 256M/thread</td><td>37.52</td><td>2.14</td><td>60.20 / 43</td><td>14.19</td></tr>
+<tr><td>CRAM 3.1, 512M/thread</td><td>32.13</td><td>2.82</td><td>56.36 / 37</td><td>14.20</td></tr>
+<tr><td>CRAM 3.1, <code>fast</code></td><td>29.45</td><td>2.02</td><td>60.20 / 43</td><td>17.22</td></tr>
+<tr><td>CRAM 3.1, <code>level=1</code></td><td>30.61</td><td>2.01</td><td>60.20 / 43</td><td>15.48</td></tr>
+<tr><td>BAM stock</td><td>14.72</td><td>0.036</td><td>0 / 0</td><td>40.31</td></tr>
+<tr><td>BAM <code>level=1</code></td><td>7.72</td><td>0.034</td><td>0 / 0</td><td>44.97</td></tr>
+</tbody>
+</table></div>
+<p>RSS is sampled process memory; output sizes omit the indexes. All outputs had 723,327,664 records. Ordered decoded-record hashes matched within each format, including on indexed reads from two test windows; the BAM hashes also matched the original. Doubling sort memory saved 14% wall time and cut spill by 3.83 GiB, but added 0.68 GiB RSS. This staged run does not establish that the higher memory setting is safe alongside mapping. The opt-in <code>fast</code> profile saved 21% wall time for 21% more CRAM bytes; CRAM level 1 saved 18% for 9% more bytes. Level-1 BAM saved 48% wall time for 12% more bytes. Defaults are unchanged.</p>
 <p>Short reads stream from the aligner through samblaster into <code>samtools sort</code> (or through <code>samtools fixmate</code>, <code>sort</code> and <code>markdup</code> for single-end reads or when samblaster is missing). The last samtools stage writes the <code>.bai</code> or <code>.crai</code> as it writes the BAM or CRAM, so there is no separate pass that reads the whole output again to index it. The records are unchanged, and the index is the one <code>samtools index</code> writes (#545).</p>
 <p>The gain is modest. Measured at 4 threads on an 8-core Linux workstation (#545):</p>
 <ul>
