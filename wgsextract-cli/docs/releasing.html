@@ -40,6 +40,7 @@
 <h1 id="releasing">Releasing</h1>
 <p><code>pixi run package-smoke</code> builds a source distribution and a wheel from it, checks that both contain the compact CLI help index, and runs discovery from the installed wheel. Builds generate the index without changing the checkout.</p>
 <p>One <code>vX.Y.Z</code> release ships both the CLI and the WGS Extract desktop app (<code>gui/</code>), which bundles that same CLI release. Most of it is automated; this is the whole sequence, with what to check at each step.</p>
+<p>Release versions match the GitHub milestone they complete (milestone <code>vX.Y.0</code> becomes release <code>vX.Y.0</code>), starting with <code>v0.12.0</code>, which skips <code>v0.10.x</code> and <code>v0.11.x</code>.</p>
 <h2 id="1-the-release">1. The release<a class="heading-anchor" href="#1-the-release" aria-label="Link to section">#</a></h2>
 <p>Merging the release PR starts the release. The workflow creates the tag and publishes only after preflight passes.</p>
 <ol>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WGS Extract 0.12.0 | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/release-notes/v0.12.0.html" />
+    <link rel="stylesheet" href="../../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../../index.html">Home</a><a href="../../install.html">Install CLI</a><a href="../../gui.html">GUI</a><a href="../../cli.html">CLI</a><a href="../../workflows.html">Workflows</a><a href="../../wgs-guide.html">WGS guide</a><a href="../../reference.html">Reference</a><a class="active" href="../index.html">Docs</a><a href="../../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../../index.html">WGS Extract CLI</a> / <a href="../index.html">CLI Docs</a> / <span>WGS Extract 0.12.0</span></nav>
+<h1 id="wgs-extract-0120">WGS Extract 0.12.0</h1>
+<p>This joint CLI and desktop release adds tools to inspect, compare, and merge microarray RAW files, and to merge or split FASTQs by lane or run. It also improves storage planning for realignment, hardens installers, and makes cancelling jobs more reliable. It follows v0.9.0 directly to match the completed v0.12.0 milestone.</p>
+<h2 id="changed">Changed<a class="heading-anchor" href="#changed" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Reference recompression and annotation table builders now use the CPU thread count set by <code>--threads</code> or <code>cpu_threads</code> in <code>config.toml</code>. The compressed files and their indexes remain compatible.</li>
+<li><code>deps list</code>, <code>deps check</code>, and the desktop Tools page load faster, especially when checking many optional tools (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1723" target="_blank" rel="noopener noreferrer">#1723</a>).</li>
+<li><code>lineage y-haplogroup</code> suggests <code>--ancient</code> for sparse Y marker evidence when the selected tree offers a distinct ancient panel. The low-pass WGS guide also covers mtDNA checks and autosomal imputation.</li>
+<li><code>info</code> identifies an unaligned BAM (uBAM: no alignments, mates interleaved, as GATK's pipelines start from) and says so on its summary: no reference, depth, insert size or sex, and <code>--detailed</code> counts its reads instead of writing a chromosome table. An aligned BAM sorted by read name now reads "Name sorted"; unsorted BAMs still read "Unsorted". The result manifest records <code>sort_order</code> and <code>unaligned</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1740" target="_blank" rel="noopener noreferrer">#1740, unaligned BAMs</a>).</li>
+<li><code>bam unsort</code> writes a copy sorted by read name (Picard/GATK queryname order), so each read's mate sits beside it, instead of only relabelling the header unsorted (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1740" target="_blank" rel="noopener noreferrer">#1740, unaligned BAMs</a>).</li>
+<li><code>vcf info</code> says whether a file is a gVCF or a VCF of calls only, on a <code>File Type</code> line. It decides from the reference blocks among the first records, as the other gVCF-aware commands do, so a VCF genotyped from gVCFs no longer reads as one (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1740" target="_blank" rel="noopener noreferrer">#1740, VCF indexes and gVCFs</a>).</li>
+</ul>
+<h2 id="new">New<a class="heading-anchor" href="#new" aria-label="Link to section">#</a></h2>
+<ul>
+<li><code>cohort export-beacon</code> writes a local GA4GH Beacon v2 JSON snapshot of autosomal SNV counts and frequencies. It enforces configurable disclosure minimums and includes no participant IDs or genotypes (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1443" target="_blank" rel="noopener noreferrer">#1443, Beacon cohort export</a>).</li>
+<li><code>ref gtex --pairs TISSUE --download</code> installs GTEx v10 significant variant–gene pairs for one tissue. Use <code>--pairs TISSUE</code> with <code>vcf gtex</code> or a <code>gtex</code> chain step to annotate exact GRCh38 ALTs offline with nominal p-values, regression slopes and standard errors, and each gene's permutation-derived significance threshold.</li>
+<li><code>extract ydna-vcf --y-scope associated</code> calls haploid variants on both the primary Y chromosome and its GRCh38 scaffold when present. The result manifest lists the selected contigs. Primary Y remains the default (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1721" target="_blank" rel="noopener noreferrer">#1721, Y-associated contig support</a>).</li>
+<li>Structured errors and selected warnings link to troubleshooting instructions in the terminal and result documents. New guides explain how to choose an advanced analysis. The CLI does not fetch these links (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1726" target="_blank" rel="noopener noreferrer">#1726, diagnostic links and guides</a>).</li>
+<li>Alignment, sorting and variant calling warn when temporary work or references appear to be on cloud-synced or network storage. Set <code>temp_directory</code> or <code>--tmp-dir</code> to a fast local SSD when writing results to a network drive.</li>
+<li><code>realign --dry-run</code> reports disk requirements by stage and filesystem, including remaining space for resumable work and atomic replacements. Add <code>--json</code> for the structured plan. Streaming and long-read chunking defaults are unchanged.</li>
+<li><code>vcf bgzf</code> recompresses a gzip (or uncompressed) VCF, as lab vendors often deliver, as BGZF, which most tools need, and indexes it; nothing else in the VCF changes, and the input is never overwritten (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1740" target="_blank" rel="noopener noreferrer">#1740, VCF indexes and gVCFs</a>).</li>
+<li><code>vcf index</code> and <code>vcf unindex</code> add or delete a VCF's <code>.tbi</code>/<code>.csi</code> index, and <code>vcf gvcf-to-vcf</code> writes a gVCF's variant calls as a regular indexed VCF (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1740" target="_blank" rel="noopener noreferrer">#1740, VCF indexes and gVCFs</a>).</li>
+<li><code>fastq merge</code> joins a sample's per-lane or per-run FASTQs (as Nucleus Genomics delivers), found from any one of them, into one R1/R2 pair or an interleaved file; <code>fastq split</code> splits a FASTQ by each read's mate, lane or run, which disentangles files a vendor merged from different runs. See <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/fastq-merge-split.md" target="_blank" rel="noopener noreferrer">Merging and splitting FASTQs</a> (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1740" target="_blank" rel="noopener noreferrer">#1740, FASTQ merge and split</a>).</li>
+<li><code>info chip --detailed</code> summarizes consumer microarray RAW files with MD5 digest, vendor/chip detection, formatting and coordinate-order checks, per-chromosome call/no-call/zygosity/ploidy metrics, fully-reference / half-variant / fully-variant percentages (backed by packaged offline GRCh37 and GRCh38 reference-base tables with indexed local FASTA fallback), and an allele breakdown (percentages &gt;= 1%, exact counts &lt; 1%), written to both a styled Result Card and <code>&lt;stem&gt;_raw_info.html</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1822" target="_blank" rel="noopener noreferrer">#1822, microarray RAW Detailed Info</a>).</li>
+<li><code>microarray compare</code> compares two consumer microarray RAW genotype files (23andMe, AncestryDNA, MyHeritage, FTDNA, LivingDNA, plain text, <code>.gz</code>, or <code>.zip</code>), reconciling explicit XY PAR (<code>25</code>/<code>XY</code>) against PAR probes lumped into <code>X</code> as diploid <code>XY</code> while evaluating male non-PAR <code>X</code>, <code>Y</code>, and <code>MT</code> as haploid; writes <code>&lt;stem1&gt;_vs_&lt;stem2&gt;_mismatches.tsv</code> and (unless <code>--no-html</code>) a standalone HTML report, showing mismatches inline only when fewer than 100 (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1840" target="_blank" rel="noopener noreferrer">#1840, pairwise microarray RAW file compare</a>).</li>
+<li><code>microarray merge</code> combines 2 to 10 microarray RAW files on the same genome build into a merged superkit in common vendor formats (<code>23andme</code>, <code>ancestry</code>, <code>ftdna</code>, <code>myheritage</code>) or specific chip templates, with configurable conflict policies (<code>nocall</code>, <code>priority</code>, <code>majority</code>), diploid <code>XY</code> PAR and haploid male <code>X</code>/<code>Y</code>/<code>MT</code> handling, a conflict audit TSV, and an HTML summary report (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1849" target="_blank" rel="noopener noreferrer">#1849, Extract: RAW microarray merge</a>).</li>
+</ul>
+<h2 id="fixes">Fixes<a class="heading-anchor" href="#fixes" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Cancelling a benchmark on Windows now also stops step processes started by fast command launchers before removing the incomplete run.</li>
+<li>GTEx can reopen its track on Windows UNC shares, and <code>ref needs</code> and <code>vcf gtex</code> use the same integrity check for the installed track.</li>
+<li>GTEx and SCREEN cCRE annotations recognize numeric VCF assembly declarations (<code>37</code> and <code>38</code>), including when they conflict with the declared reference.</li>
+<li>On Windows, <code>vcf compare</code> now reports conflicting REF bases as a usage error and removes its temporary files (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1697" target="_blank" rel="noopener noreferrer">#1697, Windows comparison cleanup</a>).</li>
+<li>On Windows, cancelling a command stops subprocesses that outlive their launcher, so an inherited stderr pipe no longer holds up cleanup (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1699" target="_blank" rel="noopener noreferrer">#1699, Windows process cleanup</a>).</li>
+<li>Server job requests stay responsive while a worker starts. A job that can't write its log now fails and frees its output folder for the next job. Cancelling a finished job returns a conflict, and opening its event stream after a restart still reports the final status. On Windows, server workers use Job Objects to clean up their child processes.</li>
+<li>The local HTTP and MCP servers now reject ambiguous request headers and bound job streams, file reads, and variant scans. Reruns take no request body, and server-side <code>sign create</code> refuses files that resolve outside the allowed folders (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1711" target="_blank" rel="noopener noreferrer">#1711, local server hardening</a>). Update the desktop app along with the CLI server for remote viewer ranges larger than 64 MiB.</li>
+<li>GitHub release downloads now stop if their SHA-256 cannot be obtained, and Ensembl VEP caches are not installed unless their upstream checksum matches. Reference downloads no longer follow HTTPS-to-HTTP redirects or forward authorization or cookies to another origin.</li>
+<li>Tools configured in one API configuration scope no longer affect tool resolution in other scopes. Saving <code>config.toml</code> now leaves literal values such as Y-DNA tree IDs unchanged instead of treating them as paths.</li>
+<li>Fixed native aligner and CUDA PairHMM buffer sizing and resource cleanup. BWA can also replace an existing dense suffix-array sidecar on Windows.</li>
+<li>The standalone uninstallers leave shared Pixi installations and user data alone, protect shell-profile permissions, and refuse unsafe paths. The Windows uninstaller uses the recorded Pixi layout, including custom locations.</li>
+<li>Standalone source bootstrapping on Windows retries network requests and stages the archive before publishing it. Both installers accept <code>--archive-sha256</code> to verify an archive against a trusted digest.</li>
+<li>WGS Extract raises the soft open-file limit on macOS and other POSIX systems when permitted. Sorts and merges that still exceed the available descriptors report how to proceed instead of waiting for samtools to fail with “Too many open files” (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1724" target="_blank" rel="noopener noreferrer">#1724, samtools spill files</a>).</li>
+<li>On Windows, <code>deps list</code> and the desktop Tools page no longer hide the Java 17 install action just because a stale Pixi lockfile omits its environment. If installation reports an out-of-date lockfile, restore the one from your release (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1725" target="_blank" rel="noopener noreferrer">#1725, Windows Java 17 detection</a>).</li>
+<li>Research panels can use <code>min_spliceai</code> or another predictor independently of <code>score_order</code> by leaving it out of the list. Predictors in the list still use the first valid score on the allele (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1730" target="_blank" rel="noopener noreferrer">#1730, independent panel score clauses</a>).</li>
+<li>Server shutdown stops waiting if job storage hangs. Saved final job records survive a restart, and unfinished jobs are marked interrupted.</li>
+<li><code>bam sort</code>, <code>bam index</code>, <code>bam unsort</code>, <code>bam to-ubam</code> and the coverage commands refuse an unaligned BAM, which has no coordinates, instead of writing a meaningless result. <code>realign</code> aligns one, but asks for <code>--ref</code> rather than guessing a reference and indexing it (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1740" target="_blank" rel="noopener noreferrer">#1740, unaligned BAMs</a>).</li>
+<li>HTTP downloads, metadata checks, and range reads now share the same redirect protections. Cancelling a download also interrupts DNS, TCP, and TLS setup, and HTTP downloads no longer require curl.</li>
+<li>Local HTSlib commands no longer fetch remote CRAM references implicitly. Explicit HTTP(S) inputs still work when network mode permits bulk reads.</li>
+<li>Ctrl-C now stops running tools and their child processes before the CLI exits with code 130. BCF reference detection also works through Pixi wrappers and with filenames that begin with a dash.</li>
+<li>Plain annotation tables reuse their compressed working copies when the input is unchanged, even if the original and the copy have the same timestamp. Changes in file size or identity invalidate the copy even if the input's timestamp is preserved (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1747" target="_blank" rel="noopener noreferrer">#1747, prepared-table cache</a>).</li>
+<li>The Windows compatibility shim now preserves the sequential file position for reads and writes at explicit offsets (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1750" target="_blank" rel="noopener noreferrer">#1750, Windows positioned I/O</a>).</li>
+<li>Standalone installers now verify release source downloads automatically, including older pinned releases. An interrupted Windows source install resumes when rerun without overwriting unrelated files.</li>
+<li>Interrupting <code>ref acmg-data</code> now closes an in-progress gnomAD download instead of waiting for a stalled response.</li>
+<li>On Linux and macOS, shutting down the CLI now stops managed tools that started a new session and outlived their launcher, as long as they retain the inherited process ownership marker.</li>
+<li>Ctrl-C now stops MCP over HTTP even while the server is starting, and interrupts slow dependency checks without leaving the tool running.</li>
+<li>Windows tools rebuilt with native memory-safety and positioned-I/O fixes in <a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/windows-tools-15" target="_blank" rel="noopener noreferrer"><code>windows-tools-15</code></a> for Windows x86-64.</li>
+<li><code>ref acmg-data</code> stops queued builds on cancellation and no longer reports transfer errors caused by cancellation as build failures. Cancelling a gnomAD stream also closes its subprocess pipe.</li>
+</ul>
+<h2 id="desktop-app">Desktop app<a class="heading-anchor" href="#desktop-app" aria-label="Link to section">#</a></h2>
+<h3 id="added">Added<a class="heading-anchor" href="#added" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Tables on <strong>Reference Data</strong>, <strong>Reference Genomes</strong> and <strong>Tools</strong> sort by any column: click a heading for ascending, again for descending. <strong>Default Sort</strong>, beside the filter, restores the original order.</li>
+<li>Setup's first step checks for an app update. The desktop app's startup check fills it in, and <strong>Rerun Setup</strong> checks again, so one click shows whether the app itself needs an update.</li>
+<li>The Y-only and Y and MT extraction buttons can include the GRCh38 Y-associated scaffold for YFull BAM uploads. Check <strong>Include Y-associated contigs</strong> to opt in (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1721" target="_blank" rel="noopener noreferrer">#1721, Y-associated contig support</a>).</li>
+<li>Troubleshooting links in error notices, warnings and result cards open in the system browser when clicked. The desktop user guide explains how to choose an analysis and find help (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1726" target="_blank" rel="noopener noreferrer">#1726, diagnostic links and guides</a>).</li>
+<li>Settings warns when a temporary, reference or output folder appears to sync to the cloud. You can still save the setting.</li>
+<li><strong>VCF Management</strong> starts with <strong>Index</strong>, which becomes <strong>Unindex</strong> once the VCF has an index, then <strong>BGZF</strong>, which recompresses a vendor's gzip VCF so tools accept it (greyed out once a VCF is BGZF; <strong>Index</strong> waits for it), then <strong>To VCF</strong>, enabled when a gVCF is selected: it writes the gVCF's variant calls as a regular VCF. <strong>Basic Info</strong> says whether a file is a gVCF or a VCF.</li>
+<li><strong>Extract: FASTQ</strong> has a new <strong>FASTQ Management</strong> section: <strong>Merge FASTQs</strong> finds a sample's other FASTQs from <strong>FASTQ R1</strong> and merges them as checked (<strong>Merge lanes</strong>, on by default, <strong>Interleave pairs</strong>, <strong>Merge runs</strong>), and <strong>Split FASTQ</strong> splits one by <strong>Split pairs</strong>, <strong>Split lanes</strong> or <strong>Split runs</strong>.</li>
+<li>Added a <strong>Detailed Info</strong> action under <strong>Analyze: RAW</strong> that runs <code>info chip --detailed</code>, displays a styled Result Card with per-chromosome calls, zygosity, reference/half-variant/variant rates, ploidy, and allele breakdown, and writes <code>&lt;stem&gt;_raw_info.html</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1822" target="_blank" rel="noopener noreferrer">#1822, microarray RAW Detailed Info</a>).</li>
+<li><strong>Compare Two Microarray RAW Files</strong> action and Result Card under <strong>Analyze: RAW</strong>, running <code>wgsextract microarray compare</code> with XY PAR reconciliation, chromosome concordance breakdown, genotype distribution, and inline mismatches when fewer than 100 (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1840" target="_blank" rel="noopener noreferrer">#1840, pairwise microarray RAW file compare</a>).</li>
+<li><strong>Extract: RAW</strong> now includes <strong>Merge Microarray RAW Files</strong> to combine 2 to 10 microarray RAW files into a single superkit in selected vendor formats (23andMe, AncestryDNA, FamilyTreeDNA, or MyHeritage), with conflict policy options and an inline summary result card (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1849" target="_blank" rel="noopener noreferrer">#1849, Extract: RAW microarray merge</a>).</li>
+</ul>
+<h3 id="changed-1">Changed<a class="heading-anchor" href="#changed-1" aria-label="Link to section">#</a></h3>
+<ul>
+<li>The sidebar is reorganized by what a page does with each kind of file. <strong>Analyze</strong> has <strong>FASTQ</strong>, <strong>BAM/CRAM</strong>, <strong>VCF</strong> and a new <strong>RAW</strong> page; <strong>Extract</strong> has <strong>FASTQ</strong>, <strong>BAM/CRAM</strong>, <strong>VCF</strong> and <strong>RAW</strong>; <strong>Explore</strong> has <strong>Genome viewer</strong>, <strong>Gene page</strong>, a new <strong>Gene Region BED</strong> page and <strong>Workflows</strong>. The <strong>Microarray</strong>, <strong>Ancestry</strong> and <strong>Annotate</strong> pages are split among them: haplogroups, genotyping and Y-STRs go to Analyze: BAM/CRAM, microarray generation to Extract: BAM/CRAM, chip identification (now in Basic) to Analyze: RAW, and trio and VEP analysis to Analyze: VCF. Each page's heading names its group, such as <strong>Analyze: BAM/CRAM</strong>.</li>
+<li>Coverage buttons have their own <strong>Breadth of Coverage</strong> section, and <strong>Info Commands</strong> is now <strong>Information</strong>, where <strong>Identify Reference</strong> also lives. <strong>Repair FTDNA VCF</strong> (now in Basic) and <strong>Variant Table</strong> form a new <strong>VCF Management</strong> section, and <strong>Phase VCF</strong> has its own BAM/CRAM input.</li>
+<li><strong>Standard UI Options</strong> can be collapsed and starts collapsed. <strong>Users Workspace Settings</strong> is now available in Basic mode too, collapsed by default.</li>
+<li>The app version under its name turns red when it is out of date. A development run shows the latest release's version followed by <strong>Dev</strong>, and always counts as out of date. A release found with <strong>File &gt; Check for Updates</strong> also turns it red, even when you choose <strong>Not Now</strong>. <strong>Rerun Setup</strong> leaves an update that is downloading, installing or already downloaded as it is.</li>
+<li><strong>Network mode</strong> moved to the bottom of <strong>Setup</strong>, with its explanation in a tooltip. <strong>Off</strong> is now the single switch for all network activity, including the update checks at startup and during setup, and the top-left badge reads <strong>NETWORK OFF</strong> while it is on. Below it, <strong>Allow check for updates</strong> (on by default, turned off by <strong>Not now</strong>) stops only the update checks, so <strong>Low</strong> can run without them.</li>
+<li>The first-launch dialog explains that <strong>Not now</strong> leaves WGS Extract unable to run commands until setup runs, and that only Network mode Off blocks all network activity.</li>
+<li>The users workspace location now heads <strong>Users Workspace Settings</strong> as <strong>Current {{usersWorkspace}}</strong> and <strong>Change {{usersWorkspace}}</strong>.</li>
+<li><strong>Output Directory</strong> shows <code>{{inputs}}/WGSEv6</code> while it is empty, as a reminder of the default.</li>
+<li><strong>To Unaligned BAM</strong> and <strong>To FASTQ</strong> (formerly <strong>Unalign to FASTQ</strong>) are available in Basic mode under <strong>Realign/Unalign BAM/CRAM</strong>. <strong>More BAM Tools</strong> is now <strong>Merge BAM/CRAMs</strong>.</li>
+<li>An unaligned BAM (uBAM) is recognised when it is loaded: <strong>Sort</strong> and <strong>Index</strong> stay disabled for it in both modes, with a tooltip saying why, and never turn into <strong>Unsort</strong> or <strong>Unindex</strong>; <strong>To Unaligned BAM</strong> is hidden. The <strong>Basic Info</strong> and <strong>Detailed Info</strong> cards label it an unaligned BAM.</li>
+<li><strong>Unsort</strong> writes a copy sorted by read name, each read beside its mate, instead of only marking the header unsorted.</li>
+<li><strong>Variant Table</strong> and its options move from <strong>VCF Management</strong> to a section of their own, last on <strong>Extract: VCF</strong>.</li>
+</ul>
+<h3 id="removed">Removed<a class="heading-anchor" href="#removed" aria-label="Link to section">#</a></h3>
+<ul>
+<li>The <strong>Privacy mode</strong> checkbox and the <strong>Network &amp; Privacy</strong> section. <strong>Check for updates at launch</strong> became <strong>Allow check for updates</strong> and keeps its saved choice; Privacy mode on reads as unchecked.</li>
+<li>The <strong>Reference Genome</strong>, <strong>Input VCF</strong>, <strong>Mother VCF</strong>, <strong>Father VCF</strong> and <strong>Haplogrep JAR Path</strong> settings. Choose inputs on each command's page; Haplogrep is part of the installed CLI.</li>
+</ul>
+<h3 id="fixed">Fixed<a class="heading-anchor" href="#fixed" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Actions keep showing progress and can still be cancelled when the local job server's event streams are busy (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1711" target="_blank" rel="noopener noreferrer">#1711, local server hardening</a>).</li>
+<li>Closing the desktop app, including with Cmd+Q on macOS, stops its background server without freezing the window.</li>
+<li>On macOS, <strong>File &gt; Uninstall</strong> sits above the separator and leaves app data untouched if the app cannot be moved to the Trash.</li>
+<li>Restore readable action icons and keep command output resizable with the sidebar collapsed. Both splitters support the keyboard and stop dragging when interrupted.</li>
+<li>Remove stale tooltips on redraw, prevent duplicate event handlers, and let users retry a failed update check without accidentally starting the installer twice.</li>
+<li>Refresh stale action checks and setup results, open the first selected file in the read viewer, and report when a remote file changes during use.</li>
+<li>Confirm setup downloads without blocking the interface and check the correct app-data folder on case-sensitive systems.</li>
+<li>Screen readers now announce the names of icon-only actions. The Setup and action confirmation dialogs keep keyboard focus inside, close with Escape, and return focus to the initiating control or Setup banner.</li>
+<li>The desktop updater, dialogs, native menus, and associated accessibility labels now follow the selected interface language.</li>
+<li>Update downloads with no reported size no longer announce a misleading 0%.</li>
+</ul>
+<h3 id="security">Security<a class="heading-anchor" href="#security" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Desktop updates are cached privately and checked again before installation. The desktop window also blocks navigation away from its local app server.</li>
+</ul>
+<p><strong>Full changelog:</strong> <a href="https://github.com/WGSExtract/wgsextract-cli/compare/v0.9.0...v0.12.0" target="_blank" rel="noopener noreferrer">https://github.com/WGSExtract/wgsextract-cli/compare/v0.9.0...v0.12.0</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/release-notes/v0.12.0.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/v0.12.0.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
