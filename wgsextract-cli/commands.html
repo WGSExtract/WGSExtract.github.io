@@ -122,6 +122,13 @@
 <td><code>wgsextract microarray merge ancestry.txt 23andme.zip ftdna.csv</code></td>
 </tr>
 <tr>
+<td><code>microarray liftover</code></td>
+<td>Lift one consumer microarray RAW file to another reference build (36, 37, 38 or T2T).</td>
+<td>Lifts one consumer microarray RAW file (plain, .gz or .zip) to Build 36, 37, 38 or T2T CHM13 v2.0 as &lt;stem&gt;_&lt;build&gt;.txt (or .csv), keeping the vendor's layout. Markers that don't map once to the same chromosome are dropped and counted; calls in inverted regions are complemented. --targets lists the builds the installed chains reach.</td>
+<td>no external tools; seconds for one raw-data file</td>
+<td><code>wgsextract microarray liftover --input genome.txt --target 38</code></td>
+</tr>
+<tr>
 <td><code>lineage y-haplogroup</code></td>
 <td>Predict paternal haplogroups with native Yleaf-derived analysis (BAM/CRAM/VCF).</td>
 <td>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and the tree's name and version.</td>

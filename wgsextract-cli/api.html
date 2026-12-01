@@ -9469,6 +9469,99 @@ and optionally exporting selected vendor template formats.</p>
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.microarray.liftover(MicroarrayLiftoverParams)</code></h3>
+<p>CLI: <code>wgsextract microarray liftover</code>.
+Certification: Tested. RAW build liftover with fixture chains: positions, dropped and colliding markers, inverted-region complements, vendor layout and header rewrite, chain availability and refusals.</p>
+<p>Lift one consumer microarray RAW file to another reference build.</p>
+<p><code>MicroarrayLiftoverParams</code>: Lift one consumer microarray RAW file (23andMe, AncestryDNA, FTDNA,
+MyHeritage, ...) to another reference build, keeping the vendor's layout.</p>
+<p>Markers the liftOver chains don't place exactly once on the same
+chromosome are dropped and counted; calls in regions inverted between the
+builds are complemented. Missing public liftOver chains require
+<code>download</code>; the genotypes never leave this computer.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>download</code></td>
+<td><code>bool | None</code></td>
+<td><code>None</code> (config <code>allow_reference_downloads</code>)</td>
+<td><code>--download</code></td>
+<td>Allow missing public reference/model downloads; no sample files or genotypes are uploaded. Hosts and request data: docs/privacy.md. Default: config allow_reference_downloads, else off.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Consumer microarray RAW file (plain text, .gz, or .zip) to lift.</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--target</code></td>
+<td>Build to write: 36 (NCBI36), 37 (GRCh37), 38 (GRCh38) or t2t (T2T CHM13 v2.0). Only builds a liftOver chain reaches are accepted; --targets lists them.</td>
+</tr>
+<tr>
+<td><code>source_build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--source-build</code></td>
+<td>The input's build when detection is wrong (default: detected from the chip revision or the file header, else GRCh37).</td>
+</tr>
+<tr>
+<td><code>targets</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--targets</code></td>
+<td>List the builds this reference library can lift the input to (or, without --input, any RAW file to), and why the others are not available, then exit.</td>
+</tr>
+<tr>
+<td><code>values</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--values</code></td>
+<td>With --targets, print a compact values JSON object for GUI data sources.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise WGSEv6/ beside --input).</td>
+</tr>
+</tbody>
+</table></div>
 <h2><code>api.ref</code></h2>
 <p><code>ref</code>: the reference library: genomes, their indexes and N counts, and
 the annotation data and panels other commands read.</p>
