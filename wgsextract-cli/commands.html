@@ -108,6 +108,13 @@
 <td><code>wgsextract microarray --input sample.cram --formats 23andme_v5</code></td>
 </tr>
 <tr>
+<td><code>microarray compare</code></td>
+<td>Compare two consumer microarray RAW files, reconciling XY PAR (diploid) vs non-PAR X.</td>
+<td>Compares two consumer microarray RAW files (plain, .gz or .zip), reconciling XY PAR (always diploid) vs non-PAR X (haploid in males). Writes &lt;stem1&gt;<em>vs</em>&lt;stem2&gt;_mismatches.tsv and (unless --no-html) &lt;stem1&gt;<em>vs</em>&lt;stem2&gt;_compare.html; mismatches appear inline only when fewer than 100.</td>
+<td>no external tools; seconds for two raw-data files</td>
+<td><code>wgsextract microarray compare --input file1.csv --input2 file2.zip</code></td>
+</tr>
+<tr>
 <td><code>lineage y-haplogroup</code></td>
 <td>Predict paternal haplogroups with native Yleaf-derived analysis (BAM/CRAM/VCF).</td>
 <td>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and the tree's name and version.</td>
