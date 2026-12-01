@@ -1088,6 +1088,13 @@
 <td><code>wgsextract cohort export-beacon cohort.json --outdir beacon</code></td>
 </tr>
 <tr>
+<td><code>cohort export-burden</code></td>
+<td>Write private, ancestry-adjusted burden test inputs for local REGENIE.</td>
+<td>Private REGENIE set, annotation, mask and covariate TSVs, a PLINK-importable VCF and a result manifest.</td>
+<td>bcftools; minutes on a 30x genome</td>
+<td><code>wgsextract cohort export-burden cohort.json --masks masks.json --private-handoff --outdir burden</code></td>
+</tr>
+<tr>
 <td><code>repair ftdna-bam</code></td>
 <td>Fix formatting errors specific to Family Tree DNA (FTDNA) BAM files that cause them to fail in standard tools like GATK.</td>
 <td>&lt;input stem&gt;_repaired.bam (+ .bai), or the --output path.</td>
