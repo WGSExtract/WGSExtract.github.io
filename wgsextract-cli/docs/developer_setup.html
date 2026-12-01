@@ -150,6 +150,7 @@ gh pr create --fill</code></pre>
 <p>The WGS Extract desktop app is in <code>gui/</code>. It has its own toolchain (uv, Node and Rust) and setup; see <a href="../app/devdocs/developer_setup.html">gui/devdocs/developer_setup.md</a>. From the repository root:</p>
 <pre><code class="language-bash">just gui-setup        # install uv, Node and Rust if missing, and the app&#x27;s locked dependencies
 just gui-run          # build and serve the Web UI in a browser
+just gui-web          # open the Web UI with live reload; no Rust build
 just gui-tauri        # run the desktop app in dev mode
 just gui-ci           # the app&#x27;s lint and tests, as GUI CI runs them
 just gui-package      # build this platform&#x27;s installers into gui/out/release/tauri</code></pre>
