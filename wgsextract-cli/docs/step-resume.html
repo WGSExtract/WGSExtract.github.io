@@ -131,6 +131,7 @@ realign plan (sample_hg19_aligned.bam.steps.json):
 <pre><code class="language-console">$ wgsextract analyze comprehensive --input sample.bam --outdir out
 A killed analyze comprehensive run&#x27;s tools are still writing out: bcftools (pid 4242), ...</code></pre>
 <p>Wait for them to exit, or stop them (<code>kill PID</code>, <code>docker stop NAME</code>), then rerun.</p>
+<p>On Linux and macOS, CLI shutdown also looks for tools that started a new session and outlived their launcher. This check depends on the tool retaining an inherited ownership marker and the OS letting the CLI read its environment. It cannot catch tools that re-exec with a clean environment or run under another account whose environment is not readable. Interrupt the CLI if a detached tool keeps an output pipe open and prevents it from reaching normal shutdown. On Windows, the CLI uses job objects, which do not depend on the tool's environment.</p>
 <h2 id="limits">Limits<a class="heading-anchor" href="#limits" aria-label="Link to section">#</a></h2>
 <ul>
 <li>Resuming works within a step's boundaries. The rest of an interrupted <code>align</code> (one pipeline from FASTQ to sorted, duplicate-marked BAM) is redone from its start. Only DeepVariant's <code>make_examples</code> shards resume within a step.</li>
