@@ -9181,6 +9181,90 @@ standalone HTML report alongside the Result Card.</p>
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.microarray.merge(MicroarrayMergeParams)</code></h3>
+<p>CLI: <code>wgsextract microarray merge</code>.
+Certification: Tested. Multi-file RAW merge (2-10 files), conflict policies, XY PAR reconciliation, and vendor template projection checked on fixtures and full-chip exports.</p>
+<p>Merge 2-10 consumer microarray RAW files into a superkit and optional vendor formats.</p>
+<p><code>MicroarrayMergeParams</code>: Merge 2 to 10 consumer microarray RAW files (23andMe, AncestryDNA,
+MyHeritage, FTDNA, LivingDNA, ...) into a 23andMe-style 4-column superkit
+TSV, reconciling XY PAR (diploid) vs male non-PAR X / Y / MT (haploid),
+and optionally exporting selected vendor template formats.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>inputs</code></td>
+<td><code>tuple[Path, ...]</code></td>
+<td>required</td>
+<td><code>FILE</code></td>
+<td>Two to ten consumer microarray RAW files on the same reference build.</td>
+</tr>
+<tr>
+<td><code>conflict</code></td>
+<td><code>str</code></td>
+<td><code>'nocall'</code></td>
+<td><code>--conflict</code></td>
+<td>How to resolve genotype disagreements across files: nocall emits '--' (default), priority keeps the earliest file's call, majority keeps a strict majority consensus (over half of called files, falling back to '--'). One of: <code>nocall</code>, <code>priority</code>, <code>majority</code></td>
+</tr>
+<tr>
+<td><code>formats</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--formats</code></td>
+<td>Optional comma-separated vendor styles (23andme, ancestry, ftdna, myheritage) or specific chip templates to export from the merged superkit.</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--output</code></td>
+<td>Output superkit file name or path; a bare name goes in outdir.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise WGSEv6/ beside the first input).</td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--html</code></td>
+<td>Save the standalone HTML merge report (&lt;stem&gt;_merge.html) alongside the merged superkit and conflicts TSV (default: on).</td>
+</tr>
+</tbody>
+</table></div>
 <h2><code>api.ref</code></h2>
 <p><code>ref</code>: the reference library: genomes, their indexes and N counts, and
 the annotation data and panels other commands read.</p>

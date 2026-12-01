@@ -85,6 +85,19 @@ wgsextract info chip --list</code></pre>
 <li><strong>Outputs:</strong> Always writes <code>&lt;stem1&gt;_vs_&lt;stem2&gt;_mismatches.tsv</code> and (unless <code>--no-html</code>) <code>&lt;stem1&gt;_vs_&lt;stem2&gt;_compare.html</code> alongside the Result Card. Mismatched SNPs are shown inline only when fewer than 100; with 100 or more mismatches, the report points to the TSV file.</li>
 <li><strong>Differing builds:</strong> Same-build files are matched by normalized coordinate so vendor-specific marker IDs align; files on different builds emit a <code>raw_compare_build_mismatch</code> warning and fall back to marker-ID matching.</li>
 </ul>
+<h2 id="merging-microarray-raw-files">Merging microarray RAW files<a class="heading-anchor" href="#merging-microarray-raw-files" aria-label="Link to section">#</a></h2>
+<p><code>wgsextract microarray merge FILE1 FILE2 [FILE3 ... FILE10]</code> merges 2 to 10 consumer microarray RAW exports (plain text, <code>.gz</code>, or <code>.zip</code>; 4-column TSV/CSV or 5-column AncestryDNA) on the same reference build into a single 23andMe-style 4-column superkit (<code>&lt;first_stem&gt;_merged.txt</code> by default, or <code>--output NAME</code>).</p>
+<ul>
+<li><strong>Build &amp; ploidy handling:</strong> All input files must share the same reference genome build; mixed-build inputs are rejected so coordinates are never mixed. Explicit XY PAR probes (<code>25</code>/<code>XY</code>) and PAR probes lumped into <code>X</code> are merged together as <strong>diploid</strong> <code>XY</code> and written on chromosome <code>X</code> in the superkit. Male non-PAR <code>X</code>, <code>Y</code>, and <code>MT</code> are evaluated as <strong>haploid</strong> (<code>A</code> and <code>AA</code> agree) and canonicalized to 2-letter calls in the superkit so downstream vendor exports work uniformly. Known <code>strand.tsv</code> vendor reverse-strand quirks are normalized when they resolve a cross-file disagreement.</li>
+<li><strong>Conflict resolution (<code>--conflict</code>):</strong>
+<ul>
+<li><code>nocall</code> (default): conflicting genotypes across files are written as <code>--</code>.</li>
+<li><code>priority</code>: the earliest input file's call wins (input order sets priority).</li>
+<li><code>majority</code>: with 3+ called files at a site, a strict &gt;50% majority wins; ties fall back to <code>--</code>.</li>
+</ul></li>
+<li><strong>Output vendor formats (<code>--formats</code>):</strong> Pass any combination of the four common vendor file styles (<code>23andme</code>, <code>ancestry</code>, <code>ftdna</code>, <code>myheritage</code>) to write the complete merged superkit in each vendor's native layout (23andMe 4-col TSV with single-letter male haploid calls, AncestryDNA 5-col split-allele TSV with chr <code>23</code>/<code>24</code>/<code>25</code>/<code>26</code> and <code>0\t0</code>, FamilyTreeDNA quoted CSV with <code>XY</code> PAR, or MyHeritage quoted CSV). Specific chip templates (such as <code>23andme_v4,ancestry_v2</code>) are also supported on the CLI.</li>
+<li><strong>Outputs:</strong> Writes <code>&lt;stem&gt;.txt</code> (superkit), <code>&lt;stem&gt;_conflicts.tsv</code>, optional <code>&lt;stem&gt;_merge.html</code> (disable with <code>--no-html</code>), optional vendor exports, and the GUI Result Card. Conflicting SNPs appear inline only when fewer than 100.</li>
+</ul>
       </div>
     </main>
     <footer class="footer">

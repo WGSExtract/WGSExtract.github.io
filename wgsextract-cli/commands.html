@@ -115,6 +115,13 @@
 <td><code>wgsextract microarray compare --input file1.csv --input2 file2.zip</code></td>
 </tr>
 <tr>
+<td><code>microarray merge</code></td>
+<td>Merge 2 to 10 consumer microarray RAW files into a combined superkit (and optional vendor formats).</td>
+<td>Merges 2 to 10 consumer microarray RAW files (plain, .gz or .zip) on the same reference build into a 23andMe-style 4-column superkit (&lt;first_stem&gt;_merged.txt), reconciling XY PAR (diploid) vs male non-PAR X / Y / MT (haploid). Writes &lt;stem&gt;_conflicts.tsv and (unless --no-html) &lt;stem&gt;_merge.html, and with --formats also exports selected vendor template files.</td>
+<td>no external tools; seconds for 2-10 raw-data files</td>
+<td><code>wgsextract microarray merge ancestry.txt 23andme.zip ftdna.csv</code></td>
+</tr>
+<tr>
 <td><code>lineage y-haplogroup</code></td>
 <td>Predict paternal haplogroups with native Yleaf-derived analysis (BAM/CRAM/VCF).</td>
 <td>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and the tree's name and version.</td>
