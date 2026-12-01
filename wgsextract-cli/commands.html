@@ -1081,6 +1081,13 @@
 <td><code>wgsextract cohort summarize cohort.json --region chr22 --outdir summary</code></td>
 </tr>
 <tr>
+<td><code>cohort export-beacon</code></td>
+<td>Write a local Beacon v2 allele frequency snapshot above disclosure minimums.</td>
+<td>cohort.beacon.json with disclosure-filtered allele aggregates, and a private result manifest.</td>
+<td>bcftools; minutes on a 30x genome</td>
+<td><code>wgsextract cohort export-beacon cohort.json --outdir beacon</code></td>
+</tr>
+<tr>
 <td><code>repair ftdna-bam</code></td>
 <td>Fix formatting errors specific to Family Tree DNA (FTDNA) BAM files that cause them to fail in standard tools like GATK.</td>
 <td>&lt;input stem&gt;_repaired.bam (+ .bai), or the --output path.</td>

@@ -7879,6 +7879,108 @@ Certification: Experimental. External GRANITE integration does not establish out
 </table></div>
 <h2><code>api.cohort</code></h2>
 <p>Local, callability-aware cohort summaries for research.</p>
+<h3><code>api.cohort.export_beacon(CohortExportBeaconParams)</code></h3>
+<p>CLI: <code>wgsextract cohort export-beacon</code>.
+Certification: Tested. Aggregate disclosure and Beacon v2 schemas checked on fixture VCFs.</p>
+<p>Write a local Beacon v2 allele frequency snapshot above disclosure minimums.</p>
+<p><code>CohortExportBeaconParams</code>: Write a local Beacon v2 allele frequency snapshot above disclosure minimums.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>cohort_manifest</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>MANIFEST</code></td>
+<td>Local cohort input manifest (wgsextract.cohort/1).</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--region</code></td>
+<td>Limit to an autosomal contig, interval or comma-separated list.</td>
+</tr>
+<tr>
+<td><code>bed</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--bed</code></td>
+<td>Limit to autosomal intervals from a local BED.</td>
+</tr>
+<tr>
+<td><code>min_depth</code></td>
+<td><code>int</code></td>
+<td><code>10</code></td>
+<td><code>--min-depth</code></td>
+<td>Minimum DP (block MIN_DP).</td>
+</tr>
+<tr>
+<td><code>min_gq</code></td>
+<td><code>int</code></td>
+<td><code>20</code></td>
+<td><code>--min-gq</code></td>
+<td>Minimum GQ for callers that provide it.</td>
+</tr>
+<tr>
+<td><code>min_relatedness</code></td>
+<td><code>float | None</code></td>
+<td><code>None</code> (config <code>cohort_min_relatedness</code>)</td>
+<td><code>--min-relatedness</code></td>
+<td>Warn at or above this qc relate estimate (twice kinship; default 0.09).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the working folder).</td>
+</tr>
+<tr>
+<td><code>min_samples</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cohort_min_samples</code>)</td>
+<td><code>--min-samples</code></td>
+<td>Disclosure minimum for cohort size and callable participants (default 21).</td>
+</tr>
+<tr>
+<td><code>min_allele_count</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cohort_min_allele_count</code>)</td>
+<td><code>--min-allele-count</code></td>
+<td>Disclosure minimum for called ALT copies (default 10).</td>
+</tr>
+<tr>
+<td><code>min_carriers</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cohort_min_carriers</code>)</td>
+<td><code>--min-carriers</code></td>
+<td>Disclosure minimum for both carriers and callable non-carriers (default 10).</td>
+</tr>
+</tbody>
+</table></div>
 <h3><code>api.cohort.summarize(CohortSummarizeParams)</code></h3>
 <p>CLI: <code>wgsextract cohort summarize</code>.
 Certification: Tested. Disclosure thresholds and summaries checked on fixture VCFs.</p>
@@ -7945,6 +8047,20 @@ Certification: Tested. Disclosure thresholds and summaries checked on fixture VC
 <td>Minimum GQ for callers that provide it.</td>
 </tr>
 <tr>
+<td><code>min_relatedness</code></td>
+<td><code>float | None</code></td>
+<td><code>None</code> (config <code>cohort_min_relatedness</code>)</td>
+<td><code>--min-relatedness</code></td>
+<td>Warn at or above this qc relate estimate (twice kinship; default 0.09).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the working folder).</td>
+</tr>
+<tr>
 <td><code>min_samples</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cohort_min_samples</code>)</td>
@@ -7966,13 +8082,6 @@ Certification: Tested. Disclosure thresholds and summaries checked on fixture VC
 <td>Disclosure minimum for both carriers and callable non-carriers (default 10).</td>
 </tr>
 <tr>
-<td><code>min_relatedness</code></td>
-<td><code>float | None</code></td>
-<td><code>None</code> (config <code>cohort_min_relatedness</code>)</td>
-<td><code>--min-relatedness</code></td>
-<td>Warn at or above this qc relate estimate (twice kinship; default 0.09).</td>
-</tr>
-<tr>
 <td><code>export</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
@@ -7992,13 +8101,6 @@ Certification: Tested. Disclosure thresholds and summaries checked on fixture VC
 <td><code>False</code></td>
 <td><code>--include-identifiers</code></td>
 <td>Also write a private participant/QC join with source paths and names.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the working folder).</td>
 </tr>
 </tbody>
 </table></div>
