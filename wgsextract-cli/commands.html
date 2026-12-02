@@ -809,8 +809,8 @@
 </tr>
 <tr>
 <td><code>vcf trio</code></td>
-<td>Analyze inheritance patterns.</td>
-<td>trio_&lt;mode&gt;.vcf.gz (+ .tbi); VCF denovo/comphet also write trio_&lt;mode&gt;_inconclusive.vcf.gz for missing/weak parental evidence; from alignments, also trio_joint.vcf.gz (and trio_denovo_isolated.vcf.gz for --mode denovo). The manifest is trio.manifest.json.</td>
+<td>Find de novo and inherited variants in a trio.</td>
+<td>trio_&lt;mode&gt;.vcf.gz, trio.manifest.json. VCF denovo/comphet: trio_&lt;mode&gt;_inconclusive.vcf.gz. BAM/CRAM: trio_joint.vcf.gz and trio_denovo_isolated.vcf.gz (denovo).</td>
 <td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip; minutes on a 30x genome</td>
 <td><code>wgsextract vcf trio --proband child.vcf.gz --mother mother.vcf.gz --father father.vcf.gz --mode denovo</code></td>
 </tr>

@@ -4872,15 +4872,8 @@ Certification: Tested. Trio sample and inheritance states checked on fixture var
 <p>Filter the trio; output roles <code>trio_&lt;mode&gt;</code> and, for VCF de novo/comphet,
 <code>trio_&lt;mode&gt;_inconclusive</code> (and <code>trio_joint</code>,
 <code>trio_denovo_isolated</code> from BAM/CRAMs).</p>
-<p><code>VcfTrioParams</code>: Calls matching an inheritance mode in a child and both parents, as
-<code>trio_&lt;mode&gt;.vcf.gz</code>. Three VCFs are merged; three BAM/CRAMs are first
-genotyped jointly from the reads (<code>trio_joint.vcf.gz</code>), which de novo
-calls need. VCF de novo and comphet classification requires complete
-parental genotypes with GQ &gt;=20 and no failed FORMAT/FT filter; missing,
-filtered or weak evidence is written to
-<code>trio_&lt;mode&gt;_inconclusive.vcf.gz</code>, preserving the parental genotypes.
-Sparse variant-only VCFs do not establish parental reference calls.
-Covering gVCF reference blocks are assessed when a matching --ref is given.</p>
+<p><code>VcfTrioParams</code>: Find inheritance patterns in selected samples from same-assembly VCFs,
+or jointly call a family from BAM/CRAMs.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -4960,7 +4953,28 @@ Covering gVCF reference blocks are assessed when a matching --ref is given.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--proband</code></td>
-<td>The child's VCF or BAM/CRAM; overrides --vcf-input/--input and configured defaults. With the parents' BAM/CRAMs, genotyped jointly from the reads, which de novo calls need.</td>
+<td>Child's VCF or BAM/CRAM; overrides --vcf-input/--input.</td>
+</tr>
+<tr>
+<td><code>proband_sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--proband-sample</code></td>
+<td>Child's sample in a multi-sample VCF.</td>
+</tr>
+<tr>
+<td><code>mother_sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--mother-sample</code></td>
+<td>Mother's sample in a multi-sample VCF.</td>
+</tr>
+<tr>
+<td><code>father_sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--father-sample</code></td>
+<td>Father's sample in a multi-sample VCF.</td>
 </tr>
 <tr>
 <td><code>mode</code></td>
@@ -4974,14 +4988,14 @@ Covering gVCF reference blocks are assessed when a matching --ref is given.</p>
 <td><code>int | None</code></td>
 <td><code>None</code></td>
 <td><code>--min-depth</code></td>
-<td>BAM/CRAM input: minimum read depth in each person at a reported site (default 15)</td>
+<td>BAM/CRAM: minimum read depth per person (default 15).</td>
 </tr>
 <tr>
 <td><code>proband_sex</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--proband-sex</code></td>
-<td>BAM/CRAM input: the child's sex, for chrX ploidy (default: inferred from chrX/chrY coverage) One of: <code>male</code>, <code>female</code></td>
+<td>BAM/CRAM: child's sex for chrX ploidy (default: inferred). One of: <code>male</code>, <code>female</code></td>
 </tr>
 <tr>
 <td><code>region</code></td>
