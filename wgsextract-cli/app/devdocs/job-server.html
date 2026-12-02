@@ -96,7 +96,7 @@
 <tr><td><code>DELETE /jobs/{id}</code></td><td>Cancels the job. 409 means it had already finished.</td></tr>
 </tbody>
 </table></div>
-<p>If the server returns <code>503 busy</code> for the event stream, the app polls the same job without requesting a server-side wait. Job reads and cancellation briefly retry transient connection failures; they never resubmit a job. When the user cancels the action, the app sends <code>DELETE</code> and keeps following the job for up to a minute.</p>
+<p>If the server returns <code>503 busy</code> for the event stream, the app polls the same job without requesting a server-side wait. Job reads and cancellation briefly retry transient connection failures; they never resubmit a job. When the user confirms <strong>Stop job</strong>, the app sends <code>DELETE</code>. After acceptance it keeps following the job for up to a minute, then checks the job record. A failed Stop request leaves the job monitored and can be retried. If the app loses the result stream or cannot confirm the outcome, Jobs shows <strong>Status unknown</strong> and retains the job ID when known.</p>
 <p>To explicitly reject before creating a job, return <code>{&quot;error&quot;: {&quot;code&quot;: &quot;...&quot;, &quot;message&quot;: &quot;...&quot;}}</code> with one of these status and code combinations:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Status</th><th>Code</th></tr></thead>
