@@ -42,7 +42,7 @@
 <h2 id="sidebar-pages">Sidebar pages<a class="heading-anchor" href="#sidebar-pages" aria-label="Link to section">#</a></h2>
 <p>The sidebar groups the WGS Extract pages by kind of file, as the CLI groups its commands (<code>fastq</code>, <code>bam</code>, <code>vcf</code>), then <strong>Explore</strong>:</p>
 <ul>
-<li><strong>FASTQ</strong>, <strong>BAM / CRAM</strong>, <strong>VCF / gVCF</strong> and <strong>RAW</strong> each have two pages:
+<li><strong>BAM / CRAM</strong>, <strong>FASTQ</strong>, <strong>VCF / gVCF</strong> and <strong>RAW</strong> each have two pages:
 <ul>
 <li><strong>Analyze &amp; Report</strong> describes and reports on a file: quality reports, file information, breadth of coverage, haplogroups, annotation, and identifying a microarray RAW file's chip. Its first button runs the CLI's <code>info</code>, which describes any of these files (<code>info --input &lt;file&gt;</code>).</li>
 <li><strong>Extract &amp; Transform</strong> makes other files from it: merging, splitting, aligning and basecalling reads; managing, subsetting and realigning BAM/CRAMs; calling variants; generating microarray RAW files and diploid consensus FASTAs (.dfna); repairing VCFs, variant tables and consensus genomes; changing a RAW file's build.</li>
@@ -51,19 +51,20 @@
 </ul>
 <p>Each operation sits under the kind of file it reads: variant calling reads a BAM/CRAM, so it is on <strong>BAM / CRAM: Extract &amp; Transform</strong> although it writes a VCF. Each page's heading names its file type, for example <strong>BAM / CRAM: Analyze &amp; Report</strong>.</p>
 <h2 id="basic-mode-default">Basic mode (default)<a class="heading-anchor" href="#basic-mode-default" aria-label="Link to section">#</a></h2>
-<p>New installs start in <strong>Basic</strong> mode. Basic mode is designed for everyday genomics tasks with safe defaults:</p>
+<p>New installs start on <strong>BAM / CRAM: Analyze &amp; Report</strong> in <strong>Basic</strong> mode. Basic mode is designed for everyday genomics tasks with safe defaults:</p>
 <ul>
 <li><strong>Focused controls:</strong> Only common inputs, formats, and actions are shown. Rarely needed flags, tuning options, and raw configuration editors are hidden.</li>
 <li><strong>Hidden settings cannot surprise you:</strong> When you run an action in Basic mode, any non-path control or checkbox option that is hidden in Basic mode is run at its <strong>default value</strong> — even if you previously changed that option while in Advanced mode. Your saved Advanced value is preserved for when you switch back to Advanced mode, so experimenting in Advanced mode never silently alters a Basic run.</li>
 <li><strong>Automatic output folders:</strong> Outputs are written to a <code>WGSEv6/</code> folder beside the primary input file (or beside an input already inside a <code>WGSEv6/</code> folder), keeping your original lab folder untouched except for standard sidecar indexes (<code>.bai</code>, <code>.crai</code>, <code>.tbi</code>, <code>.csi</code>). Machine-readable manifests and info caches go in <code>WGSEv6/manifests/</code>.</li>
 <li><strong>Expanded sections:</strong> Everyday sections open directly unless a section is explicitly collapsed by default (such as <strong>Report an Issue</strong> on Settings).</li>
+<li><strong>Jobs:</strong> The pane opens when your first job starts. If you collapse it, its bar shows how many jobs are running.</li>
 </ul>
 <h2 id="advanced-mode">Advanced mode<a class="heading-anchor" href="#advanced-mode" aria-label="Link to section">#</a></h2>
 <p>Switch to <strong>Advanced</strong> mode whenever you need full control over CLI options or workspace settings:</p>
 <ul>
 <li><strong>Every user option exposed:</strong> Reveals advanced-only sections, dropdowns, checkboxes, and fields across pages — for example, aligner index choice on <a href="reference-genomes.html">Reference Genomes</a>, VEP cache mirror/version overrides and custom URL downloads on <a href="reference-data.html">Reference Data</a>, and the <strong>Output Directory</strong> setting under <strong>Users Workspace Settings</strong> on <a href="settings.html">Settings</a>.</li>
 <li><strong>Output Directory override:</strong> Only Advanced mode lets you set a custom <strong>Output Directory</strong> override in the GUI. Switching back to Basic mode hides and ignores that GUI override without erasing it. (Note: if you save an <code>output_directory</code> in <code>config.toml</code>, standalone CLI commands run from a terminal still read <code>config.toml</code>.)</li>
-<li><strong>Collapsible sections:</strong> In Advanced mode, titled sections start collapsed to their header rows (except always-open sections such as <strong>Inputs</strong>) so pages with many options remain easy to scan. Click anywhere on a section header, or focus it and press Enter or Space, to expand or collapse it.</li>
+<li><strong>Collapsible sections:</strong> Titled sections start collapsed unless they have filled inputs or are configured to open by default, such as <strong>Inputs</strong>. The app remembers which sections you manually open or close. Use <strong>Expand all</strong> to open every section on the current page. Click anywhere on a section header, or focus it and press Enter or Space, to expand or collapse it.</li>
 <li><strong>Detailed action titles:</strong> Some actions display a more specific technical title in Advanced mode when one is defined.</li>
 </ul>
 <p>Basic shows only <strong>Experimental</strong> certification badges next to actions. Advanced shows every badge. In either mode, expand <strong>Command certification evidence</strong> below the actions to open evidence with the keyboard, including evidence for disabled actions.</p>
