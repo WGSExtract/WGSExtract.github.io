@@ -4374,14 +4374,49 @@ see docs/exon-callability.md.</p>
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>report_gene_list</code>)</td>
 <td><code>--gene-list</code></td>
-<td>Genes to assess: a built-in list (acmg-sf-3.3, acmg-sf-3.2), or a TSV (column gene) or BED file (gene symbol in column 4) (default: config report_gene_list, else acmg-sf-3.3)</td>
+<td>Built-in ACMG list, gene TSV or BED (default: config report_gene_list, else acmg-sf-3.3).</td>
+</tr>
+<tr>
+<td><code>genes</code></td>
+<td><code>tuple[str, ...]</code></td>
+<td><code>[]</code></td>
+<td><code>--genes</code></td>
+<td>Comma-separated gene symbols (repeatable).</td>
+</tr>
+<tr>
+<td><code>gene_file</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--gene-file</code></td>
+<td>Gene symbols, separated by whitespace or commas; # starts a comment.</td>
+</tr>
+<tr>
+<td><code>panel</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--panel</code></td>
+<td>Genes in a wgsextract.panel/1 file (TOML or JSON).</td>
 </tr>
 <tr>
 <td><code>exons</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--exons</code></td>
-<td>Exon model TSV for other genes or builds (format: docs/exon-callability.md) (default: the bundled hg19/hg38 MANE or RefSeq Select coding exons of the built-in lists' genes)</td>
+<td>Exon model TSV override (default: bundled exons or GRCh38 MANE).</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--ref</code></td>
+<td>Reference library folder (default: config reference_library).</td>
+</tr>
+<tr>
+<td><code>download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--download</code></td>
+<td>Fetch missing GRCh38 MANE exons from WGSExtract GitHub; sends no sample data.</td>
 </tr>
 <tr>
 <td><code>flank</code></td>
