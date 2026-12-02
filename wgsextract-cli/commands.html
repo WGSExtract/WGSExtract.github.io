@@ -81,21 +81,21 @@
 </tr>
 <tr>
 <td><code>info coverage-sample</code></td>
-<td>Quickly estimate per-chromosome breadth of coverage by sampling ~1,000 evenly spaced, length-weighted 1 kb windows.</td>
+<td>Estimate coverage breadth by chromosome.</td>
 <td>&lt;input file name&gt;_samplecvg.json; a whole-file run also updates the info cache.</td>
 <td>samtools; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
 <td><code>wgsextract info coverage-sample --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>info gene</code></td>
-<td>Look at one gene from local data: its span and RefSeq transcripts, your VCF's variants in it with consequence, ClinVar, gnomAD and research-only ACMG annotations, and BAM/CRAM read depth over each exon against a callable threshold.</td>
+<td>Show local gene models, variants and exon coverage.</td>
 <td>Prints the gene's span, transcripts, variant counts and exon coverage; --json has the full wgsextract.gene/1 document in details. With --export, &lt;vcf stem&gt;<em>&lt;gene&gt;</em>&lt;filter&gt;_variants.tsv.</td>
 <td>samtools; depending on options and inputs, also: bcftools, tabix; seconds for a gene</td>
 <td><code>wgsextract info gene --gene BRCA1 --input sample.cram --vcf-input sample_annotated.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>info chip</code></td>
-<td>Identify the vendor, chip and revision of a consumer microarray raw-data file (23andMe, AncestryDNA, MyHeritage, FTDNA, ...) from its header and marker set, with a confidence score and the matching --formats template.</td>
+<td>Identify a microarray file's vendor, chip and revision.</td>
 <td>Prints the vendor, chip and matching --formats template; --detailed adds per-chromosome calls, zygosity, reference/variant rates, ploidy and allele breakdown and saves &lt;stem&gt;_raw_info.html; --list also saves known_chips.html (default: config output_directory, else config.toml's folder).</td>
 <td>no external tools; depending on options and inputs, also: samtools; seconds for a raw-data file</td>
 <td><code>wgsextract info chip --input genome_raw_data.txt</code></td>
@@ -109,21 +109,21 @@
 </tr>
 <tr>
 <td><code>microarray compare</code></td>
-<td>Compare two consumer microarray RAW files, reconciling XY PAR (diploid) vs non-PAR X.</td>
+<td>Compare two microarray RAW files.</td>
 <td>Compares two consumer microarray RAW files (plain, .gz or .zip), reconciling XY PAR (always diploid) vs non-PAR X (haploid in males). Writes &lt;stem1&gt;<em>vs</em>&lt;stem2&gt;_mismatches.tsv and (unless --no-html) &lt;stem1&gt;<em>vs</em>&lt;stem2&gt;_compare.html; mismatches appear inline only when fewer than 100.</td>
 <td>no external tools; seconds for two raw-data files</td>
 <td><code>wgsextract microarray compare --input file1.csv --input2 file2.zip</code></td>
 </tr>
 <tr>
 <td><code>microarray merge</code></td>
-<td>Merge 2 to 10 consumer microarray RAW files into a combined superkit (and optional vendor formats).</td>
+<td>Merge 2 to 10 microarray RAW files into a superkit.</td>
 <td>Merges 2 to 10 consumer microarray RAW files (plain, .gz or .zip) on the same reference build into a 23andMe-style 4-column superkit (&lt;first_stem&gt;_merged.txt), reconciling XY PAR (diploid) vs male non-PAR X / Y / MT (haploid). Writes &lt;stem&gt;_conflicts.tsv and (unless --no-html) &lt;stem&gt;_merge.html, and with --formats also exports selected vendor template files.</td>
 <td>no external tools; seconds for 2-10 raw-data files</td>
 <td><code>wgsextract microarray merge ancestry.txt 23andme.zip ftdna.csv</code></td>
 </tr>
 <tr>
 <td><code>microarray liftover</code></td>
-<td>Lift one consumer microarray RAW file to another reference build (36, 37, 38 or T2T).</td>
+<td>Change a microarray RAW file's reference build.</td>
 <td>Lifts one consumer microarray RAW file (plain, .gz or .zip) to Build 36, 37, 38 or T2T CHM13 v2.0 as &lt;stem&gt;_&lt;build&gt;.txt (or .csv), keeping the vendor's layout. Markers that don't map once to the same chromosome are dropped and counted; calls in inverted regions are complemented. --targets lists the builds the installed chains reach.</td>
 <td>no external tools; seconds for one raw-data file</td>
 <td><code>wgsextract microarray liftover --input genome.txt --target 38</code></td>
@@ -242,7 +242,7 @@
 </tr>
 <tr>
 <td><code>vcf call</code></td>
-<td>Call SNPs, InDels, SVs and CNVs in one run, each into its own VCF.</td>
+<td>Call SNPs, indels, SVs and CNVs together.</td>
 <td>Each type's own VCF (snps.vcf.gz, indels.vcf.gz, the SV caller's VCF, cnv.vcf.gz), with --reference-evidence gvcf one bcftools.g.vcf.gz for SNPs and indels instead; --merge replaces them with variants.vcf.gz (variants.g.vcf.gz with the gVCF) (+ .tbi).</td>
 <td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip, delly, pbsv, sambamba, sniffles; hours on a 30x genome</td>
 <td><code>wgsextract vcf call --input sample.cram --types snp,indel --merge</code></td>
@@ -270,7 +270,7 @@
 </tr>
 <tr>
 <td><code>vcf prepare</code></td>
-<td>Repair a VCF from a sequencing service so other tools accept it: BGZF compression, sorting, contig names and header lines, and a fresh index; optionally split multiallelics and left-align indels.</td>
+<td>Repair and index a sequencing-service VCF.</td>
 <td>&lt;input stem&gt;_prepared.vcf.gz (+ .tbi, or .csi for contigs over 512 Mb).</td>
 <td>bcftools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract vcf prepare --vcf-input sample.vcf.gz</code></td>
@@ -355,14 +355,14 @@
 <tr>
 <td><code>vcf bgzf</code></td>
 <td>Recompress a VCF as BGZF and index it.</td>
-<td>&lt;input name&gt;(.gz) in the output folder + .tbi: the same VCF, BGZF compressed.</td>
+<td>&lt;input name&gt;(.gz) in the output folder + .tbi: the same VCF, BGZF compressed from plain text or ordinary gzip.</td>
 <td>bcftools, bgzip; depending on options and inputs, also: tabix; minutes on a 30x genome</td>
 <td><code>wgsextract vcf bgzf --vcf-input sample.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>vcf gvcf-to-vcf</code></td>
-<td>Write a gVCF's variant calls as a regular VCF.</td>
-<td>&lt;stem&gt;.vcf.gz (sample.g.vcf.gz gives sample.vcf.gz) + .tbi: the gVCF's variant calls only.</td>
+<td>Convert gVCF variant calls to VCF.</td>
+<td>&lt;stem&gt;.vcf.gz (sample.g.vcf.gz gives sample.vcf.gz) + .tbi: the gVCF's variant calls only. Drops reference blocks and no-calls and trims symbolic &lt;NON_REF&gt; and &lt;*&gt; alleles.</td>
 <td>bcftools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract vcf gvcf-to-vcf --vcf-input sample.g.vcf.gz</code></td>
 </tr>
@@ -557,7 +557,7 @@
 </tr>
 <tr>
 <td><code>ref gene-map</code></td>
-<td>Download or delete lightweight gene-to-coordinate mapping files (hg19/hg38), enabling you to filter VCFs by gene name (e.g. BRCA1), with the RefSeq transcript and exon models the genome viewer and info gene show.</td>
+<td>Download or delete hg19/hg38 gene maps.</td>
 <td>Into the reference library (reflib): the hg19 and hg38 gene maps and their indexed RefSeq transcript and exon models, transcripts_&lt;build&gt;.bed.gz, for the genome viewer and info gene (--delete removes them).</td>
 <td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref gene-map</code></td>
@@ -641,14 +641,14 @@
 </tr>
 <tr>
 <td><code>ref cadd</code></td>
-<td>Download CADD v1.7 deleteriousness scores (all possible SNVs plus gnomAD indels, ~85 GB per build) with their tabix indexes.</td>
+<td>Download CADD deleteriousness scores.</td>
 <td>Into the reference library (reflib): CADD score files and tabix indexes.</td>
 <td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref cadd --build hg38</code></td>
 </tr>
 <tr>
 <td><code>ref gerp</code></td>
-<td>Download GERP++ conservation scores as a bigWig (hg38 from Ensembl, ~9.6 GB; hg19 from UCSC, ~7.6 GB).</td>
+<td>Download GERP++ conservation bigWigs.</td>
 <td>Into the reference library (reflib): the GERP++ bigWig.</td>
 <td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref gerp --build hg38</code></td>
@@ -802,7 +802,7 @@
 </tr>
 <tr>
 <td><code>vcf to-fasta</code></td>
-<td>Build your personal consensus genome: the reference FASTA with your variants applied (heterozygous SNVs as IUPAC codes by default), and N where a gVCF has no call.</td>
+<td>Apply variants to a reference FASTA to build a consensus.</td>
 <td>&lt;input stem&gt;_consensus.fa.gz (+ .fai); with --chain, a .chain file.</td>
 <td>bcftools, bgzip, samtools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract vcf to-fasta --vcf-input sample.vcf.gz --ref hs38.fa</code></td>
@@ -823,7 +823,7 @@
 </tr>
 <tr>
 <td><code>vcf sv</code></td>
-<td>Call Structural Variants (SVs) using Delly for short reads, Sniffles for Nanopore (ONT, auto-detected) or other long reads, or pbsv/Sniffles for PacBio.</td>
+<td>Call structural variants from short or long reads.</td>
 <td>sv.vcf.gz (Delly), pbsv.vcf.gz or sniffles.vcf.gz (+ .tbi).</td>
 <td>bcftools, samtools, tabix, bgzip; depending on options and inputs, also: delly, pbsv, sambamba, sniffles; hours on a 30x genome</td>
 <td><code>wgsextract vcf sv --input sample.cram</code></td>
@@ -851,7 +851,7 @@
 </tr>
 <tr>
 <td><code>vcf clair3</code></td>
-<td>Clair3 small-variant caller for Oxford Nanopore reads (optional; Linux x86-64/ARM64 and Apple Silicon macOS, install with <code>pixi install -e clair3</code>).</td>
+<td>Call Nanopore small variants with Clair3.</td>
 <td>clair3.vcf.gz (+ .tbi).</td>
 <td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: docker, run_clair3.sh, sambamba, wgse-clair3; hours on a 30x genome</td>
 <td><code>wgsextract vcf clair3 --input ont.bam</code></td>
@@ -865,14 +865,14 @@
 </tr>
 <tr>
 <td><code>vcf phase</code></td>
-<td>Phase a sample's heterozygous calls with its reads (WhatsHap, or LongPhase for Nanopore and PacBio), and optionally tag the reads by haplotype.</td>
+<td>Phase heterozygous calls with sequencing reads.</td>
 <td>phased.vcf.gz (+ .tbi) and phased.blocks.tsv; with --haplotag, haplotagged.bam or .cram (+ index).</td>
 <td>bcftools, samtools, tabix; depending on options and inputs, also: longphase, whatshap; hours on a 30x genome</td>
 <td><code>wgsextract vcf phase --input ont.bam --vcf-input clair3.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>vcf impute</code></td>
-<td>Impute a GRCh38 sample from the 1000 Genomes 30x panel: low-coverage reads with GLIMPSE2, or a genotype-only VCF with Beagle.</td>
+<td>Impute GRCh38 genotypes using the 1000 Genomes 30x panel.</td>
 <td>imputed.vcf.gz (+ .tbi): every imputed record marked INFO/IMP, low-confidence ones FILTERed ImpLowConf.</td>
 <td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: GLIMPSE2_ligate, GLIMPSE2_phase; hours on a 30x genome</td>
 <td><code>wgsextract vcf impute --input lowpass.bam --chromosomes chr20</code></td>
@@ -1089,14 +1089,14 @@
 </tr>
 <tr>
 <td><code>fastq merge</code></td>
-<td>Merge a sample's per-lane or per-run FASTQs, found from any one of them, into one file per mate, or one interleaved file.</td>
+<td>Merge FASTQs across lanes or runs.</td>
 <td>&lt;sample&gt;_R1.fastq.gz and _R2 (or _interleaved, or .fastq.gz single-end), BGZF, in the output folder; a run or lane kept apart adds _&lt;flowcell&gt; or _L&lt;lane&gt;. Source files are not modified.</td>
 <td>bgzip; hours on a 30x genome</td>
 <td><code>wgsextract fastq merge --input sample_S1_L001_R1_001.fastq.gz --merge-lanes</code></td>
 </tr>
 <tr>
 <td><code>fastq split</code></td>
-<td>Split a FASTQ by each read's name: interleaved pairs into R1 and R2, or reads by lane or sequencing run.</td>
+<td>Split a FASTQ by mate, lane or run.</td>
 <td>&lt;sample&gt;[_&lt;flowcell&gt;][_L&lt;lane&gt;][_R1|_R2].fastq.gz, BGZF, one per part, with each part's read count. The source file is not modified.</td>
 <td>bgzip; hours on a 30x genome</td>
 <td><code>wgsextract fastq split --input sample_interleaved.fastq.gz --split-pairs</code></td>
@@ -1229,14 +1229,14 @@
 </tr>
 <tr>
 <td><code>panel bed</code></td>
-<td>Write a BED of gene regions for Nanopore adaptive sampling (MinKNOW) or targeted analysis: genes and presets are padded (default 100 kb each side), clipped and merged, from the bundled NCBI RefSeq annotations of hg38, T2T or hg19.</td>
+<td>Export a gene BED for adaptive sampling or targeted analysis.</td>
 <td>panel_&lt;presets&gt;[<em>&lt;genes&gt;]</em>&lt;build&gt;_pad&lt;N&gt;kb.bed, the genes named when up to three, else &lt;N&gt;genes-&lt;digest&gt; (BED4: contig, start, end, genes; contig names from --ref when given).</td>
 <td>no external tools; instant</td>
 <td><code>wgsextract panel bed --preset pharmacogenes</code></td>
 </tr>
 <tr>
 <td><code>panel check</code></td>
-<td>Validate a research panel file (wgsextract.panel/1, TOML or JSON: gene groups with variant filters, watched sites and haplotypes) and resolve its genes in the bundled NCBI RefSeq annotations, with their coding lengths.</td>
+<td>Validate a research panel and resolve its genes.</td>
 <td>Prints the check; writes no files (--json gives the problems, each gene's resolution and coding length, and each group's filters).</td>
 <td>no external tools; instant</td>
 <td><code>wgsextract panel check --panel my_panel.toml</code></td>
