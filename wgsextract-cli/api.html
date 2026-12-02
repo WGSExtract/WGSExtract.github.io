@@ -12535,7 +12535,8 @@ Certification: Validated. HG002 ONT repeats compared with GIAB and PacBio PureTa
 <p><code>TypingStrParams</code>: Size disease short tandem repeats (HTT, FMR1, C9ORF72, ...) and flag
 those outside the normal range, with ExpansionHunter for short reads and
 LongTR (or STRkit) for Nanopore and PacBio; not a diagnosis. Metrics:
-<code>sex</code>, <code>repeat_caller</code>, <code>disease_repeats</code>, <code>flagged_repeats</code> and
+<code>sex</code>, <code>x_copies</code>, <code>declared_x_copies</code>, <code>repeat_caller</code>,
+<code>disease_repeats</code>, <code>flagged_repeats</code> and
 <code>unconfirmed_repeats</code> and <code>normal_repeats</code>. The result's
 <code>details.repeat_calls</code> holds the same per-locus rows as the summary table;
 each flagged repeat is a <code>repeat_outside_normal_range</code> warning
@@ -12607,7 +12608,14 @@ all-weak or incomplete call,
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--catalog</code></td>
-<td>Repeat catalog in the caller's format: an ExpansionHunter variant catalog (JSON) or a LongTR or STRkit BED. Default: ExpansionHunter's shipped catalog for the input's build, or its repeats bundled for LongTR and STRkit.</td>
+<td>Custom repeat catalog (ExpansionHunter JSON or LongTR/STRkit BED). Simple loci work across callers; contig names are matched to the input.</td>
+</tr>
+<tr>
+<td><code>catalog_format</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--catalog-format</code></td>
+<td>Source convention for an ambiguous BED catalog. One of: <code>longtr</code>, <code>strkit</code></td>
 </tr>
 <tr>
 <td><code>loci</code></td>
@@ -12629,6 +12637,13 @@ all-weak or incomplete call,
 <td><code>None</code></td>
 <td><code>--sex</code></td>
 <td>Sample sex (the number of chrX alleles). Default: inferred from chrX/chrY coverage. One of: <code>male</code>, <code>female</code></td>
+</tr>
+<tr>
+<td><code>x_copies</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
+<td><code>--x-copies</code></td>
+<td>X chromosome copy count (1 or 2). Default: derive from sample sex. One of: <code>1</code>, <code>2</code></td>
 </tr>
 </tbody>
 </table></div>

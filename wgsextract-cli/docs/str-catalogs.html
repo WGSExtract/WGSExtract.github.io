@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Custom STR catalogs | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/str-catalogs.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Custom STR catalogs</span></nav>
+<h1 id="custom-str-catalogs">Custom STR catalogs</h1>
+<p>Use the same <code>--catalog</code> file with <code>wgsextract typing str</code> on short or long reads. ExpansionHunter JSON is the recommended portable format. Write one entry per locus, using a unique ID, a single interval on the input's reference build, and a single A/C/G/T repeat motif of the form <code>(MOTIF)*</code>:</p>
+<pre><code class="language-json">[
+  {
+    &quot;LocusId&quot;: &quot;my_repeat&quot;,
+    &quot;ReferenceRegion&quot;: &quot;chrX:147912050-147912110&quot;,
+    &quot;LocusStructure&quot;: &quot;(CGG)*&quot;,
+    &quot;VariantType&quot;: &quot;Repeat&quot;
+  }
+]</code></pre>
+<p>Coordinates in JSON are zero-based, end-exclusive. <code>chrX</code> and <code>X</code> are aliases; the CLI uses whichever contig is in the alignment header, preferring an exact match. An absent contig is an error. This does not lift coordinates between builds, and <code>--ref</code> must still match the alignment. <code>--loci my_repeat</code> selects the same named locus with any caller. A single locus may also be written as a JSON object without the enclosing array.</p>
+<p>The CLI also accepts tab-separated LongTR or STRkit BED catalogs:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Format</th><th>Columns</th><th>Same example</th></tr></thead>
+<tbody>
+<tr><td>LongTR</td><td>Contig, one-based start, inclusive end, motif, ID</td><td><code>chrX  147912051  147912110  CGG  my_repeat</code></td></tr>
+<tr><td>STRkit</td><td>Contig, zero-based start, exclusive end, attributes</td><td><code>chrX  147912050  147912110  ID=my_repeat;MOTIF=CGG</code></td></tr>
+</tbody>
+</table></div>
+<p>Use tabs in the file. A four-column BED with a bare motif is ambiguous, as is a LongTR ID that looks like a DNA motif. STRkit and LongTR keep their own coordinate conventions for ambiguous rows. When sharing these files across callers, set <code>--catalog-format longtr</code> or <code>--catalog-format strkit</code>. ExpansionHunter requires the flag for ambiguous BED rows. Unambiguous alternatives are a named LongTR locus such as <code>my_repeat</code> or STRkit's <code>MOTIF=</code> attribute. Conversion preserves the interval, motif and ID in a temporary native catalog; it never edits your file. Caller-specific features such as compound graphs, off-target regions and multiple BED motifs remain usable in their native caller but cannot be converted.</p>
+<h2 id="x-chromosome-copy-count">X chromosome copy count<a class="heading-anchor" href="#x-chromosome-copy-count" aria-label="Link to section">#</a></h2>
+<p>By default, the sample's sex sets the copy count: male → one, female → two. This uses <code>--sex</code> if supplied, then the sample's sex override or detected fact. Use <code>--x-copies 1</code> for one X copy (for example 45,X), or <code>--x-copies 2</code> for two (for example XXY). An explicit count does not require sex inference from coverage. It does not declare a karyotype, change the sample's sex, or support three or more X copies.</p>
+<p>ExpansionHunter ties X and Y ploidy to the same setting. When <code>--x-copies</code> cannot be represented by the sample's sex setting, select only non-Y loci. STRkit can set X independently; if you also include Y loci, it still needs a known sample sex. LongTR always treats Y loci as haploid.</p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/str-catalogs.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/str-catalogs.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
