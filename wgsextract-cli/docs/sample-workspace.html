@@ -53,6 +53,7 @@
 <p><code>--genome ID</code> recursively finds inputs and writes outputs there unless <code>--outdir</code> is given. It creates <code>genome-config.toml</code>; multiple matching BAM/CRAMs, VCFs or FASTQ sets fail instead of guessing. Select files there:</p>
 <pre><code class="language-toml">alignment = &quot;bam files/sample.bam&quot;
 vcf = &quot;variants/sample.vcf.gz&quot;
+vcf_sample = &quot;HG002&quot;  # optional exact column name for multi-sample VCFs
 fastq_r1 = &quot;raw-fastqs/sample_R1.fastq.gz&quot;
 fastq_r2 = &quot;raw-fastqs/sample_R2.fastq.gz&quot;</code></pre>
 <pre><code class="language-bash">wgsextract info --genome joe

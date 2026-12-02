@@ -370,7 +370,7 @@
 <td><code>vcf merge</code></td>
 <td>Merge one sample's VCFs into one.</td>
 <td>&lt;stem&gt;_merged.vcf.gz + .tbi: every record of the VCFs, sorted by position.</td>
-<td>bcftools, tabix; minutes on a 30x genome</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip; minutes on a 30x genome</td>
 <td><code>wgsextract vcf merge --vcf-input snps.vcf.gz --extra-vcf sv.vcf.gz</code></td>
 </tr>
 <tr>
@@ -1161,7 +1161,7 @@
 <td><code>analyze comprehensive</code></td>
 <td>Run a full-chain analysis: QC, lineage, variant calling, annotation, and significant variant filtering.</td>
 <td>The QC, lineage, variant and annotation outputs of each step, and a summary; analyze.steps.json records the completed steps.</td>
-<td>bcftools, samtools, tabix; hours on a 30x genome</td>
+<td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip; hours on a 30x genome</td>
 <td><code>wgsextract analyze comprehensive --input sample.cram</code></td>
 </tr>
 <tr>

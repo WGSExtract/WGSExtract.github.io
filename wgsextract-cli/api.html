@@ -4370,6 +4370,13 @@ see docs/exon-callability.md.</p>
 <td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
 </tr>
 <tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample name.</td>
+</tr>
+<tr>
 <td><code>gene_list</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>report_gene_list</code>)</td>
@@ -5166,6 +5173,20 @@ their own confidence table, not the consensus pathogenic subset.</p>
 <td>Path to ClinVar VCF data file.</td>
 </tr>
 <tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample for confidence outputs.</td>
+</tr>
+<tr>
+<td><code>annotation_only</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--annotation-only</code></td>
+<td>Skip sample confidence outputs.</td>
+</tr>
+<tr>
 <td><code>confidence_depth</code></td>
 <td><code>tuple[float, float] | None</code></td>
 <td><code>None</code></td>
@@ -5599,6 +5620,13 @@ Certification: Tested. Frequency annotation checked on fixture alleles.</p>
 <td>Also write the calls rarer than this gnomAD allele frequency (or absent from gnomAD), with confidence labels.</td>
 </tr>
 <tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample for --max-af outputs.</td>
+</tr>
+<tr>
 <td><code>confidence_depth</code></td>
 <td><code>tuple[float, float] | None</code></td>
 <td><code>None</code></td>
@@ -5687,6 +5715,13 @@ CNV carrier frequencies and cross-type INS/DUP matches are excluded.</p>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
 <td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample for the genotype table.</td>
 </tr>
 <tr>
 <td><code>gnomad_sv_file</code></td>
@@ -6267,6 +6302,13 @@ no sample data is sent to its public reference publisher.</p>
 <td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
 </tr>
 <tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample name.</td>
+</tr>
+<tr>
 <td><code>ref</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
@@ -6454,6 +6496,13 @@ explicitly requested SCREEN or GTEx tracks. A step journal supports resuming.</p
 <td><code>False</code></td>
 <td><code>--to-table</code></td>
 <td>Also export a variant table and SQLite database.</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample for --to-table.</td>
 </tr>
 <tr>
 <td><code>table_format</code></td>
@@ -7443,6 +7492,13 @@ HP/PS tags to <code>haplotagged.bam</code> (or <code>.cram</code>).</p>
 <td>The calls to phase, read with <code>input</code> (not instead of it).</td>
 </tr>
 <tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample name.</td>
+</tr>
+<tr>
 <td><code>phaser</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
@@ -7519,6 +7575,13 @@ the output doesn't depend on how many.</p>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
 <td>Genotype-only VCF (e.g. chip calls) to impute with Beagle instead.</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample name.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -7879,10 +7942,10 @@ sample had another name.</p>
 <p><code>VcfMergeParams</code>: Join one sample's VCFs (from different callers or variant types, such
 as SNPs from one caller and SVs from another) into one, sorted by
 position, with its index. Every record of every file is kept, so a variant
-two callers found appears twice. Each file must hold one sample; a part
-whose sample is named differently (Sniffles names it after the file) is
-renamed to the first file's sample, with a warning. Files called on
-different reference builds are refused.</p>
+two callers found appears twice. Choose the sample in any multi-sample
+inputs. A part whose sample is named differently (Sniffles names it after
+the file) is renamed to the first file's sample, with a warning. Files
+called on different reference builds are refused.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -7928,6 +7991,13 @@ different reference builds are refused.</p>
 <td><code>None</code> (config <code>output_directory</code>)</td>
 <td><code>--outdir</code>, <code>-o</code></td>
 <td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>Name in multi-sample inputs.</td>
 </tr>
 <tr>
 <td><code>extra_vcf</code></td>
@@ -8495,6 +8565,13 @@ or <code>vcf_input_paths</code> supply them.</p>
 <td>VCFs of the sample (SNV/InDel, CNV, SV; the type is read from the file name) to annotate instead of calling variants.</td>
 </tr>
 <tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>Name in multi-sample VCF inputs.</td>
+</tr>
+<tr>
 <td><code>skip_calling</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
@@ -8687,6 +8764,13 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td>BAM, CRAM or VCF with chrM/MT.</td>
 </tr>
 <tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample name.</td>
+</tr>
+<tr>
 <td><code>ref</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
@@ -8752,7 +8836,7 @@ Certification: Tested. Fixture lineage results compared across reference builds.
 <code>details[&quot;tree&quot;]</code> the tree's <code>id</code>, <code>name</code>, <code>version</code>, <code>date</code> and
 <code>license</code>.</p>
 <p><code>YHaplogroupParams</code>: Predict the Y haplogroup with the bundled native Yleaf from a BAM, CRAM
-or single-sample VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder.</p>
+or VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -8790,7 +8874,14 @@ or single-sample VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM, CRAM or single-sample VCF/BCF.</td>
+<td>BAM, CRAM or VCF/BCF.</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample name.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -9032,7 +9123,14 @@ and pass strict allele-fraction, read and quality gates. Outputs go to
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Indexed BAM or CRAM, or a single-sample VCF/BCF with FORMAT/AD.</td>
+<td>Indexed BAM or CRAM, or VCF/BCF with FORMAT/AD.</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample name.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -12716,6 +12814,13 @@ plus a findings table, from the result manifests in its folder.</p>
 <td><code>None</code></td>
 <td><code>--workspace</code></td>
 <td>Sample folder whose results are reported (default: the --genome folder, else the --input's folder).</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample name.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>

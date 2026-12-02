@@ -49,7 +49,7 @@ wgsextract vcf table --vcf-input gnomad_annotated.vcf.gz</code></pre>
 <li><strong>One row per ALT allele.</strong> A multi-allelic site gives a row per ALT, each with its own allele frequency, consequence and zygosity. Rows keep the VCF's order, which is sorted by position.</li>
 <li><strong>Only alleles the sample carries.</strong> Calls of <code>0/0</code>, no-calls and the other ALT of a <code>0/1</code> multi-allelic site are left out, so a gVCF or a DeepVariant VCF with <code>RefCall</code> records yields only real variants. <code>--all-alleles</code> keeps every ALT, with <code>zygosity</code> saying which the sample carries. A sites-only VCF (no samples) keeps every ALT.</li>
 <li>gVCF reference blocks (<code>&lt;NON_REF&gt;</code>, <code>&lt;*&gt;</code>) and the spanning-deletion placeholder <code>*</code> never get a row.</li>
-<li>A multi-sample VCF uses its first sample, or the one named with <code>--sample</code>.</li>
+<li>For a multi-sample VCF, pass <code>--sample</code> or <a href="usage.html#choosing-a-vcf-sample">configure a matching sample identity</a>. <code>vcf chain-annotate --to-table</code> uses the same rule on its original input; the annotated VCF still contains every sample.</li>
 <li><code>--region chr22</code> or <code>--region chr1:1000000-2000000</code> exports one region.</li>
 </ul>
 <h3 id="slice-a-vcf-to-a-panel">Slice a VCF to a panel<a class="heading-anchor" href="#slice-a-vcf-to-a-panel" aria-label="Link to section">#</a></h3>

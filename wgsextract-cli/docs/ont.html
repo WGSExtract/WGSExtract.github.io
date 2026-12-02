@@ -297,7 +297,7 @@ wgsextract vcf phase --input sample.cram --vcf-input calls.vcf.gz --ref hs38.fa.
   --outdir phased --haplotag</code></pre>
 <ul>
 <li><code>--phaser</code> chooses <code>whatshap</code> or <code>longphase</code>. Unset, LongPhase is used for Nanopore and PacBio reads (faster, and fewer switch errors below) when it is installed, otherwise WhatsHap. LongPhase is long-read only; short reads get WhatsHap and a <code>short_read_phasing</code> warning, since short reads link few variants.</li>
-<li>The VCF sample is the one named by the reads' <code>@RG SM</code>; a single-sample VCF is used as is. Existing <code>PS</code> values are dropped and recomputed, so a phased benchmark VCF (GIAB's <code>PS</code> is a string) can be re-phased.</li>
+<li>For a multi-sample VCF, use <code>--sample</code> or <a href="usage.html#choosing-a-vcf-sample">configure a matching sample identity</a>. If the reads' <code>@RG SM</code> differs from the selected sample, phasing stops. Existing <code>PS</code> values are dropped and recomputed, so a phased benchmark VCF (GIAB's <code>PS</code> is a string) can be re-phased.</li>
 <li>WhatsHap is single-threaded; <code>--threads</code> runs contigs in parallel.</li>
 <li>The result manifest records <code>heterozygous_variants</code>, <code>phased_variants</code>, <code>phased_pct</code>, <code>phase_blocks</code> and <code>block_n50_bp</code> (block span = last minus first phased position, as <code>whatshap stats</code> measures it).</li>
 <li>Linux and macOS only. LongPhase has no Intel-Mac build; WhatsHap is used there.</li>
