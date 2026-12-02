@@ -1237,7 +1237,7 @@
 <tr>
 <td><code>panel bed</code></td>
 <td>Export a gene BED for adaptive sampling or targeted analysis.</td>
-<td>panel_&lt;presets&gt;[<em>&lt;genes&gt;]</em>&lt;build&gt;_pad&lt;N&gt;kb.bed, the genes named when up to three, else &lt;N&gt;genes-&lt;digest&gt; (BED4: contig, start, end, genes; contig names from --ref when given).</td>
+<td>panel_&lt;targets&gt;_&lt;build&gt;_pad&lt;N&gt;kb.bed (or _exact with --no-merge; control count and seed when used). BED4, with contig names from --ref.</td>
 <td>no external tools; instant</td>
 <td><code>wgsextract panel bed --preset pharmacogenes</code></td>
 </tr>
