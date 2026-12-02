@@ -122,7 +122,8 @@ Certification: Tested. Alignment statistics checked against fixture records.</p>
 headline numbers.</p>
 <p><code>InfoParams</code>: Identify the reference build, file integrity and sequencing metrics of a
 BAM/CRAM. Metrics are cached in the output folder's <code>manifests/</code> as
-<code>&lt;input&gt;.wgse_info.json</code>.</p>
+<code>&lt;input&gt;.wgse_info.json</code>. The CLI's <code>info</code> also takes a FASTQ, VCF or
+microarray raw-data file and runs <code>fastq info</code>, <code>vcf info</code> or <code>info chip</code> for it; here, call that command's function.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -153,7 +154,7 @@ BAM/CRAM. Metrics are cached in the output folder's <code>manifests/</code> as
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to describe.</td>
+<td>BAM or CRAM to describe (on the CLI, also a FASTQ, VCF or microarray raw-data file).</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -2115,6 +2116,49 @@ without read groups gets one from <code>sample</code>, <code>library</code> and
 <h2><code>api.fastq</code></h2>
 <p>Create and restore lossless, reference-free FASTQ archives, and merge or
 split a sample's FASTQs by lane, run and mate.</p>
+<h3><code>api.fastq.info(FastqInfoParams)</code></h3>
+<p>CLI: <code>wgsextract fastq info</code>.
+Certification: Tested. Fixture FASTQ sets described: layout, mates, lanes, runs and read counts.</p>
+<p>Describe the sample's FASTQs; <code>details</code> holds one entry per file
+(<code>files</code>) and the sample's totals. Writes nothing.</p>
+<p><code>FastqInfoParams</code>: Describe a sample's FASTQs, found from any one of them (as <code>fastq merge</code> finds them): each file's compression, mate, lane, run (flowcell)
+and read count, exact for small files and estimated from a bounded sample
+otherwise, with the sampled read length, base quality, sequencer and
+platform. Reads only the start of each file and writes nothing.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Any one of the sample's FASTQ files.</td>
+</tr>
+</tbody>
+</table></div>
 <h3><code>api.fastq.merge(FastqMergeParams)</code></h3>
 <p>CLI: <code>wgsextract fastq merge</code>.
 Certification: Tested. Per-lane and per-run fixture FASTQs merged and interleaved; reads checked.</p>

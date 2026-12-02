@@ -51,7 +51,9 @@ wgsextract raw from-fasta --input sample.dfna.gz --ref hs38.fa.gz
 
 # Emit haploid genotypes (0/1/.) on haploid contigs when converting back
 wgsextract raw from-fasta --input sample.dfna.gz --ref hs38.fa.gz --haploid-contigs chrY,chrM</code></pre>
-<p>In the desktop app, both transforms live on the <strong>Extract: RAW</strong> page under <strong>Diploid Consensus FASTA (.dfna)</strong>.</p>
+<p><code>raw to-fasta</code> also takes a BAM/CRAM: it first calls the sample's gVCF into the output folder (<code>bcftools.g.vcf.gz</code>, as <code>vcf call --reference-evidence gvcf</code> writes it), then converts that, in one run.</p>
+<pre><code class="language-bash">wgsextract raw to-fasta --input sample.cram --ref hs38.fa.gz</code></pre>
+<p>In the desktop app, <strong>Diploid Consensus FASTA (.dfna)</strong> is on the page for the file it starts from: <strong>BAM / CRAM: Extract &amp; Transform</strong> (BAM/CRAM to .dfna), <strong>VCF / gVCF: Extract &amp; Transform</strong> (gVCF to .dfna) and <strong>RAW: Extract &amp; Transform</strong> (.dfna back to a gVCF, under <strong>dFASTA to gVCF</strong>).</p>
 <h2 id="encoding-table">Encoding table<a class="heading-anchor" href="#encoding-table" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Standard IUPAC</th><th><code>.dfna</code> diploid meaning</th><th>Unordered alleles</th></tr></thead>

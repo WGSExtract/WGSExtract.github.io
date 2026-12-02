@@ -102,6 +102,7 @@
 <article class="card">
 <h3><abbr data-tooltip="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores." aria-label="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr> files (raw reads)</h3>
 <ul>
+<li><code>info</code>: see the layout, read count, read length and platform</li>
 <li><code>align</code>: map the reads to a reference, making a <abbr data-tooltip="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome." aria-label="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr data-tooltip="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome." aria-label="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr></li>
 <li><code>info</code>: check the result, then continue as for a <abbr data-tooltip="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome." aria-label="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr data-tooltip="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome." aria-label="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr></li>
 </ul>
@@ -109,6 +110,7 @@
 <article class="card">
 <h3>A <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> (from a provider or another pipeline)</h3>
 <ul>
+<li><code>info</code>: see its build, samples and record counts</li>
 <li><code>vcf prepare</code>: fix its compression, sorting, contig names and index</li>
 <li><code>vcf clinvar</code>: add <a class="term-link" href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a> clinical significance</li>
 <li><code>vcf filter</code>: keep a gene, region or quality range</li>
@@ -119,7 +121,7 @@
 <article class="card">
 <h3>A consumer raw-data file (23andMe, AncestryDNA, ...)</h3>
 <ul>
-<li><code>info chip</code>: identify the vendor, chip and revision</li>
+<li><code>info</code>: identify the vendor, chip and revision</li>
 </ul>
 </article>
 </div>
@@ -135,7 +137,7 @@
 <article class="card">
 <h3>Start here, in this order</h3>
 <ul>
-<li><code>info</code>: Check a <abbr data-tooltip="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome." aria-label="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr data-tooltip="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome." aria-label="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr>: reference build, file health, coverage.</li>
+<li><code>info</code>: Describe a <abbr data-tooltip="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome." aria-label="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr data-tooltip="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome." aria-label="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr>, <abbr data-tooltip="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores." aria-label="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr>, <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> or raw-data file.</li>
 <li><code>microarray</code>: Make 23andMe/AncestryDNA-style raw-data files to upload.</li>
 <li><code>lineage</code>: Find your paternal (<abbr data-tooltip="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy." aria-label="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy.">Y-DNA</abbr>) and maternal (<abbr data-tooltip="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria." aria-label="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria.">mtDNA</abbr>) haplogroups.</li>
 <li><code>extract</code>: Copy Y, <abbr data-tooltip="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria." aria-label="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria.">mtDNA</abbr>, unmapped or one region's reads to a file.</li>

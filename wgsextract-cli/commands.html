@@ -49,9 +49,9 @@
 <li><strong>Nothing yet (a first run):</strong> <code>deps check</code> (check that the external tools are installed) → <code>ref bootstrap</code> (download the small shared files, e.g. liftover chains) → <code>ref library</code> (download a reference genome) → <code>example-genome download</code> (get a public example genome to practise on)</li>
 <li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>info</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y-haplogroup</code> (find the paternal haplogroup) → <code>lineage mt-haplogroup</code> (find the maternal haplogroup) → <code>vcf snp</code> (call SNPs into a VCF) → <code>vep run</code> (predict each variant's effect on genes) → <code>report</code> (summarise everything in one HTML report)</li>
 <li><strong>A BAM or CRAM on the wrong build (hg19 when you want hg38, or the reverse):</strong> <code>info</code> (see which build it is) → <code>realign</code> (re-map it to the other build) → <code>info</code> (check the new file, then continue as above)</li>
-<li><strong>FASTQ files (raw reads):</strong> <code>align</code> (map the reads to a reference, making a BAM/CRAM) → <code>info</code> (check the result, then continue as for a BAM/CRAM)</li>
-<li><strong>A VCF (from a provider or another pipeline):</strong> <code>vcf prepare</code> (fix its compression, sorting, contig names and index) → <code>vcf clinvar</code> (add ClinVar clinical significance) → <code>vcf filter</code> (keep a gene, region or quality range) → <code>vep run</code> (predict each variant's effect on genes) → <code>vcf table</code> (one row per variant, for spreadsheets and SQL)</li>
-<li><strong>A consumer raw-data file (23andMe, AncestryDNA, ...):</strong> <code>info chip</code> (identify the vendor, chip and revision)</li>
+<li><strong>FASTQ files (raw reads):</strong> <code>info</code> (see the layout, read count, read length and platform) → <code>align</code> (map the reads to a reference, making a BAM/CRAM) → <code>info</code> (check the result, then continue as for a BAM/CRAM)</li>
+<li><strong>A VCF (from a provider or another pipeline):</strong> <code>info</code> (see its build, samples and record counts) → <code>vcf prepare</code> (fix its compression, sorting, contig names and index) → <code>vcf clinvar</code> (add ClinVar clinical significance) → <code>vcf filter</code> (keep a gene, region or quality range) → <code>vep run</code> (predict each variant's effect on genes) → <code>vcf table</code> (one row per variant, for spreadsheets and SQL)</li>
+<li><strong>A consumer raw-data file (23andMe, AncestryDNA, ...):</strong> <code>info</code> (identify the vendor, chip and revision)</li>
 </ul>
 <h2>Start here, in this order</h2>
 <div class="table-wrap"><table>
@@ -67,7 +67,7 @@
 <tbody>
 <tr>
 <td><code>info</code></td>
-<td>Check a BAM/CRAM: reference build, file health, coverage.</td>
+<td>Describe a BAM/CRAM, FASTQ, VCF or raw-data file.</td>
 <td>Prints a summary and caches it as manifests/&lt;input file name&gt;.wgse_info.json; with --format also &lt;input file name&gt;_chromosomes and _qc (QC stats) as .tsv or .parquet.</td>
 <td>samtools; depending on options and inputs, also: bcftools; seconds on a 30x genome</td>
 <td><code>wgsextract info --input sample.cram</code></td>
@@ -1074,6 +1074,13 @@
 <td><code>wgsextract qc fake-data --outdir out/fake --type bam,vcf --seed 1</code></td>
 </tr>
 <tr>
+<td><code>fastq info</code></td>
+<td>Describe a sample's FASTQs: layout, runs, reads, length, platform.</td>
+<td>Nothing; prints each FASTQ and the totals (large files' reads estimated).</td>
+<td>no external tools; seconds for a sample's FASTQs</td>
+<td><code>wgsextract fastq info --input sample_R1.fastq.gz</code></td>
+</tr>
+<tr>
 <td><code>fastq archive</code></td>
 <td>Compress one or two FASTQ files into a byte-exact archive.</td>
 <td>A new .wgfq archive (--output). Source files are not modified.</td>
@@ -1103,9 +1110,9 @@
 </tr>
 <tr>
 <td><code>raw to-fasta</code></td>
-<td>Convert gVCF/VCF to diploid consensus FASTA (.dfna.gz).</td>
-<td>&lt;stem&gt;.dfna.gz (+ .fai, .gzi), or &lt;stem&gt;.dfna (+ .fai) with --no-compress: a coordinate-preserving diploid consensus multi-FASTA with trailing &lt;chrom&gt;_&lt;pos&gt; insertion contigs.</td>
-<td>bcftools, bgzip, samtools, tabix; minutes on a 30x genome</td>
+<td>Convert a gVCF/VCF, or a BAM/CRAM via its gVCF, to diploid consensus FASTA (.dfna.gz).</td>
+<td>&lt;stem&gt;.dfna.gz (+ .fai, .gzi), or &lt;stem&gt;.dfna (+ .fai) with --no-compress: a coordinate-preserving diploid consensus multi-FASTA with trailing &lt;chrom&gt;_&lt;pos&gt; insertion contigs. From a BAM/CRAM, also its gVCF, bcftools.g.vcf.gz (+ .tbi).</td>
+<td>bcftools, bgzip, samtools, tabix; minutes from a gVCF (hours from a BAM/CRAM)</td>
 <td><code>wgsextract raw to-fasta --input sample.g.vcf.gz --ref hs38.fa.gz</code></td>
 </tr>
 <tr>
