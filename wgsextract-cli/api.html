@@ -6371,9 +6371,9 @@ no sample data is sent to its public reference publisher.</p>
 Certification: Tested. Local annotation chains checked against fixture variants and artifacts.</p>
 <p>Run the chain; output role <code>annotated_vcf</code>; <code>annotations_applied</code> is a
 metric.</p>
-<p><code>VcfChainAnnotateParams</code>: Several annotations applied in turn, as <code>chain_annotated.vcf.gz</code>;
-steps whose tool or data is missing are skipped with a warning, except
-explicitly requested SCREEN or GTEx tracks. A step journal supports resuming.</p>
+<p><code>VcfChainAnnotateParams</code>: Apply tracks in order to <code>chain_annotated.vcf.gz</code>. A journal supports
+resuming. Missing tracks warn except SCREEN and GTEx, which fail by default.
+Set <code>continue_on_error</code> to warn and skip missing or failed tracks.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -6439,7 +6439,7 @@ explicitly requested SCREEN or GTEx tracks. A step journal supports resuming.</p
 <td><code>str</code></td>
 <td><code>'clinvar,revel,phylop,gnomad,vep'</code></td>
 <td><code>--annotations</code></td>
-<td>Distinct comma-separated annotations (default: clinvar,revel,phylop,gnomad,vep). Include gtex to write a separate TSV for the final variants.</td>
+<td>Distinct comma-separated tracks; gtex writes a separate TSV.</td>
 </tr>
 <tr>
 <td><code>pairs</code></td>
@@ -6449,25 +6449,32 @@ explicitly requested SCREEN or GTEx tracks. A step journal supports resuming.</p
 <td>GTEx significant pairs tissue (e.g. Whole_Blood), instead of SuSiE.</td>
 </tr>
 <tr>
+<td><code>continue_on_error</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--continue-on-error</code></td>
+<td>Warn and skip failed or missing tracks.</td>
+</tr>
+<tr>
 <td><code>keep_intermediates</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--keep-intermediates</code></td>
-<td>Keep intermediate VCFs after success so later runs can reuse them.</td>
+<td>Keep intermediate VCFs for reuse after success.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>-r</code>, <code>--region</code></td>
-<td>Only annotate this region (e.g. chr22:1000-2000) or comma-separated regions.</td>
+<td>Comma-separated regions (e.g. chr22:1000-2000).</td>
 </tr>
 <tr>
 <td><code>bed</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--bed</code></td>
-<td>Only annotate regions in this 0-based BED or BED.gz file; clip to known contig lengths.</td>
+<td>0-based BED or BED.gz regions, clipped to known contig lengths.</td>
 </tr>
 <tr>
 <td><code>restart</code></td>
