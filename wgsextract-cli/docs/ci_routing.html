@@ -80,6 +80,7 @@ python -m scripts.ci_test_budget --nightly-artifact out/budget-nightly \
 <tr><td>App source</td><td>Applicable GUI CI and GUI developer setup; installer/distribution checks are release-only</td><td>Depends on the app area</td></tr>
 </tbody>
 </table></div>
+<p>The experimental Clair3 ONNX smoke runs separately on <code>windows-latest</code> for changes to its runtime, fixture, workflow or Pixi dependencies, or by manual dispatch. It uses synthetic tensors and does not fetch model weights.</p>
 <p>These are estimates from the pre-routing workflow medians, not billing claims. Native build/package time depends on architecture and CUDA compilation; routing does not promise to make those builds faster. The overall 40% weekly reduction depends on the proportion of docs/site/native PR pushes and must be measured after deployment.</p>
 <h2 id="coverage">Coverage<a class="heading-anchor" href="#coverage" aria-label="Link to section">#</a></h2>
 <h3 id="cheap-optional-tool-integrations-1199">Cheap optional-tool integrations (#1199)<a class="heading-anchor" href="#cheap-optional-tool-integrations-1199" aria-label="Link to section">#</a></h3>

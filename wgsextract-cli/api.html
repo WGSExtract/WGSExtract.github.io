@@ -7205,6 +7205,73 @@ Certification: Validated. HG002 chr20–22 CPU/MPS checks against GIAB truth; no
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.vcf.clair3_onnx(VcfClair3OnnxParams)</code></h3>
+<p>CLI: <code>wgsextract vcf clair3-onnx</code>.
+Certification: Experimental. Checks inference only; not a native Windows BAM-to-VCF pipeline.</p>
+<p>Score prepared tensors; output role <code>clair3_probabilities</code>.</p>
+<p><code>VcfClair3OnnxParams</code>: Predict Clair3 probabilities from precomputed tensors, using ONNX Runtime CPU.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>--stage</code></td>
+<td>Clair3 stage the tensors and model belong to. One of: <code>pileup</code>, <code>full_alignment</code></td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--model</code></td>
+<td>Verified, locally exported ONNX graph.</td>
+</tr>
+<tr>
+<td><code>tensors</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--tensors</code></td>
+<td>Clair3 2.0.5 ONT tensors in NPY format.</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--output</code></td>
+<td>Destination probability array (NPY).</td>
+</tr>
+<tr>
+<td><code>cpu_threads</code></td>
+<td><code>int</code></td>
+<td><code>1</code></td>
+<td><code>--cpu-threads</code></td>
+<td>Threads per ONNX Runtime CPU session.</td>
+</tr>
+</tbody>
+</table></div>
 <h3><code>api.vcf.phase(VcfPhaseParams)</code></h3>
 <p>CLI: <code>wgsextract vcf phase</code>.
 Certification: Validated. LongPhase and WhatsHap scored against GIAB phasing on HG002 chr20 ONT and a HiFi slice; no whole-genome claim.</p>
@@ -10284,6 +10351,59 @@ FASTA's files, or delete them. Needs wgse-bwa 0.11.0 or later on PATH;
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
 <td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.ref.clair3_onnx(RefClair3OnnxParams)</code></h3>
+<p>CLI: <code>wgsextract ref clair3-onnx</code>.
+Certification: Experimental. Linux x64 export for the pinned Clair3 SUP v400 checkpoints only.</p>
+<p>Export a pinned local Clair3 checkpoint; output role <code>onnx_model</code>.</p>
+<p><code>RefClair3OnnxParams</code>: Export a verified Clair3 ONT checkpoint to ONNX locally (Linux x64).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>--stage</code></td>
+<td>Clair3 stage the tensors and model belong to. One of: <code>pileup</code>, <code>full_alignment</code></td>
+</tr>
+<tr>
+<td><code>checkpoint</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--checkpoint</code></td>
+<td>Local pileup.pt or full_alignment.pt from Clair3 Rerio SUP v400.</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--output</code></td>
+<td>Destination ONNX graph.</td>
 </tr>
 </tbody>
 </table></div>

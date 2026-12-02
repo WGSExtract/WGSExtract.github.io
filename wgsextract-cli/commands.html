@@ -493,6 +493,13 @@
 <td><code>wgsextract ref index --ref hs38.fa</code></td>
 </tr>
 <tr>
+<td><code>ref clair3-onnx</code></td>
+<td>Export a pinned local Clair3 checkpoint to ONNX on Linux x64.</td>
+<td>The verified ONNX graph at --output. Does not download weights.</td>
+<td>no external tools; minutes</td>
+<td><code>wgsextract ref clair3-onnx --stage pileup --checkpoint r1041_e82_400bps_sup_v400/pileup.pt --output pileup.onnx</code></td>
+</tr>
+<tr>
 <td><code>ref dense-sa</code></td>
 <td>Build wgse-bwa's optional dense suffix-array file for a FASTA (0.8 GB for hs38; align reads it with --dense-suffix-array), list or delete it.</td>
 <td>Beside the FASTA: &lt;FASTA&gt;.wgse-sa16, wgse-bwa's optional dense suffix-array file (0.8 GB for hs38); --list prints the FASTA's files, --delete removes them.</td>
@@ -848,6 +855,13 @@
 <td>clair3.vcf.gz (+ .tbi).</td>
 <td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: docker, run_clair3.sh, sambamba, wgse-clair3; hours on a 30x genome</td>
 <td><code>wgsextract vcf clair3 --input ont.bam</code></td>
+</tr>
+<tr>
+<td><code>vcf clair3-onnx</code></td>
+<td>Predict Clair3 probabilities from precomputed tensors with ONNX Runtime CPU.</td>
+<td>Float32 Clair3 probabilities in NPY format at --output; no VCF.</td>
+<td>no external tools; minutes per tensor file</td>
+<td><code>wgsextract vcf clair3-onnx --stage pileup --model pileup.onnx --tensors pileup.npy --output pileup.prediction</code></td>
 </tr>
 <tr>
 <td><code>vcf phase</code></td>
