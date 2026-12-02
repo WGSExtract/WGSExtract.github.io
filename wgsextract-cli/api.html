@@ -6592,7 +6592,8 @@ command writes: <code>snps.vcf.gz</code> (<code>vcf snp</code>), <code>indels.vc
 (<code>vcf indel</code>), the SV caller's VCF (<code>vcf sv</code>) and <code>cnv.vcf.gz</code>
 (<code>vcf cnv</code>). With <code>reference_evidence</code> gvcf, SNPs and indels go into
 <code>bcftools.g.vcf.gz</code> alone. <code>merge</code> joins the parts, by position, into
-<code>variants.vcf.gz</code> (<code>variants.g.vcf.gz</code> with the gVCF; output role
+<code>variants.vcf.gz</code> (<code>variants.g.vcf.gz</code> with the gVCF, or
+<code>variants_&lt;caller&gt;.vcf.gz</code> for SV/CNV alone; output role
 <code>merged_variants</code>) and removes them.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -6666,7 +6667,7 @@ command writes: <code>snps.vcf.gz</code> (<code>vcf snp</code>), <code>indels.vc
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--merge</code></td>
-<td>Merge the called types into one variants.vcf.gz (+ .tbi), or variants.g.vcf.gz with the gVCF, in place of each type's own VCF.</td>
+<td>Merge the called types into one variants.vcf.gz (+ .tbi), variants.g.vcf.gz with the gVCF, or variants_&lt;caller&gt;.vcf.gz for SV/CNV alone, in place of each type's own VCF.</td>
 </tr>
 <tr>
 <td><code>reference_evidence</code></td>
@@ -7705,6 +7706,82 @@ as <code>&lt;stem&gt;.vcf.gz</code> (<code>sample.g.vcf.gz</code> gives <code>sa
 <td><code>None</code></td>
 <td><code>--output</code></td>
 <td>VCF to write, ending in .vcf.gz (default: <code>&lt;outdir&gt;/&lt;stem&gt;.vcf.gz</code>); never the input itself.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.vcf.merge(VcfMergeParams)</code></h3>
+<p>CLI: <code>wgsextract vcf merge</code>.
+Certification: Tested. Fixture SNP, indel and SV VCFs merged and checked with bcftools.</p>
+<p>Join one sample's VCFs into one, sorted by position (role
+<code>merged_variants</code>, with its <code>records</code>), and its index
+(<code>merged_variants_index</code>); warn <code>merge_sample_renamed</code> for a part whose
+sample had another name.</p>
+<p><code>VcfMergeParams</code>: Join one sample's VCFs (from different callers or variant types, such
+as SNPs from one caller and SVs from another) into one, sorted by
+position, with its index. Every record of every file is kept, so a variant
+two callers found appears twice. Each file must hold one sample; a part
+whose sample is named differently (Sniffles names it after the file) is
+renamed to the first file's sample, with a warning. Files called on
+different reference builds are refused.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+</tr>
+<tr>
+<td><code>vcf_input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--vcf-input</code></td>
+<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
+</tr>
+<tr>
+<td><code>extra_vcf</code></td>
+<td><code>tuple[Path, ...] | None</code></td>
+<td><code>None</code></td>
+<td><code>--extra-vcf</code></td>
+<td>The other VCFs of the same sample to merge with <code>vcf_input</code>; at least one.</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--output</code></td>
+<td>VCF to write, ending in .vcf.gz (default: <code>&lt;outdir&gt;/&lt;stem&gt;_merged.vcf.gz</code>, from the first VCF); never an input.</td>
 </tr>
 </tbody>
 </table></div>
