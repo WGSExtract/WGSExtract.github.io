@@ -1081,6 +1081,20 @@
 <td><code>wgsextract fastq split --input sample_interleaved.fastq.gz --split-pairs</code></td>
 </tr>
 <tr>
+<td><code>raw to-fasta</code></td>
+<td>Convert gVCF/VCF to diploid consensus FASTA (.dfna.gz).</td>
+<td>&lt;stem&gt;.dfna.gz (+ .fai, .gzi), or &lt;stem&gt;.dfna (+ .fai) with --no-compress: a coordinate-preserving diploid consensus multi-FASTA with trailing &lt;chrom&gt;_&lt;pos&gt; insertion contigs.</td>
+<td>bcftools, bgzip, samtools, tabix; minutes on a 30x genome</td>
+<td><code>wgsextract raw to-fasta --input sample.g.vcf.gz --ref hs38.fa.gz</code></td>
+</tr>
+<tr>
+<td><code>raw from-fasta</code></td>
+<td>Convert diploid consensus FASTA (.dfna) to gVCF.</td>
+<td>&lt;stem&gt;.g.vcf.gz (+ .tbi): a standard VCFv4.2 gVCF with reference blocks and reconstructed SNV, deletion, insertion, and compound-indel records.</td>
+<td>bgzip, samtools, tabix; minutes on a 30x genome</td>
+<td><code>wgsextract raw from-fasta --input sample.dfna.gz --ref hs38.fa.gz</code></td>
+</tr>
+<tr>
 <td><code>cohort summarize</code></td>
 <td>Summarize autosomal SNVs from a local cohort manifest and matched gVCFs.</td>
 <td>cohort.variants.tsv (or .parquet) and a result manifest; a reduced local table only with --export; a private participant join only with --include-identifiers.</td>
