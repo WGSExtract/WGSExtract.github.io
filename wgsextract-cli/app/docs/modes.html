@@ -40,16 +40,17 @@
 <h1 id="basic-and-advanced-mode">Basic and Advanced mode</h1>
 <p>The <strong>Basic / Advanced</strong> switch sits at the top of the left sidebar. It controls how much of the desktop interface is shown without changing the underlying WGS Extract CLI engine.</p>
 <h2 id="sidebar-pages">Sidebar pages<a class="heading-anchor" href="#sidebar-pages" aria-label="Link to section">#</a></h2>
-<p>The sidebar groups the WGS Extract pages by kind of file, as the CLI groups its commands (<code>fastq</code>, <code>bam</code>, <code>vcf</code>), then <strong>Explore</strong>:</p>
+<p>The sidebar includes both file-type groups and task pages:</p>
 <ul>
 <li><strong>BAM / CRAM</strong>, <strong>FASTQ</strong>, <strong>VCF / gVCF</strong> and <strong>RAW</strong> each have two pages:
 <ul>
 <li><strong>Analyze &amp; Report</strong> describes and reports on a file: quality reports, file information, breadth of coverage, haplogroups, annotation, and identifying a microarray RAW file's chip. Its first button runs the CLI's <code>info</code>, which describes any of these files (<code>info --input &lt;file&gt;</code>).</li>
-<li><strong>Extract &amp; Transform</strong> makes other files from it: merging, splitting, aligning and basecalling reads; managing, subsetting and realigning BAM/CRAMs; calling variants; generating microarray RAW files and diploid consensus FASTAs (.dfna); repairing VCFs, variant tables and consensus genomes; changing a RAW file's build.</li>
+<li><strong>Extract &amp; Transform</strong> makes other files from it: merging, splitting, aligning and basecalling reads; managing, subsetting and realigning BAM/CRAMs; calling variants; generating diploid consensus FASTAs (.dfna); repairing VCFs, variant tables and consensus genomes; merging RAW files or changing their build.</li>
 </ul></li>
+<li><strong>DNA-test files</strong> makes microarray RAW files for DNA-testing sites from BAM/CRAM or VCF. Choose the input type to use the file already selected on that file's page, or pick a different file. If you have multiple VCFs selected, only the first is used. <strong>RAW: Extract &amp; Transform</strong> is still where you work with existing DNA-test RAW files.</li>
 <li><strong>Explore:</strong> <strong>Genome viewer</strong> and <strong>Gene page</strong>, then, in Advanced mode, <strong>Workflows</strong>, which also writes gene-region BEDs.</li>
 </ul>
-<p>Each operation sits under the kind of file it reads: variant calling reads a BAM/CRAM, so it is on <strong>BAM / CRAM: Extract &amp; Transform</strong> although it writes a VCF. Each page's heading names its file type, for example <strong>BAM / CRAM: Analyze &amp; Report</strong>.</p>
+<p>File-type pages are named for what they read. For example, variant calling reads a BAM/CRAM, so it is on <strong>BAM / CRAM: Extract &amp; Transform</strong> even though it writes a VCF.</p>
 <h2 id="basic-mode-default">Basic mode (default)<a class="heading-anchor" href="#basic-mode-default" aria-label="Link to section">#</a></h2>
 <p>New installs start on <strong>BAM / CRAM: Analyze &amp; Report</strong> in <strong>Basic</strong> mode. Basic mode is designed for everyday genomics tasks with safe defaults:</p>
 <ul>
