@@ -98,9 +98,7 @@ with LongRun(root, name=&quot;bench-123&quot;, target=&quot;wgsextract-cli&quot;
     reference = Path(&quot;out/shared/reference.dict&quot;)
     pin = Path(&quot;scratch/reference.dict.sha256&quot;).read_text().strip()
     run.check_sha256(reference, pin)
-    run.check_reference(
-        Path(&quot;out/shared/reads.cram&quot;), reference, dictionary=True
-    )
+    run.check_reference(Path(&quot;out/shared/reads.cram&quot;), reference, dictionary=True)
     if mode == &quot;full&quot;:
         run.require_slice(out / &quot;slice&quot;)
     run.stage(mode, [&quot;bash&quot;, &quot;scratch/benchmark.sh&quot;, mode, str(root)])</code></pre>
@@ -119,6 +117,7 @@ just ci                            # what CI runs; do this before opening a PR
 git commit -am &quot;Describe the change&quot;
 gh pr create --fill</code></pre>
 <p><code>just</code> lists every recipe. Each wraps a <code>pixi run</code> task, so <code>pixi run test</code> and friends work without <code>just</code>.</p>
+<p>Use <code>encoding=&quot;utf-8&quot;</code> for project text files and text subprocess pipes. If an external format specifies a different encoding, use that encoding and document why. Keep binary streams in binary mode. Ruff's <code>PLW1514</code> checks text file opens for an explicit encoding.</p>
 <h3 id="checks-and-test-data">Checks and test data<a class="heading-anchor" href="#checks-and-test-data" aria-label="Link to section">#</a></h3>
 <p>Developer tasks select <code>dev</code> automatically:</p>
 <div class="table-wrap"><table>
