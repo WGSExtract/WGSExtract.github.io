@@ -76,6 +76,7 @@ make precheck   # verify the toolchain
 make run        # serve the Web UI at http://127.0.0.1:8787 with examples/WGSExtract
 make tauri      # run the desktop app in dev mode</code></pre>
 <p>From the repository root, <code>just gui-web</code> opens the app in your default browser with TypeScript, stylesheet and bundle watching plus live reload. It runs the same local Node backend without compiling Rust or downloading the Tauri Node runtime. Native desktop integration still needs <code>just gui-tauri</code>. Like <code>make dev</code>, it accepts <code>BUNDLE=&lt;path&gt;</code> and <code>PORT=&lt;port&gt;</code> before the command.</p>
+<p>The task runner checks npm dependencies before building or starting the app. If a pull leaves dependencies missing or outdated, it stops with the package names and a repair command. From the repository root, run <code>npm --prefix gui/app ci --include=dev --include=optional</code> to restore the locked dependencies, then retry. Run commands never install packages automatically.</p>
 <p>On Windows, use <code>powershell -ExecutionPolicy Bypass -File .\make.ps1 &lt;target&gt;</code> with the same target names; no machine execution-policy change is needed.</p>
 <p><code>make run</code> and <code>make dev</code> take <code>BUNDLE=&lt;path&gt;</code> and <code>PORT=&lt;port&gt;</code>:</p>
 <pre><code class="language-bash">make dev BUNDLE=examples/GitHelper PORT=9000</code></pre>
