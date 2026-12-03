@@ -7194,6 +7194,13 @@ Google's ULTIMA GPU image runs the stages with call_variants on the GPU.</p>
 <td>call_variants batch size (upstream default: 1024; not Parabricks). Use 256 to lower TensorFlow peak RAM without changing models or precision; --threads controls make_examples shards, not this batch.</td>
 </tr>
 <tr>
+<td><code>direct_cram31</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--direct-cram31</code></td>
+<td>Experimental: skip staging. Unsafe with default x86-64 images.</td>
+</tr>
+<tr>
 <td><code>gpu</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
