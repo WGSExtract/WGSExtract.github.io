@@ -261,6 +261,55 @@ git config merge.generated.driver true</code></pre>
 </ol>
 <p>For hosted failures, see <a href="ci_failures.html">CI failure observation and retries</a>.</p>
 <p>Keep each change small and state how you'll verify it. Most problems show up when the result is checked against real data, not in review.</p>
+<h3 id="measure-agent-workflow-cost">Measure agent workflow cost<a class="heading-anchor" href="#measure-agent-workflow-cost" aria-label="Link to section">#</a></h3>
+<p>Run the collector on each host for the same half-open interval. Use local-week boundaries with the UTC offset at each endpoint (which can differ across a daylight-saving change). Keep the output in the ignored <code>out/</code> directory:</p>
+<pre><code class="language-sh">mkdir -p out/efficiency
+python -m scripts.agent_workflow_usage collect \
+  --start 2026-11-16T00:00:00-08:00 --end 2026-11-23T00:00:00-08:00 \
+  &gt; out/efficiency/host-a.json
+python -m scripts.agent_workflow_usage summarize \
+  out/efficiency/host-a.json out/efficiency/host-b.json</code></pre>
+<p><code>summarize</code> uses <code>gh</code> to ask GitHub for <strong>all</strong> repository PRs merged in the collections' window, including PRs by other people and merges to feature branches. It sends only the repository and time bounds. To summarize offline, pass <code>--merges</code> with a previously verified count for those exact bounds. <code>collect</code> is always offline and reads retained Copilot CLI SQLite accounting, not prompts or transcripts. Tokens include cached prompt plus output; root and subagent are role proxies. The token total sums the available counts. The token rate is <code>null</code> if any call in that role lacks a prompt or output count; the summary reports both missing counts. Record missing hosts or days rather than treating missing records as zero activity.</p>
+<h4 id="operational-metrics-for-the-same-pacific-week">Operational metrics for the same Pacific week<a class="heading-anchor" href="#operational-metrics-for-the-same-pacific-week" aria-label="Link to section">#</a></h4>
+<p>The usage script measures AIU, tokens, and prompt sizes only. The normal <code>pr-coord --project wgsextract-cli report</code> uses UTC weeks. To get the coordinator's operational metrics on the same Pacific bounds, call its collectors directly from a configured installation (using <code>pr-coord</code>'s Python). Run once on the controller with <code>mode=github</code> for review-round and superseded-workflow metrics, and on each measured host with <code>mode=polling</code> for local foreground polling tool-hours. Only the GitHub mode makes API requests.</p>
+<pre><code class="language-sh">mkdir -p out/efficiency
+mode=github
+start=2026-11-16T00:00:00-08:00
+end=2026-11-23T00:00:00-08:00
+python - &quot;$mode&quot; &quot;$start&quot; &quot;$end&quot; &gt; &quot;out/efficiency/pacific-$mode.json&quot; &lt;&lt;&#x27;PY&#x27;
+import json
+import shutil
+import sys
+from datetime import datetime
+from pathlib import Path
+
+mode, start, end = sys.argv[1:]
+lo, hi = (int(datetime.fromisoformat(bound).timestamp()) for bound in (start, end))
+tool = shutil.which(&quot;pr-coord&quot;)
+if tool is None:
+    raise SystemExit(&quot;pr-coord is not installed&quot;)
+sys.path.insert(0, str(Path(tool).resolve().parent))
+from efficiency_github import GitHub
+from efficiency_local import certification, sessions
+from runtime import Project
+
+project = Project(&quot;wgsextract-cli&quot;, required=True)
+if mode == &quot;github&quot;:
+    markers = set(project.get(&quot;certification&quot;, &quot;busy_markers&quot;, [])) | {
+        &quot;No available certification host&quot;, &quot; is held by &quot;,
+    }
+    certs, _, _ = certification(project.data / &quot;logs&quot;, lo, hi, markers)
+    metrics = GitHub(project).collect(lo, hi, certs)
+    keys = (&quot;merged_prs&quot;, &quot;review_rounds_p50&quot;, &quot;review_rounds_p90&quot;, &quot;superseded_hosted_runs&quot;)
+    notes = []
+elif mode == &quot;polling&quot;:
+    metrics, notes = sessions(project, lo, hi)
+    keys = (&quot;polling_hours&quot;,)
+else:
+    raise SystemExit(&quot;use github or polling&quot;)
+print(json.dumps({&quot;metrics&quot;: {key: metrics.get(key) for key in keys}, &quot;notes&quot;: notes}))
+PY</code></pre>
+<p>Use the same <code>start</code> and exclusive <code>end</code> as the usage collections. The polling collector reads retained local tool execution events and clips completed spans to the interval. Keep the checkout and any repository aliases configured on each host. Save each host's result separately and sum the observed tool-hours (they can overlap); report missing traces as missing. For the per-100-merge rates, multiply the polling hours and the superseded hosted-run count by 100 and divide each by the all-repository merge count from <code>summarize</code> (leave the rates unavailable if no PRs merged). Review percentiles include merged PRs with no Copilot review.</p>
 <h2 id="retire-stale-agent-worktrees">Retire stale agent worktrees<a class="heading-anchor" href="#retire-stale-agent-worktrees" aria-label="Link to section">#</a></h2>
 <p>The Linux <code>cleanup-worktrees</code> command, optional activity inspector and schedule live in <a href="https://github.com/theontho/skill-dump/tree/main/tools/worktree-cleanup" target="_blank" rel="noopener noreferrer">skill-dump's workstation tooling</a>. Run <code>skill-dump update</code> and follow that guide to configure the primary checkout, GitHub repository (<code>WGSExtract/wgsextract-cli</code>) and maintainer account locally. Keep <code>scratch</code> as the worktree directory to audit the same scope as before. Sibling worktrees remain out of scope. If <code>origin</code> still uses the former GitHub URL, add <code>origin_aliases = [&quot;theontho/wgsextract-cli&quot;]</code> to the local config or update <code>origin</code> to the canonical URL.</p>
 <p>Run <code>cleanup-worktrees</code> from the primary checkout on <code>main</code> for an offline dry run. <code>--github</code> checks PR eligibility using <code>gh</code>; only <code>--apply</code> with <code>--github</code> permits removal. See <code>out/worktree-cleanup/</code> for the private report. Disable any former schedule before migrating and verify the installed inspector with a dry run before approving a replacement schedule.</p>
