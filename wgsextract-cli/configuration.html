@@ -83,13 +83,13 @@ edit the file, or choose a valid <code>--config PATH</code>, before rerunning ev
 or <code>config</code>. Missing-setting defaults and valid values are unchanged.</p>
 <h2>Example</h2>
 <pre><code class="language-toml"># Defaults for --input and --outdir
-input = &quot;/data/genomes/joe/joe.cram&quot;
+input = &quot;/data/datasets/joe/joe.cram&quot;
 outdir = &quot;/data/wgse-out&quot;
 
 # FASTA (--ref); reference library; reference genomes only
-ref = &quot;/data/reference/genomes/hs38.fa.gz&quot;
+ref = &quot;/data/genomes/hs38.fa.gz&quot;
 reflib = &quot;/data/reference&quot;
-reference_genome_library = &quot;/data/reference/genomes&quot;
+reference_genome_library = &quot;/data/genomes&quot;  # default: genomes/ beside reference/
 
 # One folder per person/sample, selected by --genome
 dataset_library = &quot;/data/datasets&quot;
@@ -282,7 +282,7 @@ other operation-specific consent. See
 <td><code>reference_genome_library</code></td>
 <td>string, path (<code>~</code> expands)</td>
 <td>unset</td>
-<td>Folder holding only the reference genomes (FASTAs) and the files made from them, for reference_library (default: genomes/ in it)</td>
+<td>Folder holding only the reference genomes (FASTAs) and the files made from them, for reference_library (default: the genomes/ folder beside a reference/ library, genomes/ inside any other)</td>
 </tr>
 <tr>
 <td><code>mygenomes_library</code></td>
