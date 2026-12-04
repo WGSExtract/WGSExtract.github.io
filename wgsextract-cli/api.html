@@ -8846,10 +8846,13 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <h3><code>api.lineage.y_haplogroup(YHaplogroupParams)</code></h3>
 <p>CLI: <code>wgsextract lineage y-haplogroup</code>.
 Certification: Tested. Fixture lineage results compared across reference builds.</p>
-<p>Y haplogroup; <code>metrics</code> holds <code>haplogroup</code>, <code>haplogroup_marker</code> and
-<code>qc_score</code>, <code>details[&quot;predictions&quot;]</code> every Yleaf prediction row and
-<code>details[&quot;tree&quot;]</code> the tree's <code>id</code>, <code>name</code>, <code>version</code>, <code>date</code> and
-<code>license</code>.</p>
+<p>Y haplogroup; on success <code>metrics</code> holds <code>haplogroup</code>,
+<code>haplogroup_marker</code>, <code>terminal_derived_markers</code> and
+<code>terminal_ancestral_markers</code> for the called branch, <code>path_derived_markers</code>
+and <code>path_ancestral_markers</code> for its full lineage, and Yleaf's <code>qc_score</code>
+and <code>qc1_score</code> through <code>qc3_score</code>. <code>details[&quot;predictions&quot;]</code> holds
+every Yleaf prediction row and <code>details[&quot;tree&quot;]</code> the tree's <code>id</code>,
+<code>name</code>, <code>version</code>, <code>date</code> and <code>license</code>.</p>
 <p><code>YHaplogroupParams</code>: Predict the Y haplogroup with the bundled native Yleaf from a BAM, CRAM
 or VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder.</p>
 <div class="table-wrap"><table>
