@@ -123,6 +123,19 @@ searched folders. See <a href="https://github.com/WGSExtract/wgsextract-cli/blob
 per-thread budget, still subject to the sort caps. See
 <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hardware.md#threads-and-memory">threads and memory</a> rather than treating it
 as a whole-pipeline RAM cap.</p>
+<h2>HTTP job history</h2>
+<p>The HTTP job server keeps the latest 100 finished jobs with their logs.
+Above that minimum it prunes the oldest history once the saved records, logs
+and their index exceed 64 MiB. To change the defaults for the next server
+start, use top-level settings:</p>
+<pre><code class="language-toml">server_job_history_min_jobs = 100
+server_job_history_max_bytes = 67108864
+</code></pre>
+<p>Both settings take nonnegative integers. The storage limit is a target:
+recent jobs, resumable jobs and saved result records can take it over budget.
+Outputs and manifests outside the job store are untouched. See
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/server.md#job-history-retention">Job history</a> for the policy and <code>serve</code>
+overrides.</p>
 <h2>Temporary files and atomic outputs</h2>
 <p>Set <code>temp_directory = &quot;/data/scratch&quot;</code> or pass <code>--tmp-dir DIRECTORY</code> for
 samtools/sambamba sort spills, GATK temp files and realign staging.
@@ -342,6 +355,18 @@ other operation-specific consent. See
 <td>integer, at least 1</td>
 <td><code>1</code></td>
 <td>Long <code>wgsextract serve</code> jobs that run at once; more wait in a queue</td>
+</tr>
+<tr>
+<td><code>server_job_history_min_jobs</code></td>
+<td>integer, 0 to 9.0072e+15</td>
+<td><code>100</code></td>
+<td>Keep at least this many finished HTTP server jobs with their logs</td>
+</tr>
+<tr>
+<td><code>server_job_history_max_bytes</code></td>
+<td>integer, 0 to 9.0072e+15</td>
+<td><code>67108864</code></td>
+<td>Soft byte limit for saved HTTP server job records, logs and their index</td>
 </tr>
 <tr>
 <td><code>keep_awake</code></td>
