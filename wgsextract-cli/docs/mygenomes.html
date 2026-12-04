@@ -70,8 +70,12 @@ wgsextract mygenomes import plan.json</code></pre>
 <li>set <code>existing</code> (or <code>merge_into</code>) to an entry ID to add the files to that entry, e.g. to merge two kits of one person.</li>
 </ul>
 <h2 id="listing">Listing<a class="heading-anchor" href="#listing" aria-label="Link to section">#</a></h2>
-<p><code>mygenomes list</code> gives one row per entry: name, sample ID, sex, build, file count, disk use (indexes included), and which result kinds it holds (FASTQ, BAM/CRAM, VCF, microarray RAW, FASTA). Microarray Singlets are summarized in one row.</p>
+<p><code>mygenomes list</code> gives one row per entry: name, sample ID, sex, build, depth, file count, disk use (indexes included), and which result kinds it holds (FASTQ, BAM/CRAM, VCF, microarray RAW, FASTA). Microarray Singlets are summarized in one row.</p>
 <p><code>mygenomes show ID</code> lists an entry's files. Lab originals come first, then outputs. FASTQs, alignments, VCFs and microarray raw data come before other files. Each row has its index files, the facts read from its header (build, sample names, chip vendor) and whether it still exists. <code>mygenomes show &quot;Microarray Singlets&quot;</code> lists every singlet file with its tester.</p>
+<h2 id="outputs-and-measurements">Outputs and measurements<a class="heading-anchor" href="#outputs-and-measurements" aria-label="Link to section">#</a></h2>
+<p>When a command's main input (its BAM/CRAM, FASTQ, VCF or microarray file) belongs to a genome entry, its outputs go to the entry's folder, unless <code>output_directory</code> is set in <code>config.toml</code> or you give <code>--outdir</code>. Inputs outside the library keep the usual <code>WGSEv6/</code> folder beside them. Microarray Singlets keep it too, so the singlets list holds only the testers' raw data.</p>
+<p>After each successful run, outputs written outside the entry's folder (with <code>--outdir</code>, say) are added to the entry's catalog as generated files. Files in the entry's folder belong to it already. Run records (<code>manifests/</code>) and index files are not listed.</p>
+<p><code>info</code> keeps its top-level figures with the file it measured: mean depth, mapped reads (millions), gigabases, read length, paired, sequencer, reference model and sex (<code>info chip</code>: probes, no-calls, chip). <code>mygenomes show</code> lists them under each file's <code>stats</code>. <code>mygenomes list</code> gives each entry the depth and, when no sex is recorded, the sex <code>info</code> measured, both from its default alignment.</p>
 <h2 id="changing-and-removing">Changing and removing<a class="heading-anchor" href="#changing-and-removing" aria-label="Link to section">#</a></h2>
 <ul>
 <li><code>mygenomes set ID --name ... --sample-id ... --first-tested 2021 --sex female</code> changes an entry's facts.</li>
@@ -87,7 +91,7 @@ wgsextract mygenomes import plan.json</code></pre>
 <li><strong>Open</strong> on <strong>Microarray Singlets</strong> lists the singlet files. <strong>Select</strong> on one picks that tester and fills only the RAW file field.</li>
 <li><strong>Remove</strong> removes the entry's catalog (<strong>Remove and delete outputs</strong> when its folder holds outputs).</li>
 </ul>
-<p>Selecting an entry also lists its files below the table, as <code>mygenomes show</code> does. There, <strong>Use by default</strong> makes a file the one <code>--genome</code> uses, <strong>Remove from entry</strong> stops listing a file, <strong>Add File</strong> adds one, and <strong>Save Details</strong> changes the entry's name, sex and first test date.</p>
+<p>Selecting an entry also lists its files below the table, as <code>mygenomes show</code> does, with the depth and reads <code>info</code> measured. There, <strong>Use by default</strong> makes a file the one <code>--genome</code> uses, <strong>Remove from entry</strong> stops listing a file, <strong>Add File</strong> adds one, and <strong>Save Details</strong> changes the entry's name, sex and first test date.</p>
 <p><strong>Add Results</strong> scans a folder and shows what it proposes, as <code>mygenomes scan</code> does. <strong>Add</strong> on a row adds just that proposal (<code>add --only</code>); <strong>Add All Proposed</strong> adds them all.</p>
       </div>
     </main>
