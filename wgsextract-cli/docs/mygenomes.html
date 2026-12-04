@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Genomes library (mygenomes) | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/mygenomes.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>My Genomes library (mygenomes)</span></nav>
+<h1 id="my-genomes-library-mygenomes">My Genomes library (<code>mygenomes</code>)</h1>
+<p>My Genomes catalogs every person's test results: one entry per tester, with the lab's original files and everything WGS Extract makes from them. Microarray raw data from people with no sequencing results goes under <strong>Microarray Singlets</strong>, one row per file.</p>
+<p>The library is the <code>mygenomes_library</code> folder (the dataset library, by default <code>mygenomes/</code> in the user's workspace). Each entry is a subfolder. It holds the entry's catalog (<code>genome-config.toml</code>) and the outputs made for it, so <code>--genome ID</code> works for every entry. Lab files are only referenced: they stay where they are, and WGS Extract writes nothing next to them except the index files that tools need beside the data.</p>
+<pre><code class="language-text">mygenomes/
+  Joe Bloggs/
+    genome-config.toml        # catalog: entry facts, primary files, file list
+    wgsextract.sample.toml    # sample facts (sex, platform, ...)
+    JB12345_idxstats.txt      # outputs
+  Microarray Singlets/
+    Ann Smith/genome-config.toml</code></pre>
+<h2 id="adding-results">Adding results<a class="heading-anchor" href="#adding-results" aria-label="Link to section">#</a></h2>
+<p>Preview, then add:</p>
+<pre><code class="language-sh">wgsextract mygenomes scan /data/lab-results --json &gt; plan.json
+# edit plan.json if needed, then
+wgsextract mygenomes import plan.json</code></pre>
+<p><code>mygenomes add PATH...</code> scans and adds in one step. <code>mygenomes add FILE... --entry ID</code> adds exactly those files to an entry. <code>mygenomes add --name NAME</code> makes an empty entry.</p>
+<p>A scan reads only file names and headers, so even a large tree takes seconds. It groups files like this:</p>
+<ul>
+<li><strong>Lab sample IDs.</strong> Labs name every file of a test after the ID they assigned, e.g. <code>70123456789012.bam</code> and <code>70123456789012_SA_L001_R1_001.fastq.gz</code>. Header sample names count too, so <code>results.vcf</code> joins the BAM whose ID its header names. Builds, lanes, reads, dates and chip versions are not taken for IDs.</li>
+<li><strong>Folders.</strong> A folder with one test gives all its files to that test. Folders holding several testers are split by ID. Output folders (<code>WGSEv6/</code>) belong to the folder they sit in.</li>
+<li><strong>Other files</strong> such as coverage reports join the test whose file name they extend.</li>
+<li><strong>Microarray raw data</strong> joins the sequencing test whose ID it carries. Otherwise it is a singlet, grouped by the tester's name in the file name: <code>AncestryDNA_v2_Mary_Jones_2018-01-22.txt</code> and <code>23andMe_Mary_Jones.txt</code> are one tester, and <code>BettyAnn</code> matches <code>Betty Ann</code>. Vendor names and the folder's own name are ignored. A Harvard PGP <code>hu</code> ID identifies a tester.</li>
+<li><strong>Generated files</strong> are never singlets. A chip file WGS Extract made stays with the entry of its source.</li>
+</ul>
+<p>Results already in the library are proposed as additions to their entry (<code>existing</code>), so rescanning a tree only adds what is new.</p>
+<h3 id="editing-a-plan">Editing a plan<a class="heading-anchor" href="#editing-a-plan" aria-label="Link to section">#</a></h3>
+<p><code>scan --json</code> writes a plan (<code>wgsextract.mygenomes-plan/1</code>): proposed <code>entries</code> and <code>singlets</code>, each with a <code>name</code>, <code>sample_id</code>, <code>folder</code> and its <code>files</code>. Before importing you can:</p>
+<ul>
+<li>change a <code>name</code>;</li>
+<li>set <code>&quot;include&quot;: false</code> on a proposal or on one of its files to leave it out;</li>
+<li>set <code>existing</code> (or <code>merge_into</code>) to an entry ID to add the files to that entry, e.g. to merge two kits of one person.</li>
+</ul>
+<h2 id="listing">Listing<a class="heading-anchor" href="#listing" aria-label="Link to section">#</a></h2>
+<p><code>mygenomes list</code> gives one row per entry: name, sample ID, sex, build, file count, disk use (indexes included), and which result kinds it holds (FASTQ, BAM/CRAM, VCF, microarray RAW, FASTA). Microarray Singlets are summarized in one row.</p>
+<p><code>mygenomes show ID</code> lists an entry's files. Lab originals come first, then outputs. FASTQs, alignments, VCFs and microarray raw data come before other files. Each row has its index files, the facts read from its header (build, sample names, chip vendor) and whether it still exists. <code>mygenomes show &quot;Microarray Singlets&quot;</code> lists every singlet file with its tester.</p>
+<h2 id="changing-and-removing">Changing and removing<a class="heading-anchor" href="#changing-and-removing" aria-label="Link to section">#</a></h2>
+<ul>
+<li><code>mygenomes set ID --name ... --sample-id ... --first-tested 2021 --sex female</code> changes an entry's facts.</li>
+<li><code>mygenomes set ID --primary FILE</code> picks the alignment, VCF or FASTQ that <code>--genome ID</code> uses. On import, the largest complete lab file of each kind is chosen; partial VCFs (chrY, CNV, SV) are not.</li>
+<li><code>mygenomes remove ID --file FILE</code> stops listing a file. Nothing is deleted.</li>
+<li><code>mygenomes remove ID</code> removes an entry's catalog. If its folder holds outputs, add <code>--delete-outputs</code> to delete them too. An entry folder that holds lab files (an older <code>--genome</code> folder) is never deleted.</li>
+</ul>
+<p>Lab files are never deleted by any <code>mygenomes</code> command.</p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/mygenomes.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/mygenomes.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

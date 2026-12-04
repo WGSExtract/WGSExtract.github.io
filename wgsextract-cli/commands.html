@@ -724,6 +724,55 @@
 <td><code>wgsextract example-genome download na12878-lowcov-bam</code></td>
 </tr>
 <tr>
+<td><code>mygenomes list</code></td>
+<td>List entries with their files, size and result kinds.</td>
+<td>Prints one row per entry; writes no files.</td>
+<td>no external tools; instant</td>
+<td><code>wgsextract mygenomes list --json</code></td>
+</tr>
+<tr>
+<td><code>mygenomes show</code></td>
+<td>Show an entry's files.</td>
+<td>Prints the entry's files; writes no files.</td>
+<td>no external tools; instant</td>
+<td><code>wgsextract mygenomes show &quot;Joe Bloggs&quot;</code></td>
+</tr>
+<tr>
+<td><code>mygenomes scan</code></td>
+<td>Propose entries for lab result folders.</td>
+<td>Prints a plan for 'mygenomes import'; writes no files.</td>
+<td>no external tools; instant</td>
+<td><code>wgsextract mygenomes scan ~/DNA --json</code></td>
+</tr>
+<tr>
+<td><code>mygenomes import</code></td>
+<td>Add what a scan plan proposes.</td>
+<td>Entry folders and catalogs in the library.</td>
+<td>no external tools; instant</td>
+<td><code>wgsextract mygenomes import plan.json</code></td>
+</tr>
+<tr>
+<td><code>mygenomes add</code></td>
+<td>Add results or an empty entry.</td>
+<td>Entry folders and catalogs in the library.</td>
+<td>no external tools; instant</td>
+<td><code>wgsextract mygenomes add ~/DNA/Joe</code></td>
+</tr>
+<tr>
+<td><code>mygenomes remove</code></td>
+<td>Remove an entry or some of its files.</td>
+<td>Updates or deletes the entry's catalog; lab files are kept.</td>
+<td>no external tools; instant</td>
+<td><code>wgsextract mygenomes remove &quot;Joe Bloggs&quot; --file extra.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>mygenomes set</code></td>
+<td>Change an entry's details.</td>
+<td>The entry's catalog and wgsextract.sample.toml.</td>
+<td>no external tools; instant</td>
+<td><code>wgsextract mygenomes set &quot;Joe Bloggs&quot; --sex Male --first-tested 2021</code></td>
+</tr>
+<tr>
 <td><code>sample show</code></td>
 <td>Show the sample's overrides, the facts commands detected from each of its files (with method, confidence and date) and its recorded results.</td>
 <td>Prints the sample's overrides, recorded facts and results; writes no files.</td>
