@@ -156,6 +156,124 @@ Alignment, sorting and variant callers warn about known cloud-sync paths or
 network-mounted scratch and references using local system information only.
 The warning codes are <code>cloud_synced_storage</code> and <code>network_storage</code>. Warnings
 do not block the run or guarantee that an unflagged path is local.</p>
+<h3>SSD working copies</h3>
+<p>Sampled, regional and target coverage, indexed or multi-pass bcftools
+SNP/indel calling, and chunked long-read realignment can read a verified
+copy on a local SSD. The cache keeps
+the original input and sidecar indexes untouched. Results, reference
+provenance and My Genomes still use the original paths. Whole-file streaming
+coverage and one-pass alignment extraction do not trigger a cold copy in
+<code>auto</code>.</p>
+<pre><code class="language-toml">[storage]
+working_copies = &quot;auto&quot;        # auto, always or never
+working_copy_dir = &quot;/data/ssd&quot; # parent of the private cache; optional
+working_copy_max_size = 250    # GiB per cache; 0 prevents new copies
+working_copy_idle_hours = 24   # since the last job released its copy
+</code></pre>
+<p><code>auto</code> keeps sampled and single-pass readers on the original. It can reuse
+a verified copy for concurrent-region or multi-pass reads. To make a new
+copy in <code>auto</code>, that reader must plan to cover the full input (100% of its
+addressable bases) and the original must be on a known rotational, USB/removable
+or network volume. Overlapping regions count once; an unknown scope cannot
+trigger a cold copy. Realignment mapper threads do not qualify on their own:
+the current chunk reader reads one chunk at a time.</p>
+<p>A cold copy reads the entire input before analysis starts, so small jobs
+may take longer even with several readers. On one public 30× BAM, four-worker
+SNP+indel calling measured:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scope</th>
+<th style="text-align:right">USB archive</th>
+<th style="text-align:right">Cold NVMe, including copy</th>
+<th style="text-align:right">NVMe reuse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>44 Mb parallel sizing slice</td>
+<td style="text-align:right">126.70 s</td>
+<td style="text-align:right">357.37 s</td>
+<td style="text-align:right">115.99 s</td>
+</tr>
+<tr>
+<td>Whole genome</td>
+<td style="text-align:right">8,336 s</td>
+<td style="text-align:right">6,002 s (209 s copy)</td>
+<td style="text-align:right">4,726 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Variant records matched. The whole-genome runs were in fixed order and
+the archive phase saw signs of heavier host contention, so the results do
+not isolate the storage speedup. The follow-up alternated cold and archive
+in ABBA order on two separate 320 Mb scopes (about 10% each):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th style="text-align:right">Wall time</th>
+<th style="text-align:right">Copy/setup</th>
+<th style="text-align:right">Calling only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cold A</td>
+<td style="text-align:right">647.11 s</td>
+<td style="text-align:right">131.99 s</td>
+<td style="text-align:right">515.11 s</td>
+</tr>
+<tr>
+<td>Archive A</td>
+<td style="text-align:right">492.99 s</td>
+<td style="text-align:right">&lt;0.01 s</td>
+<td style="text-align:right">492.99 s</td>
+</tr>
+<tr>
+<td>Archive B</td>
+<td style="text-align:right">492.38 s</td>
+<td style="text-align:right">&lt;0.01 s</td>
+<td style="text-align:right">492.38 s</td>
+</tr>
+<tr>
+<td>Cold B</td>
+<td style="text-align:right">690.66 s</td>
+<td style="text-align:right">205.23 s</td>
+<td style="text-align:right">485.43 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paired variant records matched. Linux file-page eviction was requested, but
+the storage pool's cache could still be warm. Calling alone was slower on
+SSD in one pair and faster in the other, so the data did not support
+extrapolating a break-even point for partial inputs. Auto therefore requires
+full scope; this is a conservative admission rule, not a speed guarantee.
+See <a href="https://github.com/WGSExtract/wgsextract-cli/issues/2082">the benchmark record</a>.</p>
+<p><code>always</code> opts into copying, including for a short regional or sequential
+read; <code>never</code> reads the original. The cache does not copy to the same
+volume or an unidentified destination. Auto creation needs room for the
+copy and the job's estimated temporary and output files on the SSD, with
+at least 1 GiB or another 10% of that demand free, whichever is greater.
+The job estimate is counted once even when both reads and reference are
+cached. A new copy that cannot fit does not displace usable idle copies or
+bypass the refusal through a different cache on the same volume.
+bcftools reads the original alignment when its read groups lack a stable
+sample name, so path-derived sample IDs and ploidy selection do not change.
+Without an explicit directory, the CLI tries <code>temp_directory</code>, then <code>temp/</code>
+under its state directory. Choose a directory private to your account, especially
+on Windows where the cache inherits its parent's access permissions.</p>
+<p>For a single run, pass <code>--working-copies</code>, <code>--working-copy-dir</code>,
+<code>--working-copy-max-size</code> or <code>--working-copy-idle-hours</code>. Subcommands
+launched by that run inherit the overrides. Set <code>--outdir</code>
+separately if your archive must stay read-only; the cache does not change
+normal output placement or the command's input-index requirements.</p>
+<p>An unchanged, verified copy can be reused by concurrent jobs. Active copies
+cannot be removed. Idle copies are dropped oldest-first under space pressure
+or after the idle limit. The HTTP server checks once a minute; without a
+running server, the next cache use performs cleanup. Interrupted copies
+are discarded when the cache is next checked. See the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/server.md#working-copies">local server's
+working-copy routes</a> to list or remove idle copies.</p>
 <p>BWA/bwa-mem2 indexes require all nonempty index files, build under an exclusive
 lock with a staged prefix, and rebuild after interruption rather than trusting
 partial files. See <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hardware.md#cpu-aligners">hardware-specific index requirements</a>
@@ -892,6 +1010,44 @@ other operation-specific consent. See
 <td>number, 0.1 to 60</td>
 <td><code>10.0</code></td>
 <td>Absolute request-header and keep-alive idle deadline; does not limit authenticated responses</td>
+</tr>
+</tbody>
+</table></div>
+<h2>The [storage] table</h2>
+<p>SSD working copies for selected indexed and multi-pass operations. The SSD working copies section above explains admission, reuse, and eviction.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>working_copies</code></td>
+<td><code>auto</code> or <code>always</code> or <code>never</code></td>
+<td><code>&quot;auto&quot;</code></td>
+<td>Automatically stage qualifying large reads (auto), opt into copying (always), or read the original (never)</td>
+</tr>
+<tr>
+<td><code>working_copy_dir</code></td>
+<td>string, path (<code>~</code> expands)</td>
+<td>unset</td>
+<td>Local SSD directory for the private working-copy cache</td>
+</tr>
+<tr>
+<td><code>working_copy_max_size</code></td>
+<td>number, at least 0</td>
+<td><code>250.0</code></td>
+<td>Maximum cache size in GiB (0 disables new copies)</td>
+</tr>
+<tr>
+<td><code>working_copy_idle_hours</code></td>
+<td>number, at least 0</td>
+<td><code>24.0</code></td>
+<td>Hours to retain a working copy after its last use</td>
 </tr>
 </tbody>
 </table></div>
