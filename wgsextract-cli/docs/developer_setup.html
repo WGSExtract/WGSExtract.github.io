@@ -52,7 +52,7 @@ powershell -ExecutionPolicy Bypass -File scripts\dev_setup.ps1</code></pre>
 <li>Installs <a href="https://pixi.sh" target="_blank" rel="noopener noreferrer">Pixi</a> for your user if it's missing. Pixi provides Python and every bioinformatics tool.</li>
 <li>Installs the <code>default</code> and <code>dev</code> Pixi environments exactly as locked in <code>pixi.lock</code>. The first run downloads a few GB.</li>
 <li>Installs <a href="https://just.systems" target="_blank" rel="noopener noreferrer">just</a> with <code>pixi global install just</code> if it's missing.</li>
-<li>Installs the pre-commit hooks (ruff, shellcheck, gitleaks, whitespace).</li>
+<li>Installs the pre-commit checks (ruff, shellcheck, gitleaks, whitespace) and the commit-message hook. In an existing checkout, rerun <code>pixi run pre-commit install</code> to install both stages.</li>
 <li>Runs <code>wgsextract --version</code>, <code>wgsextract deps check</code> and the quick smoke tests.</li>
 <li>Lists anything else worth having: a git identity, the GitHub CLI (<code>gh</code>), and an AI coding agent.</li>
 </ol>
