@@ -52,11 +52,11 @@
 <pre><code class="language-sh">wgsextract mygenomes scan /data/lab-results --json &gt; plan.json
 # edit plan.json if needed, then
 wgsextract mygenomes import plan.json</code></pre>
-<p><code>mygenomes add PATH...</code> scans and adds in one step. <code>mygenomes add FILE... --entry ID</code> adds exactly those files to an entry. <code>mygenomes add --name NAME</code> makes an empty entry.</p>
+<p><code>mygenomes add PATH...</code> scans and adds in one step. Add <code>--only KEY</code> to add only some of the proposals: each has a <code>key</code> in the scan (its sample ID or name, in lower case), and <code>--only</code> may be repeated. <code>mygenomes add FILE... --entry ID</code> adds exactly those files to an entry. <code>mygenomes add --name NAME</code> makes an empty entry.</p>
 <p>A scan reads only file names and headers, so even a large tree takes seconds. It groups files like this:</p>
 <ul>
 <li><strong>Lab sample IDs.</strong> Labs name every file of a test after the ID they assigned, e.g. <code>70123456789012.bam</code> and <code>70123456789012_SA_L001_R1_001.fastq.gz</code>. Header sample names count too, so <code>results.vcf</code> joins the BAM whose ID its header names. Builds, lanes, reads, dates and chip versions are not taken for IDs.</li>
-<li><strong>Folders.</strong> A folder with one test gives all its files to that test. Folders holding several testers are split by ID. Output folders (<code>WGSEv6/</code>) belong to the folder they sit in.</li>
+<li><strong>Folders.</strong> A folder with one test gives all its files to that test, outputs from older versions (<code>Dante_WGSEv4_Comb.txt</code>) included. Folders holding several testers are split by ID. Output folders (<code>WGSEv6/</code>) belong to the folder they sit in.</li>
 <li><strong>Other files</strong> such as coverage reports join the test whose file name they extend.</li>
 <li><strong>Microarray raw data</strong> joins the sequencing test whose ID it carries. Otherwise it is a singlet, grouped by the tester's name in the file name: <code>AncestryDNA_v2_Mary_Jones_2018-01-22.txt</code> and <code>23andMe_Mary_Jones.txt</code> are one tester, and <code>BettyAnn</code> matches <code>Betty Ann</code>. Vendor names and the folder's own name are ignored. A Harvard PGP <code>hu</code> ID identifies a tester.</li>
 <li><strong>Generated files</strong> are never singlets. A chip file WGS Extract made stays with the entry of its source.</li>
@@ -80,6 +80,15 @@ wgsextract mygenomes import plan.json</code></pre>
 <li><code>mygenomes remove ID</code> removes an entry's catalog. If its folder holds outputs, add <code>--delete-outputs</code> to delete them too. An entry folder that holds lab files (an older <code>--genome</code> folder) is never deleted.</li>
 </ul>
 <p>Lab files are never deleted by any <code>mygenomes</code> command.</p>
+<h2 id="in-the-app">In the app<a class="heading-anchor" href="#in-the-app" aria-label="Link to section">#</a></h2>
+<p><strong>My Genomes</strong> is the first page in the sidebar. Its table lists the library with the same columns as <code>mygenomes list</code>, and each row has these buttons:</p>
+<ul>
+<li><strong>Select</strong> makes the entry the one you are working on. Its name shows above <strong>Basic / Advanced</strong>, and its default BAM/CRAM, VCF, FASTQ and microarray files fill the file fields of every page. <strong>×</strong> beside the name clears the selection; the file fields keep their values.</li>
+<li><strong>Open</strong> on <strong>Microarray Singlets</strong> lists the singlet files. <strong>Select</strong> on one picks that tester and fills only the RAW file field.</li>
+<li><strong>Remove</strong> removes the entry's catalog (<strong>Remove and delete outputs</strong> when its folder holds outputs).</li>
+</ul>
+<p>Selecting an entry also lists its files below the table, as <code>mygenomes show</code> does. There, <strong>Use by default</strong> makes a file the one <code>--genome</code> uses, <strong>Remove from entry</strong> stops listing a file, <strong>Add File</strong> adds one, and <strong>Save Details</strong> changes the entry's name, sex and first test date.</p>
+<p><strong>Add Results</strong> scans a folder and shows what it proposes, as <code>mygenomes scan</code> does. <strong>Add</strong> on a row adds just that proposal (<code>add --only</code>); <strong>Add All Proposed</strong> adds them all.</p>
       </div>
     </main>
     <footer class="footer">
