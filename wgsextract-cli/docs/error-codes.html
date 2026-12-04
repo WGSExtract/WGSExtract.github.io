@@ -57,6 +57,8 @@
 <p>The reference doesn't match the input's sequences. Select the FASTA used to align the reads or call the variants, including the same contigs. See <a href="calling-reference.html">calling reference</a>.</p>
 <h3 id="sample_mismatch"><code>sample_mismatch</code><a class="heading-anchor" href="#sample_mismatch" aria-label="Link to section">#</a></h3>
 <p>The VCF was called from a different sample's reads. Select the VCF made from this BAM or CRAM, or select the corresponding alignment.</p>
+<h3 id="no_y_chromosome"><code>no_y_chromosome</code><a class="heading-anchor" href="#no_y_chromosome" aria-label="Link to section">#</a></h3>
+<p>The sample is declared female or has enough sex-chromosome evidence for a female call. Use mtDNA for maternal lineage. If you have evidence of a Y chromosome, <code>--force</code> allows an exceptional run without changing the saved sample fact. Use <code>wgsextract sample set --input FILE --sex VALUE</code> to correct a sample declaration.</p>
 <h3 id="vep_cache_missing"><code>vep_cache_missing</code><a class="heading-anchor" href="#vep_cache_missing" aria-label="Link to section">#</a></h3>
 <p>VEP can't find a complete local annotation cache for the selected engine, species, build and release. Correct the cache path if it is already installed. Otherwise use the <code>vep download</code> command named in the error or install the matching cache in <a href="../app/docs/reference-data.html">Reference Data</a>. See <a href="vep-engines.html">VEP engines and caches</a>.</p>
 <h2 id="fastq-archives">FASTQ archives<a class="heading-anchor" href="#fastq-archives" aria-label="Link to section">#</a></h2>
