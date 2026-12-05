@@ -45,6 +45,9 @@
       </header>
 
 <section id="quickstart">
+<div class="section-head">
+<h2>MacOS/Linux Install</h2>
+</div>
 <div class="wrap split">
 <div class="steps">
 <article class="step">
@@ -91,25 +94,6 @@
 </div>
 </div>
 </section>
-<section id="running">
-<div class="wrap">
-<div class="section-head">
-<h2>Running the <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr></h2>
-<p>Commands on this site are written as plain <code>wgsextract</code>. Use the form that matches how you installed it.</p>
-</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Install type</th><th>How to run</th><th>Notes</th></tr></thead>
-<tbody>
-<tr><td>Standalone installer (macOS/Linux)</td><td><code>./wgsextract-cli/wgsextract</code>, or <code>wgsextract</code> after adding <code>wgsextract-cli/</code> to <code>PATH</code></td><td>Relative paths resolve against your current directory.</td></tr>
-<tr><td>Windows installer or source checkout</td><td><code>pixi run wgsextract</code>, from the project folder</td><td></td></tr>
-<tr><td>Specialized <a class="term-link" href="https://pixi.sh/">Pixi</a> environments</td><td><code>pixi run -e pacbio wgsextract ...</code> (also <code>vep</code>), from the app or project folder</td><td>See <a class="inline-link" href="cli.html#environments">Pixi environments</a>.</td></tr>
-</tbody>
-</table>
-</div>
-<p>To keep the standalone launcher on <code>PATH</code>, add <code>export PATH=&quot;/path/to/wgsextract-cli:$PATH&quot;</code> to your shell profile.</p>
-</div>
-</section>
 <section id="windows">
 <div class="wrap split">
 <div>
@@ -120,7 +104,7 @@
 <div class="grid two" style="margin-top: 22px">
 <article class="card">
 <h3>Run the BAT installer</h3>
-<p>Open <a class="term-link" href="https://learn.microsoft.com/powershell/">PowerShell</a> on Windows, then move into the <abbr data-tooltip="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis." aria-label="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> folder you cloned or downloaded and run <code>install_windows.bat</code>. If <a class="term-link" href="https://pixi.sh/">Pixi</a> is missing, the installer installs it first.</p>
+<p>No Git needed: download <code>wgsextract-cli-source.zip</code> from the <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/releases/latest">latest release</a> and unzip it, then open <a class="term-link" href="https://learn.microsoft.com/powershell/">PowerShell</a> in that folder and run <code>install_windows.bat</code>. If <a class="term-link" href="https://pixi.sh/">Pixi</a> is missing, the installer installs it first.</p>
 </article>
 <article class="card">
 <h3>What it does</h3>
@@ -130,10 +114,10 @@
 </div>
 <div class="code-panel">
 <header class="code-panel-top"><div class="window-controls" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span class="code-panel-title">install_windows.bat</span><button class="copy-button" type="button">Copy</button></header>
-<pre><code><span class="comment"># Open PowerShell in the downloaded wgsextract-cli folder.</span>
-<span class="comment"># If you have not downloaded the project yet:</span>
-<span class="cmd">git clone https://github.com/WGSExtract/wgsextract-cli.git</span>
-<span class="cmd">cd wgsextract-cli</span>
+<pre><code><span class="comment"># Download wgsextract-cli-source.zip from the latest release</span>
+<span class="comment"># and unzip it (no Git needed), or clone it with Git:</span>
+<span class="comment">#   git clone https://github.com/WGSExtract/wgsextract-cli.git</span>
+<span class="comment"># Then open PowerShell in the unzipped (or cloned) folder.</span>
 
 <span class="comment"># Recommended Windows install path: run the BAT installer.</span>
 <span class="cmd">.\install_windows.bat</span>
@@ -151,8 +135,27 @@
 </div>
 <div class="wrap">
 <div class="callout">
-<strong>Windows prerequisites:</strong> Download the repository or clone it with Git, then run the BAT installer; it downloads <a class="term-link" href="https://pixi.sh/">Pixi</a> when missing. Reopen your shell after a first <a class="term-link" href="https://pixi.sh/">Pixi</a> installation. Older installs used <a class="term-link" href="https://www.msys2.org/" data-tooltip="MSYS2: Minimal SYStem 2: a Windows environment that provides Unix-like tools and package management." aria-label="MSYS2: Minimal SYStem 2: a Windows environment that provides Unix-like tools and package management.">MSYS2</a>, which is no longer needed. See the <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/windows.md">Windows guide</a> for details.
+<strong>Windows prerequisites:</strong> None beyond <a class="term-link" href="https://learn.microsoft.com/powershell/">PowerShell</a>. Download and unzip the release's <code>wgsextract-cli-source.zip</code> (Git is optional), then run the BAT installer; it downloads <a class="term-link" href="https://pixi.sh/">Pixi</a> when missing. Reopen your shell after a first <a class="term-link" href="https://pixi.sh/">Pixi</a> installation. Older installs used <a class="term-link" href="https://www.msys2.org/" data-tooltip="MSYS2: Minimal SYStem 2: a Windows environment that provides Unix-like tools and package management." aria-label="MSYS2: Minimal SYStem 2: a Windows environment that provides Unix-like tools and package management.">MSYS2</a>, which is no longer needed. See the <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/windows.md">Windows guide</a> for details.
 </div>
+</div>
+</section>
+<section id="running">
+<div class="wrap">
+<div class="section-head">
+<h2>Running the <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr></h2>
+<p>Commands on this site are written as plain <code>wgsextract</code>. Use the form that matches how you installed it.</p>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Install type</th><th>How to run</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Standalone installer (macOS/Linux)</td><td><code>./wgsextract-cli/wgsextract</code>, or <code>wgsextract</code> after adding <code>wgsextract-cli/</code> to <code>PATH</code></td><td>Relative paths resolve against your current directory.</td></tr>
+<tr><td>Windows installer or source checkout</td><td><code>pixi run wgsextract</code>, from the project folder</td><td></td></tr>
+<tr><td>Specialized <a class="term-link" href="https://pixi.sh/">Pixi</a> environments</td><td><code>pixi run -e pacbio wgsextract ...</code> (also <code>vep</code>), from the app or project folder</td><td>See <a class="inline-link" href="cli.html#environments">Pixi environments</a>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>To keep the standalone launcher on <code>PATH</code>, add <code>export PATH=&quot;/path/to/wgsextract-cli:$PATH&quot;</code> to your shell profile.</p>
 </div>
 </section>
 <section id="developer">
