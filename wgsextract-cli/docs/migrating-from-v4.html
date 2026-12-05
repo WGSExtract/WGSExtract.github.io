@@ -80,7 +80,7 @@
 <tbody>
 <tr><td>Select BAM, Stats</td><td>BAM / CRAM: Analyze &amp; Report: Detailed Info</td><td><code>info --detailed</code></td><td>Placed-unmapped reads are no longer counted as mapped</td></tr>
 <tr><td>Stats: WGS/WES/Poz coverage bins</td><td>BAM / CRAM: Analyze &amp; Report: Detailed Coverage; Detailed WES Coverage</td><td><code>info calculate-coverage</code>, <code>--wes</code>, <code>--by BED</code></td><td>Bins and denominators differ; WES reports depth per exome target</td></tr>
-<tr><td>Header (view, save)</td><td>BAM / CRAM: Analyze &amp; Report: Basic Info</td><td><code>bam identify</code>, <code>info</code></td><td>No header-text export</td></tr>
+<tr><td>Header (view, save)</td><td>BAM / CRAM: Analyze &amp; Report: Header</td><td><code>bam identify --header</code></td><td>Save the printed header from the CLI</td></tr>
 <tr><td>Index, Sort, To BAM/CRAM</td><td>BAM / CRAM: Extract &amp; Transform: BAM / CRAM Management</td><td><code>bam index</code>, <code>bam sort</code>, <code>bam to-cram</code>, <code>bam to-bam</code></td><td></td></tr>
 <tr><td>Realign</td><td>BAM / CRAM: Extract &amp; Transform: Realign BAM/CRAM</td><td><code>realign</code></td><td></td></tr>
 <tr><td>Extract WES (TruSeq/xGen BED)</td><td>BAM / CRAM: Extract &amp; Transform: BAM Subset with WES Regions</td><td><code>extract bam-subset --wes</code></td><td>The library's TruSeq (GRCh37) or xGen (GRCh38) BED, matched to the BAM's chromosome names</td></tr>
@@ -151,7 +151,7 @@ wgsextract vcf indel --input sample.cram --outdir new_outputs</code></pre>
 <tbody>
 <tr><td>Y and Y+MT BAMs keep <code>chrY_KI270740v1_random</code> reads on GRCh38</td><td>Not kept; #1184 (reference-aware Y-associated contigs)</td></tr>
 <tr><td>Poz coverage bins</td><td>Supply the BED to <code>info calculate-coverage --by</code>; <code>--poz</code> exists for Y extraction</td></tr>
-<tr><td>Header text export, Save Window image, Finnish translation</td><td>Not available</td></tr>
+<tr><td>Header text export from the app, Save Window image, Finnish translation</td><td>Not available; <code>bam identify --header &gt; header.sam</code> saves the header</td></tr>
 <tr><td>Haplogrep 2.4.0 / v4's Yleaf payload</td><td>Haplogrep 3 and a Yleaf 4.1.6-derived engine: haplogroups can differ, especially on older trees</td></tr>
 </tbody>
 </table></div>
