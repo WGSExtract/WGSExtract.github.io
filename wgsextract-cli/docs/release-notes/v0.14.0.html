@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WGS Extract 0.14.0 | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/release-notes/v0.14.0.html" />
+    <link rel="stylesheet" href="../../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../../index.html">Home</a><a href="../../install.html">Install CLI</a><a href="../../gui.html">GUI</a><a href="../../cli.html">CLI</a><a href="../../workflows.html">Workflows</a><a href="../../wgs-guide.html">WGS guide</a><a href="../../reference.html">Reference</a><a class="active" href="../index.html">Docs</a><a href="../../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../../index.html">WGS Extract CLI</a> / <a href="../index.html">CLI Docs</a> / <span>WGS Extract 0.14.0</span></nav>
+<h1 id="wgs-extract-0140">WGS Extract 0.14.0</h1>
+<p>This joint CLI and desktop release adds <strong>Ancestral Roots</strong>, an admixture calculator (<code>qc ancestry</code>) with its own task, reference download and result card. It restores more of WGS Extract v4 and v5: exome (WES) subsets and coverage, the BAM Header button and v5's quality statistics in <code>info --detailed</code>. A new <strong>yFull</strong> task makes the T2T Y and mtDNA BAM that yFull asks for. SelfDecode files are now written on GRCh38, and the reference genomes folder moves beside the reference library. Slow storage can use verified SSD working copies, and My Genomes gets a reworked entry view.</p>
+<h2 id="changed">Changed<a class="heading-anchor" href="#changed" aria-label="Link to section">#</a></h2>
+<ul>
+<li>The default reference genomes folder is now <code>genomes/</code> beside the reference library <code>reference/</code>, not inside it. A <code>reference/genomes</code> that already holds genomes is still used (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li><code>mygenomes remove --file</code>, <code>mygenomes set --lab/--generated</code> and <code>mygenomes add --only</code> take several values after one flag, and <code>mygenomes set</code> marks files as lab originals or generated (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li><code>microarray --formats selfdecode</code> now writes SelfDecode's file on GRCh38 only, as SelfDecode delivers it, whatever the input's build. Its marker list comes from a current GRCh38 SelfDecode export (686,779 markers, up from 686,763), and its header names the kit's marker count, sex and date as SelfDecode's does. The earlier SelfDecode output used GRCh37 positions; older SelfDecode files of that kind are still recognised on import.</li>
+<li>The packaged CHM13 site map is rebuilt for SelfDecode's GRCh38 markers, so <code>microarray</code> on CHM13 input calls them too (2,991,108 sites).</li>
+<li><code>qc ancestry --card</code> is titled <strong>Ancestral Roots</strong>, as the app names this admixture calculator, with the command in its footer. It shows the K=7 and K=12 proportions as a bar chart with their 95% intervals, not only the metrics.</li>
+<li>The personal report's ancestry section is titled <strong>Ancestral Roots (an admixture calculator)</strong>, matching the app.</li>
+</ul>
+<h2 id="new">New<a class="heading-anchor" href="#new" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Selected coverage, bcftools calling and chunked realignment jobs can reuse verified SSD working copies of reads and references from slow storage. The cache keeps original paths in results and drops idle copies automatically. <code>auto</code> can create a copy for full-input multi-pass or concurrent regional reads from slow storage; sampled and single-pass reads stay on the original (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2082" target="_blank" rel="noopener noreferrer">#2082, SSD working copies</a>).</li>
+<li>The HTTP job server keeps a configurable minimum of recent jobs and prunes older history above a storage target. Records needed for saved outputs, linked reruns and resumable jobs are preserved, along with user output files (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2101" target="_blank" rel="noopener noreferrer">#2101, job history retention</a>).</li>
+<li>My Genomes gives Y-only and mtDNA-only files, and mtDNA FASTAs, a build from their chrY or mitochondrion length (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li><code>lineage y-haplogroup</code> results report Yleaf's individual QC scores and separate derived and ancestral marker counts. Path counts show overall support; terminal counts show the evidence at the called branch, which matters most for basal or paragroup calls (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2117" target="_blank" rel="noopener noreferrer">#2117, Yleaf marker evidence</a>).</li>
+<li><code>bam identify --header</code> also prints the BAM/CRAM's full header (its <code>@HD</code>, <code>@SQ</code>, <code>@RG</code>, <code>@PG</code> and <code>@CO</code> lines), as v4's Header button did. A CRAM's header is read without its reference.</li>
+<li><code>info --detailed</code> now shows more of WGS Extract v5's BAM statistics: a summary <strong>Coverage</strong> line (the Total breadth, once <code>info calculate-coverage</code> has run), a <code>*</code> on chrX and chrY depth (expect it lower than chromosomes 1-22's), and <strong>Map Quality</strong> (mean ± SD) and <strong>Base Quality</strong> (% of bases at Q30 and at Q20 or better), sampled from reads near chr1:20 Mb.</li>
+<li><code>extract bam-subset --wes</code> keeps only the reads in the reference library's exome (WES) regions, as WGS Extract v4 did: the TruSeq Exome v1.2 BED for GRCh37/hg19 or the xGen Exome BED for GRCh38, matched to the alignment's chromosome names. With <code>--fraction</code> too, it keeps that share of them. <code>--fraction</code> is no longer required on its own.</li>
+<li><code>info calculate-coverage --wes</code> reports the depth over each exome region (mean, median, the share at 10x, 20x and 30x, and the enrichment on versus off target), restoring v4's detailed WES coverage.</li>
+<li><code>info</code> tells an exome alignment from low-coverage whole-genome sequencing: below 10x genome-wide it measures the depth over the exome regions and, when that is 10x or more and five times the genome's, reports the file as WES with its exome depth (<code>sequencing_type</code>, <code>ard_wes</code>) instead of warning of low coverage. My Genomes shows such a file's exome depth, as <code>120x WES</code>.</li>
+<li><code>extract y-mt-extract --t2t</code> writes the chrY and mtDNA reads on T2T CHM13 v2.0, as yFull asks for, from any BAM or CRAM: an alignment to another build has its Y, Y-associated and mtDNA reads realigned to the library's T2T CHM13 v2.0 first.</li>
+</ul>
+<h2 id="fixes">Fixes<a class="heading-anchor" href="#fixes" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Y-DNA haplogroup, Y-STR and private-Y-variant analysis now check sample sex before running. A female declaration or supported detection blocks Y-DNA analysis; use mtDNA instead, or pass <code>--force</code> if you have evidence of a Y chromosome. If the check is inconclusive, the command warns and continues.</li>
+<li>Jobs using the same account and per-user data directory now share SSD working-copy reservations across cache directories on one device (volume serial on Windows), Btrfs filesystem (UUID or mount source on Linux), or ZFS pool (Linux). Different accounts or per-user data directories are independent, as are separate macOS APFS volumes in the same container. A job uses the original input if its copy and the active reservations would not fit (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2116" target="_blank" rel="noopener noreferrer">#2116, shared SSD reservations</a>).</li>
+</ul>
+<h2 id="desktop-app">Desktop app<a class="heading-anchor" href="#desktop-app" aria-label="Link to section">#</a></h2>
+<h3 id="added">Added<a class="heading-anchor" href="#added" aria-label="Link to section">#</a></h3>
+<ul>
+<li>BAM/CRAM: Analyze &amp; Report has a <strong>Header</strong> button again, as in v4: it shows the selected file's full header in a card, with long <code>@PG</code> lines wrapped.</li>
+<li>A new <strong>yFull</strong> task makes the Y chromosome and mtDNA BAM on T2T CHM13 that yFull asks for, from any BAM or CRAM.</li>
+<li>BAM / CRAM: Analyze &amp; Report's Breadth of Coverage has a <strong>Detailed WES Coverage</strong> button: the depth over each exome region, as in WGS Extract v4.</li>
+<li>Subset BAM/CRAM has a <strong>WES Regions</strong> checkbox: BAM Subset then keeps the reads in the exome regions, or a fraction of them.</li>
+<li><strong>Tasks: Ancestral Roots</strong>, an admixture calculator, runs <code>qc ancestry</code> on a BAM/CRAM, VCF or microarray RAW file in Basic and Advanced mode: your shares of 7 continental and 12 sub-continental HGDP + 1000 Genomes reference components, shown as a result card with a bar for each. Its build, VCF sample and bootstrap overrides are Advanced.</li>
+<li><strong>Reference Data</strong> lists the <strong>Ancestral Roots Reference</strong> with Install and Delete.</li>
+</ul>
+<h3 id="changed-1">Changed<a class="heading-anchor" href="#changed-1" aria-label="Link to section">#</a></h3>
+<ul>
+<li>My Genomes lists each entry's file types under its sample ID, with Select before the name. Entry files and proposed entries have a checkbox on each row and buttons below the list: Remove, Mark Generated, Mark Lab and Close for files; Add Selected and Remove from Proposed for proposals (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li>My Genomes shows builds as 37, 38, T1, T2 or T3 with the full name on hover, and file kinds as BAM, CRAM, SAM or Report. Entry Files is now Library Entry Content, starting with the entry's details (Update saves them) and Add a File. Add Results is now Add Library Entry (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li>The My Genomes Files tooltip explains that the keyword filter matches part of a name, a file extension, or a tag such as "missing" (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li>The DNA-test files page is now Generate Microarray files (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li>The Jobs list has a checkbox on each job, one in its header to check them all, and a Delete button below that takes the checked jobs off the list (their output files are kept). The Actions column shows only while a job can be stopped (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li><strong>Diploid Consensus FASTA (.dfna)</strong> has its own task, <strong>Tasks: Generate dFASTA</strong>, in Basic and Advanced mode, with a BAM/CRAM or gVCF as its input. It is no longer on <strong>BAM / CRAM: Extract &amp; Transform</strong> or <strong>VCF / gVCF: Extract &amp; Transform</strong>; <strong>RAW: Extract &amp; Transform</strong> still turns a .dfna back into a gVCF.</li>
+<li>Subset BAM/CRAM's <strong>Unmapped</strong> button sits beside MT only and Y only, in Basic mode too, and always writes FASTQ files with the unmapped BAM.</li>
+<li><strong>BAM / CRAM: Analyze &amp; Report: Haplogroup Analysis</strong> starts with Ancestral Roots. In Advanced mode each button follows its own settings: Ancestral Roots, then Yleaf, then Haplogrep, with the shared download, tree-link and minimum-depth settings at the top.</li>
+</ul>
+<h3 id="removed">Removed<a class="heading-anchor" href="#removed" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>VCF/gVCF: Extract &amp; Transform</strong> no longer shows a <strong>View reads</strong> button beside its VCF input; the viewer on <strong>VCF/gVCF: Analyze &amp; Report</strong> replaces it.</li>
+<li>Subset BAM/CRAM's <strong>Autosomes and X</strong> button, offered by mistake. <code>wgsextract extract region --target autox</code> still works.</li>
+</ul>
+<h3 id="fixed">Fixed<a class="heading-anchor" href="#fixed" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Open App Data Folder, and other buttons that open a folder or file, now show the window on native Windows installs (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li>Storage sizes no longer count the reference genomes folder in the reference library's size (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
+<li>Clicks and keyboard presses on buttons and toggles are no longer lost when the desktop app redraws while loading data.</li>
+</ul>
+<p><strong>Full changelog:</strong> <a href="https://github.com/WGSExtract/wgsextract-cli/compare/v0.13.0...v0.14.0" target="_blank" rel="noopener noreferrer">https://github.com/WGSExtract/wgsextract-cli/compare/v0.13.0...v0.14.0</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/release-notes/v0.14.0.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/v0.14.0.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
