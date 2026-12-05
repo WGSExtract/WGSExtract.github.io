@@ -52,7 +52,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Workflow</th><th>Reason</th></tr></thead>
 <tbody>
-<tr><td><code>gui-distribution.yml</code></td><td>Compilation already delegates to cached <code>gui-build.yml</code>.</td></tr>
+<tr><td><code>gui-distribution.yml</code></td><td>Compilation delegates to the cached installer jobs in <code>gui-rust.yml</code>.</td></tr>
 <tr><td><code>gatk_windows.yml</code></td><td>Uses installed GATK/GKL; only compiles a small Java parity probe, not native kernels.</td></tr>
 <tr><td><code>linux_bwa_mem3.yml</code></td><td>Tests installed Bioconda binaries, no compilation.</td></tr>
 <tr><td><code>gkl_windows.yml</code></td><td>Native package step 31s; installing/restoring a cache is unlikely to pay.</td></tr>
