@@ -1,5 +1,5 @@
 # WGS Extract  (WGSE.bio)
-is a desktop tool for verifying, analyzing and manipulating your **Personal [30x WGS](https://h600.org/wiki/WGS) test** result. It can also be used with any human genome based [BAM or CRAM](https://h600.org/wiki/Sequencing+File+Formats) file including [WES](https://h600.org/wiki/WES) and Y-only test results. It is often used to extract a [microarray test file](https://h600.org/wiki/microarray%2bfile%2bformats) from [30x WGS](https://h600.org/wiki/WGS) results for analysis by other tools.  
+is the original, all-platform desktop tool for verifying, analyzing and manipulating your **Personal [30x WGS](https://h600.org/wiki/WGS) test** result. First released in 2019. It can be used with any human genome based [BAM or CRAM](https://h600.org/wiki/Sequencing+File+Formats) file including [WES](https://h600.org/wiki/WES) and Y-only test results. It is often used to extract a [microarray test file](https://h600.org/wiki/microarray%2bfile%2bformats) from [30x WGS](https://h600.org/wiki/WGS) results for analysis in other tools.  
 
 __Latest Releases__ you can install on the supported platforms ([pre-v6](#supported-platforms-pre-v6) or [v6](#supported-platforms-v6)) are:
 
@@ -27,7 +27,7 @@ We specifically do not do post-VCF analysis for health. But there are [other sit
 
 >Still waiting for your [WGS](https://h600.org/wiki/WGS) test results?  Want to get started today?  See the [International Genome Sample Resource (1K Genome archive)](https://www.internationalgenome.org/data) for [BAM or CRAM](https://h600.org/wiki/Sequencing+File+Formats) files that you can download and play with to learn the tool while waiting for your results.
 
-Note: while the tool processes [low-coverage sequencing](https://wiki.h600.org/Low+Coverage+Sequencing) files available from some [genetic genealogy](https://h600.org/wiki/Microarray%2BTest%2BCompanies) vendors, it does not yet have the mathematical modeling (e.g. [imputation](https://wiki.h600.org/Imputation) and bias correction) to truly make them useful.
+Note: while the tool processes [low-coverage sequencing](https://wiki.h600.org/Low+Coverage+Sequencing) files available from some [genetic genealogy](https://h600.org/wiki/Microarray%2BTest%2BCompanies) vendors, it does not yet have the mathematical modeling (e.g. [imputation](https://wiki.h600.org/Imputation) and bias correction) to truly make them useful, reliable and more error free.
 
 This tool is designed to be a simple, push-button manipulation of [WGS files](https://h600.org/wiki/Sequencing+File+Formats) from any source. It hides the installation and scripting of complex bioinformatic tools and automatically adapts based on the data within your files.  For more control over your pipeline, either learn to use the underlying tools or seek out a Galaxy server (such as [UseGalaxy](https://usegalaxy.org/)). As of 2026, the [Forensic Genetic Genealogy market](https://doi.org/10.1016/j.fsigen.2025.103387) has developed their own, similar tool for use in law enforcement settings. But it uses imputation and starts from [FASTQ/BCL](https://h600.org/wiki/FASTQ) files only.
 
