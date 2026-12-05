@@ -45,9 +45,10 @@
 <li><strong>BAM / CRAM</strong>, <strong>FASTQ</strong>, <strong>VCF / gVCF</strong> and <strong>RAW</strong> each have two pages:
 <ul>
 <li><strong>Analyze &amp; Report</strong> describes and reports on a file: quality reports, file information, breadth of coverage, haplogroups, annotation, and identifying a microarray RAW file's chip. Its first button runs the CLI's <code>info</code>, which describes any of these files (<code>info --input &lt;file&gt;</code>).</li>
-<li><strong>Extract &amp; Transform</strong> makes other files from it: merging, splitting, aligning and basecalling reads; managing, subsetting and realigning BAM/CRAMs; calling variants; generating diploid consensus FASTAs (.dfna); repairing VCFs, variant tables and consensus genomes; merging RAW files or changing their build.</li>
+<li><strong>Extract &amp; Transform</strong> makes other files from it: merging, splitting, aligning and basecalling reads; managing, subsetting and realigning BAM/CRAMs; calling variants; repairing VCFs, variant tables and consensus genomes; merging RAW files or changing their build.</li>
 </ul></li>
 <li><strong>Generate Microarray files</strong> makes microarray RAW files for DNA-testing sites from BAM/CRAM or VCF. Choose the input type to use the file already selected on that file's page, or pick a different file. If you have multiple VCFs selected, only the first is used. <strong>RAW: Extract &amp; Transform</strong> is still where you work with existing DNA-test RAW files.</li>
+<li><strong>Generate dFASTA</strong> makes a diploid consensus FASTA (.dfna) from a BAM/CRAM or gVCF; choose the input type the same way. <strong>RAW: Extract &amp; Transform</strong> turns a .dfna back into a gVCF.</li>
 <li><strong>Explore:</strong> <strong>Genome viewer</strong> and <strong>Gene page</strong>, then, in Advanced mode, <strong>Workflows</strong>, which also writes gene-region BEDs.</li>
 </ul>
 <p>File-type pages are named for what they read. For example, variant calling reads a BAM/CRAM, so it is on <strong>BAM / CRAM: Extract &amp; Transform</strong> even though it writes a VCF.</p>

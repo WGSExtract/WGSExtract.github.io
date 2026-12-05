@@ -40,7 +40,7 @@
 <h1 id="consumer-microarray-exports">Consumer microarray exports</h1>
 <p><code>microarray</code> simulates chip raw-data files from BAM/CRAM or VCF input. Start with <code>wgsextract help microarray</code> for options and examples; use <code>--help-all</code> for advanced controls. These are selected markers, not a complete genome or a clinical test.</p>
 <h2 id="formats-and-chip-identification">Formats and chip identification<a class="heading-anchor" href="#formats-and-chip-identification" aria-label="Link to section">#</a></h2>
-<p>Supported vendors include 23andMe, AncestryDNA, FTDNA (including separate GRCh38 Y files), Living DNA, MyHeritage, tellmeGen, Genera, MTHFR Genetics, meuDNA, SelfDecode and Nucleus. <code>--formats all</code> writes the combined CombinedKit v5; vendor revisions use letters, for example <code>ancestry_v2cd</code>. <a href="aadr.html">AADR research panels</a> (<code>aadr_1240k</code>, <code>aadr_ho</code>, <code>aadr_1240k+ho</code>) export PLINK and EIGENSTRAT instead.</p>
+<p>Supported vendors include 23andMe, AncestryDNA, FTDNA (including separate GRCh38 Y files), Living DNA, MyHeritage, tellmeGen, Genera, MTHFR Genetics, meuDNA, SelfDecode (GRCh38 only, as SelfDecode delivers it) and Nucleus. <code>--formats all</code> writes the combined CombinedKit v5; vendor revisions use letters, for example <code>ancestry_v2cd</code>. <a href="aadr.html">AADR research panels</a> (<code>aadr_1240k</code>, <code>aadr_ho</code>, <code>aadr_1240k+ho</code>) export PLINK and EIGENSTRAT instead.</p>
 <pre><code class="language-bash">wgsextract microarray --input sample.cram --formats 23andme_v5
 wgsextract info chip --input raw-data.zip
 wgsextract info chip --input raw-data.zip --detailed
