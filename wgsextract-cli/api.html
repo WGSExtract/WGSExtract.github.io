@@ -377,18 +377,25 @@ reports <code>with_bins</code> writes are <code>current</code> (both newer than 
 <td>Report depth per target of this BED (e.g. from 'panel bed'): mean, median and the fraction at &gt;=10x, 20x, 30x and --min-depth, plus the on- versus off-target enrichment</td>
 </tr>
 <tr>
+<td><code>wes</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--wes</code></td>
+<td>Like <code>by</code> with the reference library's exome (WES) BED for the input's build, matched to its contig names.</td>
+</tr>
+<tr>
 <td><code>min_depth</code></td>
 <td><code>int</code></td>
 <td><code>30</code></td>
 <td><code>--min-depth</code></td>
-<td>With --by, list targets whose mean depth is below this (default: 30)</td>
+<td>With --by or --wes, list targets whose mean depth is below this (default: 30)</td>
 </tr>
 <tr>
 <td><code>table_format</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--format</code></td>
-<td>Also save the per-chromosome table and the QC stats as &lt;input&gt;_chromosomes and &lt;input&gt;_qc .tsv or .parquet (needs pyarrow); implies --detailed; None saves none. With bins or by, that table's format instead (None: tsv). One of: <code>tsv</code>, <code>parquet</code></td>
+<td>Also save the per-chromosome table and the QC stats as &lt;input&gt;_chromosomes and &lt;input&gt;_qc .tsv or .parquet (needs pyarrow); implies --detailed; None saves none. With bins, by or wes, that table's format instead (None: tsv). One of: <code>tsv</code>, <code>parquet</code></td>
 </tr>
 <tr>
 <td><code>status</code></td>
@@ -762,7 +769,10 @@ Certification: Tested. Mitochondrial read extraction checked on fixture alignmen
 Certification: Tested. Read fraction and output checked on fixture BAMs.</p>
 <p>Subsample the reads (output role <code>subset_bam</code>).</p>
 <p><code>BamSubsetParams</code>: A random fraction of the reads as <code>&lt;input&gt;_subset.bam</code>, optionally
-limited to a region or gene.</p>
+limited to a region or gene; or with <code>wes</code> the reads in the reference
+library's exome (WES) regions for the input's build as <code>&lt;input&gt;_WES.bam</code>
+(<code>&lt;input&gt;_WES_subset.bam</code> with a fraction too). <code>fraction</code> or <code>wes</code>
+is required.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -825,10 +835,17 @@ limited to a region or gene.</p>
 </tr>
 <tr>
 <td><code>fraction</code></td>
-<td><code>float</code></td>
-<td>required</td>
+<td><code>float | None</code></td>
+<td><code>None</code></td>
 <td><code>--fraction</code>, <code>-f</code></td>
 <td>Fraction of the reads to keep, e.g. 0.1 for 10%.</td>
+</tr>
+<tr>
+<td><code>wes</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--wes</code></td>
+<td>Keep only the reads in the reference library's exome (WES) regions for the input's build (GRCh37 or GRCh38), matched to its contig names.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -1021,7 +1038,10 @@ Certification: Tested. Sorted Y and mitochondrial output checked on fixtures.</p
 <p>Extract the chrY and chrM reads together (output role <code>y_mt_bam</code>).</p>
 <p><code>YMtExtractParams</code>: The chrY and chrM reads in one <code>&lt;input&gt;_Y_MT.bam</code>, or with
 <code>y_scope=&quot;associated&quot;</code> those and the reference's Y-associated contigs'
-in <code>&lt;input&gt;_Y_MT_associated.bam</code>.</p>
+in <code>&lt;input&gt;_Y_MT_associated.bam</code>. With <code>t2t</code>, the chrY and chrM reads
+on T2T CHM13 v2.0, as yFull asks for, in <code>&lt;input&gt;_Y_MT_T2T.bam</code>: an
+alignment to another build has its Y, Y-associated and mtDNA reads
+realigned to the reference library's T2T CHM13 v2.0 (<code>ref library --install T2Tv20</code>) first.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1088,6 +1108,13 @@ in <code>&lt;input&gt;_Y_MT_associated.bam</code>.</p>
 <td><code>'primary'</code></td>
 <td><code>--y-scope</code></td>
 <td>Y contigs to read: primary (chrY only) or associated (also the reference's qualified Y-associated contigs, as WGS Extract v4 did; GRCh38 chrY_KI270740v1_random). Written as &lt;input&gt;_..._associated. One of: <code>primary</code>, <code>associated</code></td>
+</tr>
+<tr>
+<td><code>t2t</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--t2t</code></td>
+<td>Write the chrY and chrM reads on T2T CHM13 v2.0 (for yFull) as &lt;input&gt;_Y_MT_T2T.bam, realigning them to the library's T2T CHM13 v2.0 when the input is on another build</td>
 </tr>
 </tbody>
 </table></div>

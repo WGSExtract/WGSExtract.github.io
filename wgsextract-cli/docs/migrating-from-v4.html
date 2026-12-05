@@ -79,19 +79,20 @@
 <thead><tr><th>v44.2 action</th><th>Desktop page</th><th>CLI command</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td>Select BAM, Stats</td><td>BAM / CRAM: Analyze &amp; Report: Detailed Info</td><td><code>info --detailed</code></td><td>Placed-unmapped reads are no longer counted as mapped</td></tr>
-<tr><td>Stats: WGS/WES/Poz coverage bins</td><td>BAM / CRAM: Analyze &amp; Report: Detailed Coverage</td><td><code>info calculate-coverage</code>, <code>--by BED</code></td><td>Bins and denominators differ</td></tr>
+<tr><td>Stats: WGS/WES/Poz coverage bins</td><td>BAM / CRAM: Analyze &amp; Report: Detailed Coverage; Detailed WES Coverage</td><td><code>info calculate-coverage</code>, <code>--wes</code>, <code>--by BED</code></td><td>Bins and denominators differ; WES reports depth per exome target</td></tr>
 <tr><td>Header (view, save)</td><td>BAM / CRAM: Analyze &amp; Report: Basic Info</td><td><code>bam identify</code>, <code>info</code></td><td>No header-text export</td></tr>
 <tr><td>Index, Sort, To BAM/CRAM</td><td>BAM / CRAM: Extract &amp; Transform: BAM / CRAM Management</td><td><code>bam index</code>, <code>bam sort</code>, <code>bam to-cram</code>, <code>bam to-bam</code></td><td></td></tr>
 <tr><td>Realign</td><td>BAM / CRAM: Extract &amp; Transform: Realign BAM/CRAM</td><td><code>realign</code></td><td></td></tr>
-<tr><td>Extract WES (TruSeq/xGen BED)</td><td>BAM / CRAM: Extract &amp; Transform: Custom Extract</td><td><code>extract custom --region targets.bed</code></td><td>Bring the BED; no named exome presets</td></tr>
+<tr><td>Extract WES (TruSeq/xGen BED)</td><td>BAM / CRAM: Extract &amp; Transform: BAM Subset with WES Regions</td><td><code>extract bam-subset --wes</code></td><td>The library's TruSeq (GRCh37) or xGen (GRCh38) BED, matched to the BAM's chromosome names</td></tr>
 <tr><td>Microarray: formats, Recommended, Generate</td><td>BAM / CRAM: Extract &amp; Transform: Generate</td><td><code>microarray --formats ...</code></td><td><code>all</code> means CombinedKit only (below)</td></tr>
 <tr><td>MT FASTA / BAM / VCF</td><td>BAM / CRAM: Extract &amp; Transform: MT-only</td><td><code>extract mito-fasta</code>, <code>extract mt-bam</code>, <code>extract mito-vcf</code></td><td></td></tr>
 <tr><td>Y BAM; Y+MT BAM</td><td>BAM / CRAM: Extract &amp; Transform: Y-only; Y and MT</td><td><code>extract ydna-bam</code>, <code>extract y-mt-extract</code></td><td>No <code>chrY_KI270740v1_random</code> reads (#1184)</td></tr>
+<tr><td>Y+MT BAM for yFull</td><td>Tasks: yFull</td><td><code>extract y-mt-extract --t2t</code></td><td>New: on T2T CHM13 v2.0, realigned from other builds</td></tr>
 <tr><td>Y BAM (Poz)</td><td>BAM / CRAM: Extract &amp; Transform</td><td><code>extract ydna-bam --poz</code></td><td></td></tr>
 <tr><td>Targeted Y VCF (yBrowse)</td><td>BAM / CRAM: Extract &amp; Transform</td><td><code>extract ydna-vcf --ybrowse</code></td><td>GRCh38; GRCh37 after <code>ref ybrowse --install --grch37</code>, lifted from GRCh38, not YBrowse's GRCh37 file (<a href="lineage.html#grch37">lineage</a>)</td></tr>
 <tr><td>Y haplogroup (Yleaf)</td><td>BAM / CRAM: Analyze &amp; Report: Run Yleaf</td><td><code>lineage y-haplogroup</code></td><td>Yleaf 4.1.6-derived engine; trees selectable</td></tr>
 <tr><td>mt haplogroup (Haplogrep)</td><td>BAM / CRAM: Analyze &amp; Report: Run Mito Haplogrep</td><td><code>lineage mt-haplogroup</code></td><td>Haplogrep 3, not 2.4.0</td></tr>
-<tr><td>Unmapped export</td><td>BAM / CRAM: Extract &amp; Transform: Unmapped</td><td><code>extract unmapped</code>, <code>--fastq</code></td><td>Paired singletons kept as a separate output</td></tr>
+<tr><td>Unmapped export</td><td>BAM / CRAM: Extract &amp; Transform: Unmapped</td><td><code>extract unmapped</code>, <code>--fastq</code></td><td>Paired singletons kept as a separate output; the app always writes the FASTQs</td></tr>
 <tr><td>Unalign</td><td>BAM / CRAM: Extract &amp; Transform: To FASTQ (Advanced)</td><td><code>bam unalign</code></td><td></td></tr>
 <tr><td>Align (BWA, minimap2)</td><td>FASTQ: Extract &amp; Transform: Run Align</td><td><code>align</code></td><td>Also BWA-MEM2 and pbmm2; platform checks</td></tr>
 <tr><td>fastp; FastQC (+MultiQC)</td><td>FASTQ: Analyze &amp; Report: FastP; FastQC</td><td><code>qc fastp</code>, <code>qc fastqc --multiqc</code></td><td></td></tr>
@@ -99,7 +100,7 @@
 <tr><td>InDel VCF</td><td>BAM / CRAM: Extract &amp; Transform: BCFTools</td><td><code>vcf indel</code></td><td>v44.2 wrote no indels (below)</td></tr>
 <tr><td>Annotate / Filter / VariantQC ("Coming Soon" in v4)</td><td>VCF / gVCF: Analyze &amp; Report</td><td><code>vcf annotate</code>, <code>vcf filter</code>, <code>qc vcf</code></td><td>New in practice: v4's buttons were stubs</td></tr>
 <tr><td>CNV / SV (hidden in v4)</td><td>BAM / CRAM: Extract &amp; Transform (Advanced)</td><td><code>vcf cnv</code>, <code>vcf sv</code></td><td>New</td></tr>
-<tr><td>DEBUG: subset</td><td>BAM / CRAM: Extract &amp; Transform: BAM Subset</td><td><code>extract bam-subset --fraction 0.1</code></td><td></td></tr>
+<tr><td>DEBUG: subset</td><td>BAM / CRAM: Extract &amp; Transform: BAM Subset</td><td><code>extract bam-subset --fraction 0.1</code></td><td>Combines with <code>--wes</code></td></tr>
 <tr><td>DEBUG: parallel CombinedKit</td><td>BAM / CRAM: Extract &amp; Transform: Generate</td><td><code>microarray</code> (parallel with <code>--threads</code> above 1)</td><td>v4 kept its parallel path off; its comments report about 1% wrong values</td></tr>
 <tr><td>DEBUG: memory/threads</td><td>Settings</td><td><code>cpu_threads</code>, <code>memory_limit</code>, <code>--threads</code></td><td></td></tr>
 <tr><td>Language, fonts, Save Window (JPEG)</td><td>Settings</td><td>none</td><td>No Finnish locale or screenshot save yet</td></tr>
@@ -110,6 +111,7 @@
 <pre><code class="language-sh"># Stats and coverage
 wgsextract info --input sample.cram --detailed
 wgsextract info calculate-coverage --input sample.cram --by exome_targets.bed
+wgsextract info calculate-coverage --input sample.cram --wes
 
 # v4&#x27;s &quot;Recommended&quot; microarray set: CombinedKit plus 23andMe V3, V5 and V35
 wgsextract microarray --input sample.cram --formats 23andme_v3,23andme_v5,23andme_v35 --outdir new_outputs
@@ -120,10 +122,12 @@ wgsextract microarray --input sample.cram --formats 23andme_v3 --call-reasons --
 # mtDNA and Y-DNA
 wgsextract extract mito-vcf --input sample.cram --outdir new_outputs
 wgsextract extract y-mt-extract --input sample.cram --outdir new_outputs
+wgsextract extract y-mt-extract --input sample.cram --t2t --outdir new_outputs
 wgsextract lineage y-haplogroup --input sample.cram --outdir new_outputs
 wgsextract lineage mt-haplogroup --input sample.cram --outdir new_outputs
 
-# Exome-style subset from your own BED
+# Exome subset: the library&#x27;s exome BED, or your own
+wgsextract extract bam-subset --input sample.cram --wes --outdir new_outputs
 wgsextract extract custom --input sample.cram --region exome_targets.bed --outdir new_outputs
 
 # FASTQ QC, alignment and variant calling
@@ -146,7 +150,7 @@ wgsextract vcf indel --input sample.cram --outdir new_outputs</code></pre>
 <thead><tr><th>v44.2 capability</th><th>Current state</th></tr></thead>
 <tbody>
 <tr><td>Y and Y+MT BAMs keep <code>chrY_KI270740v1_random</code> reads on GRCh38</td><td>Not kept; #1184 (reference-aware Y-associated contigs)</td></tr>
-<tr><td>Named one-click exome presets (TruSeq, xGen) and Poz coverage bins</td><td>Supply the BED to <code>extract custom</code> / <code>info calculate-coverage --by</code>; <code>--poz</code> exists for Y</td></tr>
+<tr><td>Poz coverage bins</td><td>Supply the BED to <code>info calculate-coverage --by</code>; <code>--poz</code> exists for Y extraction</td></tr>
 <tr><td>Header text export, Save Window image, Finnish translation</td><td>Not available</td></tr>
 <tr><td>Haplogrep 2.4.0 / v4's Yleaf payload</td><td>Haplogrep 3 and a Yleaf 4.1.6-derived engine: haplogroups can differ, especially on older trees</td></tr>
 </tbody>

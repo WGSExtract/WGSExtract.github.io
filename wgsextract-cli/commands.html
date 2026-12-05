@@ -837,9 +837,9 @@
 </tr>
 <tr>
 <td><code>extract bam-subset</code></td>
-<td>Create a smaller version of your BAM file using a random fraction of reads (e.g. 0.1 for 10%).</td>
+<td>Create a smaller version of your BAM file using a random fraction of reads (e.g. 0.1 for 10%), the reads in the exome (WES) regions, or both.</td>
 <td>&lt;input stem&gt;_subset.bam (+ .bai).</td>
-<td>samtools; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
+<td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract bam-subset --input sample.cram --fraction 0.1</code></td>
 </tr>
 <tr>
