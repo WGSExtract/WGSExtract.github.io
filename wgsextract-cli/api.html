@@ -87,8 +87,8 @@ Modules whose names start with <code>_</code> are private and may change at any 
 <h2>Results, progress and cancellation</h2>
 <p><code>api.Result</code> is the <code>CommandResult</code> model of the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/result-manifest.md">result manifest</a>: <code>status</code>, <code>exit_code</code>, <code>error</code>, <code>inputs</code>, <code>outputs</code>, <code>metrics</code>, <code>warnings</code>, <code>details</code>, <code>manifest</code> and <code>provenance</code>; <code>to_dict()</code> and <code>to_json()</code> give the <code>wgsextract.result/1</code> document. <code>text</code> is the human-readable report the CLI prints (without <code>--json</code>); it is not in the manifest. <code>api.json_schema(cls)</code> gives a JSON Schema of a Params class. Start with the compact index <code>wgsextract help --all --json</code>, then <code>wgsextract help &lt;command&gt; --json</code> includes the typed command's <code>input_schema</code>, with each property's flag as <code>x-cli-flag</code> (a positional argument's metavar as <code>x-cli-positional</code>).</p>
 <h3><code>api.ProgressEvent</code></h3>
-<p>One progress report: a stage name, a message and, when known, how far
-through the operation is (0.0 to 1.0).</p>
+<p>One progress report. Fractions (0.0 to 1.0) from start/finish describe
+the whole operation; other fractions measure only the reported activity.</p>
 <p>Stages so far: <code>start</code> and <code>finish</code> (the command name, 0.0 and
 1.0), <code>tool</code> (an external tool is starting), <code>step</code> (a resumable
 workflow runs or skips one of its steps, and why), <code>heartbeat</code> (a
@@ -106,6 +106,7 @@ external tools at once and makes the operation fail as cancelled at its
 next checkpoint. A token belongs to one operation.</p>
 <ul>
 <li><code>is_set</code>: Alias of <code>cancelled</code>, so a token works where a <code>threading.Event</code> does.</li>
+<li><code>commit</code>: Check cancellation and close the cancellation window before publishing.</li>
 <li><code>on_cancel</code>: Call <code>callback</code> on cancellation (at once if already cancelled); returns a function that unregisters it.</li>
 </ul>
 <h3><code>api.CommandFailed</code></h3>
@@ -2847,16 +2848,9 @@ Certification: Tested. Relatedness inputs and output checked on fixture genotype
 <code>relate_samples</code>, <code>relate_pairs</code>, <code>somalier_sketch</code> and
 <code>somalier_report</code>.</p>
 <p><code>RelateParams</code>: Sex, relatedness and continental ancestry with somalier.</p>
-<p>Each BAM, CRAM or VCF is sketched at ~17,800 common SNPs (<code>somalier extract</code>; the sketches are kept in <code>&lt;outdir&gt;/somalier/</code> and can be given
-again as inputs, so a relative's kit can be compared later without its
-BAM). The sketches are then compared pairwise (<code>somalier relate</code>) and,
-when the 1000 Genomes sketches are installed (<code>ref somalier --install</code>),
-placed in a superpopulation (<code>somalier ancestry</code>). Writes
-<code>relate.samples</code> and <code>relate.pairs</code> tables (TSV or Parquet) and
-somalier's HTML reports. Warns when the inferred sex disagrees with the
-sample's recorded sex, when two inputs are one person, and, with <code>ped</code>,
-when a pair isn't related as the pedigree says (a swapped file). somalier
-is optional (<code>pixi install -e somalier</code>) and unavailable on Windows.</p>
+<p>Requires optional somalier (Linux/macOS) and sites from
+<code>ref somalier --install</code> or <code>--sites</code>. See docs/relate.md for
+sketch reuse, output tables and sample-swap checks.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2887,7 +2881,14 @@ is optional (<code>pixi install -e somalier</code>) and unavailable on Windows.<
 <td><code>tuple[Path, ...]</code></td>
 <td>required</td>
 <td><code>FILE</code></td>
-<td>BAM, CRAM or VCF files, or .somalier sketches from an earlier run.</td>
+<td>BAMs, CRAMs, VCFs or saved .somalier sketches.</td>
+</tr>
+<tr>
+<td><code>require_pair</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--require-pair</code></td>
+<td>Require two or more samples; a joint VCF can supply both.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -2915,28 +2916,35 @@ is optional (<code>pixi install -e somalier</code>) and unavailable on Windows.<
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--sites</code></td>
-<td>Sites VCF to genotype instead of somalier's own for the input's build (default: from 'ref somalier --install').</td>
+<td>Sites VCF to genotype (default: from 'ref somalier --install').</td>
 </tr>
 <tr>
 <td><code>ped</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--ped</code></td>
-<td>PED/FAM file of the expected relationships and sexes; pairs or sexes that disagree are flagged as possible sample swaps.</td>
+<td>PED/FAM file to check expected kinship and sex.</td>
+</tr>
+<tr>
+<td><code>pedigree_records</code></td>
+<td><code>tuple[str, ...]</code></td>
+<td><code>[]</code></td>
+<td><code>--pedigree-record</code></td>
+<td>Repeatable alternative to --ped. Use 1-based FILE positions (one sample per file), 0 for unknown parents or sex, 1 for male and 2 for female.</td>
 </tr>
 <tr>
 <td><code>ancestry</code></td>
 <td><code>bool | None</code></td>
 <td><code>None</code></td>
 <td><code>--ancestry</code></td>
-<td>Predict the 1000 Genomes superpopulation (default: when 'ref somalier --install' has installed the labelled sketches).</td>
+<td>Predict superpopulation (auto with installed 1000 Genomes sketches).</td>
 </tr>
 <tr>
 <td><code>table_format</code></td>
 <td><code>str</code></td>
 <td><code>'tsv'</code></td>
 <td><code>--format</code></td>
-<td>Table format: tsv, or parquet (needs pyarrow) (default: tsv) One of: <code>tsv</code>, <code>parquet</code></td>
+<td>Table format; Parquet needs pyarrow. One of: <code>tsv</code>, <code>parquet</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -4182,14 +4190,14 @@ Certification: Tested. Annotation field copying checked with real bcftools.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4257,14 +4265,14 @@ Certification: Tested. Filtering of fixture variants checked with bcftools.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4389,14 +4397,14 @@ see docs/exon-callability.md.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4522,14 +4530,14 @@ split multiallelic records alongside the other annotations.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4819,14 +4827,14 @@ Certification: Tested. Consensus sequence checked on fixture variants and refere
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4942,14 +4950,14 @@ records and left-aligns indels. Each repair is a structured warning.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5026,14 +5034,14 @@ or jointly call a family from BAM/CRAMs.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5171,14 +5179,14 @@ their own confidence table, not the consensus pathogenic subset.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5274,14 +5282,14 @@ Certification: Tested. REVEL score annotation checked on fixture alleles.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5356,14 +5364,14 @@ Certification: Tested. phyloP annotation checked on fixture score tracks.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5439,14 +5447,14 @@ Certification: Tested. CADD score annotation checked on fixture alleles.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5528,14 +5536,14 @@ Certification: Tested. GERP annotation checked on fixture score tracks.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5611,14 +5619,14 @@ Certification: Tested. Frequency annotation checked on fixture alleles.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5722,14 +5730,14 @@ CNV carrier frequencies and cross-type INS/DUP matches are excluded.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5845,14 +5853,14 @@ Certification: Tested. SpliceAI scores checked on fixture variants.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5923,14 +5931,14 @@ unless <code>research_acmg</code> is set; GRCh38 only.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -6019,14 +6027,14 @@ Certification: Tested. AlphaMissense scores checked on fixture variants.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -6101,14 +6109,14 @@ Certification: Tested. Exact-ALT GTEx associations checked on fixtures and HG002
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -6168,14 +6176,14 @@ Certification: Tested. Per-ALT SCREEN overlap checked on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -6236,14 +6244,14 @@ Certification: Tested. PharmGKB annotations checked on fixture variants.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -6321,14 +6329,14 @@ no sample data is sent to its public reference publisher.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -6440,14 +6448,14 @@ Set <code>continue_on_error</code> to warn and skip missing or failed tracks.</p
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -7719,14 +7727,14 @@ Certification: Tested. VCF statistics and build checks on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -7781,14 +7789,14 @@ gzip (not BGZF) VCF can't be indexed: <code>vcf bgzf</code> recompresses it.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -7834,14 +7842,14 @@ Certification: Tested. Index removal on fixture VCFs.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -7857,11 +7865,8 @@ Certification: Tested. Index removal on fixture VCFs.</p>
 Certification: Tested. Gzip and plain fixture VCFs recompressed as BGZF, content unchanged.</p>
 <p>Write the VCF recompressed as BGZF (role <code>bgzf_vcf</code>) and its index
 (<code>bgzf_vcf_index</code>), or warn <code>vcf_bgzf_unindexed</code> when it can't be.</p>
-<p><code>VcfBgzfParams</code>: Recompress a gzip (not BGZF) or uncompressed VCF as BGZF, which most
-tools need, and index it. Only the compression changes: <code>bgzip</code> keeps
-every byte of the VCF. Written under the input's name (plus <code>.gz</code>) in
-the output folder, or <code>&lt;stem&gt;_bgzf.vcf.gz</code> where that would be the
-input; the input is never changed. A BGZF VCF or a BCF is refused.</p>
+<p><code>VcfBgzfParams</code>: BGZF-compress and index a plain or gzip VCF without changing its
+contents or replacing the input. Rejects BGZF and BCF inputs.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -7892,14 +7897,14 @@ input; the input is never changed. A BGZF VCF or a BCF is refused.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -7913,7 +7918,14 @@ input; the input is never changed. A BGZF VCF or a BCF is refused.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--output</code></td>
-<td>BGZF VCF to write (default: the input's name in <code>outdir</code>, with <code>.gz</code> added to an uncompressed one); never the input itself.</td>
+<td>Destination (default: input name in --outdir, adding .gz as needed).</td>
+</tr>
+<tr>
+<td><code>new_copy</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--new-copy</code></td>
+<td>Write an indexed BGZF copy beside a plain or gzip VCF; never overwrite.</td>
 </tr>
 </tbody>
 </table></div>
@@ -7957,14 +7969,14 @@ as <code>&lt;stem&gt;.vcf.gz</code> (<code>sample.g.vcf.gz</code> gives <code>sa
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -8026,14 +8038,14 @@ called on different reference builds are refused.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -8100,14 +8112,14 @@ Certification: Validated. Real DISCVRSeq 1.3.86 on Java 17 matched bcftools coun
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -8188,14 +8200,14 @@ Certification: Experimental. External GRANITE integration does not establish out
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The VCF to read when <code>vcf_input</code> is unset.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>The VCF to read; wins over <code>input</code>. On the CLI, --vcf-input defaults to config default_input_vcf when --input isn't given.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -10766,8 +10778,7 @@ Certification: Tested. Local reference inventory and resource state checked.</p>
 <p>Install <code>params.install</code>; output roles <code>reference</code> (the FASTA) and
 <code>reference_sidecar</code>. The CLI's menu isn't offered: <code>library_list</code>
 lists the catalog's genomes and <code>status</code> reports what is installed.</p>
-<p><code>RefLibraryParams</code>: Install a catalog genome into the library's <code>genomes</code> folder, trying
-each mirror that hosts it.</p>
+<p><code>RefLibraryParams</code>: Install a catalog genome, falling back to mirrors.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -10798,7 +10809,7 @@ each mirror that hosts it.</p>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--install</code></td>
-<td>The genome's catalog code (e.g. hs38) or 1-based index (required).</td>
+<td>Catalog code or 1-based index (required).</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -10870,6 +10881,13 @@ gene maps and annotation data it holds.</p>
 <td><code>--remote-sizes</code></td>
 <td>Look up the download size of each genome whose size isn't cached (HTTP HEAD or FTP SIZE, ~8 s at most) and save it in the library's cache for 30 days.</td>
 </tr>
+<tr>
+<td><code>catalog_only</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--catalog-only</code></td>
+<td>List the shipped catalog, not local inventory.</td>
+</tr>
 </tbody>
 </table></div>
 <h3><code>api.ref.library_delete(RefLibraryDeleteParams)</code></h3>
@@ -10920,15 +10938,21 @@ which never change, stay.</p>
 <td><code>--ref</code></td>
 <td>Reference library folder, or a FASTA in it (default: config reference_fasta's library, else reference_library, else the default library).</td>
 </tr>
+<tr>
+<td><code>expected</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--expected</code></td>
+<td>Removal token from this genome's ref/library-list entry. Required with server.allow_reference_removal; invalidated if the entry or active library changes.</td>
+</tr>
 </tbody>
 </table></div>
 <h3><code>api.ref.status(RefStatusParams)</code></h3>
 <p>CLI: <code>wgsextract ref status</code>.
 Certification: Tested. Resource inventory checked in a local fixture library.</p>
 <p>Report the library; the report is the result's <code>details</code>.</p>
-<p><code>RefStatusParams</code>: What the reference library holds, as the result's <code>details</code>: genomes
-and their indexes, annotation data, gene maps, VEP cache, PharmCAT,
-ploidy and mappability files, and the test genome.</p>
+<p><code>RefStatusParams</code>: Report genomes, indexes, annotation assets and the test genome in
+result <code>details</code>. See docs/reference-genomes.md.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -10959,28 +10983,49 @@ ploidy and mappability files, and the test genome.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--ref</code></td>
-<td>Reference library folder, or a FASTA in it (default: config reference_library, else reference_fasta's library, else the default library).</td>
+<td>Reference library folder or its FASTA. Defaults: reference_library, then reference_fasta's library, then the default library.</td>
 </tr>
 <tr>
 <td><code>input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>A BAM/CRAM or VCF whose build picks the annotation files to report.</td>
+<td>BAM/CRAM or VCF that selects the annotation build.</td>
 </tr>
 <tr>
 <td><code>mygenomes_library</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--mygenomes-library</code></td>
-<td>My Genomes library folder for the test genome (default: config mygenomes_library, else mygenomes/ in the users workspace).</td>
+<td>Test genome library (config: mygenomes_library, else workspace mygenomes/).</td>
 </tr>
 <tr>
 <td><code>annotation_vcf</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--annotation-vcf</code></td>
-<td>Custom annotation VCF path to include in readiness checks.</td>
+<td>Custom annotation VCF to check.</td>
+</tr>
+<tr>
+<td><code>inventory_only</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--inventory-only</code></td>
+<td>Read local metadata without opening FASTAs.</td>
+</tr>
+<tr>
+<td><code>verify_resource</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--verify-resource</code></td>
+<td>Verify one installed reference resource offline. One of: <code>gene-map</code>, <code>dbsnp</code>, <code>microarray-targets</code>, <code>aadr</code>, <code>ybrowse</code></td>
+</tr>
+<tr>
+<td><code>resource_build</code></td>
+<td><code>str</code></td>
+<td><code>'hg38'</code></td>
+<td><code>--resource-build</code></td>
+<td>Build to verify with --verify-resource (default: hg38). One of: <code>hg19</code>, <code>hg38</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -11026,14 +11071,14 @@ HG00096) in the My Genomes library. Reports whether it is installed;
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--ref</code></td>
-<td>Reference library folder, or a FASTA in it (default: config reference_library, else reference_fasta's library, else the default library).</td>
+<td>Reference library folder or its FASTA. Defaults: reference_library, then reference_fasta's library, then the default library.</td>
 </tr>
 <tr>
 <td><code>mygenomes_library</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--mygenomes-library</code></td>
-<td>My Genomes library folder for the test genome (default: config mygenomes_library, else mygenomes/ in the users workspace).</td>
+<td>Test genome library (config: mygenomes_library, else workspace mygenomes/).</td>
 </tr>
 <tr>
 <td><code>install</code></td>
@@ -11161,6 +11206,13 @@ offline viewer; no sample data is sent.</p>
 <td><code>False</code></td>
 <td><code>--download</code></td>
 <td>Download missing UCSC cytoBand data from hgdownload.soe.ucsc.edu; only the public assembly URL is requested, never sample data.</td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--delete</code></td>
+<td>Delete the local cytoband table for this build.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>

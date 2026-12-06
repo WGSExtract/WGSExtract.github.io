@@ -38,7 +38,7 @@
       <div class="wrap">
         <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Troubleshoot a WGS Extract run</span></nav>
 <h1 id="troubleshoot-a-wgs-extract-run">Troubleshoot a WGS Extract run</h1>
-<p>Start with the message next to the code: it names the file, option or resource involved. The CLI prints a guide URL for documented messages. In the app, the <strong>Troubleshooting guide</strong> link opens the section in your browser. Neither displaying the message nor opening the result card loads the page. The link contains no sample name, file path or other run data.</p>
+<p>Start with the message next to the code: it names the file, option or resource involved. The CLI prints a guide URL for documented messages. In the app, the <strong>Troubleshooting guide</strong> link opens the section in your browser. Neither displaying the message nor opening the result card loads the page. The link contains no sample name, file path or other run data. In the New UI, a job or preflight check puts the cause and any recovery action first. <strong>Technical details</strong> shows the original diagnostic when it adds information. A recovery action that needs a download asks for approval again; it does not reuse the failed run’s permissions.</p>
 <h2 id="options-and-tools">Options and tools<a class="heading-anchor" href="#options-and-tools" aria-label="Link to section">#</a></h2>
 <h3 id="usage"><code>usage</code><a class="heading-anchor" href="#usage" aria-label="Link to section">#</a></h3>
 <p>The command couldn't run with those options. Check the first line of the error for the missing or incompatible option. Run <code>wgsextract help &lt;command&gt;</code> for required inputs and examples. In the app, check the selected input format and any extra options under <a href="../app/docs/modes.html">Advanced mode</a>.</p>
@@ -55,12 +55,23 @@
 <p>Two inputs use different genome builds. Select files from one build, such as GRCh38. Renaming chromosomes does not convert positions between builds.</p>
 <h3 id="reference_mismatch"><code>reference_mismatch</code><a class="heading-anchor" href="#reference_mismatch" aria-label="Link to section">#</a></h3>
 <p>The reference doesn't match the input's sequences. Select the FASTA used to align the reads or call the variants, including the same contigs. See <a href="calling-reference.html">calling reference</a>.</p>
+<h3 id="reference_missing"><code>reference_missing</code><a class="heading-anchor" href="#reference_missing" aria-label="Link to section">#</a></h3>
+<p>Variant calling could not find a local reference FASTA. Select the FASTA that matches the input or check the installed references with <code>ref library --list</code>.</p>
+<h3 id="public_data_missing"><code>public_data_missing</code><a class="heading-anchor" href="#public_data_missing" aria-label="Link to section">#</a></h3>
+<p>An analysis needs public support data that is not installed. The message names the missing resource. Install it locally or review the operation's download option before trying again. In an analysis batch, jobs still queued for that batch are cancelled with the same code and reason.</p>
 <h3 id="sample_mismatch"><code>sample_mismatch</code><a class="heading-anchor" href="#sample_mismatch" aria-label="Link to section">#</a></h3>
 <p>The VCF was called from a different sample's reads. Select the VCF made from this BAM or CRAM, or select the corresponding alignment.</p>
 <h3 id="no_y_chromosome"><code>no_y_chromosome</code><a class="heading-anchor" href="#no_y_chromosome" aria-label="Link to section">#</a></h3>
 <p>The sample is declared female or has enough sex-chromosome evidence for a female call. Use mtDNA for maternal lineage. If you have evidence of a Y chromosome, <code>--force</code> allows an exceptional run without changing the saved sample fact. Use <code>wgsextract sample set --input FILE --sex VALUE</code> to correct a sample declaration.</p>
 <h3 id="vep_cache_missing"><code>vep_cache_missing</code><a class="heading-anchor" href="#vep_cache_missing" aria-label="Link to section">#</a></h3>
 <p>VEP can't find a complete local annotation cache for the selected engine, species, build and release. Correct the cache path if it is already installed. Otherwise use the <code>vep download</code> command named in the error or install the matching cache in <a href="../app/docs/reference-data.html">Reference Data</a>. See <a href="vep-engines.html">VEP engines and caches</a>.</p>
+<h2 id="conversion-verification">Conversion verification<a class="heading-anchor" href="#conversion-verification" aria-label="Link to section">#</a></h2>
+<h3 id="conversion_changed"><code>conversion_changed</code><a class="heading-anchor" href="#conversion_changed" aria-label="Link to section">#</a></h3>
+<p>A file in the conversion or verification record was changed, moved or could no longer be read. The record cannot authorize source removal. Keep the original and run a new conversion before trying again.</p>
+<h3 id="conversion_mismatch"><code>conversion_mismatch</code><a class="heading-anchor" href="#conversion_mismatch" aria-label="Link to section">#</a></h3>
+<p>The server could not show that the converted file preserves the original alignment. Keep the original and inspect the verification job's log.</p>
+<h3 id="source_removal_failed"><code>source_removal_failed</code><a class="heading-anchor" href="#source_removal_failed" aria-label="Link to section">#</a></h3>
+<p>The server could not safely move the source. If the job reports a recovery path, the moved file is still there; check that path before retrying.</p>
 <h2 id="fastq-archives">FASTQ archives<a class="heading-anchor" href="#fastq-archives" aria-label="Link to section">#</a></h2>
 <p>See <a href="fastq-archive.html">FASTQ archives</a> for supported formats and examples. Keep the original reads until you've verified the archive.</p>
 <h3 id="fastq_input_missing"><code>fastq_input_missing</code><a class="heading-anchor" href="#fastq_input_missing" aria-label="Link to section">#</a></h3>

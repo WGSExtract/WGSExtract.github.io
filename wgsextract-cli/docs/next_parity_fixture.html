@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Next desktop parity fixture | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/next_parity_fixture.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Next desktop parity fixture</span></nav>
+<h1 id="next-desktop-parity-fixture">Next desktop parity fixture</h1>
+<p>Use this disposable workspace to compare the Next desktop UI with the v2 mockups. It has no real genomes, downloaded references, or sample-derived results. The fixture generator does not contact the network, start the app, install tools, or change an existing workspace. It refuses to overwrite a destination. Create a fresh fixture if you want to undo changes made during a review.</p>
+<h2 id="run-the-desktop-host-on-linux">Run the desktop host on Linux<a class="heading-anchor" href="#run-the-desktop-host-on-linux" aria-label="Link to section">#</a></h2>
+<p>From the repository root, with the CLI's default Pixi environment and GUI development dependencies already provisioned:</p>
+<pre><code class="language-sh">npm --prefix gui/app run build
+npm --prefix gui/app run build:next
+pixi run --no-install --frozen python scripts/next_parity_fixture.py out/next-review
+
+fixture=&quot;$PWD/out/next-review&quot;
+mkdir -p &quot;$fixture/data&quot; &quot;$fixture/config&quot; &quot;$fixture/cache&quot; &quot;$fixture/tmp&quot;
+HOME=&quot;$fixture/home&quot; \
+XDG_DATA_HOME=&quot;$fixture/data&quot; \
+XDG_CONFIG_HOME=&quot;$fixture/config&quot; \
+XDG_CACHE_HOME=&quot;$fixture/cache&quot; \
+TMPDIR=&quot;$fixture/tmp&quot; \
+WGSEXTRACT_APP_DIR=&quot;$PWD&quot; \
+node gui/app/dist/web/src/server/main.js \
+  --bundle gui/examples/WGSExtract --host 127.0.0.1 --port 8803 --ui next --locale en</code></pre>
+<p>Open <code>http://127.0.0.1:8803/next/</code> in Chromium and choose <strong>Stay offline</strong> in Setup. This runs the production Next build through the desktop's real Node host and CLI bridge, not the Vite preview. <code>HOME</code> and the XDG directories keep both the users workspace and app support data separate from your regular installation. Stop this process with Ctrl-C when finished.</p>
+<p>If running the same host with the installed app-data container instead of the development container, pass <code>--installed</code> to the fixture generator and <code>WGSEXTRACT_GUI_APP_DATA_NAME=WGSExtract-gui</code> to the host. Keep the same isolated <code>HOME</code> and XDG directories.</p>
+<h2 id="what-to-compare">What to compare<a class="heading-anchor" href="#what-to-compare" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Screen</th><th>Fixture</th></tr></thead>
+<tbody>
+<tr><td>Library and people</td><td>Reginald’s indexed CRAM; Gordon’s GRCh37 BAM and an indexed CRAM; Helen’s indexed DeepVariant-shaped VCF; Alex’s GRCh38 BAM without an index and a 23andMe-shaped kit; two unassigned FASTQ mates</td></tr>
+<tr><td>Add files</td><td>Open <code>mygenomes</code> in the allowed-folder picker. Select Alex’s BAM and both FASTQ mates, choose <strong>Review files</strong>, and assign or skip each file. Do this after baseline screenshots if you intend to save changes.</td></tr>
+<tr><td>Jobs</td><td>A failed index job, a finished DNA-test export, and a realign checkpoint at 47%. The checkpoint displays as Interrupted and offers <strong>Resume offline</strong>, but the fixture does not supply a step journal or start a workload.</td></tr>
+<tr><td>Result</td><td>Open the saved <code>parity-export</code> job from Jobs. Its plain-text CombinedKit and MyHeritage-format artifact are synthetic; do not upload them. <strong>Make files for another site</strong> rechecks the local input and prefills it without starting a job.</td></tr>
+<tr><td>Ancestry and lineage</td><td>Open Reginald’s CRAM or Alex’s kit. Saved synthetic metrics and artifact fingerprints exercise the installed result lookup without running scientific analysis. The illustrative labels and percentages are not inferred from the reads.</td></tr>
+<tr><td>Reference data and viewer</td><td>The one installed FASTA is a tiny <code>parity-hs38.fa.gz</code>, with indexes and a dictionary. Open the CRAM viewer from Reginald’s source row. The viewer can verify that the CRAM matches this FASTA.</td></tr>
+</tbody>
+</table></div>
+<p>Real samtools, bgzip, and bcftools generate and index the tiny files. The BAM headers carry GRCh37 or GRCh38 primary-contig lengths for the CLI’s build detection, not full reference dictionaries. The CRAMs use the actual tiny FASTA so their reference checks are honest. Accordingly, the fixture cannot establish that those files use the exact catalog aliases <code>hs38</code>, <code>hs37d5</code>, or <code>hs38d1</code>, and the CLI must not report them as verified against those references. Do not install or substitute a catalog genome merely to make the review labels match. The toolchains, free space, and timing estimates shown by the app are the current host’s values, not the illustrative values from the mockups.</p>
+<h2 id="check-that-reads-render">Check that reads render<a class="heading-anchor" href="#check-that-reads-render" aria-label="Link to section">#</a></h2>
+<p>With the development host running on this fixture, run the Chromium check from the repository root with <code>samtools</code> on <code>PATH</code>:</p>
+<pre><code class="language-sh">node gui/app/scripts/verify-viewer-parity.mjs --url http://127.0.0.1:8803 \
+  --fixture out/next-review --out out/next-review/viewer-proof</code></pre>
+<p>The check opens Reginald’s scoped CRAM and clicks its read at <code>chr1:101–200</code>. It checks the person and filename on the track, locus navigation, toggling the scoped track, and recovery from Alex’s missing BAM index. It also decodes the CRAM to a BAM with the same reference dictionary and opens it with New UI's manual local-file picker. It checks the filename labels on the BAM and a synthetic BED overlay, then follows the link to the Learn read pileup. Pass <code>--browser webkit</code> to repeat the proof in WebKit. If that environment does not have samtools, pass <code>--bam</code> with the BAM from the first run; its index must be beside it. The screenshots and browser console/byte-response log stay in the requested output directory.</p>
+<h2 id="check-saved-coverage">Check saved coverage<a class="heading-anchor" href="#check-saved-coverage" aria-label="Link to section">#</a></h2>
+<p>Run this only against the disposable fixture host. The check runs regional sampled coverage and whole-file detailed coverage with depth bands, then checks the saved job pages, Reginald’s chart and table, and the Library depth. Pass <code>--browser webkit</code> to repeat with WebKit.</p>
+<pre><code class="language-sh">node gui/next/tests/installed-coverage.mjs --url http://127.0.0.1:8803 \
+  --ref out/next-review/home/wgs-extract-dev/references/genomes/parity-hs38.fa.gz \
+  --out out/next-review/coverage-proof</code></pre>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/next_parity_fixture.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/next_parity_fixture.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

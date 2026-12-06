@@ -84,7 +84,7 @@ wgsextract qc relate me.cram somalier/cousin.somalier</code></pre>
 <tr><td><code>ped_sex_mismatch</code></td><td>With <code>--ped</code>: a sample's sex disagrees with the pedigree</td></tr>
 </tbody>
 </table></div>
-<p><code>--ped</code> takes a PED or PLINK <code>.fam</code> file (family, sample, father, mother, sex), tab- or space-separated, naming the samples as <code>qc relate</code> does.</p>
+<p><code>--ped</code> takes a PED or PLINK <code>.fam</code> file (family, sample, father, mother, sex), tab- or space-separated, naming the samples as <code>qc relate</code> does. Alternatively, repeat <code>--pedigree-record INPUT,FATHER,MOTHER,SEX</code> for each known record. Positions are 1-based in the input list, with one sample per file. Use <code>0</code> for an unknown parent or sex, <code>1</code> for male and <code>2</code> for female. <code>--require-pair</code> requires at least two samples, which may be in one joint VCF.</p>
 <p>The sex and superpopulation of each BAM or CRAM are recorded in its <a href="sample-workspace.html">sample workspace</a> as <code>somalier_sex</code> and <code>superpopulation</code>.</p>
 <h2 id="resources-and-licences">Resources and licences<a class="heading-anchor" href="#resources-and-licences" aria-label="Link to section">#</a></h2>
 <p><code>ref somalier --install</code> downloads, and checks against pinned SHA-256 digests:</p>

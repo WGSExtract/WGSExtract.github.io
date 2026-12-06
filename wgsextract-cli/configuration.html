@@ -483,7 +483,13 @@ other operation-specific consent. See
 <td><code>server_max_jobs</code></td>
 <td>integer, at least 1</td>
 <td><code>1</code></td>
-<td>Long <code>wgsextract serve</code> jobs that run at once; more wait in a queue</td>
+<td>Long <code>wgsextract serve</code> analysis jobs that run at once</td>
+</tr>
+<tr>
+<td><code>server_max_downloads</code></td>
+<td>integer, at least 1</td>
+<td><code>3</code></td>
+<td>Dedicated downloads that <code>wgsextract serve</code> runs at once</td>
 </tr>
 <tr>
 <td><code>server_job_history_min_jobs</code></td>
@@ -1003,6 +1009,12 @@ other operation-specific consent. See
 <td>boolean</td>
 <td><code>false</code></td>
 <td>Enable authenticated, guarded viewer byte ranges</td>
+</tr>
+<tr>
+<td><code>allow_reference_removal</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Allow authenticated catalog reference removal on loopback HTTP only</td>
 </tr>
 <tr>
 <td><code>public_url</code></td>

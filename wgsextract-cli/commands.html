@@ -355,7 +355,7 @@
 <tr>
 <td><code>vcf bgzf</code></td>
 <td>Recompress a VCF as BGZF and index it.</td>
-<td>&lt;input name&gt;(.gz) in the output folder + .tbi: the same VCF, BGZF compressed from plain text or ordinary gzip.</td>
+<td>BGZF VCF and .tbi. Uses &lt;stem&gt;_bgzf.vcf.gz if the default name would match the input.</td>
 <td>bcftools, bgzip; depending on options and inputs, also: tabix; minutes on a 30x genome</td>
 <td><code>wgsextract vcf bgzf --vcf-input sample.vcf.gz</code></td>
 </tr>
@@ -522,7 +522,7 @@
 </tr>
 <tr>
 <td><code>ref library</code></td>
-<td>Opens the interactive reference manager to help you organize and download genomic data.</td>
+<td>Manage catalog reference genomes.</td>
 <td>Into the reference library (reflib): the chosen reference genome and its indexes.</td>
 <td>bcftools, bgzip, htsfile, samtools, tabix; depends on download speed</td>
 <td><code>wgsextract ref library --list</code></td>
@@ -531,7 +531,7 @@
 <td><code>ref status</code></td>
 <td>Report reference library asset status.</td>
 <td>Prints the reference library's status; writes no files.</td>
-<td>no external tools; seconds</td>
+<td>no external tools; depending on options and inputs, also: tabix; seconds</td>
 <td><code>wgsextract ref status</code></td>
 </tr>
 <tr>
@@ -1089,8 +1089,8 @@
 </tr>
 <tr>
 <td><code>qc relate</code></td>
-<td>Sex, relatedness and 1000 Genomes superpopulation of BAM/CRAM/VCF files with somalier; flags sample swaps.</td>
-<td>relate.samples.tsv (sex, superpopulation), relate.pairs.tsv (relatedness), relate.html and the sketches in somalier/, in --outdir, else beside the first input.</td>
+<td>Check sex, kinship and continental ancestry with somalier.</td>
+<td>relate.samples.tsv, relate.pairs.tsv, HTML and somalier/ sketches. See docs/relate.md.</td>
 <td>bcftools, samtools, somalier; depending on options and inputs, also: bgzip, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract qc relate me.cram</code></td>
 </tr>
@@ -1356,7 +1356,7 @@
 <tr>
 <td><code>serve</code></td>
 <td>Local HTTP/JSON and MCP server for apps and AI agents.</td>
-<td>Prints the server's address and token, also saved to state/server/server.json (setting state_directory) for you only; jobs and their logs go in state/server/jobs. Each operation writes its usual outputs and result manifest.</td>
+<td>Address and token in state/server/server.json (state_directory); job logs in state/server/jobs. Jobs write their usual outputs and manifests.</td>
 <td>no external tools; seconds to start; runs until stopped</td>
 <td><code>wgsextract serve --allow ~/wgs</code></td>
 </tr>

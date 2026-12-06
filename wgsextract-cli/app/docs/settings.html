@@ -40,6 +40,8 @@
 <h1 id="settings">Settings</h1>
 <p>The <strong>Settings</strong> page (at the bottom of the sidebar) controls initial CLI setup, appearance, language and network mode, bug reporting, and your workspace location and <code>config.toml</code> preferences.</p>
 <p>The app's version shows under its name at the top of the sidebar. It turns red when it is out of date: when a newer release is available, and always in a development run (a server started from a source checkout), which shows the latest release's version followed by <strong>Dev</strong>.</p>
+<h2 id="desktop-interface">Desktop interface<a class="heading-anchor" href="#desktop-interface" aria-label="Link to section">#</a></h2>
+<p>Use <strong>Switch to new</strong> in the Classic sidebar or <strong>Switch to classic</strong> in the New UI sidebar to switch without restarting the app. Running analysis jobs keep going. The app remembers the interface you switch to. To change only the next launch, use <strong>Interface</strong> in Settings. If the sidebar switch can't save your preference, <strong>Switch once</strong> changes the current window only.</p>
 <h2 id="setup">Setup<a class="heading-anchor" href="#setup" aria-label="Link to section">#</a></h2>
 <p>The <strong>Setup</strong> card at the top of Settings installs and verifies the bundled WGS Extract CLI and its core bioinformatics tools:</p>
 <ul>
@@ -51,6 +53,7 @@
 <li><strong>Allow check for updates</strong> (below Network mode): On by default; choosing <strong>Not now</strong> at first launch turns it off. It lets the app check GitHub for a newer version at launch and when setup runs, so you can use <strong>Low</strong> without update checks. <strong>File → Check for Updates...</strong> still works while it is off. It is greyed out and unchecked while Network mode is <strong>Off</strong>.</li>
 </ul>
 <p>WGS Extract cannot run its commands until setup has completed once.</p>
+<p>In the New UI, <strong>Setup</strong> uses the same locked installer as Classic. Check installed tools without going online or choose <strong>Run Setup</strong> to allow the listed downloads. Installation progress can be expanded and copied. If the local job server fails to start, try <strong>Retry</strong>, <strong>Open setup</strong>, or <strong>View startup log</strong>. An available app update appears below the sidebar name and in <strong>About</strong> when <strong>Allow update checks</strong> is on and network access is allowed.</p>
 <blockquote>
 <p><strong>Windows note:</strong> Setup installs Pixi tool environments under <code>%LOCALAPPDATA%\WGSExtractPixi</code> for the current Windows user account. If you switch Windows user accounts or delete that folder, rerun <strong>Setup</strong>.</p>
 </blockquote>
@@ -63,6 +66,12 @@
 <li><strong>Web Font:</strong> Choose the default system font priority or prefer <strong>SF Pro</strong> when available.</li>
 </ul>
 <p>See <a href="privacy.html">Privacy and network access</a>.</p>
+<h2 id="ssd-working-copies-in-the-new-ui">SSD working copies in the New UI<a class="heading-anchor" href="#ssd-working-copies-in-the-new-ui" aria-label="Link to section">#</a></h2>
+<p>Under <strong>Settings → Folders → SSD working copies</strong>, choose a copy policy, an optional local SSD cache folder, a size cap in GiB, and how long an unused copy may stay in the cache. <strong>Auto</strong> makes a new copy only for whole-input parallel or multi-pass reads from a detected slow drive, when the SSD has room for both the copy and the job. A size cap of zero stops new copies and evicts existing copies once they are idle.</p>
+<p>The list shows the source filename, size, last use, and current use status. <strong>Remove now</strong> and <strong>Remove all idle</strong> show the count and total size before you confirm. They skip copies that become busy and never remove originals. Changing the cache folder switches the list to that folder; remove any unwanted copies from the old cache before switching. Job details record the size and idle limit of the copies used by that job.</p>
+<h2 id="job-history-in-the-new-ui">Job history in the New UI<a class="heading-anchor" href="#job-history-in-the-new-ui" aria-label="Link to section">#</a></h2>
+<p>Open <strong>Settings → Jobs</strong> to see how much space the CLI's saved job history uses in MiB. Set a minimum number of finished jobs to keep and a storage target in the same unit. The server applies these settings on its next start. Recent jobs and protected records can exceed the target. Pruning keeps output files, their result records, and interrupted jobs.</p>
+<p>The Classic shell's recent actions and terminal tabs are a separate, short list of local UI entries. Their limits don't delete CLI job history or apply to the New UI's Jobs page.</p>
 <h2 id="report-an-issue">Report an Issue<a class="heading-anchor" href="#report-an-issue" aria-label="Link to section">#</a></h2>
 <p>Collapsed by default in both Basic and Advanced mode. Expand it when something fails and you want to report a bug:</p>
 <ul>
@@ -72,6 +81,7 @@
 <li><strong>Open GitHub issue (<code>--open</code>):</strong> Asks for confirmation, then opens a pre-filled GitHub issue draft in your browser. No issue is submitted until you review and submit it yourself on GitHub.</li>
 <li>In <a href="modes.html">Advanced mode</a>, you can also customize the issue title, number of log lines, and maximum URL length.</li>
 </ul>
+<p>In <strong>Next → Settings → Diagnostics</strong>, expand <strong>Problem report</strong> and choose the latest or last failed run. Use <strong>Report options</strong> to add a description or change the draft settings before selecting <strong>Preview report</strong>. <strong>Copy report</strong> copies the title and redacted text. <strong>Open a prefilled GitHub issue</strong> asks separately before sending that draft to GitHub in the browser. It respects the app’s Network mode and does not submit an issue.</p>
 <h2 id="users-workspace-vs-bundle-workspace">Users Workspace vs. Bundle Workspace<a class="heading-anchor" href="#users-workspace-vs-bundle-workspace" aria-label="Link to section">#</a></h2>
 <p>WGS Extract keeps your data and the app's internal files cleanly separated:</p>
 <ul>
@@ -104,6 +114,8 @@
 <li><strong>Allow missing public-data downloads</strong> (<code>allow_reference_downloads</code>, <strong>off by default</strong>) — lets CLI commands fetch missing public references/trees automatically without prompting. See <a href="privacy.html">Privacy and network access</a> for the exact hosts and request metadata before enabling.</li>
 </ul></li>
 </ul>
+<p>Next uses the shared CLI configuration for its Library. It includes your My Genomes library and other folders allowed by the local CLI server, not your whole home directory. To include a separate collection, choose <strong>Settings → Folders WGS Extract may read → Add a folder</strong>. <strong>Remove</strong> takes the folder out of <code>server_allowed_paths</code> in <code>config.toml</code> without deleting any files. Restart the app to apply either change. Removing a folder does not revoke access granted separately through another allowed parent folder or a built-in root.</p>
+<p>In <strong>Next → Settings → Folders</strong>, use <strong>Choose folder</strong> beside a setting to select the destination. Expand <strong>Library and log folders</strong> to see the My Genomes, reference and log locations. <strong>Move contents</strong> uses the same mover as Classic: it renames folders on the same volume and checks free space before copying to another volume. <strong>Change setting only</strong> leaves the existing files in place; restart the app to apply that change to the running CLI. <strong>Check disk use</strong> measures the configured folders. Cloud and network filesystem warnings are advisory. The users workspace has its own <strong>Move</strong> and <strong>Use default</strong> controls; <strong>Write outputs atomically</strong> is under <strong>Jobs</strong>.</p>
 <p>Per-command inputs, such as the reference genome or the input, mother and father VCFs, are chosen on each command's own page. Haplogrep is part of the installed CLI and needs no path.</p>
 <h3 id="choose-drives-for-large-runs">Choose drives for large runs<a class="heading-anchor" href="#choose-drives-for-large-runs" aria-label="Link to section">#</a></h3>
 <p>Set <strong>Temporary Directory</strong>, <strong>Reference Data Library</strong>, and <strong>Reference Genome Library</strong> to folders on a fast local SSD with ample free space. Source BAM/CRAM files and finished results can live on a slower external or network drive once the temporary folder is on the SSD. If you leave <strong>Temporary Directory</strong> unset, large jobs can write temporary files alongside the results.</p>

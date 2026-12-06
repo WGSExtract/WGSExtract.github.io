@@ -49,7 +49,7 @@ powershell -ExecutionPolicy Bypass -File .\make.ps1 setup</code></pre>
 <h2 id="what-setup-does">What setup does<a class="heading-anchor" href="#what-setup-does" aria-label="Link to section">#</a></h2>
 <ul>
 <li>Installs missing <strong>user-level</strong> uv, Node.js (22+; bootstraps 24.15.0), and Rust/Cargo (minimal stable toolchain). uv supplies Python 3.11+ when needed. Node archives are verified against the publisher's SHA-256 checksums.</li>
-<li>Runs <code>uv sync --locked</code> and <code>npm --prefix app ci</code>; does not rewrite lockfiles.</li>
+<li>Runs <code>uv sync --locked</code> and installs the locked npm dependencies in <code>app/</code> and <code>next/</code>; does not rewrite lockfiles.</li>
 <li>Checks tool versions and locked Cargo metadata, compiles TypeScript, starts the real GitHelper server on an ephemeral loopback port, verifies HTTP 200, and stops it. Smoke children use a private app-support container under <code>tmp/dev-setup/</code>, removed afterward; existing GUI sessions are untouched. The smoke log is in <code>tmp/dev-setup/smoke.log</code>.</li>
 <li>Advises about GitHub CLI authentication and an optional AI-agent CLI. It does <strong>not</strong> install or authenticate these, or change your Git identity.</li>
 </ul>
@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File .\make.ps1 setup</code></pre>
 <h2 id="several-worktrees-on-one-machine">Several worktrees on one machine<a class="heading-anchor" href="#several-worktrees-on-one-machine" aria-label="Link to section">#</a></h2>
 <p>Each branch can have its own worktree of the repository, so work in progress on one branch never spills into another. From the repository root (not <code>gui/</code>), run <code>git worktree add ../wgsextract-cli-my-change -b my-change</code>, then run <code>just gui-setup</code> from the new worktree's root. Setup in a new worktree reuses the per-user toolchains and does not reinstall them. What each worktree does repeat:</p>
 <ul>
-<li><code>npm ci</code> into its own <code>app/node_modules</code>, from npm's shared download cache.</li>
+<li><code>npm ci</code> into its own <code>app/node_modules</code> and <code>next/node_modules</code>, from npm's shared download cache.</li>
 <li>The first <code>make build-tauri</code> or <code>make tauri</code>, which compiles the Rust shell and its several hundred crates into that worktree's <code>target/</code> directory.</li>
 </ul>
 <p>The bundled Node runtime the desktop build ships is downloaded once per user, to <code>~/Library/Caches/wgsextract-gui-dev</code> (macOS), <code>%LOCALAPPDATA%\wgsextract-gui-dev\Cache</code> (Windows), or <code>$XDG_CACHE_HOME/wgsextract-gui-dev</code> (Linux, default <code>~/.cache</code>).</p>
@@ -110,6 +110,40 @@ powershell -ExecutionPolicy Bypass -File .\make.ps1 test</code></pre>
 <p>For the network consent tests in <code>make test</code>, install the pinned Chromium with <code>npm --prefix app exec -- playwright install chromium</code> from <code>gui/</code>. The tests prefer Playwright's headless shell for faster startup; a full Chromium install is a fallback when the shell is not installed.</p>
 <p>Edit the desktop styles in <code>app/web/styles/</code>. The build joins these files in the cascade order listed in <code>app/scripts/web-styles.mjs</code>. <code>make dev</code> and <code>make tauri</code> rebuild the generated <code>app/web/styles.css</code> on edits.</p>
 <p>For a fork, push to your fork and open a PR against <code>WGSExtract/wgsextract-cli</code>. The repository's pre-commit hooks (installed by the root's developer setup, <code>docs/developer_setup.md</code>) scan staged changes for secrets and run <code>make lint</code> when <code>gui/</code> changes; CI (<code>.github/workflows/gui-*.yml</code>) runs lint and tests on every platform. Run <code>make build-tauri</code> after changing the Tauri shell or packaging. <code>make tauri</code> runs the desktop UI.</p>
+<h3 id="next-ui-quality-checks">Next UI quality checks<a class="heading-anchor" href="#next-ui-quality-checks" aria-label="Link to section">#</a></h3>
+<p>After <code>npm ci</code> in <code>gui/next/</code>, run <code>npm --prefix gui/next run format</code> from the repository root before committing. This also formats the Learn lesson templates. <code>just gui-lint</code>, GUI CI and the <code>gui-lint</code> pre-commit hook run these checks:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Check</th><th>Command from <code>gui/</code></th></tr></thead>
+<tbody>
+<tr><td>Prettier and Svelte formatting</td><td><code>npm --prefix next run format:check</code></td></tr>
+<tr><td>Type-aware ESLint for Svelte and TypeScript</td><td><code>npm --prefix next run lint</code></td></tr>
+<tr><td>Svelte and TypeScript test types</td><td><code>npm --prefix next run typecheck</code></td></tr>
+<tr><td>Copy/paste detection, including <code>.svelte</code></td><td><code>npx --prefix app jscpd --config .jscpd.json --reporters console .</code></td></tr>
+<tr><td>Next <code>.svelte</code> and <code>.ts</code> file sizes</td><td><code>python tools/check_next_size.py</code></td></tr>
+</tbody>
+</table></div>
+<p>The size check warns above 600 physical lines and fails above 800. Existing larger files have a ceiling in <code>tools/next_size_baseline.json</code>. When one shrinks, lower its ceiling to the new line count or remove the entry once it reaches 800 lines. Do not add exemptions for new files or raise existing ceilings. The duplication check looks for matching blocks of at least 25 lines and 70 tokens, with a 0.5% GUI-wide duplication budget.</p>
+<p>To omit the one-time formatting commit from blame locally, run <code>git config blame.ignoreRevsFile .git-blame-ignore-revs</code> from the repository root.</p>
+<h3 id="next-ui-browser-tests">Next UI browser tests<a class="heading-anchor" href="#next-ui-browser-tests" aria-label="Link to section">#</a></h3>
+<p>Run these from <code>gui/next/</code> after <code>npm ci</code>:</p>
+<pre><code class="language-sh">npx playwright install chromium
+npm run test:browser
+npx playwright install webkit
+npm run test:browser:webkit</code></pre>
+<p>Both npm scripts run the same tests serially against a local preview with synthetic data. If Linux browser libraries are missing, use a Playwright-supported host such as Ubuntu 24.04; on a hosted Ubuntu runner, provision WebKit with <code>npx playwright install --with-deps webkit</code>. Playwright WebKit can catch engine-specific UI issues, but it does not replace testing the packaged Tauri app in WebKitGTK or WKWebView.</p>
+<p>On Linux, if the host cannot launch WebKit, use the matching official Playwright Docker image. Run <code>npm ci</code> in <code>gui/next/</code> on the host first, then run these commands from the repository root:</p>
+<pre><code class="language-sh">version=$(cd gui/next &amp;&amp; npx playwright --version)
+version=${version#Version }
+mkdir -p out/webkit/docker-home out/webkit/docker-tmp
+docker run --rm --init --network none --cpus 2 --memory 4g \
+  --user &quot;$(id -u):$(id -g)&quot; \
+  --mount &quot;type=bind,src=$PWD,dst=/workspace&quot; \
+  --workdir /workspace/gui/next \
+  --env HOME=/workspace/out/webkit/docker-home \
+  --env TMPDIR=/workspace/out/webkit/docker-tmp \
+  &quot;mcr.microsoft.com/playwright:v${version}-noble&quot; \
+  npm run test:browser:webkit</code></pre>
+<p>Docker may download the image before starting the container; the tests themselves need only the container's loopback interface.</p>
 <h2 id="make-an-ai-directed-change">Make an AI-directed change<a class="heading-anchor" href="#make-an-ai-directed-change" aria-label="Link to section">#</a></h2>
 <p>Install and authenticate your preferred agent CLI using its official instructions. Run it from this repository so it reads <code>AGENTS.md</code> / <code>CLAUDE.md</code>. Pick an issue from the <a href="https://github.com/WGSExtract/wgsextract-cli/labels/good%20first%20issue" target="_blank" rel="noopener noreferrer">good-first-issue list</a> and give it a bounded request, for example:</p>
 <blockquote>
