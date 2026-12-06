@@ -7929,6 +7929,89 @@ contents or replacing the input. Rejects BGZF and BCF inputs.</p>
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.vcf.sort(VcfSortParams)</code></h3>
+<p>CLI: <code>wgsextract vcf sort</code>.
+Certification: Tested. Unsorted and sorted fixture VCFs coordinate-sorted into indexed BGZF VCFs.</p>
+<p>Coordinate-sort the VCF into BGZF (role <code>sorted_vcf</code>, with its
+<code>records</code>) and index it (<code>sorted_vcf_index</code>).</p>
+<p><code>VcfSortParams</code>: Coordinate-sort a VCF, gVCF, or BCF into a BGZF-compressed VCF and
+index it without modifying the input.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
+</tr>
+<tr>
+<td><code>vcf_input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--vcf-input</code></td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--output</code></td>
+<td>Destination .vcf.gz (default: &lt;stem&gt;_sorted.vcf.gz in --outdir).</td>
+</tr>
+<tr>
+<td><code>new_copy</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--new-copy</code></td>
+<td>Write a sorted, indexed BGZF copy beside the input; never overwrite.</td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>memory_limit</code>)</td>
+<td><code>--memory</code>, <code>-m</code></td>
+<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+</tr>
+</tbody>
+</table></div>
 <h3><code>api.vcf.gvcf_to_vcf(VcfGvcfToVcfParams)</code></h3>
 <p>CLI: <code>wgsextract vcf gvcf-to-vcf</code>.
 Certification: Tested. Variant calls of fixture GATK and bcftools gVCFs checked with bcftools.</p>
