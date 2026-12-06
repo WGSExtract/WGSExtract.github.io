@@ -9144,7 +9144,7 @@ Certification: Tested. Fixture Y-STR outputs and no-call cases.</p>
 <p>Y-STR calls; <code>details[&quot;calls&quot;]</code> lists every marker with its value and
 read support.</p>
 <p><code>YStrParams</code>: Call Y-STR repeat counts from a BAM/CRAM into <code>ystr/</code> (a table and a
-FamilyTreeDNA-order CSV).</p>
+FamilyTreeDNA-order CSV), optionally comparing against a local FTDNA CSV.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -9211,6 +9211,13 @@ FamilyTreeDNA-order CSV).</p>
 <td><code>None</code></td>
 <td><code>--build</code></td>
 <td>Override the detected reference build for this run. One of: <code>hg19</code>, <code>hg38</code>, <code>t2t</code></td>
+</tr>
+<tr>
+<td><code>compare</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--compare</code></td>
+<td>Local FamilyTreeDNA Y-STR CSV export to compare calls against (writes concordance TSV and JSON beside the usual outputs).</td>
 </tr>
 <tr>
 <td><code>min_reads</code></td>
