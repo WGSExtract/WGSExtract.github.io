@@ -47,7 +47,7 @@
 <pre><code class="language-sh">wgsextract qc ancestry --input me.cram
 wgsextract qc ancestry --input me.vcf.gz
 wgsextract qc ancestry --input 23andme_raw.txt</code></pre>
-<p><strong>These are proportions of reference populations, not an ethnicity.</strong> A component is a set of allele frequencies learned from the reference samples. It is named after the reference groups that carry it most, but many present-day populations carry it. For example, the reference Europeans carry on average about a quarter "Middle Eastern" component, which reflects shared ancient ancestry, not recent migration. Groups missing from the reference (see below) are described as mixtures of the components that are there.</p>
+<p><strong>These are mixture shares of reference populations, not an ethnicity.</strong> A component is a set of allele frequencies learned from the reference samples. It is named after the reference groups that carry it most, but many present-day populations carry it. For example, the reference Europeans carry on average about a quarter "Middle Eastern" component, which reflects shared ancient ancestry, not recent migration. Groups missing from the reference (see below) are described as mixtures of the components that are there.</p>
 <h2 id="reference">Reference<a class="heading-anchor" href="#reference" aria-label="Link to section">#</a></h2>
 <p>The components were learned with <a href="https://github.com/AI-sandbox/adamixture" target="_blank" rel="noopener noreferrer">ADAMIXTURE</a> 1.9.3 (BSD-3) from 3,129 unrelated samples of the HGDP and 1000 Genomes in gnomAD v3.1 (<a href="https://doi.org/10.1101/gr.278378.123" target="_blank" rel="noopener noreferrer">Koenig et al. 2024</a>). The samples come from 80 populations in Africa, Europe, the Middle East, Central and South Asia, East Asia, Oceania and the Americas, including admixed American populations. gnomAD's LD-pruned set of 187,417 common SNPs is used. gnomAD releases these data under CC0 1.0.</p>
 <p>The reference is one file (about 16 MB). It holds the sites, the component allele frequencies for K=7 and K=12, and a PCA of the reference samples, which <a href="pgs.html">polygenic scores</a> use for their ancestry-adjusted percentiles. It is downloaded from this project's GitHub release <code>ancestry-ref-1</code> into <code>&lt;library&gt;/ancestry/</code> only with <code>--download</code>, or with <code>wgsextract ref ancestry --install</code>. Its SHA-256 is pinned and checked before every use. <code>ref ancestry --delete</code> removes it. It covers GRCh38, GRCh37/hg19 (186,306 of the sites lift over) and T2T-CHM13 (140,020). <code>scripts/ancestry_reference/</code> rebuilds it from gnomAD. For the maintainer-only <code>package</code> step, pass <code>--config /path/to/config.toml</code> with the local assemblies:</p>
@@ -61,25 +61,25 @@ CHM13 = &quot;/path/to/CHM13.fa&quot;</code></pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Input</th><th>Genotypes</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>BAM/CRAM</td><td>read counts at the sites (<code>bcftools mpileup</code>, MAPQ and base quality 20), as genotype likelihoods</td><td>Low coverage gives wider intervals, not biased proportions. Needs its index, and the reference FASTA for a CRAM.</td></tr>
+<tr><td>BAM/CRAM</td><td>read counts at the sites (<code>bcftools mpileup</code>, MAPQ and base quality 20), as genotype likelihoods</td><td>Low coverage gives wider intervals, not biased mixture estimates. Needs its index, and the reference FASTA for a CRAM.</td></tr>
 <tr><td>VCF</td><td>the sample's calls (REF and the site's ALT; site- or sample-filtered (<code>FORMAT/FT</code>) and other-allele calls are unknown)</td><td><code>--sample</code> picks one sample of a multi-sample VCF. A gVCF is read through its reference evidence (below).</td></tr>
 <tr><td>Microarray raw data</td><td>the genotypes at the chip's markers that are reference sites</td><td>23andMe, AncestryDNA, FTDNA, MyHeritage and similar layouts (<code>.txt</code>, <code>.csv</code>, <code>.zip</code>, <code>.gz</code>). Uses an exact chip coordinate match, <code>--build</code>, the declared build, or GRCh37/GRCh38 position matches, in that order.</td></tr>
 </tbody>
 </table></div>
 <p>Known reverse-strand probes are corrected for detected chip revisions. A/T and C/G sites are skipped because their strand cannot be established from the alleles. Keeping only their heterozygous calls would bias the estimate. Calls containing <code>N</code> stay missing.</p>
-<p>A variants-only VCF omits hom-ref sites. For a whole-genome call set, a missing site is hom-ref, and it is filled in as <code>qc relate</code> does (see <a href="relate.html">relate.md</a>). A variants-only VCF of part of the genome (one chromosome, an exome, a panel) is refused: from its variants alone the proportions would be biased. An all-sites VCF's missing sites stay unknown.</p>
+<p>A variants-only VCF omits hom-ref sites. For a whole-genome call set, a missing site is hom-ref, and it is filled in as <code>qc relate</code> does (see <a href="relate.html">relate.md</a>). A variants-only VCF of part of the genome (one chromosome, an exome, a panel) is refused: from its variants alone the mixture estimates would be biased. An all-sites VCF's missing sites stay unknown.</p>
 <p>With reference evidence (a gVCF given as the input, or one the VCF's caller published beside it, found through its result manifest; see <a href="reference-evidence.html">reference-evidence.md</a>) a site the VCF doesn't list is hom-ref only where the gVCF calls it <code>callable_reference</code>; elsewhere (uncovered, low quality, filtered, no-call, not assessed) it stays missing, whether or not the VCF is a whole genome. The manifest counts the missing sites in each state as <code>ancestry_missing_sites_&lt;state&gt;</code>. An indexed <code>--ref</code> supplies contig lengths omitted from the gVCF header. Reference fills must also match the panel's REF: an indexed <code>--ref</code> verifies bases inside blocks; without it, only bases explicitly spelled in a gVCF record's REF can be filled. Incompatible or unverifiable bases stay unknown. With gVCF evidence, observed variants and reference fills use the same minimum depth and, for GQ-based evidence, genotype-quality thresholds. These rules also apply to the ancestry PCs used by <code>score pgs</code>.</p>
 <p><code>--build</code> gives the input's build when its header doesn't tell it.</p>
 <h2 id="outputs">Outputs<a class="heading-anchor" href="#outputs" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
 <thead><tr><th>File</th><th>Contents</th></tr></thead>
 <tbody>
-<tr><td><code>&lt;stem&gt;.ancestry.tsv</code></td><td>For K=7 and K=12, one row per component: name, region, proportion, 95% interval and the reference populations that carry it most</td></tr>
+<tr><td><code>&lt;stem&gt;.ancestry.tsv</code></td><td>For K=7 and K=12, one row per component: name, region, mixture share, 95% interval and the reference populations that carry it most</td></tr>
 <tr><td><code>&lt;stem&gt;.ancestry.manifest.json</code></td><td>The <a href="result-manifest.html">result manifest</a>. Metrics: <code>ancestry_k7_&lt;component&gt;</code> and <code>ancestry_k12_&lt;component&gt;</code>, each with <code>_lower</code>/<code>_upper</code>; <code>ancestry_sites</code>, <code>ancestry_sites_available</code>, <code>ancestry_depth</code>, <code>ancestry_build</code>, <code>ancestry_confidence</code>; for a VCF or microarray file, also the sample's projection onto the reference PCA, <code>ancestry_pc1</code>…<code>ancestry_pc10</code>, and the share of the sites it used, <code>ancestry_pca_sites_fraction</code> (a site without data counts at the reference mean, pulling the PCs toward the centre)</td></tr>
 </tbody>
 </table></div>
 <p>The 95% intervals come from a block bootstrap over the sites (<code>--bootstrap N</code> replicates, default 100; 0 skips them). Blocks of 500 neighbouring sites are resampled, so linkage between nearby sites widens the intervals as it should.</p>
-<p>The K=7 proportions of at least 0.5% are recorded in the <a href="sample-workspace.html">sample workspace</a> as the <code>ancestry</code> fact, and the <a href="personal-report.html">personal report</a> shows both views.</p>
+<p>The K=7 mixture shares of at least 0.5% are recorded in the <a href="sample-workspace.html">sample workspace</a> as the <code>ancestry</code> fact, and the <a href="personal-report.html">personal report</a> shows both views.</p>
 <h2 id="accuracy">Accuracy<a class="heading-anchor" href="#accuracy" aria-label="Link to section">#</a></h2>
 <p>Measured on 249 held-out 1000 Genomes samples (a tenth of each population, never used in training) in #620:</p>
 <ul>
@@ -94,12 +94,12 @@ CHM13 = &quot;/path/to/CHM13.fa&quot;</code></pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
 <tbody>
-<tr><td><code>ancestry_few_sites</code></td><td>Fewer than 10,000 sites have data: the proportions are rough (see their intervals)</td></tr>
+<tr><td><code>ancestry_few_sites</code></td><td>Fewer than 10,000 sites have data: the mixture estimates are rough (see their intervals)</td></tr>
 </tbody>
 </table></div>
 <p>Fewer than 2,000 sites with data is an error: a region subset, or a file from another species or build.</p>
 <h2 id="compared-with-qc-relate">Compared with <code>qc relate</code><a class="heading-anchor" href="#compared-with-qc-relate" aria-label="Link to section">#</a></h2>
-<p><code>qc relate</code> (<a href="relate.html">relate.md</a>) places a sample in one of the five 1000 Genomes superpopulations with somalier. That is a classification, and it can't describe admixture. <code>qc ancestry</code> gives proportions, uses about ten times as many sites and has more reference populations (HGDP adds the Middle East, Oceania, Central Asia and Indigenous Americans).</p>
+<p><code>qc relate</code> (<a href="relate.html">relate.md</a>) places a sample in one of the five 1000 Genomes superpopulations with somalier. That is a classification, and it can't describe admixture. <code>qc ancestry</code> estimates mixture shares, uses about ten times as many sites and has more reference populations (HGDP adds the Middle East, Oceania, Central Asia and Indigenous Americans).</p>
       </div>
     </main>
     <footer class="footer">

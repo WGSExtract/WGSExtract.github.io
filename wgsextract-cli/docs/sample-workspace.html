@@ -70,7 +70,7 @@ pixi run -e pacbio wgsextract --genome test-1000genomes/hgsvc2-hg00733-pacbio-hi
 pixi run -e pacbio wgsextract --genome test-1000genomes/hgsvc2-hg00733-pacbio-hifi-bam vcf sv --pacbio --ref /path/to/hs38.fa</code></pre>
 <p>See <a href="reference-genomes.html#download-safety">download safety</a> for partial-file identity and checksum handling.</p>
 <h2 id="what-it-records">What it records<a class="heading-anchor" href="#what-it-records" aria-label="Link to section">#</a></h2>
-<p>The bundled <code>assets/schemas/wgsextract.sample.1.schema.json</code> is generated from the Python types in <code>core/sample_document.py</code> (<code>scripts/regen.py</code> regenerates it). It describes the TOML document below, not the JSON view returned by <code>sample show</code>. Unknown document keys and detected facts remain compatible with schema version 1. Python writers use fact-name-specific value types, so a <code>sex</code> record accepts <code>&quot;Male&quot;</code> or <code>&quot;Female&quot;</code>, while an ancestry record accepts numeric proportions. The CLI still normalizes user override aliases such as <code>m</code> and <code>nanopore</code>.</p>
+<p>The bundled <code>assets/schemas/wgsextract.sample.1.schema.json</code> is generated from the Python types in <code>core/sample_document.py</code> (<code>scripts/regen.py</code> regenerates it). It describes the TOML document below, not the JSON view returned by <code>sample show</code>. Unknown document keys and detected facts remain compatible with schema version 1. Python writers use fact-name-specific value types, so a <code>sex</code> record accepts <code>&quot;Male&quot;</code> or <code>&quot;Female&quot;</code>, while an ancestry record accepts numeric mixture shares. The CLI still normalizes user override aliases such as <code>m</code> and <code>nanopore</code>.</p>
 <pre><code class="language-toml">schema = &quot;wgsextract.sample/1&quot;
 
 [override]
@@ -119,7 +119,7 @@ at = &quot;2026-11-04T22:31:02+00:00&quot;</code></pre>
 <tr><td><code>read_length</code>, <code>mean_coverage</code></td><td><code>info</code></td><td><code>target_depths</code>; shown by <code>sample show</code></td></tr>
 <tr><td><code>somalier_sex</code></td><td><code>qc relate</code> (chrX heterozygosity, chrY depth)</td><td>checked against <code>sex</code>: a disagreement is a <code>sex_mismatch</code> warning</td></tr>
 <tr><td><code>superpopulation</code></td><td><code>qc relate</code> with <code>ref somalier --install</code></td><td>shown by <code>sample show</code></td></tr>
-<tr><td><code>ancestry</code></td><td><code>qc ancestry</code> (K=7 reference proportions of at least 0.5%)</td><td>the personal report; shown by <code>sample show</code></td></tr>
+<tr><td><code>ancestry</code></td><td><code>qc ancestry</code> (K=7 reference mixture shares of at least 0.5%)</td><td>the personal report; shown by <code>sample show</code></td></tr>
 <tr><td><code>contamination</code></td><td><code>qc contamination</code> (VerifyBamID2 FREEMIX)</td><td>the contamination warning of <code>vcf snp</code>/<code>indel</code>, <code>microarray</code> and <code>lineage</code>; confidence labels of rare and clinical findings in the genome folder; the personal report</td></tr>
 </tbody>
 </table></div>
