@@ -91,9 +91,13 @@ Stop with Ctrl-C.</code></pre>
 <tr><td><code>GET /v1/library</code></td><td>Read-only inventory of people and genome files in allowed folders</td></tr>
 <tr><td><code>GET /v1/browse?root=&amp;path=</code></td><td>Browse explicit allowed roots or one directory within a root</td></tr>
 <tr><td><code>POST /v1/library/register</code></td><td>Associate an existing genome file with a person</td></tr>
-<tr><td><code>POST /v1/library/people/{id}</code></td><td>Rename a person or edit their note</td></tr>
-<tr><td><code>POST /v1/library/people/{id}/remove</code></td><td>Remove a person and unassign their files</td></tr>
+<tr><td><code>POST /v1/library/people/{id}</code></td><td>Rename a person or edit their note, relationship, or <code>first_tested</code> metadata</td></tr>
+<tr><td><code>GET /v1/library/people/{id}/removable-outputs</code></td><td>Loopback only. List verified generated outputs (and sidecar indexes) that would be deleted with a person</td></tr>
+<tr><td><code>POST /v1/library/people/{id}/remove</code></td><td>Remove a person and unassign their files, or delete explicitly confirmed generated outputs when <code>allow_destructive</code> is enabled</td></tr>
+<tr><td><code>POST /v1/library/people/{id}/primary</code></td><td>Set a person's default alignment, VCF, or FASTQ file</td></tr>
 <tr><td><code>POST /v1/library/files/{id}/visibility</code></td><td>Unlist or restore an existing file</td></tr>
+<tr><td><code>POST /v1/library/files/visibility</code></td><td>Batch-unlist or restore multiple files without deleting them</td></tr>
+<tr><td><code>POST /v1/library/files/origin</code></td><td>Mark one or more files as <code>lab</code> originals or <code>generated</code> outputs</td></tr>
 <tr><td><code>GET /v1/disks</code></td><td>Free, total and job-reserved bytes for each allowed folder's filesystem</td></tr>
 <tr><td><code>GET /v1/ops</code></td><td>Operations: <code>op</code>, <code>kind</code> (<code>query</code> or <code>job</code>), <code>destructive</code> when a request may delete data, and a one-line summary</td></tr>
 <tr><td><code>GET /v1/ops/{op}</code></td><td>One operation and the JSON Schema of its parameters</td></tr>
