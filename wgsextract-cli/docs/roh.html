@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Runs of homozygosity (qc roh) | WGS Extract CLI</title>
+    <title>Runs of homozygosity (ancestry roh) | WGS Extract CLI</title>
     <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/roh.html" />
     <link rel="stylesheet" href="../assets/site.css" />
     <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
@@ -36,30 +36,30 @@
     </nav>
     <main class="doc-article">
       <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Runs of homozygosity (qc roh)</span></nav>
-<h1 id="runs-of-homozygosity-qc-roh">Runs of homozygosity (<code>qc roh</code>)</h1>
-<p>A run of homozygosity (ROH) is a stretch of a chromosome where both copies are identical. Short runs are in everyone's genome. Long runs on many chromosomes usually mean the parents share ancestry. A single long run over an imprinted region can mean both copies came from one parent (uniparental isodisomy), which for a few regions causes a known imprinting disorder. <code>qc roh</code> finds the runs in a VCF and flags that last case for review, using population allele frequencies you have on disk.</p>
-<pre><code class="language-sh">wgsextract qc roh --input sample.vcf.gz \
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Runs of homozygosity (ancestry roh)</span></nav>
+<h1 id="runs-of-homozygosity-ancestry-roh">Runs of homozygosity (<code>ancestry roh</code>)</h1>
+<p>A run of homozygosity (ROH) is a stretch of a chromosome where both copies are identical. Short runs are in everyone's genome. Long runs on many chromosomes usually mean the parents share ancestry. A single long run over an imprinted region can mean both copies came from one parent (uniparental isodisomy), which for a few regions causes a known imprinting disorder. <code>ancestry roh</code> finds the runs in a VCF and flags that last case for review, using population allele frequencies you have on disk.</p>
+<pre><code class="language-sh">wgsextract ancestry roh --input sample.vcf.gz \
   --af-file gnomad.genomes.v4.1.sites.chr15.vcf.bgz --af-tag AF --regions chr15
-wgsextract qc roh --input sample.vcf.gz --af-file 1kgp_af.tab.gz --af-build hg38</code></pre>
+wgsextract ancestry roh --input sample.vcf.gz --af-file 1kgp_af.tab.gz --af-build hg38</code></pre>
 <p>It needs bcftools, bgzip and tabix, and runs offline: nothing is downloaded, and no sample data leaves the computer.</p>
 <h2 id="population-allele-frequencies">Population allele frequencies<a class="heading-anchor" href="#population-allele-frequencies" aria-label="Link to section">#</a></h2>
-<p><code>bcftools roh</code> scores each site with its population allele frequency (AF), so the frequencies change the answer. On HG00096's chromosome 20 a constant AF of 0.4 (OwnGenome's choice) found 4.5 times as many runs as real 1000 Genomes frequencies at the same sites, including two of 1-4 Mb (<a href="#validation">comparison</a>). <code>qc roh</code> therefore needs real frequencies: <code>--af-file</code> is required, and there is no constant fallback.</p>
+<p><code>bcftools roh</code> scores each site with its population allele frequency (AF), so the frequencies change the answer. On HG00096's chromosome 20 a constant AF of 0.4 (OwnGenome's choice) found 4.5 times as many runs as real 1000 Genomes frequencies at the same sites, including two of 1-4 Mb (<a href="#validation">comparison</a>). <code>ancestry roh</code> therefore needs real frequencies: <code>--af-file</code> is required, and there is no constant fallback.</p>
 <p><code>--af-file</code> takes either:</p>
 <ul>
 <li>a sites VCF/BCF with an AF field in INFO (<code>--af-tag</code>, default <code>AF</code>), such as gnomAD's or a 1000 Genomes release; a population-specific field (gnomAD's <code>AF_nfe</code>, say) is closer for a sample of that ancestry;</li>
 <li>or a <code>bcftools roh</code> table: tab-separated <code>CHROM</code>, <code>POS</code>, <code>REF,ALT</code>, <code>AF</code>, which has no header to tell its build, so <code>--af-build</code> is required.</li>
 </ul>
 <p>Its build must be the sample's. A VCF's build is read from its contig lengths (else give <code>--af-build</code>), and a file on another build is refused (<code>roh_af_build_mismatch</code>). Contig names (<code>chr15</code> or <code>15</code>) are matched to the sample. Record the release with <code>--af-release &quot;gnomAD v4.1 genomes&quot;</code>; the file's size and digest are recorded in any case.</p>
-<p>gnomAD's per-chromosome VCFs are large. To keep only what <code>qc roh</code> reads, stream one through bcftools once:</p>
+<p>gnomAD's per-chromosome VCFs are large. To keep only what <code>ancestry roh</code> reads, stream one through bcftools once:</p>
 <pre><code class="language-sh">bcftools view -G -m2 -M2 -v snps \
   https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/vcf/genomes/gnomad.genomes.v4.1.sites.chr15.vcf.bgz \
   | bcftools annotate -x &#x27;^INFO/AF,INFO/AF_nfe&#x27; -Oz -o gnomad.v4.1.chr15.af.vcf.gz
 tabix -p vcf gnomad.v4.1.chr15.af.vcf.gz</code></pre>
 <p>Use <code>bcftools concat</code> to join chromosomes into one file for a whole-genome run.</p>
 <p><strong>Reuse.</strong> The first run makes the <code>bcftools roh</code> table from the file (biallelic SNVs with 0 &lt; AF &lt; 1, on the chromosomes in scope) and, when <code>reference_library</code> is set, keeps it in <code>&lt;library&gt;/roh/&lt;key&gt;/</code> with the file's identity. Later runs reuse it (<code>&quot;prepared&quot;: &quot;reused&quot;</code> in the report) until the file changes, for example a new release saved under the same name, which rebuilds it and says why (<code>prepared_reason</code>). A run holds a lock on the table while it uses it, so a run started on the new release waits rather than replace the table under it. Without a reference library the table is made for each run.</p>
-<p><strong>Terms.</strong> gnomAD's primary data are CC0, with attribution requested; its SpliceAI annotations are CC BY-NC, and <code>qc roh</code> doesn't use them. 1000 Genomes data are available without embargo, cited as the project asks. Snapshots of both terms are in <code>src/wgsextract_cli/assets/resource_terms/</code>. You download the file yourself; WGS Extract doesn't redistribute it.</p>
-<p>bcftools' own code is MIT/Expat, but the Bioconda build that pixi installs (1.24) links the GNU Scientific Library, which makes that binary GPL-3.0-or-later (its package metadata says so). WGS Extract runs it as a separate program, and is GPL-3.0-or-later itself, so the terms are compatible either way. The <code>qc roh</code> code is new, not adapted from OwnGenome.</p>
+<p><strong>Terms.</strong> gnomAD's primary data are CC0, with attribution requested; its SpliceAI annotations are CC BY-NC, and <code>ancestry roh</code> doesn't use them. 1000 Genomes data are available without embargo, cited as the project asks. Snapshots of both terms are in <code>src/wgsextract_cli/assets/resource_terms/</code>. You download the file yourself; WGS Extract doesn't redistribute it.</p>
+<p>bcftools' own code is MIT/Expat, but the Bioconda build that pixi installs (1.24) links the GNU Scientific Library, which makes that binary GPL-3.0-or-later (its package metadata says so). WGS Extract runs it as a separate program, and is GPL-3.0-or-later itself, so the terms are compatible either way. The <code>ancestry roh</code> code is new, not adapted from OwnGenome.</p>
 <h2 id="markers-and-model">Markers and model<a class="heading-anchor" href="#markers-and-model" aria-label="Link to section">#</a></h2>
 <p>The markers are the sample's biallelic SNV calls with <code>PASS</code> (or no) <code>FILTER</code> at sites of the AF table. A call without a genotype, or with GQ below <code>--min-gq</code> (20) or no GQ of its own, is left out and counted (<code>missing_genotype</code>, <code>weak_genotype</code>), so a weak heterozygous call doesn't split a run. A VCF without GQ (a genotype export, say) is refused (<code>roh_no_gq</code>) unless you pass <code>--min-gq 0</code> to accept its genotypes without a quality floor. Genotypes are used, not likelihoods (<code>bcftools roh --GTs-only 30</code>), so callers' differently calibrated PLs don't change the result. The HMM's transition probabilities are bcftools' defaults, passed explicitly.</p>
 <p>A run ends where two consecutive markers are more than 1 Mb apart, as in PLINK's <code>--homozyg-gap</code>: a centromere or an uncalled stretch carries no evidence. Without that, HG002's chromosome 9 had one 21.8 Mb "run" across its centromere. A run also ends at the edge of each <code>--regions</code> range, so bases left out between two ranges count neither in a run nor in F_ROH.</p>
@@ -119,7 +119,7 @@ tabix -p vcf gnomad.v4.1.chr15.af.vcf.gz</code></pre>
 <tr><td>Variants only (73,266)</td><td>constant 0.4</td><td>139</td><td>10.4 Mb</td><td>0.52 Mb</td></tr>
 </tbody>
 </table></div>
-<p>Real frequencies gave 78% fewer runs (30% with variants only) and 65% less ROH (12%) than a constant 0.4; the OwnGenome comparison reported 42% and 31% on the NYGC callset. No run reached 5 Mb either way. <code>qc roh --min-gq 0</code> (the export has no GQ) gives the first row; its F_ROH (0) is chromosome 20's alone.</p>
+<p>Real frequencies gave 78% fewer runs (30% with variants only) and 65% less ROH (12%) than a constant 0.4; the OwnGenome comparison reported 42% and 31% on the NYGC callset. No run reached 5 Mb either way. <code>ancestry roh --min-gq 0</code> (the export has no GQ) gives the first row; its F_ROH (0) is chromosome 20's alone.</p>
 <p><strong>HG002, whole genome.</strong> The GIAB v4.2.1 benchmark VCF (variants only, GRCh38) with the same 1000 Genomes frequencies: 3,979 runs from 3,314,317 markers (22,089 calls without their own GQ left out), the longest 3.3 Mb, F_ROH 0.45%, no flags. The first run took 98 s (50 s preparing the 66.5 million-site table) and 160 MB of memory; with the table reused, 40 s.</p>
       </div>
     </main>

@@ -38,9 +38,9 @@
       <div class="wrap">
         <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>FASTQ archives</span></nav>
 <h1 id="fastq-archives">FASTQ archives</h1>
-<p>Use <code>fastq archive</code> to compress a single FASTQ or a synchronized pair. Use <code>fastq restore</code> before running tools that expect FASTQ, including <code>align</code>. Neither command contacts the network, needs a reference genome, or modifies its input. They use Zstandard from the Python standard library (3.14+) or the <code>backports.zstd</code> dependency on earlier versions; no external tool is needed.</p>
-<pre><code class="language-sh">wgsextract fastq archive --r1 reads_R1.fastq.gz --r2 reads_R2.fastq.gz --output reads.wgfq
-wgsextract fastq restore --input reads.wgfq --output restored_R1.fastq --output-r2 restored_R2.fastq</code></pre>
+<p>Use <code>reads archive</code> to compress a single FASTQ or a synchronized pair. Use <code>reads restore</code> before running tools that expect FASTQ, including <code>reads align</code>. Neither command contacts the network, needs a reference genome, or modifies its input. They use Zstandard from the Python standard library (3.14+) or the <code>backports.zstd</code> dependency on earlier versions; no external tool is needed.</p>
+<pre><code class="language-sh">wgsextract reads archive --r1 reads_R1.fastq.gz --r2 reads_R2.fastq.gz --output reads.wgfq
+wgsextract reads restore --input reads.wgfq --output restored_R1.fastq --output-r2 restored_R2.fastq</code></pre>
 <p>Omit <code>--r2</code> and <code>--output-r2</code> for single-end reads. All output paths must be new and on a filesystem that supports hard links (for example APFS, ext4 or NTFS). Successful commands also write a result manifest: <code>fastq_archive</code> for the archive and <code>fastq_r1</code> / <code>fastq_r2</code> for the restored mates.</p>
 <h2 id="what-is-preserved">What is preserved<a class="heading-anchor" href="#what-is-preserved" aria-label="Link to section">#</a></h2>
 <p>Restore writes the same <strong>uncompressed FASTQ bytes</strong> in the same order, per file. It preserves duplicates, names and comments, all bases and quality characters, <code>+</code> lines, mixed LF/CRLF, and a missing final newline. A gzip/BGZF input is decompressed first: the original compression wrapper, timestamps, and block boundaries are not stored. There is no lossy mode.</p>

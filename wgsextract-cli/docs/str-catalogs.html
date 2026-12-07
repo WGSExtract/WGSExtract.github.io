@@ -38,7 +38,7 @@
       <div class="wrap">
         <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Custom STR catalogs</span></nav>
 <h1 id="custom-str-catalogs">Custom STR catalogs</h1>
-<p>Use the same <code>--catalog</code> file with <code>wgsextract typing str</code> on short or long reads. ExpansionHunter JSON is the recommended portable format. Write one entry per locus, using a unique ID, a single interval on the input's reference build, and a single A/C/G/T repeat motif of the form <code>(MOTIF)*</code>:</p>
+<p>Use the same <code>--catalog</code> file with <code>wgsextract health repeats</code> on short or long reads. ExpansionHunter JSON is the recommended portable format. Write one entry per locus, using a unique ID, a single interval on the input's reference build, and a single A/C/G/T repeat motif of the form <code>(MOTIF)*</code>:</p>
 <pre><code class="language-json">[
   {
     &quot;LocusId&quot;: &quot;my_repeat&quot;,

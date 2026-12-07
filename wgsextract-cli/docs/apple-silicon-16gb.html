@@ -58,11 +58,11 @@
 <h2 id="every-command-on-small-data">Every command on small data<a class="heading-anchor" href="#every-command-on-small-data" aria-label="Link to section">#</a></h2>
 <p>Two passes ran every command family:</p>
 <ul>
-<li><strong>Fake genomes</strong> from the test fixtures: 53 commands, each within 30 s except <code>deps check</code>, and at most 4.1 GiB (<code>realign</code>). <code>deps check</code> took 74 s on its first, cold run; it now takes about 10 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/552" target="_blank" rel="noopener noreferrer">#552</a>). 44 passed. Of the 9 that exited non-zero, 7 stopped for the right reason, with a clear message: The other two were faults:
+<li><strong>Fake genomes</strong> from the test fixtures: 53 commands, each within 30 s except <code>deps check</code>, and at most 4.1 GiB (<code>reads realign</code>). <code>deps check</code> took 74 s on its first, cold run; it now takes about 10 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/552" target="_blank" rel="noopener noreferrer">#552</a>). 44 passed. Of the 9 that exited non-zero, 7 stopped for the right reason, with a clear message: The other two were faults:
 <ul>
 <li><code>vcf deepvariant</code> needs Docker;</li>
-<li><code>lineage y-haplogroup</code> and <code>lineage y-str</code> find no usable chrY markers in the fake genome;</li>
-<li><code>typing str</code>, <code>typing hla</code> and <code>typing cyp2d6</code> refuse it because its scaled reference is neither GRCh37 nor GRCh38;</li>
+<li><code>lineage y</code> and <code>lineage y-str</code> find no usable chrY markers in the fake genome;</li>
+<li><code>health repeats</code>, <code>health hla</code> and <code>health cyp2d6</code> refuse it because its scaled reference is neither GRCh37 nor GRCh38;</li>
 <li><code>microarray</code> needs the hg38-to-hg19 liftover chain from the reference library (<code>ref bootstrap</code>).</li>
 </ul>
 <ul>
@@ -74,14 +74,14 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Step (5M read pairs)</th><th>Time</th><th>Peak memory</th></tr></thead>
 <tbody>
-<tr><td><code>align</code>, default (<code>wgse-bwa</code> on Metal)</td><td>223 s</td><td>7.79 GiB</td></tr>
-<tr><td><code>align --native-aligners off</code> (bwa on the CPU)</td><td>955 s</td><td>7.55 GiB</td></tr>
-<tr><td><code>realign</code> of the CRAM</td><td>247 s</td><td>7.83 GiB</td></tr>
+<tr><td><code>reads align</code>, default (<code>wgse-bwa</code> on Metal)</td><td>223 s</td><td>7.79 GiB</td></tr>
+<tr><td><code>reads align --native-aligners off</code> (bwa on the CPU)</td><td>955 s</td><td>7.55 GiB</td></tr>
+<tr><td><code>reads realign</code> of the CRAM</td><td>247 s</td><td>7.83 GiB</td></tr>
 <tr><td><code>vcf snp</code>, whole genome, contigs in parallel (4 threads)</td><td>211 s</td><td>0.46 GiB</td></tr>
 <tr><td><code>vcf snp</code>, whole genome, one stream (before)</td><td>849 s</td><td>0.52 GiB</td></tr>
 <tr><td><code>vcf cnv</code></td><td>182 s</td><td>4.46 GiB</td></tr>
 <tr><td><code>vcf sv</code></td><td>47 s</td><td>1.40 GiB</td></tr>
-<tr><td><code>typing hla</code></td><td>161 s</td><td>2.71 GiB</td></tr>
+<tr><td><code>health hla</code></td><td>161 s</td><td>2.71 GiB</td></tr>
 <tr><td><code>microarray</code></td><td>35 s</td><td>1.05 GiB</td></tr>
 </tbody>
 </table></div>
@@ -97,12 +97,12 @@
 <li><strong>An earlier optimization retained Metal despite low RAM.</strong> It allowed a GPU plan within the CPU aligner's own estimate and lowered sort memory to 512M (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/563" target="_blank" rel="noopener noreferrer">#563, earlier GPU selection</a>). It improved the old benchmark from about 11k to 41k reads/s, but the subsequent whole run exposed excessive swap traffic. The oversized CPU estimate no longer overrides the RAM budget (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/747" target="_blank" rel="noopener noreferrer">#747, low-memory realignment</a>).</li>
 <li><strong><code>vcf snp</code> and <code>vcf indel</code> used one core.</strong> They now call contigs in parallel when <code>--threads</code> is above 1, with identical records: 849 s became 211 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/560" target="_blank" rel="noopener noreferrer">#560</a>).</li>
 <li><strong><code>deps check</code> took 32 s warm (74 s cold)</strong>, mostly asking Pixi to size the checkout. It now takes 9.8 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/552" target="_blank" rel="noopener noreferrer">#552</a>).</li>
-<li><strong><code>realign</code>'s FASTQ extraction showed 0% for 23 minutes.</strong> It now reports how much of the input it has read, then how many reads it has written (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/564" target="_blank" rel="noopener noreferrer">#564</a>).</li>
-<li><strong><code>realign</code>'s disk pre-flight was a warning</strong> even when the disk had room. It is now information (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/556" target="_blank" rel="noopener noreferrer">#556</a>).</li>
+<li><strong><code>reads realign</code>'s FASTQ extraction showed 0% for 23 minutes.</strong> It now reports how much of the input it has read, then how many reads it has written (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/564" target="_blank" rel="noopener noreferrer">#564</a>).</li>
+<li><strong><code>reads realign</code>'s disk pre-flight was a warning</strong> even when the disk had room. It is now information (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/556" target="_blank" rel="noopener noreferrer">#556</a>).</li>
 </ul>
 <p>Earlier experiments, with their historical settings:</p>
 <ul>
-<li><strong>Threads.</strong> <code>realign</code> of 25M reads took 656 s at 4 threads and 637 s at 8: the GPU sets the pace (~44k reads/s), and more threads only add memory.</li>
+<li><strong>Threads.</strong> <code>reads realign</code> of 25M reads took 656 s at 4 threads and 637 s at 8: the GPU sets the pace (~44k reads/s), and more threads only add memory.</li>
 <li><strong>Sort memory.</strong> Streaming reads into the aligner (<code>-m 512M</code> or less) instead of extracting FASTQs saved disk, not time (664–666 s).</li>
 <li><strong>Variant caller.</strong> <code>bcftools</code> is the caller to use on a Mac.
 <ul>
@@ -111,30 +111,30 @@
 </ul></li>
 </ul>
 <h2 id="a-whole-genome-hg002-at-35x">A whole genome (HG002 at 35x)<a class="heading-anchor" href="#a-whole-genome-hg002-at-35x" aria-label="Link to section">#</a></h2>
-<p>The input was the public GIAB HG002 NovaSeq PCR-free 35x BAM (830 million reads, 43 GiB) from Google's DeepVariant case study. <code>realign</code> aligned it again to hs38 (GRCh38 with no ALTs). Each command ran with defaults, one after another, with <code>/usr/bin/time -l</code>. A sampler recorded swap, free memory, the summed memory of all the user's processes, and disk use every 5 s, and the process list every 30 s (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/549" target="_blank" rel="noopener noreferrer">evidence</a>).</p>
+<p>The input was the public GIAB HG002 NovaSeq PCR-free 35x BAM (830 million reads, 43 GiB) from Google's DeepVariant case study. <code>reads realign</code> aligned it again to hs38 (GRCh38 with no ALTs). Each command ran with defaults, one after another, with <code>/usr/bin/time -l</code>. A sampler recorded swap, free memory, the summed memory of all the user's processes, and disk use every 5 s, and the process list every 30 s (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/549" target="_blank" rel="noopener noreferrer">evidence</a>).</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Step</th><th>Time</th><th>Peak memory</th></tr></thead>
 <tbody>
-<tr><td><code>realign</code> (extract 23 min, align and sort 5 h 39 min, index 67 s)</td><td>6 h 2 min</td><td>8.40 GiB</td></tr>
+<tr><td><code>reads realign</code> (extract 23 min, align and sort 5 h 39 min, index 67 s)</td><td>6 h 2 min</td><td>8.40 GiB</td></tr>
 <tr><td><code>info --detailed</code></td><td>2 s</td><td>0.23 GiB</td></tr>
 <tr><td><code>vcf snp</code></td><td>31 min</td><td>0.53 GiB</td></tr>
 <tr><td><code>vcf indel</code></td><td>37 min</td><td>0.30 GiB</td></tr>
 <tr><td><code>microarray</code></td><td>196 s</td><td>1.51 GiB</td></tr>
-<tr><td><code>lineage mt-haplogroup</code></td><td>3 s</td><td>0.23 GiB</td></tr>
-<tr><td><code>lineage y-haplogroup</code></td><td>11 s</td><td>0.59 GiB</td></tr>
+<tr><td><code>lineage mt</code></td><td>3 s</td><td>0.23 GiB</td></tr>
+<tr><td><code>lineage y</code></td><td>11 s</td><td>0.59 GiB</td></tr>
 <tr><td><code>lineage y-str</code> (Y-37)</td><td>1 s</td><td>0.12 GiB</td></tr>
 <tr><td><code>extract mito-fasta</code></td><td>5 s</td><td>0.11 GiB</td></tr>
 <tr><td><code>extract ydna-vcf</code></td><td>69 s</td><td>0.11 GiB</td></tr>
 <tr><td><code>extract unmapped</code></td><td>70 s</td><td>0.12 GiB</td></tr>
-<tr><td><code>typing hla</code></td><td>162 s</td><td>3.60 GiB</td></tr>
-<tr><td><code>typing cyp2d6</code></td><td>25 s</td><td>0.58 GiB</td></tr>
+<tr><td><code>health hla</code></td><td>162 s</td><td>3.60 GiB</td></tr>
+<tr><td><code>health cyp2d6</code></td><td>25 s</td><td>0.58 GiB</td></tr>
 <tr><td><code>report</code></td><td>under 1 s</td><td>0.13 GiB</td></tr>
 </tbody>
 </table></div>
-<p>Peak memory is the largest single process. During <code>realign</code> all the user's processes together peaked at 10.42 GiB, and swap grew from 1.5 to 4.8 GiB; during calling they stayed under 1.6 GiB, and swap didn't grow in any later step.</p>
+<p>Peak memory is the largest single process. During <code>reads realign</code> all the user's processes together peaked at 10.42 GiB, and swap grew from 1.5 to 4.8 GiB; during calling they stayed under 1.6 GiB, and swap didn't grow in any later step.</p>
 <ul>
-<li><strong><code>realign</code> aligned about 41,000 reads a second.</strong> It chose the Metal GPU and lowered the sort memory to 512M a thread to make room for it. Free memory never fell below 16%. A rerun on the current version skips the index step, because <code>align</code> and <code>realign</code> now index while sorting (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/545" target="_blank" rel="noopener noreferrer">#545</a>).</li>
-<li><strong>Disk.</strong> Disk use rose by at most 166 GiB above the input: the FASTQs (deleted once aligned), the sort's temporary files and the 46 GB BAM. <code>realign</code>'s pre-flight asked for about 185 GB.</li>
+<li><strong><code>reads realign</code> aligned about 41,000 reads a second.</strong> It chose the Metal GPU and lowered the sort memory to 512M a thread to make room for it. Free memory never fell below 16%. A rerun on the current version skips the index step, because <code>reads align</code> and <code>reads realign</code> now index while sorting (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/545" target="_blank" rel="noopener noreferrer">#545</a>).</li>
+<li><strong>Disk.</strong> Disk use rose by at most 166 GiB above the input: the FASTQs (deleted once aligned), the sort's temporary files and the 46 GB BAM. <code>reads realign</code>'s pre-flight asked for about 185 GB.</li>
 <li><strong>Calling</strong> used 4 workers, the default for the M1's four performance cores.</li>
 <li><strong>Results.</strong>
 <ul>
@@ -189,15 +189,15 @@
 <li><strong><code>wgse-bwa-mem3</code> thrashed.</strong> macOS compressed memory to make room, free memory fell to 36–39%, and the load average was seen at about 50. The Mac stopped answering SSH for about 25 minutes.</li>
 <li><strong>With the default batch size it was worse.</strong> No run finished in 900 s, and <code>--metal</code> at 8 threads got through only a tenth of the reads. <code>wgse-bwa</code> with its default batch size took the same time as with <code>-K 10000000</code>.</li>
 <li><strong><code>wgse-bwa</code> is the aligner to use here.</strong> On the GPU it was 3.3 to 3.5 times as fast as <code>wgse-bwa-mem3</code>, at any thread count.</li>
-<li><strong><code>align</code> picks it.</strong> With the defaults, <code>align</code> estimated 19.2 GiB for <code>wgse-bwa-mem3</code> against 12.0–13.0 GiB available, kept <code>wgse-bwa</code> on the GPU, and took 209–211 s. Forced with <code>--aligner bwa-mem3</code> it took 2,144 s (ten times as long), swap grew from 1.8 to 5.0 GiB, and the records were the same.</li>
+<li><strong><code>reads align</code> picks it.</strong> With the defaults, <code>reads align</code> estimated 19.2 GiB for <code>wgse-bwa-mem3</code> against 12.0–13.0 GiB available, kept <code>wgse-bwa</code> on the GPU, and took 209–211 s. Forced with <code>--aligner bwa-mem3</code> it took 2,144 s (ten times as long), swap grew from 1.8 to 5.0 GiB, and the records were the same.</li>
 </ul>
 <h3 id="the-whole-genome-again-with-macos-aligners-14">The whole genome again, with <code>macos-aligners-14</code><a class="heading-anchor" href="#the-whole-genome-again-with-macos-aligners-14" aria-label="Link to section">#</a></h3>
 <p><code>macos-aligners-14</code> is the aligner release with <code>wgse-bwa</code> 0.9.0 (<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/native/README.md#installing" target="_blank" rel="noopener noreferrer">Installing</a>).</p>
-<p>The same 35x HG002 BAM was realigned to hs38 again with the defaults (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/609" target="_blank" rel="noopener noreferrer">#609</a>): WGS Extract 0.8.6 from main, with <code>wgse-bwa</code> 0.9.0 and <code>wgse-bwa-mem3</code> 0.2.0 on <code>PATH</code> and bwa-mem2's index (without <code>.0123</code>) beside hs38. #549's reference library had been deleted, so hs38 was an uncompressed copy instead of its bgzipped one, with the same BWA index files. <code>realign</code>'s pre-flight found about 8.4 GiB of RAM available at the start.</p>
+<p>The same 35x HG002 BAM was realigned to hs38 again with the defaults (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/609" target="_blank" rel="noopener noreferrer">#609</a>): WGS Extract 0.8.6 from main, with <code>wgse-bwa</code> 0.9.0 and <code>wgse-bwa-mem3</code> 0.2.0 on <code>PATH</code> and bwa-mem2's index (without <code>.0123</code>) beside hs38. #549's reference library had been deleted, so hs38 was an uncompressed copy instead of its bgzipped one, with the same BWA index files. <code>reads realign</code>'s pre-flight found about 8.4 GiB of RAM available at the start.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Step</th><th>#549 (<code>wgse-bwa</code> 0.7.1)</th><th>#609 (<code>wgse-bwa</code> 0.9.0)</th></tr></thead>
 <tbody>
-<tr><td><code>realign</code></td><td>6 h 2 min</td><td>5 h 52 min</td></tr>
+<tr><td><code>reads realign</code></td><td>6 h 2 min</td><td>5 h 52 min</td></tr>
 <tr><td>extract FASTQs</td><td>23 min</td><td>22.5 min</td></tr>
 <tr><td>align and sort</td><td>5 h 39 min</td><td>5 h 29 min</td></tr>
 <tr><td>peak memory (largest process)</td><td>8.40 GiB</td><td>8.41 GiB</td></tr>
@@ -210,7 +210,7 @@
 </tbody>
 </table></div>
 <ul>
-<li><strong><code>realign</code> chose <code>wgse-bwa</code> on the GPU.</strong> It estimated 29.6 GiB for <code>wgse-bwa-mem3</code> against the 9.7 GiB available when alignment began, after extraction, so it didn't use it. It sorted with 512M a thread and extracted FASTQs, because holding a collate bucket beside the aligner didn't fit.</li>
+<li><strong><code>reads realign</code> chose <code>wgse-bwa</code> on the GPU.</strong> It estimated 29.6 GiB for <code>wgse-bwa-mem3</code> against the 9.7 GiB available when alignment began, after extraction, so it didn't use it. It sorted with 512M a thread and extracted FASTQs, because holding a collate bucket beside the aligner didn't fit.</li>
 <li><strong>The record counts matched #549's</strong>: 835,260,415, of which 832,735,204 mapped.</li>
 <li><strong>The time barely changed.</strong> On the GPU the run took about as long as with 0.7.1; the GPU still sets the pace.</li>
 <li><strong>The pre-flight warned and the run still finished.</strong> It reported memory (22.0 GiB estimated against 8.4 available) and disk (230 GiB against 223 free) as LOW, then completed within 164 GiB of extra disk.</li>
@@ -221,8 +221,8 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Step</th><th>Measured wall time</th><th>Largest-process RSS</th><th>Sampled pipeline RSS</th></tr></thead>
 <tbody>
-<tr><td>Initial <code>realign</code>: extraction, cold reference index, intentional interruption</td><td>62.65 min</td><td>7.72 GiB</td><td>9.02 GiB</td></tr>
-<tr><td>Resumed <code>realign</code>: cached FASTQs, align, sort and output index</td><td>323.96 min</td><td>8.30 GiB</td><td>10.11 GiB</td></tr>
+<tr><td>Initial <code>reads realign</code>: extraction, cold reference index, intentional interruption</td><td>62.65 min</td><td>7.72 GiB</td><td>9.02 GiB</td></tr>
+<tr><td>Resumed <code>reads realign</code>: cached FASTQs, align, sort and output index</td><td>323.96 min</td><td>8.30 GiB</td><td>10.11 GiB</td></tr>
 <tr><td><code>vcf snp</code>, mimalloc</td><td>27.04 min</td><td>0.514 GiB</td><td>1.29 GiB</td></tr>
 <tr><td><code>vcf indel</code>, mimalloc</td><td>31.16 min</td><td>0.305 GiB</td><td>1.37 GiB</td></tr>
 <tr><td><code>report</code></td><td>0.47 s</td><td>0.063 GiB</td><td>—</td></tr>
@@ -232,10 +232,10 @@
 <p>That historical sequence took <strong>7 h 25 min</strong>, including a cold reference index (39 min), FASTQ extraction (22.5 min), and a deliberate alignment interrupt. It is a measured 35x run, not a measured 30x duration. The small slice's linear time projection was not a whole-genome guarantee.</p>
 <p><strong>Resume recovered the completed extraction.</strong> SIGINT after the first alignment heartbeat returned 130. The unchanged command then skipped extraction, reused the same 66.23 GiB FASTQ pair, and completed with 835,260,415 BAM records (832,735,204 mapped). The small-data test had already verified identical ordered SAM records between interrupted/resumed and uninterrupted runs; a second uninterrupted whole-genome run was not performed. The result manifests recorded <code>wgse-bwa</code> 0.12.1/<code>metal</code>, and both callers recorded <code>bcftools_allocator: mimalloc</code>.</p>
 <p><strong>RSS alone hides the memory cost.</strong> During resumed alignment, <code>vm_stat</code> recorded <strong>1,113.72 GiB swap-in and 1,116.92 GiB swap-out traffic</strong>. These are cumulative system-wide traffic deltas, not simultaneously occupied swap or process-attributed bytes. Sampled occupied swap ranged from 1.21 to 3.70 GiB; memory pressure alternated between normal (1) and warning (2). This heavy swapping is a product bug tracked in <a href="https://github.com/WGSExtract/wgsextract-cli/issues/747" target="_blank" rel="noopener noreferrer">#747</a>, not evidence that the historical GPU defaults fit comfortably in 16 GiB. Default mimalloc calling and report added no swap-out traffic; the optional system-allocator SNP run coincided with 0.034 GiB of system-wide swap-out traffic. The conservative RAM estimate was 22.02 GiB at startup, versus 10.80 GiB available. Do <strong>not</strong> recalibrate that working-set estimate down to 8.30 GiB RSS: macOS compression and swapping kept the resident peak smaller.</p>
-<p><strong>Disk fit, but the margin mattered.</strong> Free space started at 210.36 GiB above the already-present input and reference and fell to 37.42 GiB. The measurement harness's own 25 GiB free-space guard, which is not part of <code>realign</code>, never fired; <code>realign</code> checks its disk requirement only at start-up. Sampled scratch peaked at 134.86 GiB; scratch plus results peaked at 166.15 GiB. The free-space fall also includes newly built reference indexes and other system activity, so it is not the same measurement. The completed BAM was 43.20 GiB; the SNP and indel VCFs contained 4,392,799 and 918,481 variants. Keep extra space for the desktop, swap and reference indexing rather than treating the observed peak as a minimum free-space recommendation.</p>
+<p><strong>Disk fit, but the margin mattered.</strong> Free space started at 210.36 GiB above the already-present input and reference and fell to 37.42 GiB. The measurement harness's own 25 GiB free-space guard, which is not part of <code>reads realign</code>, never fired; <code>reads realign</code> checks its disk requirement only at start-up. Sampled scratch peaked at 134.86 GiB; scratch plus results peaked at 166.15 GiB. The free-space fall also includes newly built reference indexes and other system activity, so it is not the same measurement. The completed BAM was 43.20 GiB; the SNP and indel VCFs contained 4,392,799 and 918,481 variants. Keep extra space for the desktop, swap and reference indexing rather than treating the observed peak as a minimum free-space recommendation.</p>
 <p><code>report</code> successfully wrote its artifacts, but this sequence did not run annotation, lineage or typing. Its clinical sections were <code>not_run</code>; this is a pipeline/resource measurement, not a populated clinical report or a new accuracy benchmark.</p>
 <h3 id="whole-genome-validation-of-the-ram-adaptive-fallback">Whole-genome validation of the RAM-adaptive fallback<a class="heading-anchor" href="#whole-genome-validation-of-the-ram-adaptive-fallback" aria-label="Link to section">#</a></h3>
-<p>The same HG002 <strong>35x</strong> input and 195-contig reference were rerun with the RAM-adaptive policy from #747 (low-memory realignment). Public <code>bam unalign</code> first recreated the full FASTQ pair with the original four-worker/1G collate plan; both sizes and fingerprints matched the original retained files. <code>realign --r1/--r2</code> then exercised the alignment stage with normal disk checks and no backend, worker or sort-memory overrides.</p>
+<p>The same HG002 <strong>35x</strong> input and 195-contig reference were rerun with the RAM-adaptive policy from #747 (low-memory realignment). Public <code>bam unalign</code> first recreated the full FASTQ pair with the original four-worker/1G collate plan; both sizes and fingerprints matched the original retained files. <code>reads realign --r1/--r2</code> then exercised the alignment stage with normal disk checks and no backend, worker or sort-memory overrides.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Whole 35x alignment stage</th><th>Prior Metal4 / sort512</th><th>Automatic CPU4 / sort256</th></tr></thead>
 <tbody>
@@ -274,7 +274,7 @@
 <h2 id="advice-for-16-gb-macs">Advice for 16 GB Macs<a class="heading-anchor" href="#advice-for-16-gb-macs" aria-label="Link to section">#</a></h2>
 <ul>
 <li><strong>Use the RAM-adaptive policy rather than forcing the old GPU choice.</strong> The historical GPU run generated about <strong>1.1 TiB of swap-out traffic per 35x genome</strong>, wearing the SSD; its <strong>LOW memory</strong> warning (about 22 GiB estimated against about 11 GiB available) predicted the risk. Automatic <code>wgse-bwa</code> selection now honors that budget and can choose CPU with 256M sort memory. The whole validation reduced traffic to 47.87 GiB, not zero, at 13 h 38 min rather than 5 h 24 min for alignment. See <a href="https://github.com/WGSExtract/wgsextract-cli/issues/747" target="_blank" rel="noopener noreferrer">#747, low-memory realignment</a>. Staged Metal subsequently retained the same records in 6.44h with 0.073GiB swap-out; it is now tried before CPU when the concurrent plan cannot fit.</li>
-<li><strong>Close what you can before <code>realign</code> and check its chosen backend.</strong> CPU fallback can take substantially longer than the old GPU measurements; more workers add memory and are not an automatic speed improvement.</li>
+<li><strong>Close what you can before <code>reads realign</code> and check its chosen backend.</strong> CPU fallback can take substantially longer than the old GPU measurements; more workers add memory and are not an automatic speed improvement.</li>
 <li><strong>Plan disk space before starting.</strong> For a 35x run with the input and reference already present, the normal refusal check requires about <strong>204 GiB free</strong>. The conservative envelope is about <strong>260 GiB</strong> if reference indexes must be built. Download space for the input comes <strong>on top</strong>. Leave additional headroom for swap and the desktop rather than planning around the observed 166 GiB scratch-plus-results peak. The normal refusal check and the advisory conservative resource envelope are different checks; a passing refusal check is not a reservation.</li>
 <li><strong>Install the <code>macos-aligners</code> builds</strong> (<a href="hardware.html#apple-silicon-metal">Apple Silicon</a>). They provide CPU optimizations and GPU acceleration when the pipeline fits; installation is not a promise that a whole 35x run will use Metal.</li>
 <li><strong>Call with <code>vcf snp</code> and <code>vcf indel</code></strong> (<code>bcftools</code>). They use the four performance cores and little memory.</li>

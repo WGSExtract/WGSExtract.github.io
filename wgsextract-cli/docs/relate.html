@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sex, relatedness and ancestry (qc relate) | WGS Extract CLI</title>
+    <title>Sex, relatedness and ancestry (ancestry relate) | WGS Extract CLI</title>
     <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/relate.html" />
     <link rel="stylesheet" href="../assets/site.css" />
     <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
@@ -36,9 +36,9 @@
     </nav>
     <main class="doc-article">
       <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Sex, relatedness and ancestry (qc relate)</span></nav>
-<h1 id="sex-relatedness-and-ancestry-qc-relate">Sex, relatedness and ancestry (<code>qc relate</code>)</h1>
-<p><code>wgsextract qc relate</code> answers three questions with <a href="https://github.com/brentp/somalier" target="_blank" rel="noopener noreferrer">somalier</a> (Pedersen et al. 2020, <em>Genome Medicine</em>):</p>
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Sex, relatedness and ancestry (ancestry relate)</span></nav>
+<h1 id="sex-relatedness-and-ancestry-ancestry-relate">Sex, relatedness and ancestry (<code>ancestry relate</code>)</h1>
+<p><code>wgsextract ancestry relate</code> answers three questions with <a href="https://github.com/brentp/somalier" target="_blank" rel="noopener noreferrer">somalier</a> (Pedersen et al. 2020, <em>Genome Medicine</em>):</p>
 <ul>
 <li><strong>Is this file really mine?</strong> It infers the sex from chrX and chrY and checks it against the sex already recorded for the file.</li>
 <li><strong>Are these kits from relatives?</strong> It estimates the relatedness of every pair of inputs: about 1 for the same person, 0.5 for parent and child or full siblings, 0.25 for second-degree relatives and about 0 for unrelated people.</li>
@@ -46,9 +46,9 @@
 </ul>
 <pre><code class="language-sh">pixi install -e somalier                 # once: the optional somalier tool
 wgsextract ref somalier --install        # once: sites and 1000 Genomes sketches (~85 MB)
-wgsextract qc relate me.cram
-wgsextract qc relate child.cram mother.cram father.cram --ped trio.ped
-wgsextract qc relate me.cram somalier/cousin.somalier</code></pre>
+wgsextract ancestry relate me.cram
+wgsextract ancestry relate child.cram mother.cram father.cram --ped trio.ped
+wgsextract ancestry relate me.cram somalier/cousin.somalier</code></pre>
 <h2 id="inputs">Inputs<a class="heading-anchor" href="#inputs" aria-label="Link to section">#</a></h2>
 <p>BAM, CRAM and VCF files, and <code>.somalier</code> sketches from an earlier run. Each BAM, CRAM or VCF is sketched at about 17,800 common SNPs (a few seconds for a VCF, a few minutes for a 30x CRAM). The reference is found from the file's header, as for other commands, or given with <code>--ref</code>. The sketches are kept in <code>&lt;outdir&gt;/somalier/</code>: they are a few hundred kilobytes, so a relative can send theirs instead of a whole genome.</p>
 <p>somalier picks the sites file that matches each input's build and contig names (hg38, hg19/GRCh37 and T2T-CHM13). Kits on different builds can be compared. <code>--sites</code> uses your own sites VCF instead, for example for an exome.</p>
@@ -84,7 +84,7 @@ wgsextract qc relate me.cram somalier/cousin.somalier</code></pre>
 <tr><td><code>ped_sex_mismatch</code></td><td>With <code>--ped</code>: a sample's sex disagrees with the pedigree</td></tr>
 </tbody>
 </table></div>
-<p><code>--ped</code> takes a PED or PLINK <code>.fam</code> file (family, sample, father, mother, sex), tab- or space-separated, naming the samples as <code>qc relate</code> does. Alternatively, repeat <code>--pedigree-record INPUT,FATHER,MOTHER,SEX</code> for each known record. Positions are 1-based in the input list, with one sample per file. Use <code>0</code> for an unknown parent or sex, <code>1</code> for male and <code>2</code> for female. <code>--require-pair</code> requires at least two samples, which may be in one joint VCF.</p>
+<p><code>--ped</code> takes a PED or PLINK <code>.fam</code> file (family, sample, father, mother, sex), tab- or space-separated, naming the samples as <code>ancestry relate</code> does. Alternatively, repeat <code>--pedigree-record INPUT,FATHER,MOTHER,SEX</code> for each known record. Positions are 1-based in the input list, with one sample per file. Use <code>0</code> for an unknown parent or sex, <code>1</code> for male and <code>2</code> for female. <code>--require-pair</code> requires at least two samples, which may be in one joint VCF.</p>
 <p>The sex and superpopulation of each BAM or CRAM are recorded in its <a href="sample-workspace.html">sample workspace</a> as <code>somalier_sex</code> and <code>superpopulation</code>.</p>
 <h2 id="resources-and-licences">Resources and licences<a class="heading-anchor" href="#resources-and-licences" aria-label="Link to section">#</a></h2>
 <p><code>ref somalier --install</code> downloads, and checks against pinned SHA-256 digests:</p>

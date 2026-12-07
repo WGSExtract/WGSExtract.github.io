@@ -89,11 +89,11 @@
 <h3 id="fastq_restore_failed"><code>fastq_restore_failed</code><a class="heading-anchor" href="#fastq_restore_failed" aria-label="Link to section">#</a></h3>
 <p>Check that the archive finished writing or transferring and that its codec is available. Check the destination's space and permissions before retrying.</p>
 <h2 id="runs-of-homozygosity">Runs of homozygosity<a class="heading-anchor" href="#runs-of-homozygosity" aria-label="Link to section">#</a></h2>
-<p><a href="roh.html"><code>qc roh</code></a> looks for stretches where the two copies of a chromosome match. It needs a sample VCF and local population frequencies on the same reference build.</p>
+<p><a href="roh.html"><code>ancestry roh</code></a> looks for stretches where the two copies of a chromosome match. It needs a sample VCF and local population frequencies on the same reference build.</p>
 <h3 id="roh_input_unreadable"><code>roh_input_unreadable</code><a class="heading-anchor" href="#roh_input_unreadable" aria-label="Link to section">#</a></h3>
 <p>Check that the sample VCF or BCF is readable and the transfer completed. For a provider VCF, see <a href="variants.html#preparing-a-vcf-from-a-provider">preparing a VCF</a>.</p>
 <h3 id="roh_gvcf"><code>roh_gvcf</code><a class="heading-anchor" href="#roh_gvcf" aria-label="Link to section">#</a></h3>
-<p>Use the caller's ordinary variants VCF instead of its gVCF. Reference blocks in a gVCF aren't markers that <code>qc roh</code> can use.</p>
+<p>Use the caller's ordinary variants VCF instead of its gVCF. Reference blocks in a gVCF aren't markers that <code>ancestry roh</code> can use.</p>
 <h3 id="roh_no_gq"><code>roh_no_gq</code><a class="heading-anchor" href="#roh_no_gq" aria-label="Link to section">#</a></h3>
 <p>The VCF has no genotype-quality field. Prefer a caller's output with <code>GQ</code>. If you intend to use these calls without quality filtering, set <code>--min-gq 0</code> and interpret the result accordingly.</p>
 <h3 id="roh_no_markers"><code>roh_no_markers</code><a class="heading-anchor" href="#roh_no_markers" aria-label="Link to section">#</a></h3>
@@ -124,7 +124,7 @@
 <p>The VCF lacks homozygous-reference calls, so the ends of runs may be less precise. Use a VCF with explicit reference calls at the frequency sites when boundaries matter. See <a href="roh.html#markers-and-model">markers and model</a>.</p>
 <h2 id="research-panels">Research panels<a class="heading-anchor" href="#research-panels" aria-label="Link to section">#</a></h2>
 <h3 id="panel_invalid"><code>panel_invalid</code><a class="heading-anchor" href="#panel_invalid" aria-label="Link to section">#</a></h3>
-<p>Fix the fields listed in the error, then run <code>wgsextract panel check</code> before auditing a sample. Check the <a href="panel.html">panel format and examples</a> if a field or rule is unfamiliar.</p>
+<p>Fix the fields listed in the error, then run <code>wgsextract health panel check</code> before auditing a sample. Check the <a href="panel.html">panel format and examples</a> if a field or rule is unfamiliar.</p>
 <h3 id="panel_research_only"><code>panel_research_only</code><a class="heading-anchor" href="#panel_research_only" aria-label="Link to section">#</a></h3>
 <p>A panel checks hypotheses chosen by its author; it does not diagnose a condition or establish that a gene has no relevant variants. Review the <a href="panel.html#audit-a-sample">audit inputs and limits</a>.</p>
 <h2 id="recheck-or-compare-runs">Recheck or compare runs<a class="heading-anchor" href="#recheck-or-compare-runs" aria-label="Link to section">#</a></h2>

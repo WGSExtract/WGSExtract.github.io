@@ -86,6 +86,8 @@ wgsextract mygenomes import plan.json</code></pre>
 <li><code>mygenomes remove ID</code> removes an entry's catalog. If its folder holds outputs, add <code>--delete-outputs</code> to delete them too. An entry folder that holds lab files (an older <code>--genome</code> folder) is never deleted.</li>
 </ul>
 <p>Lab files are never deleted by any <code>mygenomes</code> command.</p>
+<h2 id="migrating-saved-manifests">Migrating saved manifests<a class="heading-anchor" href="#migrating-saved-manifests" aria-label="Link to section">#</a></h2>
+<p><code>wgsextract mygenomes migrate [PATH ...]</code> rewrites retired command and HTTP operation names in existing result manifests, personal reports, saved job records, last-run records and matching <code>wgsextract.cohort/1</code> SHA-256 bindings in place. Automatic startup migration covers configured library, output, workspace and allowed folders, so pass extra <code>PATH</code> arguments when you keep older <code>WGSEv6/</code> output folders or cohort documents elsewhere. The command is idempotent and skips the server jobs folder while a server holds its lock.</p>
 <h2 id="in-the-app">In the app<a class="heading-anchor" href="#in-the-app" aria-label="Link to section">#</a></h2>
 <p><strong>My Genomes</strong> is the first page in the sidebar. Its table lists the library as <code>mygenomes list</code> does, with the kinds of file each entry holds (FASTQ, BAM/CRAM, VCF, RAW, FASTA) in small text under its sample ID, and each row has these buttons:</p>
 <ul>

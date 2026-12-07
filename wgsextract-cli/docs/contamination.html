@@ -38,7 +38,7 @@
       <div class="wrap">
         <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>DNA contamination (qc contamination)</span></nav>
 <h1 id="dna-contamination-qc-contamination">DNA contamination (<code>qc contamination</code>)</h1>
-<p>A BAM or CRAM can hold reads from more than one person: a mixed-up or contaminated sample at the lab, or two runs merged by mistake. Nothing fails, but another person's reads turn homozygous sites heterozygous, so genotypes, microarray exports, haplogroups and reports can be wrong without any sign. <code>lineage mt-haplogroup --contamination</code> (haplocheck) only sees mtDNA.</p>
+<p>A BAM or CRAM can hold reads from more than one person: a mixed-up or contaminated sample at the lab, or two runs merged by mistake. Nothing fails, but another person's reads turn homozygous sites heterozygous, so genotypes, microarray exports, haplogroups and reports can be wrong without any sign. <code>lineage mt --contamination</code> (haplocheck) only sees mtDNA.</p>
 <pre><code class="language-sh">wgsextract qc contamination --input sample.cram
 wgsextract qc contamination --input sample.bam --sites 10k   # faster, noisier</code></pre>
 <h2 id="how-it-works">How it works<a class="heading-anchor" href="#how-it-works" aria-label="Link to section">#</a></h2>

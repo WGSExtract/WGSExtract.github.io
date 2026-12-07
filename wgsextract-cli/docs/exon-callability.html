@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Exon callability (vcf callability) | WGS Extract CLI</title>
+    <title>Exon callability (health callability) | WGS Extract CLI</title>
     <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/exon-callability.html" />
     <link rel="stylesheet" href="../assets/site.css" />
     <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
@@ -36,30 +36,30 @@
     </nav>
     <main class="doc-article">
       <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Exon callability (vcf callability)</span></nav>
-<h1 id="exon-callability-vcf-callability">Exon callability (<code>vcf callability</code>)</h1>
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Exon callability (health callability)</span></nav>
+<h1 id="exon-callability-health-callability">Exon callability (<code>health callability</code>)</h1>
 <p>A clinical findings list is silent about most genes, and silence can mean three different things:</p>
 <ul>
 <li><strong>not reported</strong>: the assay read every coding base of the gene and found nothing to report;</li>
 <li><strong>not readable</strong>: the assay could not read some of it, so a variant there would have been missed;</li>
 <li><strong>not run</strong>: no analysis looked at it.</li>
 </ul>
-<p>Gene-body coverage can't tell these apart. A gene with reads over 90% of its body can still hide a whole coding exon nobody read, and 90% of a body that is mostly intron says little about its exons. <code>vcf callability</code> therefore classifies every coding exon of a gene list, base by base, from the sample's <a href="reference-evidence.html">reference evidence</a> (a gVCF), and calls a gene callable only when every one of its coding exons is. The <a href="personal-report.html">personal report</a> combines the result with the ClinVar section.</p>
+<p>Gene-body coverage can't tell these apart. A gene with reads over 90% of its body can still hide a whole coding exon nobody read, and 90% of a body that is mostly intron says little about its exons. <code>health callability</code> therefore classifies every coding exon of a gene list, base by base, from the sample's <a href="reference-evidence.html">reference evidence</a> (a gVCF), and calls a gene callable only when every one of its coding exons is. The <a href="personal-report.html">personal report</a> combines the result with the ClinVar section.</p>
 <blockquote>
 <p><strong>Callability is technical, not clinical.</strong> It says whether this sequencing run read the bases. A callable exon with nothing reported does not rule out disease, and no gene is "negative" while an exon, a paralog region or a variant class (below) remains unassessed.</p>
 </blockquote>
 <pre><code class="language-sh">wgsextract vcf snp --input sample.cram --reference-evidence gvcf
-wgsextract vcf callability --vcf-input snps.vcf.gz
+wgsextract health callability --vcf-input snps.vcf.gz
 wgsextract vcf clinvar --vcf-input bcftools.g.vcf.gz --ref reference.fa
 wgsextract report --input sample.cram</code></pre>
 <h2 id="inputs">Inputs<a class="heading-anchor" href="#inputs" aria-label="Link to section">#</a></h2>
 <ul>
 <li><strong>A single-sample gVCF.</strong> <code>--vcf-input</code> is a gVCF, or a VCF whose caller also wrote one (<code>--reference-evidence gvcf</code> with <code>vcf snp</code>, <code>vcf indel</code>, <code>vcf gatk</code>, <code>vcf deepvariant</code> or <code>vcf clair3</code>), found through its result manifest. A VCF without one stops with the command that makes it: a variant-only VCF can't tell a confident reference base from one nobody read. Both files must name exactly one sample and agree on its name. The caller's <code>--region</code> limits what was assessed; exons outside it are <code>not_run</code>.</li>
 <li><strong>Genes.</strong> Repeat <code>--genes</code> for comma-separated symbols, use <code>--gene-file</code> for symbols separated by whitespace or commas (<code>#</code> starts a comment), or use <code>--panel</code> with a <code>wgsextract.panel/1</code> TOML or JSON file. The command combines these inputs, counts each gene once, and takes only the resolved genes from the panel's groups. As an alternative, <code>--gene-list</code> accepts <code>acmg-sf-3.3</code>, <code>acmg-sf-3.2</code>, a TSV with a <code>gene</code> column, or a BED with gene symbols in column 4. With no gene options, the default is config <code>report_gene_list</code>, or <code>acmg-sf-3.3</code>.</li>
-<li><strong>An exon model.</strong> <code>--exons</code> supplies your own model (format below) and takes precedence. Otherwise, the command uses the matching hg38 or hg19 bundled model. If any selected GRCh38 gene is outside the bundled list, it uses the genome-wide MANE Select model from <code>&lt;reference library&gt;/panel/mane-grch38-v1.tsv.gz</code>, shared with <code>panel audit</code>. Use <code>--ref</code> to choose another reference library. If the file is missing, rerun with <code>--download</code> to fetch the pinned model from the WGSExtract GitHub release. The command is offline by default and sends no sample data. Genes the chosen model lacks are <code>not_run</code> (<code>no_exon_model</code>).</li>
+<li><strong>An exon model.</strong> <code>--exons</code> supplies your own model (format below) and takes precedence. Otherwise, the command uses the matching hg38 or hg19 bundled model. If any selected GRCh38 gene is outside the bundled list, it uses the genome-wide MANE Select model from <code>&lt;reference library&gt;/panel/mane-grch38-v1.tsv.gz</code>, shared with <code>health panel audit</code>. Use <code>--ref</code> to choose another reference library. If the file is missing, rerun with <code>--download</code> to fetch the pinned model from the WGSExtract GitHub release. The command is offline by default and sends no sample data. Genes the chosen model lacks are <code>not_run</code> (<code>no_exon_model</code>).</li>
 </ul>
-<pre><code class="language-sh">wgsextract vcf callability --vcf-input sample.g.vcf.gz --genes BRCA1,CYP21A2,STAR --download
-wgsextract vcf callability --vcf-input sample.g.vcf.gz --panel my_panel.json</code></pre>
+<pre><code class="language-sh">wgsextract health callability --vcf-input sample.g.vcf.gz --genes BRCA1,CYP21A2,STAR --download
+wgsextract health callability --vcf-input sample.g.vcf.gz --panel my_panel.json</code></pre>
 <h2 id="bundled-exon-models">Bundled exon models<a class="heading-anchor" href="#bundled-exon-models" aria-label="Link to section">#</a></h2>
 <p><code>assets/report/exons_hg38.tsv.gz</code> and <code>exons_hg19.tsv.gz</code> list, for each gene of the built-in lists (ACMG SF v3.3 and v3.2, 84 genes, 1,852 exons), every exon of one transcript, numbered in transcript order, with its coding part:</p>
 <div class="table-wrap"><table>
@@ -91,7 +91,7 @@ wgsextract vcf callability --vcf-input sample.g.vcf.gz --panel my_panel.json</co
 <tr><td><code>not_applicable</code></td><td>ploidy 0 for this sample (<code>excluded_by_policy</code>, such as chrY in a woman); left out of every count</td></tr>
 </tbody>
 </table></div>
-<p>An exon's <code>reasons</code> list the states and limitations of its unread bases. The <code>specialist</code> field names a follow-up caller where one is known for that gene and build, such as long-read <code>typing paraphase --genes pms2</code>. This is the same guidance used for <code>specialist_caller_required</code> in <a href="variants.html#target-copy-number-screening"><code>typing target-cnv</code></a>. Neither a copy-number screen nor a phased-allele result changes the small-variant callability measured from the gVCF.</p>
+<p>An exon's <code>reasons</code> list the states and limitations of its unread bases. The <code>specialist</code> field names a follow-up caller where one is known for that gene and build, such as long-read <code>health paralogs --genes pms2</code>. This is the same guidance used for <code>specialist_caller_required</code> in <a href="variants.html#target-copy-number-screening"><code>health target-cnv</code></a>. Neither a copy-number screen nor a phased-allele result changes the small-variant callability measured from the gVCF.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Gene state</th><th>Meaning</th></tr></thead>
 <tbody>
@@ -116,7 +116,7 @@ wgsextract vcf callability --vcf-input sample.g.vcf.gz --panel my_panel.json</co
 <p>A callable gene still leaves these unassessed (the JSON's <code>unassessed_variant_classes</code>):</p>
 <ul>
 <li>exon or gene deletions and duplications and other structural variants (<code>vcf sv</code>, <code>vcf cnv</code>);</li>
-<li>repeat expansions longer than a read (<code>typing str</code>);</li>
+<li>repeat expansions longer than a read (<code>health repeats</code>);</li>
 <li>promoters, untranslated regions and deep intronic variants;</li>
 <li>exons only in other transcripts;</li>
 <li>mosaic and low-fraction variants;</li>
@@ -133,7 +133,7 @@ wgsextract vcf callability --vcf-input sample.g.vcf.gz --panel my_panel.json</co
 <h2 id="exon-model-format">Exon model format<a class="heading-anchor" href="#exon-model-format" aria-label="Link to section">#</a></h2>
 <p>A TSV (optionally gzipped) with <code>#contig&lt;TAB&gt;name&lt;TAB&gt;length</code> lines for every contig it uses, other <code>#</code> lines as its source notes, and the columns <code>gene</code>, <code>transcript</code>, <code>tag</code>, <code>strand</code>, <code>exon</code>, <code>exons</code>, <code>chrom</code>, <code>start</code>, <code>end</code>, <code>cds_start</code>, <code>cds_end</code> (1-based, inclusive, in order and within the exon; both CDS columns empty for an untranslated exon) and <code>limitations</code> (<code>kind:start-end</code> items separated by <code>;</code>, may be empty). Each gene's rows must be one transcript's exons, numbered 1 to its <code>exons</code> count, each once; a model missing an exon is refused.</p>
 <h2 id="measured-on-hg002">Measured on HG002<a class="heading-anchor" href="#measured-on-hg002" aria-label="Link to section">#</a></h2>
-<p>HG002 (35x Illumina NovaSeq PCR-free, GRCh38 no-alt), <code>vcf snp --reference-evidence gvcf</code> over the ACMG SF v3.3 coding exons (±50 bp, 532 kb, 20 s on 3 threads), then <code>vcf callability</code> (under a second), defaults:</p>
+<p>HG002 (35x Illumina NovaSeq PCR-free, GRCh38 no-alt), <code>vcf snp --reference-evidence gvcf</code> over the ACMG SF v3.3 coding exons (±50 bp, 532 kb, 20 s on 3 threads), then <code>health callability</code> (under a second), defaults:</p>
 <div class="table-wrap"><table>
 <thead><tr><th></th><th>Genes</th><th>Coding exons</th></tr></thead>
 <tbody>

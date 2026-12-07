@@ -38,7 +38,7 @@
       <div class="wrap">
         <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Confidence labels on rare and clinical variants</span></nav>
 <h1 id="confidence-labels-on-rare-and-clinical-variants">Confidence labels on rare and clinical variants</h1>
-<p>A ClinVar "pathogenic" match or an allele missing from gnomAD is only as good as the variant call under it. A 30x genome still has stretches at 5x, collapsed duplications where reads map ambiguously, and strand-specific artifacts, and the rarest variants in any genome are disproportionately calling errors. So <code>vcf clinvar</code>, <code>vcf gnomad --max-af</code>, <code>vcf pharmcat</code> and the <code>analyze</code> SNP/indel discovery report label every call they report. (Structural-variant and CNV calls are not labelled: these rules read short-variant evidence.)</p>
+<p>A ClinVar "pathogenic" match or an allele missing from gnomAD is only as good as the variant call under it. A 30x genome still has stretches at 5x, collapsed duplications where reads map ambiguously, and strand-specific artifacts, and the rarest variants in any genome are disproportionately calling errors. So <code>vcf clinvar</code>, <code>vcf gnomad --max-af</code>, <code>health pgx</code> and the <code>analyze</code> SNP/indel discovery report label every call they report. (Structural-variant and CNV calls are not labelled: these rules read short-variant evidence.)</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Label</th><th>Meaning</th></tr></thead>
 <tbody>
@@ -130,7 +130,7 @@ confidence_high_gq = 30.0</code></pre>
 <p>At the 33,855 HG008 calls at ClinVar-listed sites, 0.06% of <code>high</code>, 1.9% of <code>moderate</code> and 28% of <code>low</code> calls disagreed with the Illumina calls; on HG002 chr20 the 1,002 calls at ClinVar sites had 0.1%, 8% and 17%. A <code>low</code> call was over 100 times as likely to be wrong as a <code>high</code> one, while <code>high</code> kept over 80% of the correct calls. Errors in <code>high</code> remain, as the limits above say: a <code>high</code> label is not a confirmation.</p>
 <h2 id="variant-calling-accuracy">Variant calling accuracy<a class="heading-anchor" href="#variant-calling-accuracy" aria-label="Link to section">#</a></h2>
 <p>These are caller comparisons, separate from the confidence-label validation above. Regional results are not whole-genome qualification.</p>
-<p><strong>Illumina:</strong> HG002 v4.2.1 <a href="https://www.nist.gov/programs-projects/genome-bottle" target="_blank" rel="noopener noreferrer">GIAB</a> truth on chr20, confident regions, <code>rtg vcfeval</code> with matching genotypes. Google's 35x NovaSeq PCR-free HG002 chr20 reads were aligned to hs38DH with <code>align</code>. Callers used <code>-r chr20</code>, 8 threads (DeepVariant 4), on a 4-core Ryzen 5350GE.</p>
+<p><strong>Illumina:</strong> HG002 v4.2.1 <a href="https://www.nist.gov/programs-projects/genome-bottle" target="_blank" rel="noopener noreferrer">GIAB</a> truth on chr20, confident regions, <code>rtg vcfeval</code> with matching genotypes. Google's 35x NovaSeq PCR-free HG002 chr20 reads were aligned to hs38DH with <code>reads align</code>. Callers used <code>-r chr20</code>, 8 threads (DeepVariant 4), on a 4-core Ryzen 5350GE.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Caller</th><th>SNP precision</th><th>SNP recall</th><th>SNP F1</th><th>Indel precision</th><th>Indel recall</th><th>Indel F1</th><th>Time</th></tr></thead>
 <tbody>

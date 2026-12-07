@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ancestral Roots, an admixture calculator (qc ancestry) | WGS Extract CLI</title>
+    <title>Ancestral Roots, an admixture calculator (ancestry admixture) | WGS Extract CLI</title>
     <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/ancestry.html" />
     <link rel="stylesheet" href="../assets/site.css" />
     <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
@@ -36,17 +36,17 @@
     </nav>
     <main class="doc-article">
       <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Ancestral Roots, an admixture calculator (qc ancestry)</span></nav>
-<h1 id="ancestral-roots-an-admixture-calculator-qc-ancestry">Ancestral Roots, an admixture calculator (<code>qc ancestry</code>)</h1>
-<p><code>wgsextract qc ancestry</code> estimates what share of a genome is best matched by each of a set of reference components, the way ADMIXTURE does. There are two views:</p>
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Ancestral Roots, an admixture calculator (ancestry admixture)</span></nav>
+<h1 id="ancestral-roots-an-admixture-calculator-ancestry-admixture">Ancestral Roots, an admixture calculator (<code>ancestry admixture</code>)</h1>
+<p><code>wgsextract ancestry admixture</code> estimates what share of a genome is best matched by each of a set of reference components, the way ADMIXTURE does. There are two views:</p>
 <ul>
 <li><strong>Continental (K=7):</strong> Sub-Saharan African, European, Middle Eastern, Central and South Asian, East Asian, Oceanian and Indigenous American.</li>
 <li><strong>Sub-continental (K=12):</strong> the continental components split into, for example, West African (Senegambia) and West-Central and East African, or Northern European and Middle Eastern and Mediterranean.</li>
 </ul>
 <p>In the desktop app this is <strong>Ancestral Roots</strong>, a task page of its own and the first button of <strong>BAM / CRAM: Analyze &amp; Report: Haplogroup Analysis</strong>. Genetic genealogists know this kind of tool as an admixture calculator, like GEDmatch's; those use other references, so their numbers differ. The app shows the result as a card with a bar for each component.</p>
-<pre><code class="language-sh">wgsextract qc ancestry --input me.cram
-wgsextract qc ancestry --input me.vcf.gz
-wgsextract qc ancestry --input 23andme_raw.txt</code></pre>
+<pre><code class="language-sh">wgsextract ancestry admixture --input me.cram
+wgsextract ancestry admixture --input me.vcf.gz
+wgsextract ancestry admixture --input 23andme_raw.txt</code></pre>
 <p><strong>These are mixture shares of reference populations, not an ethnicity.</strong> A component is a set of allele frequencies learned from the reference samples. It is named after the reference groups that carry it most, but many present-day populations carry it. For example, the reference Europeans carry on average about a quarter "Middle Eastern" component, which reflects shared ancient ancestry, not recent migration. Groups missing from the reference (see below) are described as mixtures of the components that are there.</p>
 <h2 id="reference">Reference<a class="heading-anchor" href="#reference" aria-label="Link to section">#</a></h2>
 <p>The components were learned with <a href="https://github.com/AI-sandbox/adamixture" target="_blank" rel="noopener noreferrer">ADAMIXTURE</a> 1.9.3 (BSD-3) from 3,129 unrelated samples of the HGDP and 1000 Genomes in gnomAD v3.1 (<a href="https://doi.org/10.1101/gr.278378.123" target="_blank" rel="noopener noreferrer">Koenig et al. 2024</a>). The samples come from 80 populations in Africa, Europe, the Middle East, Central and South Asia, East Asia, Oceania and the Americas, including admixed American populations. gnomAD's LD-pruned set of 187,417 common SNPs is used. gnomAD releases these data under CC0 1.0.</p>
@@ -67,8 +67,8 @@ CHM13 = &quot;/path/to/CHM13.fa&quot;</code></pre>
 </tbody>
 </table></div>
 <p>Known reverse-strand probes are corrected for detected chip revisions. A/T and C/G sites are skipped because their strand cannot be established from the alleles. Keeping only their heterozygous calls would bias the estimate. Calls containing <code>N</code> stay missing.</p>
-<p>A variants-only VCF omits hom-ref sites. For a whole-genome call set, a missing site is hom-ref, and it is filled in as <code>qc relate</code> does (see <a href="relate.html">relate.md</a>). A variants-only VCF of part of the genome (one chromosome, an exome, a panel) is refused: from its variants alone the mixture estimates would be biased. An all-sites VCF's missing sites stay unknown.</p>
-<p>With reference evidence (a gVCF given as the input, or one the VCF's caller published beside it, found through its result manifest; see <a href="reference-evidence.html">reference-evidence.md</a>) a site the VCF doesn't list is hom-ref only where the gVCF calls it <code>callable_reference</code>; elsewhere (uncovered, low quality, filtered, no-call, not assessed) it stays missing, whether or not the VCF is a whole genome. The manifest counts the missing sites in each state as <code>ancestry_missing_sites_&lt;state&gt;</code>. An indexed <code>--ref</code> supplies contig lengths omitted from the gVCF header. Reference fills must also match the panel's REF: an indexed <code>--ref</code> verifies bases inside blocks; without it, only bases explicitly spelled in a gVCF record's REF can be filled. Incompatible or unverifiable bases stay unknown. With gVCF evidence, observed variants and reference fills use the same minimum depth and, for GQ-based evidence, genotype-quality thresholds. These rules also apply to the ancestry PCs used by <code>score pgs</code>.</p>
+<p>A variants-only VCF omits hom-ref sites. For a whole-genome call set, a missing site is hom-ref, and it is filled in as <code>ancestry relate</code> does (see <a href="relate.html">relate.md</a>). A variants-only VCF of part of the genome (one chromosome, an exome, a panel) is refused: from its variants alone the mixture estimates would be biased. An all-sites VCF's missing sites stay unknown.</p>
+<p>With reference evidence (a gVCF given as the input, or one the VCF's caller published beside it, found through its result manifest; see <a href="reference-evidence.html">reference-evidence.md</a>) a site the VCF doesn't list is hom-ref only where the gVCF calls it <code>callable_reference</code>; elsewhere (uncovered, low quality, filtered, no-call, not assessed) it stays missing, whether or not the VCF is a whole genome. The manifest counts the missing sites in each state as <code>ancestry_missing_sites_&lt;state&gt;</code>. An indexed <code>--ref</code> supplies contig lengths omitted from the gVCF header. Reference fills must also match the panel's REF: an indexed <code>--ref</code> verifies bases inside blocks; without it, only bases explicitly spelled in a gVCF record's REF can be filled. Incompatible or unverifiable bases stay unknown. With gVCF evidence, observed variants and reference fills use the same minimum depth and, for GQ-based evidence, genotype-quality thresholds. These rules also apply to the ancestry PCs used by <code>health pgs</code>.</p>
 <p><code>--build</code> gives the input's build when its header doesn't tell it.</p>
 <h2 id="outputs">Outputs<a class="heading-anchor" href="#outputs" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
@@ -98,8 +98,8 @@ CHM13 = &quot;/path/to/CHM13.fa&quot;</code></pre>
 </tbody>
 </table></div>
 <p>Fewer than 2,000 sites with data is an error: a region subset, or a file from another species or build.</p>
-<h2 id="compared-with-qc-relate">Compared with <code>qc relate</code><a class="heading-anchor" href="#compared-with-qc-relate" aria-label="Link to section">#</a></h2>
-<p><code>qc relate</code> (<a href="relate.html">relate.md</a>) places a sample in one of the five 1000 Genomes superpopulations with somalier. That is a classification, and it can't describe admixture. <code>qc ancestry</code> estimates mixture shares, uses about ten times as many sites and has more reference populations (HGDP adds the Middle East, Oceania, Central Asia and Indigenous Americans).</p>
+<h2 id="compared-with-ancestry-relate">Compared with <code>ancestry relate</code><a class="heading-anchor" href="#compared-with-ancestry-relate" aria-label="Link to section">#</a></h2>
+<p><code>ancestry relate</code> (<a href="relate.html">relate.md</a>) places a sample in one of the five 1000 Genomes superpopulations with somalier. That is a classification, and it can't describe admixture. <code>ancestry admixture</code> estimates mixture shares, uses about ten times as many sites and has more reference populations (HGDP adds the Middle East, Oceania, Central Asia and Indigenous Americans).</p>
       </div>
     </main>
     <footer class="footer">

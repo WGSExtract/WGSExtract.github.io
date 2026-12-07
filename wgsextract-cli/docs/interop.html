@@ -48,7 +48,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Output</th><th>Format and conventions</th></tr></thead>
 <tbody>
-<tr><td><code>align</code>, <code>realign</code></td><td>Coordinate-sorted, indexed BAM or CRAM (<code>--format</code>). There is one read group: <code>ID</code> is the reads' file stem, <code>SM</code>/<code>LB</code> come from <code>--sample</code>, and <code>PL</code> comes from <code>--platform</code>. Duplicates are marked with samblaster on short reads. There is no base quality recalibration.</td></tr>
+<tr><td><code>reads align</code>, <code>reads realign</code></td><td>Coordinate-sorted, indexed BAM or CRAM (<code>--format</code>). There is one read group: <code>ID</code> is the reads' file stem, <code>SM</code>/<code>LB</code> come from <code>--sample</code>, and <code>PL</code> comes from <code>--platform</code>. Duplicates are marked with samblaster on short reads. There is no base quality recalibration.</td></tr>
 <tr><td>CRAM</td><td>Decodes only with the exact FASTA it was written against, which is the one in your reference library (<code>ref library --list</code>). Pass the same file to every downstream tool. A different "GRCh38" (for example GATK's <code>Homo_sapiens_assembly38.fasta</code> against our <code>hs38DH</code>) has different extra contigs and cannot decode it. When in doubt, convert with <code>bam to-bam</code>. Tools we run never fetch a CRAM's reference over the network: while a command runs, htslib's <code>REF_PATH</code> keeps only your local entries (http, https and ftp entries are dropped), or is htslib's local <code>hts-ref</code> cache folder when you have none, so a missing reference fails instead of being looked up on EBI's server.</td></tr>
 <tr><td><code>vcf snp</code>/<code>indel</code>/<code>gatk</code>/<code>deepvariant</code>/...</td><td>bgzipped, tabix-indexed, single-sample VCF named after the input, with chromosome names as in the reference.</td></tr>
 <tr><td><code>vcf table</code></td><td><code>&lt;stem&gt;_variants.tsv</code> and <code>&lt;stem&gt;_variants.sqlite</code>: one row per carried ALT allele with fixed, typed columns (position, gene, consequence, HGVS, ClinVar, gnomAD AF, genotype, depth, ...). See <a href="variant-table.html">Variant table</a>.</td></tr>
@@ -79,7 +79,7 @@ nextflow run nf-core/sarek -r &lt;VERSION&gt; -profile docker \
 <li><strong>Reference.</strong> Pass the FASTA your CRAM was written against, decompressed with its <code>.fai</code>, plus <code>--igenomes_ignore</code>. Sarek builds the rest of the indexes it needs.
 <ul>
 <li><code>--genome GATK.GRCh38</code> only works for CRAMs aligned to that exact FASTA.</li>
-<li>Re-align to it first with <code>wgsextract realign</code> if you want sarek's bundled resources.</li>
+<li>Re-align to it first with <code>wgsextract reads realign</code> if you want sarek's bundled resources.</li>
 </ul></li>
 <li><strong>Several samples.</strong> Add a row per sample and <code>--joint_germline</code> to get a joint-called VCF.</li>
 </ul>
@@ -90,7 +90,7 @@ nextflow run nf-core/sarek -r &lt;VERSION&gt; -profile docker \
 <tr><td><code>variant_calling/&lt;tool&gt;/&lt;sample&gt;/&lt;sample&gt;.&lt;tool&gt;.vcf.gz</code></td><td><code>microarray --input ...</code>, <code>lineage ...</code>, <code>vcf annotate</code>/<code>vcf clinvar</code>, <code>vcf to-fasta</code></td></tr>
 <tr><td><code>variant_calling/deepvariant/&lt;sample&gt;/&lt;sample&gt;.deepvariant.g.vcf.gz</code>, <code>.../haplotypecaller/&lt;sample&gt;/&lt;sample&gt;.haplotypecaller.g.vcf.gz</code> (gVCF)</td><td><code>microarray --input ...</code> (see <a href="#bringing-vcfs-back">Bringing VCFs back</a>)</td></tr>
 <tr><td><code>variant_calling/haplotypecaller/joint_variant_calling/joint_germline.vcf.gz</code> (multi-sample)</td><td><code>microarray --input ... --sample P1_N</code>, <code>vcf to-fasta --sample P1_N</code></td></tr>
-<tr><td><code>preprocessing/recalibrated/&lt;sample&gt;/&lt;sample&gt;.recal.cram</code></td><td>Any BAM/CRAM command, such as <code>lineage</code>, <code>microarray</code>, <code>extract</code>, <code>typing</code> and <code>info</code>. Use sarek's reference (<code>--ref</code>).</td></tr>
+<tr><td><code>preprocessing/recalibrated/&lt;sample&gt;/&lt;sample&gt;.recal.cram</code></td><td>Any BAM/CRAM command, such as <code>lineage</code>, <code>microarray</code>, <code>extract</code>, <code>health</code> and <code>info</code>. Use sarek's reference (<code>--ref</code>).</td></tr>
 <tr><td><code>multiqc/multiqc_data/</code> and the report</td><td>Combine with ours; see <a href="#multiqc">MultiQC</a> below.</td></tr>
 </tbody>
 </table></div>
@@ -100,7 +100,7 @@ nextflow run epi2me-labs/wf-human-variation -profile standard \
   --bam handoff/sample.bam --ref /path/to/reference/genomes/hs38DH.fa \
   --sample_name SAMPLE --snp --sv --out_dir wf-hv</code></pre>
 <ul>
-<li><strong>Reads and methylation.</strong> Our <code>align</code>/<code>realign</code> keep the MM/ML methylation tags on ONT reads, so <code>--mod</code> works on our BAMs.</li>
+<li><strong>Reads and methylation.</strong> Our <code>reads align</code>/<code>reads realign</code> keep the MM/ML methylation tags on ONT reads, so <code>--mod</code> works on our BAMs.</li>
 <li><strong>Reference.</strong> Pass the same reference the BAM was aligned to.</li>
 <li><strong>gVCF.</strong> Add <code>--GVCF</code> for a gVCF alongside the VCF.</li>
 <li><strong>Outputs to bring back.</strong>
@@ -144,7 +144,7 @@ nextflow run epi2me-labs/wf-human-variation -profile standard \
 <p><a href="https://multiqc.info" target="_blank" rel="noopener noreferrer">MultiQC</a> is how professional pipelines (including both of the above) summarise a run. Our metrics can join that report in two ways.</p>
 <p><strong>Without MultiQC installed</strong>, write MultiQC custom-content files from the manifests and hand them to any MultiQC run, such as sarek's own:</p>
 <pre><code class="language-bash">wgsextract info --detailed --json --input sample.cram &gt; runs/sample.info.json
-wgsextract lineage mt-haplogroup --input sample.cram --outdir runs
+wgsextract lineage mt --input sample.cram --outdir runs
 wgsextract qc multiqc-metrics --input runs --outdir runs/multiqc
 multiqc sarek/ runs/multiqc            # our sections join sarek&#x27;s report</code></pre>
 <p><code>qc multiqc-metrics</code> reads every <code>*.manifest.json</code>, plus saved <code>--json</code> output, under <code>--input</code>. <code>info</code> writes no manifest, so save its <code>--json</code>. It writes:</p>
