@@ -11677,7 +11677,7 @@ dense suffix-array files.</p>
 <p><code>RefDenseSaParams</code>: Build wgse-bwa's optional dense suffix-array file for a FASTA's BWA
 index (<code>&lt;ref&gt;.wgse-sa&lt;interval&gt;</code>, 0.8 GB for hs38 at 16), list the
 FASTA's files, or delete them. Needs wgse-bwa 0.11.0 or later on PATH;
-<code>align</code>/<code>realign</code> read the file only when asked
+<code>reads align</code>/<code>reads realign</code> read the file only when asked
 (<code>dense_suffix_array</code>).</p>
 <div class="table-wrap"><table>
 <thead>
@@ -12061,8 +12061,8 @@ which never change, stay.</p>
 <p>CLI: <code>wgsextract ref status</code>.
 Certification: Tested. Resource inventory checked in a local fixture library.</p>
 <p>Report the library; the report is the result's <code>details</code>.</p>
-<p><code>RefStatusParams</code>: Report genomes, indexes, annotation assets and the test genome in
-result <code>details</code>. See docs/reference-genomes.md.</p>
+<p><code>RefStatusParams</code>: Report genomes, indexes, annotations and test genome in <code>details</code>.
+See docs/reference-genomes.md.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -12093,49 +12093,56 @@ result <code>details</code>. See docs/reference-genomes.md.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--ref</code></td>
-<td>Reference library folder or its FASTA. Defaults: reference_library, then reference_fasta's library, then the default library.</td>
+<td>Reference library or FASTA (defaults: reference_library, reference_fasta's, or default).</td>
 </tr>
 <tr>
 <td><code>input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM/CRAM or VCF that selects the annotation build.</td>
+<td>BAM/CRAM or VCF selecting annotation build.</td>
 </tr>
 <tr>
 <td><code>mygenomes_library</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--mygenomes-library</code></td>
-<td>Test genome library (config: mygenomes_library, else workspace mygenomes/).</td>
+<td>Test genome folder (config mygenomes_library, else mygenomes/).</td>
 </tr>
 <tr>
 <td><code>annotation_vcf</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--annotation-vcf</code></td>
-<td>Custom annotation VCF to check.</td>
+<td>Custom annotation VCF.</td>
 </tr>
 <tr>
 <td><code>inventory_only</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--inventory-only</code></td>
-<td>Read local metadata without opening FASTAs.</td>
+<td>Read local metadata; skip FASTAs.</td>
 </tr>
 <tr>
 <td><code>verify_resource</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--verify-resource</code></td>
-<td>Verify one installed reference resource offline. One of: <code>gene-map</code>, <code>dbsnp</code>, <code>microarray-targets</code>, <code>aadr</code>, <code>ybrowse</code></td>
+<td>Verify one resource offline. One of: <code>gene-map</code>, <code>dbsnp</code>, <code>microarray-targets</code>, <code>aadr</code>, <code>ybrowse</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>clinvar</code>, <code>revel</code>, <code>gnomad</code>, <code>cadd</code>, <code>gerp</code>, <code>phylop</code>, <code>spliceai</code>, <code>alphamissense</code>, <code>pharmgkb</code></td>
 </tr>
 <tr>
 <td><code>resource_build</code></td>
 <td><code>str</code></td>
 <td><code>'hg38'</code></td>
 <td><code>--resource-build</code></td>
-<td>Build to verify with --verify-resource (default: hg38). One of: <code>hg19</code>, <code>hg38</code></td>
+<td>Build to verify (default: hg38). One of: <code>hg19</code>, <code>hg38</code></td>
+</tr>
+<tr>
+<td><code>resource_release</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--resource-release</code></td>
+<td>gnomAD release to verify. One of: <code>2.1.1</code>, <code>4.1</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -12383,7 +12390,7 @@ Certification: Tested. Gene maps and aliases checked on fixture annotations.</p>
 <p>CLI: <code>wgsextract ref clinvar</code>.
 Certification: Tested. ClinVar resource preparation checked on fixtures.</p>
 <p>Download ClinVar; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefClinvarParams</code>: Download the official ClinVar VCF for hg19 and hg38.</p>
+<p><code>RefClinvarParams</code>: Download or delete official ClinVar hg19/hg38 VCFs.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -12415,6 +12422,13 @@ Certification: Tested. ClinVar resource preparation checked on fixtures.</p>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
 <td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--delete</code></td>
+<td>Delete ClinVar VCFs.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12477,7 +12491,7 @@ offline SQLite rsID search index) for hg38 and hg19, or delete them.</p>
 <p>CLI: <code>wgsextract ref revel</code>.
 Certification: Tested. REVEL resource preparation checked on fixtures.</p>
 <p>Download REVEL; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefRevelParams</code>: Download REVEL pathogenicity scores for hg19 and hg38.</p>
+<p><code>RefRevelParams</code>: Download or delete REVEL hg19/hg38 pathogenicity scores.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -12510,13 +12524,20 @@ Certification: Tested. REVEL resource preparation checked on fixtures.</p>
 <td><code>--ref</code></td>
 <td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
 </tr>
+<tr>
+<td><code>delete</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--delete</code></td>
+<td>Delete REVEL scores.</td>
+</tr>
 </tbody>
 </table></div>
 <h3><code>api.ref.phylop(RefPhylopParams)</code></h3>
 <p>CLI: <code>wgsextract ref phylop</code>.
 Certification: Tested. phyloP resource preparation checked on fixtures.</p>
 <p>Download PhyloP; output role <code>reference_resource</code>.</p>
-<p><code>RefPhylopParams</code>: Download UCSC's PhyloP 100-way conservation scores (~10 GB bigWig).</p>
+<p><code>RefPhylopParams</code>: Download or delete UCSC PhyloP 100-way scores (~10 GB bigWig).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -12554,7 +12575,14 @@ Certification: Tested. phyloP resource preparation checked on fixtures.</p>
 <td><code>str</code></td>
 <td><code>'hg38'</code></td>
 <td><code>--build</code></td>
-<td>Genome build to download (default: hg38). One of: <code>hg38</code>, <code>hg19</code></td>
+<td>Build to download/delete (default: hg38). One of: <code>hg38</code>, <code>hg19</code></td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--delete</code></td>
+<td>Delete PhyloP files.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12562,8 +12590,8 @@ Certification: Tested. phyloP resource preparation checked on fixtures.</p>
 <p>CLI: <code>wgsextract ref gnomad</code>.
 Certification: Tested. gnomAD resource preparation checked on fixtures.</p>
 <p>Download or build gnomAD; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefGnomadParams</code>: Check or download the gnomAD 2.1.1 exome sites VCFs or the gnomAD 4.1
-frequency table with ancestry-group maximum FAF95 and homozygote counts.</p>
+<p><code>RefGnomadParams</code>: Check, download or delete gnomAD 2.1.1 exome VCFs or 4.1 frequency
+table (max group FAF95, homozygote counts).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -12601,7 +12629,7 @@ frequency table with ancestry-group maximum FAF95 and homozygote counts.</p>
 <td><code>str</code></td>
 <td><code>'2.1.1'</code></td>
 <td><code>--release</code></td>
-<td>2.1.1: exome sites VCFs for hg19 and hg38 (hg38 lifted over). 4.1: native hg38 exomes+genomes, with allele frequency, maximum ancestry-group frequency, maximum ancestry-group FAF95 and homozygote counts; --threads sets parallel streams. One of: <code>2.1.1</code>, <code>4.1</code></td>
+<td>2.1.1 (hg19/hg38 lifted exome VCFs) or 4.1 (hg38 exomes+genomes). With 4.1: AF, max ancestry-group AF/FAF95, homozygote counts; --threads sets streams. One of: <code>2.1.1</code>, <code>4.1</code></td>
 </tr>
 <tr>
 <td><code>threads</code></td>
@@ -12615,7 +12643,14 @@ frequency table with ancestry-group maximum FAF95 and homozygote counts.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--download</code></td>
-<td>Allow fetching the public sites VCFs for the selected release (4.1 streams ~900 GB, hours, to build or upgrade the table for FAF95).</td>
+<td>Fetch public sites VCFs (4.1 streams ~900 GB, hours, to build/upgrade FAF95).</td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--delete</code></td>
+<td>Delete files for the selected release.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12762,7 +12797,7 @@ Certification: Tested. PharmGKB resource preparation checked on fixtures.</p>
 <p>CLI: <code>wgsextract ref cadd</code>.
 Certification: Tested. CADD resource preparation checked on fixtures.</p>
 <p>Download CADD; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefCaddParams</code>: Download CADD v1.7 deleteriousness scores (~85 GB per build).</p>
+<p><code>RefCaddParams</code>: Download or delete CADD v1.7 scores (~85 GB/build).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -12800,7 +12835,14 @@ Certification: Tested. CADD resource preparation checked on fixtures.</p>
 <td><code>str</code></td>
 <td><code>'hg38'</code></td>
 <td><code>--build</code></td>
-<td>Genome build to download (default: hg38). Each is about 85 GB. One of: <code>hg38</code>, <code>hg19</code></td>
+<td>Build to download/delete (default: hg38). About 85 GB each. One of: <code>hg38</code>, <code>hg19</code></td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--delete</code></td>
+<td>Delete CADD files.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12808,7 +12850,7 @@ Certification: Tested. CADD resource preparation checked on fixtures.</p>
 <p>CLI: <code>wgsextract ref gerp</code>.
 Certification: Tested. GERP resource preparation checked on fixtures.</p>
 <p>Download GERP; output role <code>reference_resource</code>.</p>
-<p><code>RefGerpParams</code>: Download GERP++ conservation scores as a bigWig.</p>
+<p><code>RefGerpParams</code>: Download or delete GERP++ conservation bigWig.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -12846,7 +12888,14 @@ Certification: Tested. GERP resource preparation checked on fixtures.</p>
 <td><code>str</code></td>
 <td><code>'hg38'</code></td>
 <td><code>--build</code></td>
-<td>Genome build to download (default: hg38). One of: <code>hg38</code>, <code>hg19</code></td>
+<td>Build to download/delete (default: hg38). One of: <code>hg38</code>, <code>hg19</code></td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--delete</code></td>
+<td>Delete GERP++ files.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12954,10 +13003,9 @@ reruns resume. Downloads public sources only with <code>--download</code>.</p>
 Certification: Tested. Local resource bundle setup checked on fixtures.</p>
 <p>Install the bootstrap; output role <code>reference_resource</code> for each file.
 Not offered by the server.</p>
-<p><code>RefBootstrapParams</code>: Download the reference library bootstrap (liftover chains, chip
-templates, N counts and other support files). The AADR 2M SNP panel is a
-separate download (<code>ref aadr --install</code>). Saves the library's path as config.toml's <code>reference_library</code> when that
-is unset.</p>
+<p><code>RefBootstrapParams</code>: Download reference bootstrap (liftover chains, chip templates, N counts,
+support files); AADR 2M panel is separate (<code>ref aadr --install</code>). Sets
+config.toml <code>reference_library</code> if unset (CLI only, not server).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>

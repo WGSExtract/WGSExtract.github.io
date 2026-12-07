@@ -536,8 +536,8 @@
 </tr>
 <tr>
 <td><code>ref status</code></td>
-<td>Report reference library asset status.</td>
-<td>Prints the reference library's status; writes no files.</td>
+<td>Report reference library status.</td>
+<td>Prints library status; writes no files.</td>
 <td>no external tools; depending on options and inputs, also: tabix; seconds</td>
 <td><code>wgsextract ref status</code></td>
 </tr>
@@ -592,8 +592,8 @@
 </tr>
 <tr>
 <td><code>ref clinvar</code></td>
-<td>Download official ClinVar VCF for hg19 and hg38.</td>
-<td>Into the reference library (reflib): ClinVar VCFs for hg19 and hg38.</td>
+<td>Download official ClinVar hg19/hg38 VCFs.</td>
+<td>Into the reference library (reflib): hg19/hg38 ClinVar VCFs.</td>
 <td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref clinvar</code></td>
 </tr>
@@ -606,22 +606,22 @@
 </tr>
 <tr>
 <td><code>ref revel</code></td>
-<td>Download REVEL pathogenicity scores for hg19 and hg38.</td>
-<td>Into the reference library (reflib): REVEL score files.</td>
+<td>Download REVEL hg19/hg38 pathogenicity scores.</td>
+<td>Into the reference library (reflib): REVEL scores.</td>
 <td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref revel</code></td>
 </tr>
 <tr>
 <td><code>ref phylop</code></td>
-<td>Download UCSC's PhyloP 100-way conservation scores (~10 GB bigWig).</td>
-<td>Into the reference library (reflib): the PhyloP bigWig.</td>
+<td>Download UCSC PhyloP 100-way bigWig (~10 GB).</td>
+<td>Into the reference library (reflib): PhyloP bigWig.</td>
 <td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref phylop --build hg38</code></td>
 </tr>
 <tr>
 <td><code>ref gnomad</code></td>
 <td>Download gnomAD population allele frequencies.</td>
-<td>Into the reference library (reflib): gnomAD allele-frequency files.</td>
+<td>Into the reference library (reflib): gnomAD frequency files.</td>
 <td>no external tools; depending on options and inputs, also: bcftools, bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref gnomad --download</code></td>
 </tr>
@@ -649,21 +649,21 @@
 <tr>
 <td><code>ref cadd</code></td>
 <td>Download CADD deleteriousness scores.</td>
-<td>Into the reference library (reflib): CADD score files and tabix indexes.</td>
+<td>Into the reference library (reflib): CADD scores and tabix indexes.</td>
 <td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref cadd --build hg38</code></td>
 </tr>
 <tr>
 <td><code>ref gerp</code></td>
 <td>Download GERP++ conservation bigWigs.</td>
-<td>Into the reference library (reflib): the GERP++ bigWig.</td>
+<td>Into the reference library (reflib): GERP++ bigWig.</td>
 <td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref gerp --build hg38</code></td>
 </tr>
 <tr>
 <td><code>ref bootstrap</code></td>
-<td>Download and initialize the reference library bootstrap (liftover chains, chip templates, etc.).</td>
-<td>Into the reference library (reflib): the bootstrap liftover chains, chip templates and other small files.</td>
+<td>Download and initialize the reference library bootstrap.</td>
+<td>Into the reference library (reflib): bootstrap liftover chains, chip templates and small files.</td>
 <td>no external tools; depends on download speed</td>
 <td><code>wgsextract ref bootstrap</code></td>
 </tr>
