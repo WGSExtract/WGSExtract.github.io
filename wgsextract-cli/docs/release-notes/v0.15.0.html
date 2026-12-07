@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WGS Extract 0.15.0 | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/release-notes/v0.15.0.html" />
+    <link rel="stylesheet" href="../../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../../index.html">Home</a><a href="../../install.html">Install CLI</a><a href="../../gui.html">GUI</a><a href="../../cli.html">CLI</a><a href="../../workflows.html">Workflows</a><a href="../../wgs-guide.html">WGS guide</a><a href="../../reference.html">Reference</a><a class="active" href="../index.html">Docs</a><a href="../../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../../index.html">WGS Extract CLI</a> / <a href="../index.html">CLI Docs</a> / <span>WGS Extract 0.15.0</span></nav>
+<h1 id="wgs-extract-0150">WGS Extract 0.15.0</h1>
+<p>This joint CLI and desktop release introduces the <strong>New UI</strong> alongside Classic in the desktop app, backed by a shared My Genomes library database (<code>genome-config.toml</code>) with folder-level scan and import qualifiers, lab-original vs. generated file readiness rules, readable path URLs, sortable/filterable tables, optional password sign-in for remote viewing, and updated Ancestral Roots and microarray terminology. On the CLI and server side, it reorganises the <code>ancestry</code>, <code>lineage</code>, <code>health</code>, and <code>reads</code> command groups around user tasks (with one-time automatic migration of existing result manifests), adds <code>vcf sort</code> and local FamilyTreeDNA Y-STR concordance (<code>lineage y-str --compare</code>), supports deleting finished job-history records without removing outputs, and adds machine-wide Windows installation for both the CLI and desktop app.</p>
+<h2 id="changed">Changed<a class="heading-anchor" href="#changed" aria-label="Link to section">#</a></h2>
+<ul>
+<li><code>ancestry admixture</code> result details now include the top reference populations for each reported component, alongside the mixture shares.</li>
+<li>The local server’s library registration receipt includes the resulting inventory version so clients can submit a reviewed selection one file at a time without silently accepting intervening edits.</li>
+<li>Shortened help for <code>serve</code>, reference inventory, relatedness and VCF commands. The help points to the guides for setup and advanced usage.</li>
+<li>Server job events now distinguish measured step progress from overall job progress. Resumable workflows report which steps they run or skip, and transfers report bytes and an estimated time remaining when the total is known.</li>
+<li><code>info --detailed</code> right-aligns the MAPPED and RAW numbers in its summary, with each unit after its number, so the columns line up.</li>
+<li><code>ref needs -- ancestry admixture ...</code> reports the Ancestral Roots reference (HGDP + 1KG) when it isn't installed and <code>--download</code> isn't given, with <code>wgsextract ref ancestry --install</code> to install it.</li>
+<li>Reorganised the <code>ancestry</code>, <code>lineage</code>, <code>health</code> and <code>reads</code> CLI groups, Python API modules (<code>wgsextract_cli.api.ancestry</code>, <code>wgsextract_cli.api.health</code>, <code>wgsextract_cli.api.lineage</code>, <code>wgsextract_cli.api.reads</code>) and HTTP API operation paths (<code>/v1/ops/...</code>) around user tasks (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2181" target="_blank" rel="noopener noreferrer">#2181, CLI and API reorganisation</a>). Old command paths and HTTP operation names have been removed with no aliases or route redirects.</li>
+<li><strong>One-time on-disk migration:</strong> existing result manifests (<code>wgsextract.result/1</code>), personal reports (<code>wgsextract.report/1</code>), saved server job records (<code>wgsextract.job/1</code>), last-run records and matching SHA-256 bindings in <code>wgsextract.cohort/1</code> manifests under the configured library (<code>mygenomes_library</code>), <code>output_directory</code>, workspace, <code>server_allowed_paths</code>, server <code>--allow</code> folders and state directory are migrated automatically once per root on first CLI or <code>wgsextract serve</code> startup after upgrade (skipped for read-only <code>wgsextract serve --mcp</code> sessions without <code>--allow-jobs</code>). Results stored outside those locations (such as <code>WGSEv6/</code> folders beside inputs when <code>output_directory</code> is unset) need <code>wgsextract mygenomes migrate PATH</code>. Direct <code>wgsextract_cli.api</code> Python calls do not trigger automatic migration; run <code>wgsextract mygenomes migrate</code> (or <code>api.mygenomes.migrate</code>) first before reading pre-upgrade manifests from Python.</li>
+<li><strong>Command names changed (phase 1):</strong></li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Old command</th><th>New command</th></tr></thead>
+<tbody>
+<tr><td><code>qc ancestry</code></td><td><code>ancestry admixture</code></td></tr>
+<tr><td><code>qc relate</code></td><td><code>ancestry relate</code></td></tr>
+<tr><td><code>qc roh</code></td><td><code>ancestry roh</code></td></tr>
+<tr><td><code>lineage y-haplogroup</code></td><td><code>lineage y</code></td></tr>
+<tr><td><code>lineage mt-haplogroup</code></td><td><code>lineage mt</code></td></tr>
+<tr><td><code>vcf acmg</code></td><td><code>health acmg</code></td></tr>
+<tr><td><code>vcf pharmcat</code></td><td><code>health pgx</code></td></tr>
+<tr><td><code>vcf callability</code></td><td><code>health callability</code></td></tr>
+<tr><td><code>typing cyp2d6</code></td><td><code>health cyp2d6</code></td></tr>
+<tr><td><code>typing hla</code></td><td><code>health hla</code></td></tr>
+<tr><td><code>typing smn</code></td><td><code>health smn</code></td></tr>
+<tr><td><code>typing str</code></td><td><code>health repeats</code></td></tr>
+<tr><td><code>typing paraphase</code></td><td><code>health paralogs</code></td></tr>
+<tr><td><code>typing target-cnv</code></td><td><code>health target-cnv</code></td></tr>
+<tr><td><code>score pgs</code></td><td><code>health pgs</code></td></tr>
+<tr><td><code>panel bed</code></td><td><code>health panel bed</code></td></tr>
+<tr><td><code>panel check</code></td><td><code>health panel check</code></td></tr>
+<tr><td><code>panel audit</code></td><td><code>health panel audit</code></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Command names changed (phase 2: <code>reads</code>):</strong></li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Old command</th><th>New command</th></tr></thead>
+<tbody>
+<tr><td><code>align</code></td><td><code>reads align</code></td></tr>
+<tr><td><code>realign</code></td><td><code>reads realign</code></td></tr>
+<tr><td><code>basecall</code></td><td><code>reads basecall</code></td></tr>
+<tr><td><code>bam sort</code></td><td><code>reads sort</code></td></tr>
+<tr><td><code>bam unsort</code></td><td><code>reads unsort</code></td></tr>
+<tr><td><code>bam index</code></td><td><code>reads index</code></td></tr>
+<tr><td><code>bam unindex</code></td><td><code>reads unindex</code></td></tr>
+<tr><td><code>bam merge</code></td><td><code>reads merge</code></td></tr>
+<tr><td><code>fastq split</code></td><td><code>reads split</code></td></tr>
+<tr><td><code>extract bam-subset</code></td><td><code>reads subset</code></td></tr>
+<tr><td><code>repair ftdna-bam</code></td><td><code>reads repair</code></td></tr>
+<tr><td><code>fastq archive</code></td><td><code>reads archive</code></td></tr>
+<tr><td><code>fastq restore</code></td><td><code>reads restore</code></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>extract</code> commands now expand <code>~</code> in <code>--ref</code> paths (both library directories and FASTA files) consistently across preflight and execution (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2188" target="_blank" rel="noopener noreferrer">#2188, Classic tasks front and center</a>).</li>
+<li><code>deps ready</code> now reports the selected realignment mapper (<code>bwa</code> or <code>minimap2</code>) for <code>extract y-mt-extract --t2t</code>, resolving a CRAM's matching source FASTA from <code>--ref</code> or the configured reference library (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2188" target="_blank" rel="noopener noreferrer">#2188, Classic tasks front and center</a>).</li>
+<li>Local server preflight (<code>/estimate</code>) for <code>extract/y-mt-extract</code> now validates the installed T2T CHM13 v2.0 reference, source CRAM decoding reference, index/sort readiness, Y contig availability, platform compatibility, and required realignment mapper before launch (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2188" target="_blank" rel="noopener noreferrer">#2188, Classic tasks front and center</a>).</li>
+<li>The local server library (<code>/v1/library</code>) and <code>mygenomes</code> now share <code>&lt;mygenomes_library&gt;/*/genome-config.toml</code> so switching between New UI and Classic retains entries and edits (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+<li>Library readiness now validates immutable original lab files (flagging uncompressed FASTQs, non-BGZF VCFs, unsorted aligned BAM/CRAMs, and indexes older than the indexed file, while allowing unaligned uBAMs and adjacent index creation/refresh), skips fix errors on generated files, and reports missing reference genomes only as non-blocking warnings (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+<li>Updated ancestry documentation to use "Ancestral Roots" / mixture terminology in place of "Proportions" (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+</ul>
+<h2 id="new">New<a class="heading-anchor" href="#new" aria-label="Link to section">#</a></h2>
+<ul>
+<li>A server client can inspect a saved job’s rerun plan without executing it, then resume a supported catalog transfer with approval for the specific download plan and the current network mode.</li>
+<li>The authenticated local HTTP server can list saved conversion, ancestry and lineage results that still match an allowed source file and its outputs.</li>
+<li>The Library API identifies the saved job that produced a current result file when its successful manifest still matches that file.</li>
+<li>Failed or interrupted Align, Realign, BAM sort and microarray jobs can check and submit a new offline attempt in a different output folder.</li>
+<li><code>ancestry relate</code> can now accept expected parents and recorded sex by input position instead of a separate PED file. Unknown parents or sex can be left as <code>0</code>, and unspecified pairs are not treated as unrelated.</li>
+<li>The CLI job server can review a single catalog reference or public example offline, then launch it in the download lane with a matching plan and explicit network approval.</li>
+<li>The server’s Library reports a catalog reference when a BAM or CRAM sequence dictionary points to one unambiguous entry.</li>
+<li>The local <code>wgsextract serve</code> Library API can rename people, save notes, unassign files by removing a person, and unlist or restore files. Edits require a current library version and never change the genome files or results.</li>
+<li>The local server's Library shows which listed files were made from which inputs by workspace jobs, alongside index presence, declared alignment sort order, and the genome build when known.</li>
+<li>The local server's Library groups files under the person's folder instead of category subfolders such as <code>cram/</code>, <code>vcf/</code> or <code>microarray/</code>, tidies the person's name, and reports each file's subfolder.</li>
+<li>The local server's Library reports the folder each person was found in.</li>
+<li>The authenticated HTTP server can list genome files in allowed folders without changing them, and report free disk space.</li>
+<li>On a local server, preview strong genetic similarity against a few existing library files before assigning a small VCF to a person. The comparison never uploads data or changes a library association.</li>
+<li>The local server reports running jobs’ estimated disk budgets per allowed filesystem, separately from actual free space. Operations without an estimate are reported as unknown.</li>
+<li>The local HTTP server can check operation inputs before submission and report compute capabilities and available resource estimates. Operation schemas also include form labels and grouping guidance.</li>
+<li>Server preflight reports disk demand by volume, peak RAM, threads and coarse runtime where the CLI has a model. It lists what it cannot estimate without starting the tool or downloading anything.</li>
+<li>Server clients can inspect reference genomes, partial downloads and indexes offline. Catalog reference removal still requires an opt-in and now refuses when the reference is configured or a server job could be using it.</li>
+<li>Server clients can fetch progress, errors and result counts for all jobs in one request. Reruns record their previous attempt and can be restricted to offline work; interrupted workflows can reuse completed steps.</li>
+<li>Server reference and resource downloads run in a separate queue with a configurable concurrency limit. Cancelled or interrupted downloads can be resumed with fresh permission, reusing a matching partial file when available.</li>
+<li>Failed server jobs can suggest a separate index repair or reference lookup without running it. Clients can use the typed hint without reading error prose.</li>
+<li>Server readiness checks and failed-job responses identify the affected file and parameters for supported repairs. The checks do not change files or authorize downloads.</li>
+<li>Server preflight checks local alignment headers and end markers, usable indexes, coordinate sort order, and reference compatibility. It reports typed repair suggestions without changing the inputs or starting jobs.</li>
+<li>Authenticated server clients can browse explicitly allowed folders and assign existing genome files to a person without moving, copying or uploading them.</li>
+<li>The job server can verify whole BAM↔CRAM conversions before offering to move the original to a recoverable folder. Removal requires confirmation and destructive opt-in. FASTQ exports, unaligned BAMs and subsets never qualify (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2005" target="_blank" rel="noopener noreferrer">#2005, verified conversion</a>).</li>
+<li><code>POST /v1/estimate?check_dependencies=1</code> reports the catalog ID and known environment of each missing optional tool, without downloading or installing anything.</li>
+<li>The local job server can preflight and queue several variant-calling operations in one offline batch. The existing same-operation request format still works.</li>
+<li>The job log API can serve the saved bytes and resume an interrupted download with a single HTTP byte range. The default text preview is unchanged.</li>
+<li><code>ref status --verify-resource</code> checks selected library assets offline. <code>ref cytobands --delete</code> removes the table for the selected build.</li>
+<li>The job server can review and queue scoped reference data and public example downloads without accepting custom URLs or destinations.</li>
+<li><code>install_windows.bat --scope machine</code>, run as an administrator, installs the CLI for every user of a Windows computer: the CLI and its own Pixi in <code>%ProgramFiles%\WGSExtract</code>, its tools and a shared reference library in <code>%ProgramData%\WGSExtract</code>, with <code>wgsextract</code> on every user's PATH. Each user keeps their own settings and run records; the default per-user install is unchanged. <code>uninstall_windows.bat --scope machine</code> removes it again, keeping the shared reference library unless asked (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2151" target="_blank" rel="noopener noreferrer">#2151, machine-wide Windows install</a>).</li>
+<li>Y-DNA and mtDNA haplogroup results in personal reports (HTML, Markdown, JSON) and <code>lineage y</code> / <code>lineage mt --tree-links</code> now include a link to <a href="https://hras.yseq.net" target="_blank" rel="noopener noreferrer">HRAS</a> alongside YFull (YTree / MTree), with only the URL-encoded haplogroup name in the URL and no background requests (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2171" target="_blank" rel="noopener noreferrer">#2171, lineage links to HRAS and YFull</a>).</li>
+<li><code>vcf sort</code> coordinate-sorts a plain, gzip, BGZF, or BCF variant file with <code>bcftools sort</code> using bounded memory and temporary storage, writes a new BGZF-compressed VCF with its <code>.tbi</code>/<code>.csi</code> index without modifying the input, and supports <code>--new-copy</code> for safe beside-the-original Library repairs (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2176" target="_blank" rel="noopener noreferrer">#2176, VCF sort operation</a>).</li>
+<li><code>lineage y-str --compare FTDNA_CSV</code> compares WGS Y-STR calls locally against a FamilyTreeDNA Y-STR CSV export (Y-12 through Y-111), writing per-marker concordance TSV and JSON reports beside the usual outputs and recording summary metrics and <code>details.comparison</code> in the result manifest (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2185" target="_blank" rel="noopener noreferrer">#2185, FTDNA Y-STR concordance</a>).</li>
+<li><code>ref clinvar</code>, <code>ref revel</code>, <code>ref gnomad</code>, <code>ref cadd</code>, <code>ref gerp</code> and <code>ref phylop</code> now support <code>--delete</code> to remove installed annotation files (build-scoped for CADD, GERP and PhyloP), and <code>ref status --verify-resource</code> now verifies all 9 annotation databases, Ancestral Roots and the reference library bootstrap offline (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2194" target="_blank" rel="noopener noreferrer">#2194, Reference data actions</a>).</li>
+<li>Scoped server download plans (<code>POST /v1/downloads</code>) now cover ClinVar, REVEL, gnomAD (2.1.1 and 4.1), CADD, GERP, PhyloP, SpliceAI, AlphaMissense, PharmGKB, Ancestral Roots and the reference library bootstrap without modifying <code>config.toml</code> during server jobs (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2194" target="_blank" rel="noopener noreferrer">#2194</a>).</li>
+<li>Added local loopback endpoints <code>DELETE /v1/job-history/{id}</code> and <code>POST /v1/job-history/remove</code> to remove finished job-history records and logs without deleting saved output files on disk, while refusing queued or running jobs (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2203" target="_blank" rel="noopener noreferrer">#2203, job history deletion</a>).</li>
+<li><code>mygenomes scan</code> and <code>mygenomes add</code> now accept <code>--layout</code> (<code>auto</code>, <code>single-tester</code>, <code>subfolders-per-tester</code>, <code>multi-tester</code>) and <code>--origin-mode</code> (<code>auto</code>, <code>top-lab-subfolders-generated</code>, <code>mixed</code>) to qualify how folders map to testers and distinguish immutable lab originals from generated outputs (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+<li>Added local server endpoints (<code>POST /v1/library/scan</code>, <code>POST /v1/library/import</code>, <code>POST /v1/library/files/{id}/origin</code>, and <code>POST /v1/library/files/{id}/person</code>) backed by the shared My Genomes catalog (<code>genome-config.toml</code>) (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+</ul>
+<h2 id="fixes">Fixes<a class="heading-anchor" href="#fixes" aria-label="Link to section">#</a></h2>
+<ul>
+<li>The local server no longer names people after cache directories or long hexadecimal folders. Affected files stay with their person when one can be identified from a parent folder; otherwise they remain unassigned.</li>
+<li>The local genome library no longer treats reference assets and tool output folders as people. It reports exact catalog reference matches and labels sampled coverage when a current sample workspace has recorded it.</li>
+<li>The job server reports a guarded reference identity even when the download must create its library folder, so Next can link a resume to the interrupted job.</li>
+<li>VCF indexing refuses files with a missing BGZF end marker. The CLI and job server distinguish an incomplete final record or missing later contigs from a copy whose final record looks intact.</li>
+<li>Allow a small plain VCF to be copied and indexed beside its original with <code>vcf bgzf --new-copy</code>, without replacing an existing file.</li>
+<li>New VCF copies and genomic indexes use the source's read permissions, subject to umask.</li>
+<li>Server preflight uses the same defaults and admission checks as job submission. It reports known catalog download sizes without going online.</li>
+<li>Jobs say why they stopped. A job stopped by a restart or shutdown, or killed by the system, now ends its log with a plain explanation. A job stopped by an outside signal, such as the app's service restarting, is marked interrupted instead of failed, and a job killed outright mentions running out of memory. Messages no longer point to internal server URLs.</li>
+<li><code>vcf bgzf --new-copy</code> can compress and index plain VCFs larger than 16 MiB and convert ordinary gzip VCFs to BGZF. Jobs estimate space for plain files and never replace the original or existing outputs.</li>
+<li>Job log reads reject symlinks outside the log directory and non-regular files.</li>
+<li>On Windows, job logs can be read and downloaded while a job is writing them.</li>
+<li>Reference status help lists <code>tabix</code> as optional for verifying indexed tables.</li>
+<li><code>report-issue</code> now includes recent completed analysis jobs from the local scheduler when reporting on the latest or last failed run.</li>
+<li>Library person pages keep results from single-sample jobs when <code>--sample</code> only names the output, such as a BAM merge. Selecting a sample from the input still prevents inferred ownership.</li>
+<li>On Windows, <code>install_windows.bat</code> and <code>uninstall_windows.bat</code> now exit with code 1 when a step fails. Run from PowerShell or a script, some failures ended with exit code 0, as if they had succeeded (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2158" target="_blank" rel="noopener noreferrer">#2158</a>).</li>
+<li><code>lineage y-str</code> now reports nine markers in FamilyTreeDNA's numbering, after checking calls against FTDNA results for 15 men. DYS561 was 4 lower, DYF395S1 2 lower per copy, and DYF406S1, DYS636 and DYS650 1 lower. DYS485, DYS589, DYS434 and DYS520 were 1 higher. 26 markers are no longer flagged "unverified FTDNA convention"; 11 still are (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2221" target="_blank" rel="noopener noreferrer">#2221, FTDNA Y-STR numbering</a>).</li>
+<li>Local server preflight (<code>/estimate</code>) and <code>deps ready</code> for <code>extract y-mt-extract --t2t</code> now accept subset CRAMs whose <code>@SQ</code> dictionary is a subset of the matching library FASTA, sample up to the runtime 10,000-read pairing window (confirming zero paired reads for byte-capped single-end PacBio inputs), and apply the 8 MiB metadata guard before reading reference <code>.fai</code> indexes (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2228" target="_blank" rel="noopener noreferrer">#2228, YFull T2T preflight false blocks</a>).</li>
+<li><code>lineage y-str --compare</code> now rejects non-UTF-8 exports and Excel-mangled or non-numeric multi-copy cells (such as <code>14-Nov</code> or <code>11-Apr</code>) with clear user-facing errors instead of crashing with a traceback or reporting a misleading allele offset, and normalizes decimal commas in semicolon-delimited exports (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2250" target="_blank" rel="noopener noreferrer">#2250, y-str --compare input robustness</a>).</li>
+</ul>
+<h2 id="desktop-app">Desktop app<a class="heading-anchor" href="#desktop-app" aria-label="Link to section">#</a></h2>
+<h3 id="added">Added<a class="heading-anchor" href="#added" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Next checks conversion and ancestry settings offline before a run and shows the output size, temporary disk space and time estimates the CLI can provide.</li>
+<li>Person, Convert and Ancestry pages find saved results for the current source file. A DNA-test kit can show ancestry estimates, not haplogroups. A verified recovery move keeps the original on the same disk; it is not Trash.</li>
+<li>Results for samples in a shared VCF stay in Jobs rather than being attributed to a person from the file alone. Older VCF and BCF jobs without recorded single-sample evidence also stay in Jobs, as do ancestry and lineage results from BAM or CRAM whose single-sample read groups cannot be verified.</li>
+<li>The Next desktop preview guides you through running haplogroup and ancestry jobs and viewing the results reported by the server.</li>
+<li>Guided Convert checks whole BAM ↔ CRAM conversions against the original. When verification passes and the server permits it, you can choose to move the original to a recoverable folder beside it.</li>
+<li>The Next desktop preview guides you through converting BAM and CRAM files, exporting reads, or keeping a subset in a new file. The original is kept.</li>
+<li>The Next desktop preview guides you through selecting DNA-test formats and starting a local export from a BAM, CRAM or VCF file.</li>
+<li>Next can rerun offline jobs and resume catalog reference and HTTP example downloads from Jobs. Before a download, Next shows which servers will receive requests and where the files will be saved. Off mode blocks the transfer; approval in Low mode applies only to that attempt.</li>
+<li>Jobs has a States review sheet that shows the latest server record for each job status, saved results, and when the snapshot may be stale.</li>
+<li>In the installed Next app, review and assign multiple local genome files from Library or a person’s page. Register files in place, compare eligible VCFs locally, and confirm any missing-index work separately.</li>
+<li>Rename people, edit notes, unlist or restore files, and remove people from Library without deleting their files.</li>
+<li>The installed Next interface can use the local job server without exposing its access token to the browser. Next job submissions stay offline.</li>
+<li>Next opens saved DNA-test exports from Jobs, lists the files and format-specific next steps, and links back to a person when the recorded source matches their Library file. Show in folder works only for saved outputs still available in an allowed folder. Result details show recorded provenance on demand; starting another export and running the same job again are separate actions.</li>
+<li>Inspect a gene offline in New UI with optional reads and variants from one Library person. Review exon coverage and annotation provenance, filter and export variants, or open the exact locus in the genome viewer. Opening gene.iobio still asks for confirmation each time.</li>
+<li>The Next interface has eight offline genomics lessons and a searchable glossary. Public documentation opens in the system browser only when selected and permitted by the app’s network settings.</li>
+<li>Next Settings can move the users workspace, open the separate bundle folder, and manage the folders the CLI may browse. The app tells you when saved settings need a restart.</li>
+<li>Next Setup checks existing tools without installing anything. Settings can preview and copy a local problem report without paths, logs, credentials, or genome data.</li>
+<li>The Next interface can review first-run network choices, run setup, check local analysis tools and edit shared CLI settings.</li>
+<li>All tools in Next can choose compatible Library files, browse allowed folders, and select installed references. Enter a filename in an allowed folder for auxiliary files and custom references not listed by the genome browser. Offline preflight shows planned steps, resource estimates, and links to repair actions.</li>
+<li>File inspection, variant table, and personal report jobs can open saved results in Next. Report sections and variant searches use only the artifacts saved by that job.</li>
+<li>Open local genome tracks and their matching reference directly in New UI. Add BED, bedGraph or BigWig tracks, or jump from a saved extraction or finding to its recorded position.</li>
+<li>Next opens the built-in genome viewer for real local tracks, with a link back to Next. Its Phone access page explains the safeguards that pairing will need without offering pairing controls before they work.</li>
+<li>Open indexed BAM, CRAM and compressed VCF files directly from a person’s Library or a saved job result in Next. The viewer stays local, selects an installed reference, and returns to the same person or result. Missing files, indexes and references point to repair options.</li>
+<li>Run Ancestral Roots (an Admixture calculator), haplogroups, quick coverage, file information or microarray exports for several people at once. Review each selected Library file, skip matching saved results, and follow each job to its result. Approve any catalog FASTA or ancestry panel downloads before the batch starts. The analyses themselves stay offline. Review missing local data before submitting, see reported results in the Library, or cancel the remaining work. Lineage and kit batches stay in Jobs when the Library reloads.</li>
+<li>Choose the New UI’s interface language in Settings or let it follow the system. The Classic and New interfaces share the saved language choice.</li>
+<li>Use the New UI, including its Learn lessons and glossary, in English, German, French, or Brazilian Portuguese.</li>
+<li>Next can make missing indexes for several Library files in one go. Review what will be written, then follow progress and see which files still need attention.</li>
+<li>Next can download catalog reference genomes and public examples after you review the source, local destination and transfer size, when known. Watch or stop the transfer in Jobs. Verifying or indexing an installed reference is a separate offline action.</li>
+<li>Reference data groups exact matches for files in Library, shows installed size and disk, and can create new reference folders inside the users workspace without going online.</li>
+<li>Settings can launch the new desktop UI preview. Classic remains the default and still opens local genomes; the new Library is available with demo data in the developer preview.</li>
+<li>The Next Library shows source and result filenames, index presence, and declared alignment sort order in the file table.</li>
+<li>In the opt-in local Next preview, rename a person, edit their note, or remove them and leave their files unassigned. Unlisted files can be restored from the Library. No files are moved or deleted.</li>
+<li>The Next development preview can read a running CLI server's genome library and disk inventory without sending its bearer token to the browser.</li>
+<li>A person's page in the Next Library shows the folder they stand for.</li>
+<li>In Add files, compare a small VCF with files already in your local library. Review the evidence and choose a person before confirming the assignment.</li>
+<li>The Next Library shows running jobs’ disk budgets beside live free space. It identifies unavailable estimates instead of treating them as zero.</li>
+<li>Next shows the local reference inventory, index status, partial downloads and available catalog genomes. Catalog references can be removed after confirmation when the local server explicitly allows it.</li>
+<li>The next desktop interface shows live jobs, queued work and past results. Stop a job after confirmation, or rerun it offline from its saved settings.</li>
+<li>Next shows server downloads separately from analysis jobs, with transferred bytes, an estimate when known, and a Stop control.</li>
+<li>Open index, sort and compression repairs from a blocked tool or Library review with the affected file already selected. Missing catalog references link to the public-download review.</li>
+<li>In the opt-in local Next preview, Add files can browse allowed folders and add a genome to a person without copying the file.</li>
+<li>The Next interface has a searchable All tools catalog. Forms use the connected server's options and check inputs before starting a job.</li>
+<li>Choose <strong>Run several callers</strong> in Variant calling, DeepVariant, GATK or Clair3 to check which callers can use one BAM or CRAM, then queue the selected calls together. Each caller has its own output folder and result.</li>
+<li>All tools now includes FASTQ merge and split, DNA-test compare, liftOver and merge, VCF index removal, gVCF conversion, DISCVRSeq VariantQC, Granite QC, and reference N counts. Index removal still requires destructive permission.</li>
+<li>Copy the equivalent terminal command from Next Jobs or the tool action bar. It uses the arguments recorded by the worker, including the resolved paths and network mode.</li>
+<li>The Next Jobs detail and tool action bar can show live job output. Scroll up to pause following, copy the displayed text, or download the full log.</li>
+<li>Manage gene maps, dbSNP, cytobands, microarray targets, AADR 2M, YBrowse, and VEP caches from Reference Data. The page reports local status, and downloads show the planned sources, destinations, and known sizes before starting.</li>
+<li>Datasets can install and check the small test genome and review public example transfers individually, by tag, or as a collection.</li>
+<li>Reference Data now shows the exact catalog filenames and both library roots. Verify local FASTAs, choose BWA or BWA-MEM2 for indexing, or count N bases. Track and stop reference transfers without leaving the page.</li>
+<li>Next Settings can choose or move the six shared folders, return the users workspace to its default location, check folder sizes and storage warnings, and save the atomic-output preference.</li>
+<li>Next can preview and copy a redacted problem report and, after confirmation, open a prefilled GitHub issue without submitting it.</li>
+<li>New UI Setup can run, rerun, and cancel the same locked runtime installer as Classic. It shows local tool status, installation steps and a copyable log. You can install or remove optional tools, including Dorado after accepting its license. A tool check that identifies a missing dependency links to that tool in Setup without clearing your inputs. If the local job server fails, Next offers a retry, Setup and a startup log. The sidebar and About show available app updates only when update checks are enabled.</li>
+<li>Relatedness results show pair estimates, comparisons with the expected family, sample checks and ancestry estimates when available. Open saved comparisons from each participating person's Results section.</li>
+<li>Switch between Classic and the New UI from either sidebar without restarting the app or stopping running analysis jobs.</li>
+<li>Set the SSD working-copy policy, cache folder, size cap and idle limit in New UI Settings. See which copies are in use and remove idle copies without touching the originals. Job details show how much SSD working-copy space the job used.</li>
+<li>The New UI's Settings shows saved job history usage and lets you change how many recent jobs to keep and how much storage to target. The Jobs page can show all retained jobs (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2101" target="_blank" rel="noopener noreferrer">#2101, job history retention</a>).</li>
+<li>The New UI shows how many Y-DNA markers support or conflict with a saved haplogroup call, and explains the recorded Yleaf quality checks in a disclosure. Older results still work without these counts.</li>
+<li>Until setup has succeeded, the Setup section has Report a Problem. It opens a pre-filled GitHub issue with the app and system versions and the failed setup step's output, with your home folder and user name removed; the full bug report needs the CLI that setup installs (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2150" target="_blank" rel="noopener noreferrer">#2150</a>).</li>
+<li>On Windows the installer can install WGS Extract for every user of the computer, in <code>%ProgramFiles%\WGSExtract</code>: an administrator's account installs this way by default, and a standard user still installs for themselves. Installing for every user replaces a copy installed for the current user, keeping its setup and data, and offers to turn on Windows long paths. Updates to a copy installed for every user ask for an administrator; a standard user is told to ask one (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2154" target="_blank" rel="noopener noreferrer">#2154, install for every user</a>).</li>
+<li>Y-DNA and mtDNA haplogroup results in the New UI now include user-clicked <strong>Open on YFull</strong> (YTree / MTree) and <strong>Where it’s found (HRAS)</strong> buttons. Only the URL-encoded haplogroup name is included in the URL, nothing is fetched in the background, and opening a link respects network consent and <strong>Network mode</strong> (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2171" target="_blank" rel="noopener noreferrer">#2171, lineage links to HRAS and YFull</a>).</li>
+<li>New UI Library quick fixes and preflight diagnostics now detect unsorted plain, gzip, or unindexed BGZF VCFs and offer a one-click "Sort and index" fix backed by <code>vcf/sort</code>, which writes a sorted, indexed copy beside the original and lists it when the job finishes (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2176" target="_blank" rel="noopener noreferrer">#2176, VCF sort operation</a>).</li>
+<li>Made <strong>Generate dFASTA</strong> and <strong>YFull upload</strong> first-class actions on each person’s page when a suitable file is present, deep-linking into the tool form with that file preselected.</li>
+<li>Added a compact <strong>Common tasks</strong> strip at the top of <strong>All tools</strong> featuring DNA-test files, Generate dFASTA, YFull upload, Y and mtDNA haplogroups, and Ancestral Roots.</li>
+<li>Added a <strong>YFull upload</strong> preset (<code>extract/y-mt-extract</code> with T2T CHM13 v2.0 enabled by default) with upload-ready output naming, local T2T reference readiness and preflight download guidance, and an on-click link to YFull’s upload instructions.</li>
+<li>Added Classic page-title search aliases across global search and the tool catalog so every Classic page name resolves to a New UI destination.</li>
+<li>Added a <strong>Use names in links</strong> privacy switch (on by default) in <strong>Settings → Display</strong> to omit person and file names from local page URLs when sharing screens or links.</li>
+<li>The New UI now includes a 14-icon WGS Extract genomics icon set (<code>WgseIcon</code>) for genomes, chromosomes, Y-DNA, mtDNA, haplogroups, reference genomes, VCFs, dFASTA, YFull upload, microarrays, coverage, ancestry, relatives, and person-with-genome actions, wired across the sidebar, All tools categories and list, person page tasks, and Library rows.</li>
+<li>New UI Reference data now supports consent-gated installation and updates, offline verification, confirmed removal, build/release selectors (hg38/hg19 for CADD, GERP and PhyloP; v2.1.1/v4.1 for gnomAD), and offline source, license, purpose, version and size details for ClinVar, REVEL, gnomAD, CADD, GERP, PhyloP, SpliceAI, AlphaMissense, PharmGKB, Ancestral Roots, and the reference library bootstrap (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2194" target="_blank" rel="noopener noreferrer">#2194</a>).</li>
+<li>Added an off-by-default <strong>Allow confirmed removals</strong> opt-in in Next Settings (saved as <code>server.allow_removals</code> in <code>config.toml</code>, local desktop only) that launches the bundled loopback job server with <code>--allow-destructive</code> after restarting WGS Extract so confirmed removal of alignment and VCF indexes, sample overrides, installed reference genomes, reference data, VEP caches, and the test genome can run, and added an explicit confirmation dialog in the Next Tools form before running destructive operations (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2195" target="_blank" rel="noopener noreferrer">#2195</a>).</li>
+<li>Exposed <strong>View files on a remote server</strong> directly on the New UI <strong>Genome viewer</strong> (<code>#viewer</code>) page with native controls for importing or forgetting a private server <code>config.toml</code>, selecting remote track/index/FASTA paths and a locus, reviewing explicit transfer consent (including unencrypted HTTP and Network-mode offline notices), and revoking session grants on close.</li>
+<li>Allowed folders added or removed in Settings now take effect immediately when no jobs are running by restarting the local job server automatically, deferring with an in-place Apply option only while a job is active.</li>
+<li>Added an inline "Allow another folder…" shortcut backed by the native OS folder picker and confirmation prompt inside the Next UI Add Files and Tools path pickers on the local desktop.</li>
+<li>New UI inventory tables (Library, Reference genomes, Reference data, and Tools) now support multi-word keyword filtering with live match-count announcements, clickable keyboard-accessible column sorting (including numeric byte-size, coverage, file-count, and version sorting), narrow-screen sort controls, a Reset order button, and a Clear filters empty state.</li>
+<li><strong>New UI DNA-test export (<code>#dna-test</code> and <code>#tools/microarray</code>)</strong>: added <strong>Select Recommended</strong>, <strong>Select All</strong>, and <strong>Select None</strong> quick-selection presets, the complete Classic vendor and chip revision matrix (CombinedKit v3/v5, 23andMe, AncestryDNA, FamilyTreeDNA autosomal and Y-only, Living DNA, MyHeritage, tellmeGen, Genera, MTHFR Genetics, meuDNA, SelfDecode, and Nucleus Genomics with Build 36/38 footnotes), and an opt-in <strong>Reich Lab · Research panels</strong> (AADR HOv1, 1240K, and 2M) section. AADR 2M stays disabled until its ~135 MB SNP panel is installed locally via the existing explicit download consent flow or <strong>Reference data</strong>, and missing local <code>microarray-targets</code> data links directly to <strong>Reference data</strong> while keeping exports offline by default (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2201" target="_blank" rel="noopener noreferrer">#2201</a>).</li>
+<li>In the New UI Jobs view on the local desktop, you can now remove individual finished history entries, select multiple entries to remove, or clear all finished history with a confirmation stating that saved output files on disk are kept (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2203" target="_blank" rel="noopener noreferrer">#2203, job history deletion</a>).</li>
+<li>Next UI About dialog now shows the app version, bundle version, and installed CLI version from local sources, adds a Copy versions button for bug reports, and provides a clickable consent-gated project repository link.</li>
+<li>Added optional remote sign-in under <strong>Settings → Remote access</strong> (<strong>Allow signing in from other devices</strong>, off by default). Turning it on stores a salted scrypt password hash in <code>config.toml</code>, starts a separate all-interfaces remote listener (configurable via <code>server.remote_port</code>, keeping the desktop listener loopback-only), displays the connection URL(s) with an unencrypted-HTTP/Tailscale notice, serves a password sign-in page without the desktop API token to non-desktop devices, sets a 30-day <code>HttpOnly</code>, <code>SameSite=Strict</code> (and <code>Secure</code> over HTTPS) session cookie with rate-limited failures, and lists signed-in devices with per-device sign-out. Changing the password ends every session while keeping remote access on and listening; turning remote access off ends every session and stops the remote listener.</li>
+<li>New UI Library (<code>Add files</code> → <strong>Scan a folder</strong>) and Classic My Genomes now support folder-level scanning with <strong>Folder layout</strong> (<code>auto</code>, <code>single-tester</code>, <code>subfolders-per-tester</code>, <code>multi-tester</code>) and <strong>Original vs. generated</strong> (<code>auto</code>, <code>top-lab-subfolders-generated</code>, <code>mixed</code>) qualifiers, plus pre-import review to rename/merge people, flip file origins, and move files between proposed entries (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+<li>New UI person pages now display <code>Lab original</code> and <code>Generated</code> badges, a <strong>Hide generated files</strong> toggle, and per-file menu actions to toggle origin or move a file to another person (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+</ul>
+<h3 id="changed-1">Changed<a class="heading-anchor" href="#changed-1" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Next Jobs separates queued analysis from downloads, shows reported steps and timing, and names the person when the Library can identify the job.</li>
+<li>Failed or interrupted jobs offer recovery links for known problems. For supported operations, check another output folder before starting a new offline attempt without changing the original job.</li>
+<li>The Next desktop guides show the selected source first. Conversion and DNA-test exports keep estimates, disk space, and repair links beside the action while you scroll. Ancestry shows which populations carry each component most when the reference panel reports them, and sends a blocked sequencing file straight to the repair it needs.</li>
+<li>Next desktop Jobs separates analysis, waiting work, downloads, and recovery. Jobs linked to a person use their name, and History shows recent results first with older runs available on demand.</li>
+<li>Saved results group files, format guidance, and recorded run facts. A shared folder action appears only when the app can verify the files are together.</li>
+<li>The state gallery previews the same empty, loading, and recovery designs used by Jobs, Library, and saved results.</li>
+<li>Next’s Learn pages match the v2 lesson and glossary layout, with a return link in each lesson’s top bar. Contextual links open local tools, and expandable fictional examples explain ancestry intervals, ClinVar review stars and variant read support. Back restores the expanded example and your place in the lesson.</li>
+<li>Next’s Learn lessons link to local workflows and glossary definitions. Section links can be reopened directly, and Back returns to the link you followed. New fictional examples explain ancestry intervals, ClinVar review stars and variant read support.</li>
+<li>The Next Library groups related people and paired reads, shows verified lineage and realignment progress, and uses short names for storage locations.</li>
+<li>Add files keeps the allowed-folder picker, assignment review and confirmation together. Person pages explain what each source can do and link to saved results.</li>
+<li>Next’s Library shows which files need an index or reference and lets you review repairs before running anything. Person pages show their files and provably related outputs. Use Ctrl+K (Command+K on Mac) to find a person or page without leaving the app.</li>
+<li>Next keeps navigation visible while pages scroll, puts contextual return links in the top bar, and searches people, files and tools from one palette.</li>
+<li>The sidebar highlights user jobs instead of background checks. Theme selection now lives under Settings → Display.</li>
+<li>All tools shows compact source rows, task-specific choices and a shared output and estimate strip. Compare trio members by role, choose and combine annotation scores, and reorder local annotation steps. Check inputs validates the current recipe offline before starting a job.</li>
+<li>Restricted scopes require an explicit region or gene, and switching scopes requires a fresh input check. A dry-run receipt no longer hides the real Start action.</li>
+<li>Detailed Coverage switches between depth bands and BED targets without sending both options together.</li>
+<li>Scope choices keep their drafts when you switch between them. Annotation chain runs only the selected scope, including a BED panel when chosen.</li>
+<li>Next Settings and first-run setup show a shorter workspace path and available space. The tools inventory separates local diagnostics from environment management instructions. Reference data compares each person's known build and exact reference status, and explains how to prepare offline viewer data.</li>
+<li>Reference data includes build-only gVCFs. The tools inventory shows how to review a required license before accepting it and installing the tool from your terminal.</li>
+<li>The scoped Next viewer puts position search, zoom, the starting-position shortcut and the opened track’s visibility control beside the title.</li>
+<li>Relatedness now lets you choose several people from the Library or add files from allowed folders. It can preview and use recorded family roles without guessing missing parents or sex. Library selections survive reopening a tool link. Merge read files, merge variant calls, comprehensive analysis, PharmCAT and checksums also have multi-file pickers.</li>
+<li>Tools check complete inputs offline after opening or editing them. The action strip shows readiness, then job progress, Stop, and a result summary or log without taking you away from the form. After a successful run, you can reopen the inputs without starting another job.</li>
+<li>Quality, file, extraction and lineage recipes now show local compatibility and offer compact mode choices where the CLI has alternatives. Saved results show recorded measurements, including chromosome coverage and Y-STR marker evidence when available.</li>
+<li>New UI Jobs links directly to recovery when a failed job reports a missing prerequisite. Results explain when no manifest was saved and offer file actions only for confirmed files. Guided conversion and DNA-test exports keep checks separate from the sticky summary, and ancestry shows which uncertainty information the saved result includes.</li>
+<li>The New UI shows the same file details and status labels in the Library and on person pages. Paired reads share a row, and file actions stay in place when the overflow menu opens.</li>
+<li>The New UI uses buttons for common actions such as adding a person's files, opening coverage and saved results, and moving between setup and reference data.</li>
+<li>The New UI reviews paired FASTQ files as one item and links back to the person after adding them. Person pages explain when a realignment is useful and suggest the new alignment only after its result is verified. Library and the sidebar distinguish running jobs from jobs that need attention.</li>
+<li>Next links tool instructions, DNA-test results and person pages to the relevant lesson sections. Lesson examples and the read pileup are easier to find.</li>
+<li>The Next genome viewer labels authorized tracks with their local filenames and, when known, the person they belong to.</li>
+<li>Next’s main tool recipes show compatible inputs and check local prerequisites before running. Alignment makes paired reads explicit, and supported score workflows let you review and change the processing order. Saved results show recorded outcomes and open their verified local files from the recipe.</li>
+<li>The Next Library lists one entry per person rather than one per subfolder, shows which subfolder each file is in, and orders a person's files as alignments, reads, variant calls, then DNA-test files.</li>
+<li>Install or remove analysis tools in Settings, alongside their status and version. When a task needs a missing tool, its setup link opens the matching row, and you can return to the task without re-entering your inputs.</li>
+<li>Next keeps first-run actions near the setup checklist, summarizes tool checks before showing details, and groups folder and report controls in Settings and Reference data. The sidebar only flags available updates; the installed app version is in Settings under About.</li>
+<li>Next shows saved coverage on job and person pages, including measured chromosome depths, breadth and verified TSV depth bands. The Library shows verified whole-file depth for registered alignments outside sample workspaces.</li>
+<li>Next Jobs shows the library people and input filenames for running, queued, failed and saved jobs. Queued rows report their current position and what is holding them up when the server knows.</li>
+<li>See where a job started and read what to do next for common failures. Logs include the submission context and recorded command when available.</li>
+<li>Find datasets at the top of Reference data. Installed checks sit with the genome inventory, and dataset download controls sit with the examples they apply to.</li>
+<li>Scan filenames more easily in Library and open the batch picker without a repeated control above the form.</li>
+<li>Keep tool checks and evidence together, and make the tool catalog easier to use in narrower windows.</li>
+<li>Keep file details and controls together in Add files, person pages, guided tasks, and the variant caller matrix.</li>
+<li>Coverage has its own section on the person page, with a file selector when several alignments are available. Mitochondrial depth is shown separately so it no longer compresses the nuclear chromosome chart.</li>
+<li>The app icon now carries a large light cyan "6" for WGS Extract v6.</li>
+<li>Generate Microarray files now says microarray instead of DNA-test and lists genotype analysis sites that accept uploads today: Gene Inspector, Genvue, PatientUser, Genomelink, DNAGenics and GEDmatch. MyHeritage and FamilyTreeDNA no longer accept uploads. The pane names gVCF as an input and notes that mentioning a third-party company or service is not an endorsement. Its button is Generate again, in Basic and Advanced (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2152" target="_blank" rel="noopener noreferrer">#2152</a>).</li>
+<li>The Generate dFASTA page's description now says the BAM/CRAM's gVCF is kept in the output folder, that a region to try one chromosome first is set in Advanced mode, and points to the RAW: Extract &amp; Transform page for turning a .dfna back into a gVCF.</li>
+<li>The <strong>Viewer</strong> button on BAM / CRAM: Analyze &amp; Report and VCF / gVCF: Analyze &amp; Report is now <strong>IGV Viewer</strong>.</li>
+<li>The detailed Information card right-aligns the MAPPED and RAW numbers, so they line up with each other and with their column headings.</li>
+<li><strong>Ancestral Roots</strong> asks before it runs when its reference isn't installed: Cancel, Continue (after installing it yourself), or Install and Continue, as other actions do for their reference data.</li>
+<li>The New UI now gives <strong>Reference genomes</strong>, <strong>Reference data</strong>, and <strong>Tools</strong> their own sidebar pages under "On this computer", each with a single filterable table and inline row actions for downloading, cancelling, verifying, indexing, installing, and removing items, while Settings focuses on configuration.</li>
+<li>Updated Classic page manifests and the New UI catalog, guided views, batch analyses, job result readers and translations to use the reorganised <code>ancestry</code>, <code>lineage</code>, <code>health</code> and <code>reads</code> CLI commands and <code>/v1/ops/...</code> operation names (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2181" target="_blank" rel="noopener noreferrer">#2181, CLI and API reorganisation</a>). Saved job records and result manifests on disk are migrated automatically once when the local server starts after upgrade.</li>
+<li>The New UI Library now shows one summary row per person (and person cards on narrow screens) with compact file type counts, build, coverage, live job progress, attention badges, and quick-fix counts, plus inline search, status filtering, and a secondary All files view. Clicking a person opens their page with the full file list.</li>
+<li>Replaced hash-based New UI URLs (<code>#…</code>) with History API path routes under <code>/next/</code> (such as <code>/next/people/&lt;slug&gt;</code>, <code>/next/ancestry/&lt;slug&gt;</code>, <code>/next/jobs/&lt;short-id&gt;</code>, <code>/next/tools/&lt;tool&gt;</code>, and <code>/next/references/genomes</code>) using readable display-name slugs with a stable short ID suffix so bookmarks survive renames and deep links reload cleanly across the desktop server, Tauri shell, phone access, and dev server.</li>
+<li><strong>Phone access</strong> now uses the smartphone icon in the sidebar, page header, and notice card instead of a server icon.</li>
+<li>Updated the <strong>Settings → Network</strong> remote viewer link in the New UI to open the in-app <code>#viewer</code> page instead of navigating away to the legacy standalone viewer.</li>
+<li><strong>New UI DNA-test default selection</strong>: unified the initial and <strong>Recommended</strong> selection across <code>#dna-test</code>, <code>#tools/microarray</code>, and batch analyses to match Classic's recommended set (<code>all</code>, <code>23andme_v5</code>, <code>23andme_v35</code>) instead of the earlier Next-only <code>all</code> + <code>myheritage_v2</code> default (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2201" target="_blank" rel="noopener noreferrer">#2201</a>).</li>
+<li>My Genomes edits in Classic view (saving an entry, adding, removing or marking files, setting the default and removing entries) run in the background instead of adding rows to the Jobs list and Run history. A failed edit still opens an error tab with the command's output.</li>
+<li>New UI Library and Classic My Genomes now share the same catalog database so switching views preserves entries and edits (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+<li>Generated outputs are no longer flagged for fixes, missing reference genomes appear only as non-blocking warnings without fix offers, stale indexes on original files offer quick index refresh, and uncompressed original FASTQs are flagged (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+<li>Updated New UI terminology across all locales from <code>kit</code> / <code>DNA-test</code> to <code>microarray</code> / <code>genotyping result</code> and from <code>Proportions</code> / <code>Estimate proportions</code> to <code>Ancestral Roots (an Admixture calculator)</code> / <code>Estimate Mixture</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2307" target="_blank" rel="noopener noreferrer">#2307</a>).</li>
+</ul>
+<h3 id="fixed">Fixed<a class="heading-anchor" href="#fixed" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Switching between alternative inputs in All tools clears incompatible fields and names what changed. Imputation no longer keeps a manually entered BAM when you select a Library VCF.</li>
+<li>Next Jobs puts reported steps in order when live history catches up after the initial snapshot, and ignores repeated events when reconnecting.</li>
+<li>If an uncertain rerun is still absent after refreshing Jobs, the user can explicitly unlock retry controls without starting another job.</li>
+<li>Leaving and returning to Jobs no longer lets the same rerun be submitted again while its request is in flight or before the accepted attempt is listed.</li>
+<li>Next opens the Library using the folders configured for the local CLI server instead of scanning your entire home directory. Jobs no longer report a connection error while the Library is starting the server.</li>
+<li>Genome viewer now renders reads when the matching compressed FASTA has a single BGZF data block or the viewer needs bases from its final block.</li>
+<li>Next can batch-compress small plain VCFs into indexed copies beside their originals. Verified copies are grouped with their originals.</li>
+<li>The Library explains empty files and incomplete headers and accepts larger valid VCF headers. Empty files and fragments can be hidden without deleting them.</li>
+<li>Next explains why a cut-off VCF can't be indexed. When a broken merge appears to have been made from Ready files for the same person, it points to those files and offers to hide the broken copy without deleting it.</li>
+<li>Person pages keep reassigned files visible, show verified alignments made from raw reads, and offer to estimate coverage for alignments without a measurement.</li>
+<li>Resuming a reference from Reference data now links the matching interrupted transfer in Jobs. The original moves to History, and Jobs cannot start a second retry while the first is being submitted.</li>
+<li>Next shows complete filenames in the Library, clearer reference names and storage totals, and no longer draws a focus ring around the entire page when you navigate.</li>
+<li>Small file sizes in Next now use the correct singular or plural byte unit.</li>
+<li>Next keeps spaces around separators in tool output folder summaries and job failure messages.</li>
+<li>Tools explains which variant file is used when both input fields are filled, and labels the FASTA field in the reference index repair.</li>
+<li>A person’s failed job now shows recovery actions, including a download review for missing PGS Catalog data. Jobs and preflight checks put the plain-language cause first and keep command-line details out of the way.</li>
+<li>Library can queue a compressed, indexed copy of a large plain VCF after showing the estimated disk space. The original stays unchanged.</li>
+<li>The New UI now fits phones and small tablets, with a navigation drawer, larger touch targets, and readable relatedness cards and result tables.</li>
+<li>The New UI groups common numbered FASTQ mates in the same folder.</li>
+<li>Repeated file and job actions use secondary buttons, and Coverage gives read lengths and reference names room to stay on one line.</li>
+<li>Retry eligible interrupted or failed analyses with fresh public-download consent. Jobs links reruns by the earlier run’s time and moves resolved or dismissed failures out of Needs you without deleting their history.</li>
+<li>New UI Settings displays resolved workspace paths without changing saved settings.</li>
+<li>The reference genome removal confirmation explains which files are deleted and which stay in place.</li>
+<li>Keep confidence ratings and labels separate in the per-file sample sex evidence.</li>
+<li>Batch analysis shows localized names and data requirements instead of translation keys.</li>
+<li>Coverage cards link their reference label to the glossary.</li>
+<li>In the New UI, browsers on another computer can view saved reports and small text files, or download files from the Library and job results. File manager actions and native file pickers stay on the computer running the app.</li>
+<li>Job logs remain local because they can contain full file paths and run details. The desktop app uses a native dialog to save downloads.</li>
+<li>Clicking the current person or Genome viewer in the Next sidebar now closes the open track. The viewer can also read indexes linked to regular files within the same allowed folder.</li>
+<li>The Library screens supported genome files for sample sex and shows the evidence and any declaration on the person's page. When the evidence supports a female call, Next disables new Y-DNA work and offers mtDNA. Previously saved Y calls remain reachable with “View anyway” when they aren't meaningful. Long exclusion lists are available behind a disclosure. Summaries prefer an attributable call, and runs made with Force say so.</li>
+<li>Switching pages, toggling Basic/Advanced mode, or changing appearance settings now redraws immediately instead of waiting for saved state writes.</li>
+<li>The update offered before first-time setup has finished has Not Now next to Download, so setup can carry on in the installed version (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2150" target="_blank" rel="noopener noreferrer">#2150</a>).</li>
+<li>On Windows, setting up the WGS Extract CLI after an app update no longer fails at once with "Cannot lock WGS Extract CLI setup". Setup waits for another Setup to finish, stops one left running by an app that has closed, and otherwise says what to do. Installing an update stops a running Setup first (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2150" target="_blank" rel="noopener noreferrer">#2150</a>).</li>
+<li>Ancestral Roots in the New UI now keeps the same colour for a region across people and results, even when their largest shares differ. Regional components use shades of their continental colour.</li>
+<li>Classic UI state saves now commit in order per bundle, reject stale requests after switching bundles instead of overwriting the newly loaded bundle's saved state, and preserve pending edits if loading a replacement bundle fails.</li>
+<li>Revoked the remote genome viewer grant immediately when an open response is lost, truncated, or fails to parse instead of leaving it active until backend expiry.</li>
+<li>Classic UI config saves now replay automatically if a bundle replacement fails after rejecting them with HTTP 412, and unexpected stale-generation 412 errors on prechecks, config loads, action requests, and streams now display the reload banner.</li>
+</ul>
+<h3 id="security">Security<a class="heading-anchor" href="#security" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Restricted pages and endpoints that embed or serve the desktop API token to trusted local desktop requests, and limited signed-in remote sessions to browsing the Library and viewing or downloading results within allowed folders while refusing job submission, settings changes, and removals.</li>
+</ul>
+<p><strong>Full changelog:</strong> <a href="https://github.com/WGSExtract/wgsextract-cli/compare/v0.14.0...v0.15.0" target="_blank" rel="noopener noreferrer">https://github.com/WGSExtract/wgsextract-cli/compare/v0.14.0...v0.15.0</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/release-notes/v0.15.0.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/v0.15.0.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
