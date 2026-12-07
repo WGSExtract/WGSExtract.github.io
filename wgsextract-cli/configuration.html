@@ -1040,6 +1040,12 @@ other operation-specific consent. See
 <td><code>10.0</code></td>
 <td>Absolute request-header and keep-alive idle deadline; does not limit authenticated responses</td>
 </tr>
+<tr>
+<td><code>remote_port</code></td>
+<td>integer, 0 to 65535</td>
+<td><code>0</code></td>
+<td>Port for the optional remote web UI listener when [remote_access] is enabled (0: automatically choose the next free port after the desktop port)</td>
+</tr>
 </tbody>
 </table></div>
 <h2>The [storage] table</h2>
@@ -1077,6 +1083,32 @@ other operation-specific consent. See
 <td>number, at least 0</td>
 <td><code>24.0</code></td>
 <td>Hours to retain a working copy after its last use</td>
+</tr>
+</tbody>
+</table></div>
+<h2>The [remote_access] table</h2>
+<p>Optional password sign-in for the desktop web UI from other devices (managed from <strong>Settings → Remote access</strong> on the desktop computer).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Allow signing in to the desktop web UI from other devices on the network</td>
+</tr>
+<tr>
+<td><code>password_hash</code></td>
+<td>string</td>
+<td>unset</td>
+<td>Salted password hash for remote web UI sign-in</td>
 </tr>
 </tbody>
 </table></div>
