@@ -130,7 +130,9 @@ powershell -ExecutionPolicy Bypass -File .\make.ps1 test</code></pre>
 npm run test:browser
 npx playwright install webkit
 npm run test:browser:webkit</code></pre>
-<p>Both npm scripts run the same tests serially against a local preview with synthetic data. If Linux browser libraries are missing, use a Playwright-supported host such as Ubuntu 24.04; on a hosted Ubuntu runner, provision WebKit with <code>npx playwright install --with-deps webkit</code>. Playwright WebKit can catch engine-specific UI issues, but it does not replace testing the packaged Tauri app in WebKitGTK or WKWebView.</p>
+<p>Both npm scripts run the same tests serially against a local preview with synthetic data. GUI CI splits the Chromium run across two runners with Node's <code>--test-shard</code>. To reproduce one shard, pass the option before the file pattern, because Node ignores it after the pattern:</p>
+<pre><code class="language-sh">node --test --test-concurrency=1 --test-shard=1/2 &quot;tests/*.browser.mjs&quot;</code></pre>
+<p>If Linux browser libraries are missing, use a Playwright-supported host such as Ubuntu 24.04; on a hosted Ubuntu runner, provision WebKit with <code>npx playwright install --with-deps webkit</code>. Playwright WebKit can catch engine-specific UI issues, but it does not replace testing the packaged Tauri app in WebKitGTK or WKWebView.</p>
 <p>On Linux, if the host cannot launch WebKit, use the matching official Playwright Docker image. Run <code>npm ci</code> in <code>gui/next/</code> on the host first, then run these commands from the repository root:</p>
 <pre><code class="language-sh">version=$(cd gui/next &amp;&amp; npx playwright --version)
 version=${version#Version }
