@@ -10655,7 +10655,7 @@ files generated from a BAM/CRAM or VCF.</p>
 Certification: Validated. HG00096 GRCh38 and CHM13 vendor exports compared with independent chip truth in sampled windows, not at every chip site.</p>
 <p>Generate the kits; each output carries its marker tallies in <code>metrics</code>.</p>
 <p><code>MicroarrayParams</code>: Generate a combined 23andMe-style kit and the selected vendor or AADR
-formats from a BAM, CRAM or VCF.</p>
+formats from a BAM, CRAM, VCF/gVCF, or diploid consensus FASTA (.dfna).</p>
 <p>Fields left at <code>None</code> fall back to config.toml (<code>microarray_*</code>
 settings) and then to the documented default. Missing public liftOver
 chains require <code>download</code>; lifting sample coordinates stays local.</p>
@@ -10696,7 +10696,7 @@ chains require <code>download</code>; lifting sample coordinates stays local.</p
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM, CRAM or VCF to genotype.</td>
+<td>BAM, CRAM, VCF/gVCF, or dFASTA (.dfna) to genotype.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
