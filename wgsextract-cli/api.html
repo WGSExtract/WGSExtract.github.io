@@ -2340,8 +2340,9 @@ Certification: Experimental. Reference-dependent ancestry estimates are not clin
 <code>details[&quot;levels&quot;]</code> holds the K=7 and K=12 components and 95% intervals).</p>
 <p><code>AncestryAdmixtureParams</code>: Admixture-style proportions of 7 continental and 12 sub-continental
 HGDP+1KG reference components (not an ethnicity), with 95% intervals,
-from a BAM/CRAM, VCF or microarray file. Writes <code>&lt;stem&gt;.ancestry.tsv</code>
-and the <code>ancestry</code> fact; see docs/ancestry.md.</p>
+from a BAM/CRAM, VCF, diploid FASTA or microarray file. Writes
+<code>&lt;stem&gt;.ancestry.tsv</code> and the <code>ancestry</code> fact, and with <code>--paint</code>
+<code>&lt;stem&gt;.ancestry.painting.tsv</code>; see docs/ancestry.md.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2379,7 +2380,7 @@ and the <code>ancestry</code> fact; see docs/ancestry.md.</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Indexed BAM or CRAM, VCF, or microarray raw-data file.</td>
+<td>Indexed BAM or CRAM, VCF, diploid FASTA (.dfna.gz) or microarray raw-data file.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -2422,6 +2423,13 @@ and the <code>ancestry</code> fact; see docs/ancestry.md.</p>
 <td><code>100</code></td>
 <td><code>--bootstrap</code></td>
 <td>Bootstrap replicates for the 95% intervals; 0 skips them</td>
+</tr>
+<tr>
+<td><code>paint</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--paint</code></td>
+<td>Also paint each chromosome with local ancestry, by the seven continental genetic regions or by region. A BAM/CRAM or gVCF is read through its diploid FASTA, made first when missing. One of: <code>continental</code>, <code>regions</code></td>
 </tr>
 </tbody>
 </table></div>
