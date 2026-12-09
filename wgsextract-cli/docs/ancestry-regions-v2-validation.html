@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ancestral Roots regions v2 — build and validation report | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/ancestry-regions-v2-validation.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Ancestral Roots regions v2 — build and validation report</span></nav>
+<h1 id="ancestral-roots-regions-v2-build-and-validation-report">Ancestral Roots regions v2 — build and validation report</h1>
+<p>Issue #2355. Branch <code>claude/ancestry-bigger-panel-97f522</code>. Published as release <code>ancestry-regions-2</code>.</p>
+<p>Artifact: <code>wgsextract-ancestry-regions-v2.npz</code>, <strong>58 regions × 14,844 sites</strong>, 1,511,295 bytes, sha256 <code>b5ff4f846f072385e4a5001387fbcb930a5f3be7b406d5834d315cbb2967507e</code>.</p>
+<h2 id="what-changed-and-why">What changed and why<a class="heading-anchor" href="#what-changed-and-why" aria-label="Link to section">#</a></h2>
+<p>v1 has 37 regions over the base reference's 187,417 sites, all from HGDP and the 1000 Genomes. It has no samples from the Balkans, Iran, the Caucasus, Arabia, the Horn of Africa, Siberia, Tibet or most of Southeast Asia, so those regions cannot exist in it at all.</p>
+<p>v2 keeps all 37 with their published frequencies and adds 21 built from the AADR Human Origins present-day samples, over 3,819 training individuals. The two panels share 14,844 sites (7.9% of the base panel), so the file carries its own row index into the base reference rather than matching it row for row.</p>
+<p>The base reference is untouched, so <code>health/pgs.py</code>, which pins its hash, is unaffected.</p>
+<h2 id="source-rights">Source rights<a class="heading-anchor" href="#source-rights" aria-label="Link to section">#</a></h2>
+<p>The decisive finding of the licence pass is that the AADR's CC0 label clears nothing on its own. Beyond the 161 Jacobs et al. 2019 individuals the AADR withdrew in <code>.p1</code>, v66.p1 still redistributes 103 Brielle et al. 2023 individuals whose own source record forbids posting the data publicly, and 7 SGDP individuals the SGDP sample table gates behind a signed letter. The panel is therefore curated against a positive list, recorded with its evidence in <code>ancestry-regions-sources.md</code>.</p>
+<p>4,643 of 8,474 present-day individuals survive; restricted to one platform (Human Origins array, which is what every genuinely new population is), 4,269 individuals across 151 labels with at least ten unrelated individuals.</p>
+<h2 id="measurement-1-does-the-smaller-site-set-cost-accuracy">Measurement 1: does the smaller site set cost accuracy?<a class="heading-anchor" href="#measurement-1-does-the-smaller-site-set-cost-accuracy" aria-label="Link to section">#</a></h2>
+<p>No, in which region wins. 151 held-out SGDP genomes fitted against v1's 37 regions, at the full site set and at the shared subset:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>site set</th><th>sites</th><th>own-region-top</th><th>own-continent</th><th>mean own-region share</th></tr></thead>
+<tbody>
+<tr><td>SGDP-covered</td><td>163,366</td><td>99.3%</td><td>100%</td><td>0.94</td></tr>
+<tr><td>shared with the array panel</td><td>14,463</td><td><strong>100.0%</strong></td><td>100%</td><td>0.92</td></tr>
+</tbody>
+</table></div>
+<p>The cost is in the interval, not the point estimate: the own-region 95% interval widens from 0.034 to 0.086, a factor of <strong>2.55</strong>.</p>
+<p>This measurement is the reason the shared-site approach was chosen, but note what it does <em>not</em> establish — it used v1's 37 well-separated regions. It does not generalise to regions packed closely against each other, and Measurement 5 is where that limit shows up.</p>
+<h2 id="measurement-2-is-it-safe-to-mix-platforms-in-one-matrix">Measurement 2: is it safe to mix platforms in one matrix?<a class="heading-anchor" href="#measurement-2-is-it-safe-to-mix-platforms-in-one-matrix" aria-label="Link to section">#</a></h2>
+<p>v2 puts v1's whole-genome frequencies and the array's in one P matrix, and a mixture fit compares columns against each other, so a systematic offset between platforms would bias every new region. Sixteen v1 regions are populations the AADR also carries as array data, which makes the offset directly measurable — same population, same sites, different platform and pipeline:</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>value</th></tr></thead>
+<tbody>
+<tr><td>median correlation</td><td><strong>0.9958</strong> (min 0.9821, Northeast Caucasian)</td></tr>
+<tr><td><strong>mean bias</strong></td><td><strong>+0.0001</strong></td></tr>
+<tr><td>mean absolute difference</td><td>0.0209</td></tr>
+</tbody>
+</table></div>
+<p>No systematic offset. The absolute difference is consistent with finite-sample noise at n = 20–30 and partly reflects that the two panels hold overlapping but not identical individuals. A positive correlation also confirms the allele orientation convention; a wrong one would give r ≈ −1.</p>
+<p>An alternative was to rebuild every region from the array panel, for one platform throughout. Rejected because it loses coverage: 12 of v1's 37 regions fall under ten individuals on array data, and Sierra Leonean, Gujarati, South Indian, Bengali and Melanesian have no array equivalent at all.</p>
+<h2 id="measurement-3-what-a-consumer-chip-leaves">Measurement 3: what a consumer chip leaves<a class="heading-anchor" href="#measurement-3-what-a-consumer-chip-leaves" aria-label="Link to section">#</a></h2>
+<p>The regional panel is array-ascertained, so chips cover a higher fraction of it than of the base panel (GRCh37 coordinates, shipped template marker lists):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>chip</th><th>markers</th><th>base panel</th><th>regional panel</th></tr></thead>
+<tbody>
+<tr><td>23andMe V4</td><td>587,194</td><td>24,972 (13.4%)</td><td>5,807 (39.1%)</td></tr>
+<tr><td>Ancestry V2cd</td><td>699,468</td><td>37,434 (20.1%)</td><td>7,675 (51.7%)</td></tr>
+<tr><td>FTDNA V4</td><td>727,399</td><td>34,228 (18.4%)</td><td>6,473 (43.6%)</td></tr>
+<tr><td>MyHeritage V3</td><td>560,853</td><td>24,004 (12.9%)</td><td>4,147 (27.9%)</td></tr>
+</tbody>
+</table></div>
+<p>4,100–7,700 regional sites: above <code>MIN_SITES</code> (2,000), below <code>WARN_SITES</code> (10,000). So a chip still gets the regional view, flagged as having wide intervals. <strong>The separate "serve the coarse view to microarray inputs" mechanism the plan assumed is unnecessary</strong> — the view degrades gracefully and the existing warning already says what to do. A real export with no-calls lands slightly lower than these template counts.</p>
+<h2 id="measurement-4-how-many-regions-does-the-data-support">Measurement 4: how many regions does the data support?<a class="heading-anchor" href="#measurement-4-how-many-regions-does-the-data-support" aria-label="Link to section">#</a></h2>
+<p>Far fewer than the panel can name, and finding out took three rounds. Each round built a panel, measured it, and dropped what could not identify itself.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>round</th><th>new regions</th><th>total</th><th>own-region-largest, new regions</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>41</td><td>78</td><td>six regions unidentifiable, all historically admixed</td></tr>
+<tr><td>2</td><td>35</td><td>72</td><td>65.3%</td></tr>
+<tr><td>3</td><td>25</td><td>62</td><td>79.4%</td></tr>
+<tr><td><strong>final</strong></td><td><strong>21</strong></td><td><strong>58</strong></td><td><strong>89.1%</strong></td></tr>
+</tbody>
+</table></div>
+<p>Round 1 rejected Greek, Tajik, Central Asian Turkic (Kazakh, Karakalpak, Uzbek, Kyrgyz), Volga Turkic (Bashkir, the Volga Tatars, Chuvash) and Turkic North Caucasian (Nogai) — every one a historically admixed population, which breaks the panel's own rule that a region must stand for one ancestry, the same rule that already excludes Hazara, Uygur and the admixed American cohorts from v1. The fit describes them as mixtures of the others, which is what they are.</p>
+<p>Rounds 2 and 3 dropped fourteen more on the leave-one-out measurement below:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>dropped</th><th>own-region-largest</th><th>lost its share to</th></tr></thead>
+<tbody>
+<tr><td>Southeast African Bantu-speaking</td><td>0.00</td><td>v1's East and Southern African Bantu-speaking</td></tr>
+<tr><td>Scandinavian and Icelandic</td><td>0.00</td><td>v1's British and Irish, Western European</td></tr>
+<tr><td>Central European</td><td>0.00 → 0.04</td><td>v1's Western and Eastern European</td></tr>
+<tr><td>Assyrian</td><td>0.00</td><td>v1's Levantine, the new Iranian</td></tr>
+<tr><td>Burmese</td><td>0.00</td><td>the new Tibeto-Burman Southeast Asian</td></tr>
+<tr><td>East Slavic</td><td>0.04</td><td>v1's Eastern European</td></tr>
+<tr><td>Gansu and Qinghai</td><td>0.06</td><td>v1's Southwest Chinese highland</td></tr>
+<tr><td>Egyptian</td><td>0.08</td><td>v1's Levantine, North African</td></tr>
+<tr><td>Northwest African</td><td>0.10</td><td>v1's North African</td></tr>
+<tr><td>Tai</td><td>0.10</td><td>the new Southern Chinese Tai-Kadai, v1's Dai</td></tr>
+<tr><td>Baltic</td><td>0.10 → 0.15</td><td>v1's Finnish, Eastern European</td></tr>
+<tr><td>Anatolian</td><td>0.17</td><td>v1's Levantine, the new South Caucasian</td></tr>
+<tr><td>East African Nilotic</td><td>0.25</td><td>the new Horn of African</td></tr>
+<tr><td>Ossetian</td><td>0.25</td><td>v1's North Caucasian</td></tr>
+</tbody>
+</table></div>
+<p>Their samples are simply unused. v1's columns are reused exactly as published, so they cannot absorb array samples, and merging a dropped region into a v1 one is not possible without rebuilding v1 from the Hail export it came from.</p>
+<p>Two of these are worth stating plainly as losses, not just failures: Baltic and Central European are not admixed and not duplicates. They are simply not separable from their neighbours at 14,844 sites. Real SGDP genomes from them <em>did</em> land on the right region when they had their own column, but on two and three genomes respectively — too thin to overrule a leave-one-out with twenty to twenty-four samples.</p>
+<h2 id="measurement-5-leave-one-out-over-the-new-regions">Measurement 5: leave-one-out over the new regions<a class="heading-anchor" href="#measurement-5-leave-one-out-over-the-new-regions" aria-label="Link to section">#</a></h2>
+<p>The governing test, and the one directly comparable to v1's published figures. Each of the 670 array individuals in a new region is left out, its region's column rebuilt from the rest, and the individual fitted against the whole panel.</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>v1, published</th><th>v2 final, new regions</th></tr></thead>
+<tbody>
+<tr><td>own-region-largest</td><td>82%</td><td><strong>89.1%</strong></td></tr>
+<tr><td>own-continent</td><td>95%</td><td><strong>95.8%</strong></td></tr>
+<tr><td>mean own-region share</td><td>—</td><td>0.522</td></tr>
+</tbody>
+</table></div>
+<p>Every one of the 21 new regions takes its own samples' largest share in a majority of trials. The weakest are Balkan and Aegean (0.52, n=60) and Southern Chinese Tai-Kadai (0.71, n=48), both of which sit next to several neighbours; ten regions score 1.00.</p>
+<p>Two own-continent figures look alarming and are label artifacts rather than misplacements: Iranian scores 0.17 and South Caucasian 0.86 because their share goes to neighbours that gnomAD files under a different genetic region (CSA and EUR against MID). The region each sample lands on is right; the continent bucket it is filed under is the arbitrary part.</p>
+<h2 id="measurement-6-held-out-whole-genomes">Measurement 6: held-out whole genomes<a class="heading-anchor" href="#measurement-6-held-out-whole-genomes" aria-label="Link to section">#</a></h2>
+<p>190 SGDP genomes the licence register clears, none of them in the panel, fitted against all 58 regions at the 14,463 sites SGDP also covers. This is the real use case — a user's whole genome — and it is where interval widths come from.</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>value</th></tr></thead>
+<tbody>
+<tr><td>own-region-top, all regions</td><td><strong>96.8%</strong></td></tr>
+<tr><td>own-continent</td><td><strong>100%</strong></td></tr>
+<tr><td>own-region-top, v1's regions</td><td>99.4% (153 of 154)</td></tr>
+<tr><td>own-region-top, the new regions</td><td>86.1% (9 regions scored)</td></tr>
+<tr><td>mean own-region 95% interval</td><td><strong>0.106</strong> (v1 regions 0.104, new 0.116)</td></tr>
+</tbody>
+</table></div>
+<p><strong>The cost to existing users is one genome.</strong> v1's regions alone at these sites scored 100% over 151 genomes (Measurement 1); with 21 new columns competing, one of 154 Levantine-and-other genomes now tops a different region. That is the price of the wider panel, and it is small, but it is not zero — the earlier claim in this report's round-2 draft that v1's regions kept 100% was true at 72 regions and is not true here.</p>
+<p>Per-region figures here rest on one to seven genomes each, so they cannot adjudicate an individual region — Northeast Caucasian scores 33% on three genomes against 0.97 on thirty in leave-one-out, and the SGDP genomes are Lezgin and Avar against the panel's Lak, Tabasaran and Ingushian. Treat this measurement as confirming the panel as a whole and setting interval widths, and Measurement 5 as deciding which regions belong.</p>
+<h2 id="open-items">Open items<a class="heading-anchor" href="#open-items" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Published as release <code>ancestry-regions-2</code>, with <code>REGIONS_NAME</code>, <code>REGIONS_URL</code> and <code>REGIONS_SHA256</code> bumped to it.</li>
+<li>Regions have no entries in the GUI colour map (<code>gui/next/src/guided/ancestry-colours.ts</code>), so every region renders with the fallback colour. That is pre-existing for v1, not introduced here; addressed separately on <code>claude/ancestry-region-colours-31d7c3</code>, not yet merged.</li>
+<li>Poland, Germany and the Andes are gaps for want of samples: the array panel has no Polish or German group with ten unrelated individuals (one Polish individual, no German), and no Quechua or Aymara.</li>
+<li>The Baltics, central Europe, the East Slavic area, Scandinavia, Egypt, Anatolia and the Maghreb are <strong>not</strong> gaps awaiting a bigger panel. They have samples, and <code>ancestry-regions-v3-scope.md</code> (on branch <code>claude/ancestry-v3-panel-scope-936ce4</code>) measured what a bigger site set does for them: at 410,442 sites, 28 times this file's 14,844, the Baltic, Central European and East Slavic candidates still score exactly 0.00 own-region-largest, and Scandinavian only wobbles around 0.40 without reaching the 0.50 threshold. Collinearity is a property of the frequency vectors, so more sites cut variance without creating divergence: every added site is near-identical between two near-identical columns. These populations are not separable from their neighbours at this kind of reference, which is a statement about them, not an open item.</li>
+</ul>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/ancestry-regions-v2-validation.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ancestry-regions-v2-validation.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

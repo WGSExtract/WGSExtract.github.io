@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ancestral Roots regional panel, source rights | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/ancestry-regions-sources.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Ancestral Roots regional panel, source rights</span></nav>
+<h1 id="ancestral-roots-regional-panel-source-rights">Ancestral Roots regional panel, source rights</h1>
+<p>The v2 regional panel adds present-day reference populations from the <a href="https://doi.org/10.7910/DVN/FFIDCW" target="_blank" rel="noopener noreferrer">Allen Ancient DNA Resource</a> (AADR) Human Origins release v66.p1 to the HGDP+1000 Genomes populations the base reference already carries. This page records which contributing studies that panel may use, and why. <a href="ancestry.html">Ancestral Roots</a> describes the view itself; the <a href="data-source-rights.html">reference and data source rights</a> register covers everything else the CLI ships.</p>
+<h2 id="why-the-compilations-own-licence-is-not-enough">Why the compilation's own licence is not enough<a class="heading-anchor" href="#why-the-compilations-own-licence-is-not-enough" aria-label="Link to section">#</a></h2>
+<p>The AADR Dataverse record is CC0 1.0 and no file in it is access-restricted. The release notes ask that users cite the compilation and each original study, and grant nothing further in writing. That label is not sufficient evidence for any individual in it, because the compilation demonstrably carries samples its sources do not permit to be redistributed:</p>
+<ul>
+<li><strong>161 individuals from Jacobs et al. 2019</strong> were released by accident and should only have been reachable through a European Genome-Phenome Archive data access committee (<code>EGAS00001003054</code>). The AADR withdrew them in the <code>.p1</code> patch releases and asked that the decommissioned versions not be used. v66.p1 is the corrected release.</li>
+<li><strong>103 present-day individuals from Brielle et al. 2023</strong> are redistributed under the compilation's CC0 label, but that study's own Dataverse record (<code>doi:10.7910/DVN/NC28XW</code>) states that users agree not to distribute the data outside their collaboration, not to post it publicly, to use it only for studies of population history, and not to use it for commercial purposes.</li>
+<li><strong>7 present-day individuals from the Simons Genome Diversity Project</strong> are marked <code>Y</code> (<code>SignedLetterNoDelay</code>) in the SGDP sample table, so they are reachable only after a signed letter, yet appear in the AADR: <code>S_Igbo-1</code>, <code>S_Igbo-2</code>, <code>S_Kongo-2</code>, <code>S_Lemande-1</code>, <code>S_Lemande-2</code>, <code>S_Nahua-1</code> and <code>S_Nahua-2</code>.</li>
+</ul>
+<p>The panel is therefore curated against a <strong>positive list</strong>: a study contributes only where an affirmative release by the rights holder was found, and anything unestablished is left out. The build enforces this, so an unreviewed study cannot reach a published file by default.</p>
+<p>Two further limits apply whatever the source. The panel publishes <strong>allele frequencies aggregated over at least ten unrelated individuals</strong>, never an individual genotype, and it carries no sample identifiers. And a region is built only from populations whose samples are consistent with use in a published frequency panel, not merely downloadable.</p>
+<h2 id="studies-the-panel-uses">Studies the panel uses<a class="heading-anchor" href="#studies-the-panel-uses" aria-label="Link to section">#</a></h2>
+<p>Counts are present-day (0 BP) individuals in v66.p1 Human Origins that survive the curation below, measured rather than quoted.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Study</th><th>Present-day individuals</th><th>Basis</th></tr></thead>
+<tbody>
+<tr><td>Lazaridis et al. 2014, Patterson et al. 2012, Jeong et al. 2019, Wang et al. 2021, Lazaridis et al. 2016, Changmai et al. 2022 (PLoS Genet), Skoglund et al. 2016, Flegontov et al. 2019, Broushaki et al. 2016, Skoglund et al. 2017, Lipson et al. 2018, Liu et al. 2022</td><td>3,887</td><td>Human Origins genotypes generated by the Reich lab and released by that rights holder under CC0 1.0 in the AADR Dataverse record. Cite the AADR release and each study.</td></tr>
+<tr><td>Mallick et al. 2016 (Simons Genome Diversity Project)</td><td>263</td><td>Per-individual access gate honoured: only the 256 marked <code>X</code> (<code>FullyPublic</code>) in the SGDP sample table are used, with a population-level fallback where an identifier does not match. SGDP codes are constant within a population except <code>Mala</code>, where a non-matching identifier is refused.</td></tr>
+<tr><td>Zeng et al. 2025</td><td>190</td><td>Deposited in the European Nucleotide Archive, secondary accession <code>ERZ26790638</code> for the 229 newly reported present-day arrays. ENA holds no controlled-access tier.</td></tr>
+<tr><td>Vyas et al. 2017</td><td>93</td><td>Dryad <code>doi:10.5061/dryad.1pm3r</code>, CC0 1.0, public.</td></tr>
+<tr><td>Mondal et al. 2016, Reitsema et al. 2022, Damgaard et al. 2018, Olalde et al. 2023, Changmai et al. 2022 (Sci Rep)</td><td>210</td><td>Open ENA study accessions recorded by the AADR.</td></tr>
+</tbody>
+</table></div>
+<h2 id="studies-the-panel-excludes">Studies the panel excludes<a class="heading-anchor" href="#studies-the-panel-excludes" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Study</th><th>Individuals</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Brielle et al. 2023</td><td>103</td><td>Source terms forbid posting the data publicly and any commercial use. Costs the Swahili-coast groups and the only Emirati group.</td></tr>
+<tr><td>Biagini et al. 2019</td><td>120</td><td>The figshare source record declares no licence at all. Costs nothing the panel needs: Iberia is already covered by the base reference.</td></tr>
+<tr><td>Yang et al. 2018</td><td>80</td><td>No repository recorded by the AADR and no release found. Costs <code>Balti</code> and <code>Pakistani</code>.</td></tr>
+<tr><td>Prüfer et al. 2013, Meyer et al. 2012</td><td>23</td><td>Archaic-genome studies; their present-day rows are a comparison panel with no separate release.</td></tr>
+<tr><td>Pickrell et al. 2012, Raghavan et al. 2014 and 2015, Rasmussen et al. 2014, Lamnidis et al. 2018, McColl et al. 2018</td><td>25</td><td>Ancient-DNA studies whose present-day rows are incidental; too few to form a region in any case.</td></tr>
+<tr><td>"Unpublished"</td><td>4</td><td>No citable source and no terms.</td></tr>
+<tr><td>1000 Genomes Project 2015, Byrska-Bishop et al. 2022, Bergström et al. 2020</td><td>3,466</td><td>Not excluded on rights, but already whole genomes in the base reference. Their region frequencies come from the published v1 panel, so their array copies are unused.</td></tr>
+</tbody>
+</table></div>
+<h2 id="curation-applied-to-the-eligible-studies">Curation applied to the eligible studies<a class="heading-anchor" href="#curation-applied-to-the-eligible-studies" aria-label="Link to section">#</a></h2>
+<p>In order, an individual is dropped when it</p>
+<ol>
+<li>is not dated to 0 BP (present-day),</li>
+<li>carries an AADR quality flag in its Group ID (<code>Ignore_</code>, <code>_outlier</code>, <code>_dup</code>, <code>_contam</code>, <code>_rel</code>, <code>_possible</code>),</li>
+<li>records a family relation to another sample, so each region's frequencies rest on unrelated individuals,</li>
+<li>belongs to a study that is not on the positive list, or</li>
+<li>is an SGDP individual that is not <code>FullyPublic</code>.</li>
+</ol>
+<p>Of 8,474 present-day individuals in v66.p1 Human Origins, <strong>4,643 across 524 population labels remain</strong>, of which <strong>180 labels hold at least ten individuals and 80 hold at least fifteen</strong>. Only labels with at least ten contribute to a region.</p>
+<h2 id="citation">Citation<a class="heading-anchor" href="#citation" aria-label="Link to section">#</a></h2>
+<p>A result that uses the regional view should credit the AADR release (<code>https://dataverse.harvard.edu/dataverse/reich_lab</code>, version 66.p1) and the studies listed above as contributing, alongside the HGDP and 1000 Genomes sources the base reference already requires. See <a href="ancestry.html#reference">Ancestral Roots</a>.</p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/ancestry-regions-sources.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ancestry-regions-sources.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
