@@ -124,6 +124,7 @@ powershell -ExecutionPolicy Bypass -File .\make.ps1 test</code></pre>
 </table></div>
 <p>The duplication check looks for matching blocks of at least 25 lines and 70 tokens, with a 0.5% GUI-wide duplication budget.</p>
 <p>To omit the one-time formatting commit from blame locally, run <code>git config blame.ignoreRevsFile .git-blame-ignore-revs</code> from the repository root.</p>
+<p>For adjacent additions to <code>resources/BuiltinStrings</code>, use the optional local <a href="../../docs/developer_setup.html#merging-builtinstrings-locale-tables-locally">key-aware locale merge driver</a> registered by the root <code>just setup</code>. This does not change how the app loads translations or how CI validates them.</p>
 <h3 id="next-ui-browser-tests">Next UI browser tests<a class="heading-anchor" href="#next-ui-browser-tests" aria-label="Link to section">#</a></h3>
 <p>Run these from <code>gui/next/</code> after <code>npm ci</code>:</p>
 <pre><code class="language-sh">npx playwright install chromium
