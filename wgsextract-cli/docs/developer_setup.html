@@ -245,6 +245,13 @@ git config merge.generated.driver true</code></pre>
 <li><strong>Keep the PR fast tier small.</strong> Reserve it for regressions that guard security, data correctness, or code changed in roughly the last 30 days. Put other regressions in the nightly tier. CI marks whole modules in <code>NIGHTLY_ONLY_MODULES</code> in <code>scripts/ci_test_tiers.py</code>; don't move a shared module out of the fast tier if it contains tests that need to stay there. Directly affected tests still run on the relevant PR.</li>
 <li><strong>Don't restate constants, defaults or re-exports.</strong></li>
 </ul>
+<h3 id="sampled-mutation-check">Sampled mutation check<a class="heading-anchor" href="#sampled-mutation-check" aria-label="Link to section">#</a></h3>
+<p><code>scripts/mutation_sample.py</code> checks that tests still catch small bugs after a change to the tests, such as a speed-up that shares or fakes work. It needs no mutation tool. For each module in its fixed sample it applies a seeded set of mutants (flipped comparisons, <code>and</code>/<code>or</code> swaps, a dropped <code>not</code>, inverted constants and dropped return values), runs only that module's covering tests against each one and reports how many mutants they kill:</p>
+<pre><code class="language-bash">pixi run -e dev python scripts/mutation_sample.py --json out/mutants.json
+pixi run -e dev python scripts/mutation_sample.py --baseline scripts/mutation_baseline.json
+pixi run -e dev python scripts/mutation_sample.py \
+  --module src/wgsextract_cli/core/file_lock.py --tests tests/test_file_lock_shared.py</code></pre>
+<p><code>--baseline</code> exits 1 when a module's tests kill fewer mutants than the committed baseline: fewer kills of the same mutants, or a lower kill rate once the module or sample changed. A speed-up PR runs it on its base and its head and reports both. The script writes each mutant over the module and restores the original afterwards, so run it in a worktree where nothing else is running.</p>
 <p><code>pixi run test-smells --check</code> fails on private-internal patches or whole-argv asserts on added or changed lines under <code>tests/</code>, compared with the merge base with <code>origin/main</code>. Without <code>--check</code> it only reports findings. PR lint runs in blocking mode on the PR's changes; it ignores untouched files and existing findings on untouched lines.</p>
 <h2 id="make-a-change-with-an-ai-agent">Make a change with an AI agent<a class="heading-anchor" href="#make-a-change-with-an-ai-agent" aria-label="Link to section">#</a></h2>
 <p>Coding agents follow <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">AGENTS.md</a>.</p>
