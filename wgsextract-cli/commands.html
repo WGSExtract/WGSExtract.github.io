@@ -1270,6 +1270,13 @@
 <td><code>wgsextract raw from-fasta --input sample.dfna.gz --ref hs38.fa.gz</code></td>
 </tr>
 <tr>
+<td><code>raw info</code></td>
+<td>Inspect a diploid consensus FASTA (.dfna) file.</td>
+<td>Header provenance, build, and index summary (fast); with --detailed, per-contig callability, heterozygosity, indels, sex inference, integrity checks, and &lt;stem&gt;_dfasta_info.html.</td>
+<td>no external tools; seconds (minutes with --detailed on whole genomes)</td>
+<td><code>wgsextract raw info --input sample.dfna.gz</code></td>
+</tr>
+<tr>
 <td><code>cohort summarize</code></td>
 <td>Summarize autosomal SNVs from a local cohort manifest and matched gVCFs.</td>
 <td>cohort.variants.tsv (or .parquet) and a result manifest; a reduced local table only with --export; a private participant join only with --include-identifiers.</td>
