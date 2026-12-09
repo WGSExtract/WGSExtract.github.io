@@ -1258,14 +1258,14 @@
 <tr>
 <td><code>raw to-fasta</code></td>
 <td>Convert a gVCF/VCF, or a BAM/CRAM via its gVCF, to diploid consensus FASTA (.dfna.gz).</td>
-<td>&lt;stem&gt;.dfna.gz (+ .fai, .gzi), or &lt;stem&gt;.dfna (+ .fai) with --no-compress: a coordinate-preserving diploid consensus multi-FASTA with trailing &lt;chrom&gt;_&lt;pos&gt; insertion contigs. From a BAM/CRAM, also its gVCF, bcftools.g.vcf.gz (+ .tbi).</td>
+<td>&lt;stem&gt;.dfna.gz (+ .fai/.gzi) or plain .dfna with --no-compress.</td>
 <td>bcftools, bgzip, samtools, tabix; minutes from a gVCF (hours from a BAM/CRAM)</td>
 <td><code>wgsextract raw to-fasta --input sample.g.vcf.gz --ref hs38.fa.gz</code></td>
 </tr>
 <tr>
 <td><code>raw from-fasta</code></td>
 <td>Convert diploid consensus FASTA (.dfna) to gVCF.</td>
-<td>&lt;stem&gt;.g.vcf.gz (+ .tbi): a standard VCFv4.2 gVCF with reference blocks and reconstructed SNV, deletion, insertion, and compound-indel records.</td>
+<td>&lt;stem&gt;.g.vcf.gz (+ .tbi) reconstructed from a .dfna file.</td>
 <td>bgzip, samtools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract raw from-fasta --input sample.dfna.gz --ref hs38.fa.gz</code></td>
 </tr>
@@ -1275,6 +1275,13 @@
 <td>Header provenance, build, and index summary (fast); with --detailed, per-contig callability, heterozygosity, indels, sex inference, integrity checks, and &lt;stem&gt;_dfasta_info.html.</td>
 <td>no external tools; seconds (minutes with --detailed on whole genomes)</td>
 <td><code>wgsextract raw info --input sample.dfna.gz</code></td>
+</tr>
+<tr>
+<td><code>raw compare</code></td>
+<td>Compare two .dfna files, or a .dfna against a microarray RAW file.</td>
+<td>Concordance report (.tsv + .html) for two .dfna files or .dfna vs microarray RAW.</td>
+<td>no external tools; seconds (minutes for two whole-genome .dfna files)</td>
+<td><code>wgsextract raw compare --input a.dfna.gz --input2 b.dfna.gz</code></td>
 </tr>
 <tr>
 <td><code>cohort summarize</code></td>
