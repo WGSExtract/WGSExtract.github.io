@@ -56,6 +56,16 @@
 <li><code>site/assets/social-preview.webp</code>: the Open Graph/Twitter preview image.</li>
 <li><code>site/.nojekyll</code>: tells GitHub Pages to serve the files as-is without Jekyll processing.</li>
 </ul>
+<h2 id="the-user-docs-screenshot">The user docs screenshot<a class="heading-anchor" href="#the-user-docs-screenshot" aria-label="Link to section">#</a></h2>
+<p>On every deployment, <code>pages.yml</code> publishes <code>gui/docs/readme-screenshot.png</code> as a picture of the newest published complete release. It unpacks that release's <code>.deb</code>, runs <code>gui/app/scripts/capture-docs-screenshot.mjs</code> on it, and caches the result for that release. If the capture fails, the run shows a warning and the site keeps the committed picture, which GitHub also shows in <code>gui/README.md</code>.</p>
+<p>To refresh the committed copy on Linux, run from the repository root:</p>
+<pre><code class="language-bash">gh release download vX.Y.Z --pattern &#x27;*_amd64.deb&#x27; --output out/app.deb
+dpkg-deb -x out/app.deb out/app
+npm --prefix gui/app ci
+(cd gui/app &amp;&amp; npx playwright install chromium)
+node gui/app/scripts/capture-docs-screenshot.mjs --app out/app/usr/lib/WGSExtract \
+  --out gui/docs/readme-screenshot.png</code></pre>
+<p>The script photographs the Classic interface's opening page. Update it if the app starts opening in the New UI by default.</p>
 <h2 id="deployment">Deployment<a class="heading-anchor" href="#deployment" aria-label="Link to section">#</a></h2>
 <p><code>.github/workflows/pages.yml</code> rebuilds and publishes <code>site/</code> when site sources, the generators, or reference inputs (including CLI source) change on <code>main</code>. Run <code>pixi run site-build</code> for a local preview; commit only the source and hand-maintained assets.</p>
 <p>The deploy job waits for the build job and verifies its exact artifact is visible before publishing. A full workflow rerun gives its new artifact a different name; rerunning just a failed deploy uses the successful build's original artifact.</p>
