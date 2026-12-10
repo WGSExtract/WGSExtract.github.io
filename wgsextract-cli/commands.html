@@ -151,66 +151,73 @@
 </tr>
 <tr>
 <td><code>extract mito-fasta</code></td>
-<td>Extract the Mitochondrial DNA (chrM) consensus sequence.</td>
+<td>Write the chrM consensus FASTA.</td>
 <td>&lt;input stem&gt;_MT.fasta: the mtDNA consensus sequence.</td>
 <td>bcftools, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract mito-fasta --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>extract mito-vcf</code></td>
-<td>Call variants specifically for the mitochondrial DNA.</td>
+<td>Call mitochondrial variants.</td>
 <td>&lt;input stem&gt;_MT.vcf.gz (+ .tbi).</td>
 <td>bcftools, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract mito-vcf --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>extract mt-bam</code></td>
-<td>Isolate all mitochondrial-related reads into a new, smaller BAM file.</td>
+<td>Copy all mitochondrial reads to BAM.</td>
 <td>&lt;input stem&gt;_mtDNA.bam (+ .bai).</td>
 <td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract mt-bam --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>extract ydna-bam</code></td>
-<td>Extract all Y-chromosome reads into a separate BAM file.</td>
+<td>Copy all chrY reads to BAM.</td>
 <td>&lt;input stem&gt;_Y.bam (+ .bai).</td>
 <td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract ydna-bam --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>extract ydna-vcf</code></td>
-<td>Call variants specifically for the Y-chromosome.</td>
+<td>Call chrY variants.</td>
 <td>&lt;input stem&gt;_Y.vcf.gz (+ .tbi), or _Y_associated.vcf.gz with --y-scope associated, or _Y_ybrowse.vcf.gz with --ybrowse (primary Y only).</td>
 <td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract ydna-vcf --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>extract y-mt-extract</code></td>
-<td>Extract both Y-chromosome and Mitochondrial reads into a single, combined BAM file.</td>
+<td>Combine chrY and mitochondrial reads in one BAM.</td>
 <td>&lt;input stem&gt;_Y_MT.bam (+ .bai).</td>
 <td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract y-mt-extract --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>extract unmapped</code></td>
-<td>Extract reads that did not align to the reference.</td>
+<td>Extract unaligned reads.</td>
 <td>&lt;input stem&gt;_unmapped.bam (+ .bai); FASTQ files with --fastq.</td>
 <td>samtools; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
 <td><code>wgsextract extract unmapped --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>extract custom</code></td>
-<td>Extract reads from a specific chromosomal region or gene of interest.</td>
+<td>Extract reads by region or gene.</td>
 <td>&lt;input stem&gt;_&lt;region&gt;.bam (+ .bai).</td>
 <td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract custom --input sample.cram --region chr17:43044295-43125483</code></td>
 </tr>
 <tr>
 <td><code>extract region</code></td>
-<td>Extract the mtDNA, the Y chromosome, both, or the autosomes and X chromosome as any of a BAM, a VCF and a consensus FASTA.</td>
+<td>Export mtDNA, chrY, both, or autosomes plus chrX as BAM, VCF or consensus FASTA.</td>
 <td>Per chosen format: &lt;input stem&gt;_mtDNA|Y|Y_MT|autosomes_X.bam (+ .bai), &lt;input stem&gt;_MT|Y|Y_MT|autosomes_X.vcf.gz (+ .tbi) and .fasta.</td>
 <td>samtools; depending on options and inputs, also: bcftools, bgzip, tabix; hours on a 30x genome</td>
 <td><code>wgsextract extract region --input sample.cram --target ymt --formats bam,vcf</code></td>
+</tr>
+<tr>
+<td><code>extract hirisplex-s</code></td>
+<td>Export eye, hair and skin colour SNPs for HIrisPlex-S.</td>
+<td>{name}_hirisplex-s.csv (41 allele counts; no sample name or path).</td>
+<td>no external tools; depending on options and inputs, also: bcftools, bgzip, samtools, tabix; seconds on a 30x genome</td>
+<td><code>wgsextract extract hirisplex-s --input sample.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>reads align</code></td>

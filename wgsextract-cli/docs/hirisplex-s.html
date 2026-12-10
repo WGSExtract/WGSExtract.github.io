@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Export genotypes for the HIrisPlex-S calculator | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/hirisplex-s.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Export genotypes for the HIrisPlex-S calculator</span></nav>
+<h1 id="export-genotypes-for-the-hirisplex-s-calculator">Export genotypes for the HIrisPlex-S calculator</h1>
+<p><code>wgsextract extract hirisplex-s</code> writes a CSV for the <a href="https://hirisplex.erasmusmc.nl/" target="_blank" rel="noopener noreferrer">third-party HIrisPlex-S calculator</a>, run by Erasmus MC. <strong>WGS Extract makes no eye, hair or skin colour prediction. It sends nothing and does not open the website.</strong> If you choose to open the website and upload the CSV, you send the genotypes in the file to Erasmus MC. Read their terms before uploading. The CSV has no personal name or path inside; it uses the same <code>sample</code> identifier for everyone. The filename may still identify the sample, so rename the file before sharing it if needed. Share only the CSV, not the local result manifest.</p>
+<pre><code class="language-sh">wgsextract extract hirisplex-s --input sample.vcf.gz
+wgsextract extract hirisplex-s --input sample.cram --ref GRCh38.fa --outdir export
+wgsextract extract hirisplex-s --input microarray.txt.gz --build GRCh37</code></pre>
+<p>The export reads one local BAM or CRAM (with its index and matching indexed reference FASTA), VCF/BCF (select a sample with <code>--sample</code> for a multi-sample file), indexed <a href="diploid-consensus-fasta.html">diploid FASTA</a> (<code>.dfna</code>, or BGZF with <code>.fai</code> and <code>.gzi</code>), or supported <a href="microarray.html">microarray file</a> (plain text, gzip, or ZIP). Coordinates are supported on GRCh37, GRCh38 and T2T CHM13 v2.0 primary autosomes, with or without the <code>chr</code> prefix. Use <code>--build</code> if the input has no assembly metadata or its build could only be guessed. Microarray files must match the marker's rsID and position; use files with forward-strand genotypes or a recognised vendor-strand correction. The strand-quirks catalogue cannot resolve the palindromic markers <code>rs1805009</code>, <code>rs16891982</code>, <code>rs6119471</code> and <code>rs1545397</code>. The export reports them as <code>NA</code> with an unknown-strand warning unless the file has a <code># strand: forward</code> header line. Add this line only to a copy whose genotypes you have independently verified are on the forward strand for that build. A vendor name, its standard header, or matching positions do not establish probe orientation.</p>
+<p>The file <code>&lt;input&gt;_hirisplex-s.csv</code> follows the <a href="https://hirisplex.erasmusmc.nl/examples/hirisplexs.csv" target="_blank" rel="noopener noreferrer">calculator's upload template</a>: the header contains <code>sampleid</code> and 41 marker columns, and the single data row contains allele counts (<code>0</code>, <code>1</code>, <code>2</code>) or <code>NA</code>. The results list markers that are missing/unusable and those with low coverage separately; both are <code>NA</code> in the CSV. A BAM/CRAM or a VCF with usable sample depth at the site uses a default minimum of 10 reads (<code>--min-dp</code> overrides it). A VCF record without depth, a microarray file, or a diploid FASTA cannot be checked for low coverage. BAM/CRAM calls also require genotype quality of at least 20. The exporter uses the gap in genotype likelihoods (<code>PL</code>) for reference calls where bcftools does not emit <code>GQ</code>. The caller caps depth at 250 per input; <code>--min-dp</code> above 250 is rejected for BAM/CRAM. The pileup uses mapping quality of at least 10 and base quality of at least 13. VCF site filters other than <code>PASS</code> or <code>.</code> and sample-level <code>FORMAT/FT</code> values other than <code>PASS</code> make a genotype <code>NA</code> (the <code>FT</code> field may be absent). Absent SNPs, ambiguous calls and unsupported alleles are also <code>NA</code>; the exporter does not expand gVCF blocks into SNP genotypes.</p>
+<h2 id="panel-sources-and-allele-orientation">Panel sources and allele orientation<a class="heading-anchor" href="#panel-sources-and-allele-orientation" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Walsh et al., <a href="https://doi.org/10.1007/s00439-017-1808-5" target="_blank" rel="noopener noreferrer"><em>Global skin colour prediction from DNA</em></a> (2017), Table 1, and Chaitanya et al., <a href="https://doi.org/10.1016/j.fsigen.2018.04.004" target="_blank" rel="noopener noreferrer"><em>The HIrisPlex-S system for eye, hair and skin colour prediction from DNA</em></a> (2018), Table 1, describe the marker set and assayed alleles.</li>
+<li>GRCh37 and GRCh38 sites use <a href="https://www.ncbi.nlm.nih.gov/snp/" target="_blank" rel="noopener noreferrer">dbSNP</a> genomic placements (1-based), from RefSNP and <a href="https://rest.ensembl.org/documentation/info/variation_id" target="_blank" rel="noopener noreferrer">Ensembl's dbSNP mappings</a>. T2T CHM13 v2.0 positions are unique, same-strand primary chromosome mappings from UCSC's <a href="https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToHs1.over.chain.gz" target="_blank" rel="noopener noreferrer">hg38ToHs1 chain</a>, with reference alleles checked against UCSC hs1 sequence. These coordinates are bundled; nothing is fetched at run time.</li>
+<li>The <a href="https://hirisplex.erasmusmc.nl/pdf/hirisplex.erasmusmc.nl.pdf" target="_blank" rel="noopener noreferrer">Erasmus MC manual</a> and upload template specify what the calculator counts. The counted allele is not always the reference or alternate allele and may be named on the opposite strand. For example, forward <code>A</code> is counted for <code>rs12913832_T</code>, and forward <code>G</code> for <code>rs6119471_C</code>, as the manual's strand note explains.</li>
+<li>The panel has 40 SNPs plus the MC1R single-A insertion, <code>rs312262906</code> (N29insA, <a href="https://www.ncbi.nlm.nih.gov/snp/rs796296176" target="_blank" rel="noopener noreferrer">merged into rs796296176</a>). In VCF/BCF, the record must include an allele matching this insertion, or explicitly call homozygous reference across the entire repeat and both flanks (for example, a covering gVCF reference block or a spanning all-sites record). SNP-only records and unrelated indels cannot establish a zero dosage. For a BAM/CRAM zero dosage, usable reads from at least <code>--min-dp</code> distinct fragments (and at least one even with <code>--min-dp 0</code>) must span and match the repeat and both flanks without an indel there. Coverage at individual bases is not enough. A generic microarray <code>I/D</code> genotype cannot identify which repeat allele was measured, so that marker is <code>NA</code> for microarray files.</li>
+</ul>
+<p>The Python API is <code>api.extract.hirisplex_s</code>; the local server advertises it as <code>extract/hirisplex-s</code>. Neither provides a prediction or an upload operation.</p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/hirisplex-s.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hirisplex-s.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
