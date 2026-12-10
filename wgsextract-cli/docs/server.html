@@ -44,7 +44,7 @@
 WGS Extract server on http://127.0.0.1:41873/v1
 Token: 3q2Kx...
   (also in ~/.../state/server/server.json, readable by you only)
-Allowed folders: /home/me/wgs
+Allowed folders: /home/&lt;user&gt;/wgs
 Try: curl -H &#x27;Authorization: Bearer 3q2Kx...&#x27; http://127.0.0.1:41873/v1/ops
 Stop with Ctrl-C.</code></pre>
 <p>On macOS and Linux, Ctrl-C or SIGTERM stops either HTTP server with exit status 0 and removes its discovery file, even during the startup announcement.</p>
@@ -132,7 +132,7 @@ Stop with Ctrl-C.</code></pre>
 <p>Review a download with <code>{&quot;kind&quot;:&quot;reference&quot;,&quot;id&quot;:&quot;hs38&quot;}</code> or with <code>kind: &quot;example&quot;</code> and an ID from <code>example-genome/list</code>. The review reports possible source origins, files, destination folders, and a cached byte estimate or <code>null</code>. It sends no requests to those sources. To start, send the same selection with the returned <code>plan</code>, <code>network: &quot;low&quot;</code> or <code>&quot;full&quot;</code>, <code>allow_large_download: true</code> when in Low mode, and a new UUIDv4 in <code>X-WGSE-Job-ID</code>. Neither custom URLs nor destinations can be supplied. Catalog references go to the active inventory's reference library, not the library of a separately configured input FASTA. Review and launch both read the current config. If the destination changed, review the new plan; it must still be within the listener's allowed roots. The server enforces its own network ceiling, checks the plan again before the worker runs, and restricts it to the disclosed origins. The desktop additionally requires a short-lived, single-use approval tied to current app settings. Detailed job listings include <code>reference_download</code> (catalog <code>code</code> and the resolved <code>library</code> directory) for compatible catalog reference transfers. A numeric install selector reports its resolved code here, while retries keep the original single-mirror selector. The server resolves this metadata once when admitting or recovering a job, and omits it if the saved path cannot be resolved within its allowed roots. A new destination can be resolved from its nearest existing directory. Jobs listings use the cached metadata. Next matches those fields against the current inventory to resume a saved attempt with <code>rerun_of</code>; a partial file with no matching job uses the standalone catalog consent flow.</p>
 <p>Operation names are the CLI command with <code>/</code> between words: <code>info</code>, <code>info/chip</code>, <code>vcf/snp</code>, <code>lineage/mt</code>, <code>sample/show</code>. Parameters are the API's Params fields, for example:</p>
 <pre><code class="language-sh">curl -H &quot;Authorization: Bearer $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; \
-  &quot;$URL/ops/vcf/snp&quot; -d &#x27;{&quot;input&quot;: &quot;/home/me/wgs/HG002.cram&quot;, &quot;region&quot;: &quot;chrM&quot;, &quot;ploidy&quot;: &quot;1&quot;}&#x27;
+  &quot;$URL/ops/vcf/snp&quot; -d &#x27;{&quot;input&quot;: &quot;/home/&lt;user&gt;/wgs/HG002.cram&quot;, &quot;region&quot;: &quot;chrM&quot;, &quot;ploidy&quot;: &quot;1&quot;}&#x27;
 # 202 {&quot;id&quot;:&quot;20260105-100425-986af7&quot;,&quot;op&quot;:&quot;vcf/snp&quot;,&quot;kind&quot;:&quot;job&quot;,&quot;status&quot;:&quot;running&quot;,...}
 curl -N -H &quot;Authorization: Bearer $TOKEN&quot; &quot;$URL/jobs/20260105-100425-986af7/events&quot;
 curl -H &quot;Authorization: Bearer $TOKEN&quot; &quot;$URL/jobs/20260105-100425-986af7?wait=600&quot;</code></pre>
@@ -235,7 +235,7 @@ curl -H &quot;Authorization: Bearer $TOKEN&quot; &quot;$URL/jobs/20260105-100425
 <li><strong>Report.</strong> <code>path</code> is a sample folder, whose newest <code>*_personal_report.json</code> is read, or the report JSON itself (run the <code>report</code> operation first). Without <code>section</code>, the answer lists each section's <code>status</code> and <code>summary</code>; with <code>section</code> (for example <code>pharmacogenomics</code>), it is that section in full, with its findings.</li>
 </ul>
 <pre><code class="language-sh">curl -H &quot;Authorization: ******&quot; \
-  &quot;$URL/variants?path=/home/me/wgs/HG002/HG002_variants.sqlite&amp;clinvar=Pathogenic&amp;min_confidence=high&quot;
+  &quot;$URL/variants?path=/home/&lt;user&gt;/wgs/HG002/HG002_variants.sqlite&amp;clinvar=Pathogenic&amp;min_confidence=high&quot;
 # 200 {&quot;path&quot;: &quot;...&quot;, &quot;rows&quot;: [{&quot;chrom&quot;: &quot;chr17&quot;, &quot;pos&quot;: 43094464, &quot;gene&quot;: &quot;BRCA1&quot;, ...}], &quot;next_cursor&quot;: null}</code></pre>
 <h3 id="jobs">Jobs<a class="heading-anchor" href="#jobs" aria-label="Link to section">#</a></h3>
 <ul>
@@ -301,7 +301,7 @@ viewer_files = true</code></pre>
   &quot;mcpServers&quot;: {
     &quot;wgsextract&quot;: {
       &quot;command&quot;: &quot;wgsextract&quot;,
-      &quot;args&quot;: [&quot;serve&quot;, &quot;--mcp&quot;, &quot;--allow&quot;, &quot;/home/me/wgs&quot;]
+      &quot;args&quot;: [&quot;serve&quot;, &quot;--mcp&quot;, &quot;--allow&quot;, &quot;/home/&lt;user&gt;/wgs&quot;]
     }
   }
 }</code></pre>
@@ -323,7 +323,7 @@ viewer_files = true</code></pre>
 WGS Extract MCP server (streamable HTTP) on http://127.0.0.1:41874/mcp (read-only queries)
 Token: 9fJw2...
   (also in ~/.../state/server/mcp.json, readable by you only)
-Allowed folders: /home/me/wgs</code></pre>
+Allowed folders: /home/&lt;user&gt;/wgs</code></pre>
 <p>Point your client at the URL and send the token as a bearer token, for example:</p>
 <pre><code class="language-json">{
   &quot;mcpServers&quot;: {

@@ -68,9 +68,9 @@ powershell -ExecutionPolicy Bypass -File .\make.ps1 setup</code></pre>
 <pre><code class="language-toml">[build]
 rustc-wrapper = &quot;sccache&quot;</code></pre>
 <p>sccache's cache keys include absolute paths, so a crate compiled in one worktree only matches in another once each worktree's root, or a folder above them all, is listed in <code>basedirs</code> in sccache's config file (<code>~/.config/sccache/config</code> on Linux, <code>~/Library/Application Support/Mozilla.sccache/config</code> on macOS, <code>%APPDATA%\Mozilla\sccache\config\config</code> on Windows; see <a href="https://github.com/mozilla/sccache/blob/main/docs/Configuration.md" target="_blank" rel="noopener noreferrer">sccache's configuration</a>):</p>
-<pre><code class="language-toml">basedirs = [&#x27;/home/me/src&#x27;]</code></pre>
+<pre><code class="language-toml">basedirs = [&#x27;/home/&lt;user&gt;/src&#x27;]</code></pre>
 <p>On Windows, write the path in single quotes, which TOML takes literally; in double quotes each backslash must be doubled:</p>
-<pre><code class="language-toml">basedirs = [&#x27;C:\Users\me\src&#x27;]</code></pre>
+<pre><code class="language-toml">basedirs = [&#x27;C:\Users\&lt;user&gt;\src&#x27;]</code></pre>
 <p><code>SCCACHE_BASEDIRS</code>, if set, replaces this list. Setup prints an advisory with the line to add until both are configured, and says so if sccache's config isn't valid TOML. Pointing every worktree at one shared <code>target-dir</code> instead is not recommended: Cargo locks the directory, so builds in different worktrees wait on each other, and alternating branches with different dependencies rebuilds them anyway.</p>
 <p>Most changes don't need a desktop build at all. Changes to TypeScript, bundles, and localized strings are checked with <code>make lint</code>, <code>make test</code>, and <code>make dev</code>; build the desktop app only after changing the Tauri shell or packaging.</p>
 <p>Run <code>make tauri-check</code> for Tauri unit tests and strict Clippy without packaging the app. It needs the native prerequisites below and the Clippy component (<code>rustup component add clippy</code>). <code>make ci</code> (or <code>just gui-ci</code> from the root) runs all checks; for browser-only work use <code>make lint</code> and <code>make test</code> instead.</p>
