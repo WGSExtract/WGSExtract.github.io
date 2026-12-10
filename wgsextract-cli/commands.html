@@ -1284,6 +1284,13 @@
 <td><code>wgsextract raw compare --input a.dfna.gz --input2 b.dfna.gz</code></td>
 </tr>
 <tr>
+<td><code>raw phase</code></td>
+<td>Phase a child .dfna into maternal and paternal haploid FASTAs.</td>
+<td>Maternal &amp; paternal haploid FASTAs (.hfna.gz) from child + parent .dfna.</td>
+<td>bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract raw phase --input child.dfna.gz --mother mom.dfna.gz --father dad.dfna.gz</code></td>
+</tr>
+<tr>
 <td><code>cohort summarize</code></td>
 <td>Summarize autosomal SNVs from a local cohort manifest and matched gVCFs.</td>
 <td>cohort.variants.tsv (or .parquet) and a result manifest; a reduced local table only with --export; a private participant join only with --include-identifiers.</td>
