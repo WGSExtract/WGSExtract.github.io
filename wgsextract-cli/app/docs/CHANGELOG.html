@@ -40,8 +40,61 @@
 <h1 id="changelog">Changelog</h1>
 <p>All notable changes to this project are tracked here. Format follows <a href="https://keepachangelog.com/en/1.1.0/" target="_blank" rel="noopener noreferrer">Keep a Changelog</a>.</p>
 <p>Unreleased changes are tracked in <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/docs/changelog/unreleased/README.md" target="_blank" rel="noopener noreferrer">fragments</a>.</p>
-<h2 id="0150---2026-12-07">[0.15.0] - 2026-12-07<a class="heading-anchor" href="#0150---2026-12-07" aria-label="Link to section">#</a></h2>
+<h2 id="0160---2026-12-10">[0.16.0] - 2026-12-10<a class="heading-anchor" href="#0160---2026-12-10" aria-label="Link to section">#</a></h2>
 <h3 id="added">Added<a class="heading-anchor" href="#added" aria-label="Link to section">#</a></h3>
+<ul>
+<li>New UI: preflight now offers consent-gated public-data download prompts for first-run Polygenic scores (PGS), ancestral roots, Y-DNA and mtDNA lineage, microarray / liftOver, and VCF annotation tools. Each prompt discloses the files, size (when known), source hosts, destination folder, and licence before any transfer, honours offline Network mode, and keeps defaults strictly offline (without enabling silent <code>allow_reference_downloads</code> in New UI Settings).</li>
+<li>Added a <strong>Tasks</strong> page to the New interface that lists everything WGS Extract can do in goal groups (sharing with DNA-testing and genealogy sites, lineage and ancestry, health and medicines, checking and tidying, making new files, specialist and advanced). Its search also finds Classic page names, such as <em>Generate dFASTA</em> and <em>yFull</em>. Capabilities that were only in the command line, such as variant lookup, FASTQ archives, private Y variants, runs of homozygosity and comparing two personal reports, now have tasks too.</li>
+<li>Each person now has a Tasks page with only the tasks that fit their files, reached from <strong>More tasks for <em>name</strong></em> at the bottom of the person page.</li>
+<li>Health and medicine tasks are listed after a one-time acknowledgement that their results are for research, not diagnosis.</li>
+<li>Allow diploid consensus FASTA (<code>.dfna</code>, <code>.dfna.gz</code>, <code>.dfna.bgz</code>) files as inputs to the New UI DNA test / microarray export flow (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2324" target="_blank" rel="noopener noreferrer">#2324, dFASTA analysis and operations parity</a>).</li>
+<li>Recognize diploid consensus FASTA (<code>.dfna</code>, <code>.dfna.gz</code>, <code>.dfna.bgz</code>) files as <code>dFASTA</code> items in the New UI Library and file picker, with their custom icon and input selection for <code>raw/from-fasta</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2324" target="_blank" rel="noopener noreferrer">#2324, dFASTA analysis and operations parity</a>).</li>
+<li><strong>Desktop UI &amp; preflight parity for diploid consensus FASTA (<code>.dfna</code> / <code>.dfna.gz</code>)</strong> (#2324):
+<ul>
+<li><strong>New UI:</strong> Person pages now keep generated <code>.dfna</code> files as first-class inputs, recognize <code>.dfna</code> as a genome source for Ancestry, Lineage (Y/mtDNA), and Relatedness, expose dedicated quick tasks (<em>Inspect dFASTA</em>, <em>Compare dFASTA</em>, <em>Trio-phase dFASTA</em>, <em>Decode to gVCF</em>, plus <em>Polygenic scores</em> and <em>Pharmacogenomics</em>), and add <code>raw/info</code>, <code>raw/compare</code>, and <code>raw/phase</code> to the tools catalog and recipes.</li>
+<li><strong>Classic UI:</strong> Added <strong>dFASTA (.dfna)</strong> as an input source on <em>Generate DNA Test Files</em>, added <strong>Diploid FASTA Inspection</strong> (<code>raw info</code>) and <strong>Compare dFASTA / Microarray</strong> (<code>raw compare</code>) sections on the <em>RAW: Analyze &amp; Report</em> page, and added <strong>Trio/Duo Phase dFASTA</strong> (<code>raw phase</code>) alongside <strong>dFASTA to gVCF</strong> (<code>raw from-fasta</code>) under Advanced on <em>RAW: Extract &amp; Transform</em>.</li>
+<li><strong>Server preflight:</strong> Added bounded <code>.dfna</code> readiness checks (header readability, BGZF and <code>.fai</code>/<code>.gzi</code> index freshness warnings, cross-file build compatibility for <code>raw/compare</code> and <code>raw/phase</code>, relatedness pair counting, and reference-free readiness for direct <code>.dfna</code> workflows).</li>
+</ul></li>
+<li>The guided Ancestral Roots page has a third level of detail, <strong>Regions</strong>, when the result includes the regional view: shares of 37 named regions, each shaded within its continent's colour. The K=12 button is now called <strong>Sub-continental</strong> (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2349" target="_blank" rel="noopener noreferrer">#2349</a>).</li>
+</ul>
+<h3 id="changed">Changed<a class="heading-anchor" href="#changed" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Bump the bundled WGSExtract CLI installer target to <code>v0.16.0</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.16.0" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
+<li>Show run estimates in the New UI only when known and non-zero, consolidated into one summary per action strip instead of showing <code>0 bytes</code> or <code>Unknown</code> placeholders or duplicating estimates (#2285).</li>
+<li>Removed the per-action Recheck estimate buttons in guided flows; preflight estimates refresh automatically when inputs, dependencies, or window visibility change (#2285).</li>
+<li>Omitted unknown ETA placeholders on running jobs and transfers when no time remaining is reported (#2285).</li>
+<li>New UI now shows one progress view per running job on each screen, hiding the sidebar live-work card for jobs already shown on the current page and keeping a single progress bar on the person and Library views.</li>
+<li>Renamed internal concepts in the New UI across all four locales: <em>All tools</em> and <em>Tools</em> are now <em>Tasks</em> and <em>Installed programs</em>, <em>Users workspace</em> is <em>Your files folder</em> (with plain-language results-folder descriptions instead of folder slugs), <em>Interface: Next</em> is <em>New interface</em>, <em>Bootstrap support files</em> is <em>Starter reference files</em>, and <em>Core WGS Extract tools</em> plus its setup steps use <em>Bundled programs</em> and plain step names.</li>
+<li>Replaced the obsolete phone-pairing specification card on the Phone access page with a pointer to <strong>Remote access</strong> in Settings.</li>
+<li>In the New UI, empty states and short notes sit directly on the page, and Settings uses simple dividers between rows. Setup has one button to recheck installed programs and retry loading setup steps. On narrow screens, tool actions take up less space and the details stay in the page.</li>
+<li>The person page keeps its summary and shows a short list of the most used tasks for that person's files, with the file already chosen.</li>
+<li>Individual task pages keep the existing forms, and the microarray, Convert and haplogroup pages keep their guided layout with the full form under a collapsed <strong>All options</strong> section.</li>
+<li>New interface addresses moved: <code>/next/tasks</code> and <code>/next/task/&lt;task&gt;/&lt;person&gt;/&lt;file&gt;</code> replace <code>/next/tools</code>, <code>/next/tools/&lt;tool&gt;</code>, <code>/next/dna-test</code>, <code>/next/convert</code> and <code>/next/ancestry</code>; the Gene page is at <code>/next/gene</code> and installed programs at <code>/next/programs</code>. Old bookmarks to these pages no longer open them.</li>
+<li>Add has one <strong>Scan a folder</strong>. When its quick scan stops at a folder, entry or file limit, <strong>Scan deeper</strong> scans the whole folder in the background, with progress and <strong>Cancel scan</strong>. The scan skips symbolic links and says how many it skipped. On Windows, online-only files are listed, unticked, without being downloaded (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2309" target="_blank" rel="noopener noreferrer">#2309, one folder scan</a>).</li>
+</ul>
+<h3 id="removed">Removed<a class="heading-anchor" href="#removed" aria-label="Link to section">#</a></h3>
+<ul>
+<li>The separate <strong>Find genome files in a folder</strong> action; <strong>Scan a folder</strong> covers it (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2309" target="_blank" rel="noopener noreferrer">#2309, one folder scan</a>).</li>
+</ul>
+<h3 id="fixed">Fixed<a class="heading-anchor" href="#fixed" aria-label="Link to section">#</a></h3>
+<ul>
+<li>In the New UI, screen readers can hear the build notes for microarray files and why AADR 2M is unavailable. The format list explains that selecting an AADR panel omits CombinedKit v5 except for CHM13/T2T inputs.</li>
+<li>Quick and deep folder scans use the library version from when they started. If the library changes, refresh it to scan again and review the new proposals before importing (#2251).</li>
+<li>Changing allowed folders no longer restarts the job server in the middle of a Library comparison, while a Classic, Reference or Tools action is still reading its result, or while a submission is reaching the server after the page closed. The restart also waits until every helper process has exited. If folder changes delay Verify conversion, Move original or a conversion before it starts, you can try again.</li>
+<li>In Settings, the restart warning for Allow confirmed removals now clears once changing an allowed folder or choosing Apply now successfully restarts the job server, and stays visible if the restart is deferred or fails (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2263" target="_blank" rel="noopener noreferrer">#2263</a>).</li>
+<li>On macOS, the desktop viewer and saved-file actions now detect online-only iCloud files without downloading them.</li>
+<li>Download and run waits until unrelated preflight errors are fixed. You can still install public resources separately.</li>
+<li>Guided ancestry and lineage can find a download-and-run job you approved before leaving the page, without starting a second job.</li>
+<li>Large quick folder scans can be imported without scanning deeper. Closing the panel cancels a deep scan even if it is still starting. Cancelling a refreshed deep scan restores a fresh set of quick results for review and import. When scan results are no longer available, the rescan notice no longer says the library changed.</li>
+<li>Gene typing links to paralog and targeted copy-number tools now select the linked BAM or CRAM.</li>
+<li>Changing the source on a file-specific microarray link keeps unsaved formats and filters and updates the address so reloading keeps the new source.</li>
+<li>When a background job adds a Library file, a person’s task page no longer discards edits in the current tool form.</li>
+<li>For a person with only a FASTQ pair, “Align to a reference” opens Align instead of Realign and lets you choose the reads.</li>
+<li>The New UI uses the resolved reference to show whether a microarray export with AADR saves CombinedKit v5, including when you enter a path or choose an explicit reference. The guided output preview includes the kit when it will be saved (#2526).</li>
+<li>Resuming a public download now asks separately before verifying a staged cloud-only reference file. Approving the file does not approve the public download (#2524).</li>
+</ul>
+<h2 id="0150---2026-12-07">[0.15.0] - 2026-12-07<a class="heading-anchor" href="#0150---2026-12-07" aria-label="Link to section">#</a></h2>
+<h3 id="added-1">Added<a class="heading-anchor" href="#added-1" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Next checks conversion and ancestry settings offline before a run and shows the output size, temporary disk space and time estimates the CLI can provide.</li>
 <li>Person, Convert and Ancestry pages find saved results for the current source file. A DNA-test kit can show ancestry estimates, not haplogroups. A verified recovery move keeps the original on the same disk; it is not Trash.</li>
@@ -127,7 +180,7 @@
 <li>New UI Library and <code>#add</code> now let you create a named empty person (with optional relationship and note) before genome files exist (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2198" target="_blank" rel="noopener noreferrer">#2198</a>).</li>
 <li>Added person and file metadata management in the New UI Library matching Classic's My Genomes entry editor: edit <code>First tested</code> on a person, set a person's default alignment/VCF/FASTQ file, toggle files between Lab and Generated roles, select multiple files on a person page for batch origin updates or batch unlisting, and optionally delete verified generated outputs with an explicit off-by-default confirmation showing exact file paths when removing a person (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2199" target="_blank" rel="noopener noreferrer">#2199</a>).</li>
 </ul>
-<h3 id="changed">Changed<a class="heading-anchor" href="#changed" aria-label="Link to section">#</a></h3>
+<h3 id="changed-1">Changed<a class="heading-anchor" href="#changed-1" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.15.0</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.15.0" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 <li>Next Jobs separates queued analysis from downloads, shows reported steps and timing, and names the person when the Library can identify the job.</li>
@@ -202,7 +255,7 @@
 <li>Replaced the New UI cyan-to-magenta progress bar gradient with a solid primary fill, switched dark-mode primary buttons from bright cyan to a high-contrast light neutral, and consolidated theme tokens into <code>v2-tokens.css</code> with unused tokens removed (#2289).</li>
 <li>Standardised New UI icons to 16 px (inline) and 18 px (navigation, headings and notices), replaced the Terminal icon on Jobs with a task-list icon, reserved the Wrench icon for file-fix actions instead of Tools, and used the WGS Extract genomics icons in Common tasks and Jobs cards (#2289).</li>
 </ul>
-<h3 id="fixed">Fixed<a class="heading-anchor" href="#fixed" aria-label="Link to section">#</a></h3>
+<h3 id="fixed-1">Fixed<a class="heading-anchor" href="#fixed-1" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Switching between alternative inputs in All tools clears incompatible fields and names what changed. Imputation no longer keeps a manually entered BAM when you select a Library VCF.</li>
 <li>Next Jobs puts reported steps in order when live history catches up after the initial snapshot, and ignores repeated events when reconnecting.</li>
@@ -273,7 +326,7 @@
 <li>Signing out a remote device after switching workspace or bundle now revokes its session in the store file it signed in against, so switching back no longer makes the signed-out session work again. A sign-out whose write fails stays pending for that file until a retry saves it, and Sign out all, changing the password or turning remote access off now also revoke sessions in other store files this app session has opened (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2358" target="_blank" rel="noopener noreferrer">#2358</a>).</li>
 </ul>
 <h2 id="0140---2026-12-05">[0.14.0] - 2026-12-05<a class="heading-anchor" href="#0140---2026-12-05" aria-label="Link to section">#</a></h2>
-<h3 id="added-1">Added<a class="heading-anchor" href="#added-1" aria-label="Link to section">#</a></h3>
+<h3 id="added-2">Added<a class="heading-anchor" href="#added-2" aria-label="Link to section">#</a></h3>
 <ul>
 <li>BAM/CRAM: Analyze &amp; Report has a <strong>Header</strong> button again, as in v4: it shows the selected file's full header in a card, with long <code>@PG</code> lines wrapped.</li>
 <li>A new <strong>yFull</strong> task makes the Y chromosome and mtDNA BAM on T2T CHM13 that yFull asks for, from any BAM or CRAM.</li>
@@ -282,7 +335,7 @@
 <li><strong>Tasks: Ancestral Roots</strong>, an admixture calculator, runs <code>qc ancestry</code> on a BAM/CRAM, VCF or microarray RAW file in Basic and Advanced mode: your shares of 7 continental and 12 sub-continental HGDP + 1000 Genomes reference components, shown as a result card with a bar for each. Its build, VCF sample and bootstrap overrides are Advanced.</li>
 <li><strong>Reference Data</strong> lists the <strong>Ancestral Roots Reference</strong> with Install and Delete.</li>
 </ul>
-<h3 id="changed-1">Changed<a class="heading-anchor" href="#changed-1" aria-label="Link to section">#</a></h3>
+<h3 id="changed-2">Changed<a class="heading-anchor" href="#changed-2" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.14.0</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 <li>My Genomes lists each entry's file types under its sample ID, with Select before the name. Entry files and proposed entries have a checkbox on each row and buttons below the list: Remove, Mark Generated, Mark Lab and Close for files; Add Selected and Remove from Proposed for proposals (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
@@ -294,19 +347,19 @@
 <li>Subset BAM/CRAM's <strong>Unmapped</strong> button sits beside MT only and Y only, in Basic mode too, and always writes FASTQ files with the unmapped BAM.</li>
 <li><strong>BAM / CRAM: Analyze &amp; Report: Haplogroup Analysis</strong> starts with Ancestral Roots. In Advanced mode each button follows its own settings: Ancestral Roots, then Yleaf, then Haplogrep, with the shared download, tree-link and minimum-depth settings at the top.</li>
 </ul>
-<h3 id="removed">Removed<a class="heading-anchor" href="#removed" aria-label="Link to section">#</a></h3>
+<h3 id="removed-1">Removed<a class="heading-anchor" href="#removed-1" aria-label="Link to section">#</a></h3>
 <ul>
 <li><strong>VCF/gVCF: Extract &amp; Transform</strong> no longer shows a <strong>View reads</strong> button beside its VCF input; the viewer on <strong>VCF/gVCF: Analyze &amp; Report</strong> replaces it.</li>
 <li>Subset BAM/CRAM's <strong>Autosomes and X</strong> button, offered by mistake. <code>wgsextract extract region --target autox</code> still works.</li>
 </ul>
-<h3 id="fixed-1">Fixed<a class="heading-anchor" href="#fixed-1" aria-label="Link to section">#</a></h3>
+<h3 id="fixed-2">Fixed<a class="heading-anchor" href="#fixed-2" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Open App Data Folder, and other buttons that open a folder or file, now show the window on native Windows installs (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
 <li>Storage sizes no longer count the reference genomes folder in the reference library's size (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2111" target="_blank" rel="noopener noreferrer">#2111</a>).</li>
 <li>Clicks and keyboard presses on buttons and toggles are no longer lost when the desktop app redraws while loading data.</li>
 </ul>
 <h2 id="0130---2026-12-04">[0.13.0] - 2026-12-04<a class="heading-anchor" href="#0130---2026-12-04" aria-label="Link to section">#</a></h2>
-<h3 id="added-2">Added<a class="heading-anchor" href="#added-2" aria-label="Link to section">#</a></h3>
+<h3 id="added-3">Added<a class="heading-anchor" href="#added-3" aria-label="Link to section">#</a></h3>
 <ul>
 <li><strong>RAW: Extract &amp; Transform</strong> now includes <strong>Diploid Consensus FASTA (.dfna)</strong> to convert a gVCF into a coordinate-preserving <code>.dfna.gz</code> consensus sequence or reconstruct a standard gVCF from a <code>.dfna</code> file (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1850" target="_blank" rel="noopener noreferrer">#1850, diploid consensus FASTA (.dfna)</a>).</li>
 <li>RAW: Extract &amp; Transform has a Change RAW File Build section (Advanced mode) that converts a microarray RAW file to Build 36, 37, 38 or T2T CHM13 v2.0. Builds the file is already on, or that no installed liftOver chain reaches, are greyed out with the reason on hover.</li>
@@ -324,7 +377,7 @@
 <li>Bundle authors can list a page first with <code>&quot;sidebarPlacement&quot;: &quot;top&quot;</code>, have an action set fields instead of running a command (<code>setFields</code>, with an optional <code>openPage</code>), keep such a value in a <code>hidden</code> control, and show a field's value above <strong>Basic / Advanced</strong> with a manifest <code>selection</code>.</li>
 <li><strong>My Genomes</strong> shows each entry's depth, and each file's depth and reads, as measured by <strong>Info</strong>. Outputs made from an entry's files are saved in the entry's folder and listed with it (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2071" target="_blank" rel="noopener noreferrer">#2071, My Genomes outputs and measurements</a>).</li>
 </ul>
-<h3 id="changed-2">Changed<a class="heading-anchor" href="#changed-2" aria-label="Link to section">#</a></h3>
+<h3 id="changed-3">Changed<a class="heading-anchor" href="#changed-3" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.13.0</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.13.0" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 <li>Variant Calling has a single <strong>Skip the GPU memory check</strong> option. The microarray generator names <strong>Nucleus Genomics</strong> and shows <strong>Allow missing</strong> above its buttons. The RAW: Extract &amp; Transform merge and diploid FASTA sections are collapsible, and <strong>Report a problem</strong> says a free GitHub login is needed (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1868" target="_blank" rel="noopener noreferrer">#1868, variant-calling matrix and vcf merge</a>).</li>
@@ -346,7 +399,7 @@
 <li><strong>DNA-test files</strong> now has its own sidebar page. Make microarray files for DNA-testing sites from a BAM, CRAM or VCF without scrolling through Extract &amp; Transform. The available formats and export settings are unchanged.</li>
 <li>Updated the Tools page description and filter/sort tooltip across all four locales, added localized <code>Pre-Installed</code> tool group pills, and kept disabled row-action notes (<code>Install it yourself</code> / <code>Not available</code>) in hover tooltips instead of duplicating text below Actions buttons (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2046" target="_blank" rel="noopener noreferrer">#2046, Tools size column, storage summaries, and Tools page refinements</a>).</li>
 </ul>
-<h3 id="fixed-2">Fixed<a class="heading-anchor" href="#fixed-2" aria-label="Link to section">#</a></h3>
+<h3 id="fixed-3">Fixed<a class="heading-anchor" href="#fixed-3" aria-label="Link to section">#</a></h3>
 <ul>
 <li>The desktop updater now enforces the saved network consent and Network mode before checking for or downloading updates, even if the request bypasses the web interface.</li>
 <li>Moving a workspace or library folder to another drive now keeps the original folder on the old drive. The app shows where to look for files that arrived or changed during the copy before you delete the original to free space.</li>
@@ -365,7 +418,7 @@
 <li>Preserve straight and typographic apostrophes as literal text in Windows administrator commands.</li>
 </ul>
 <h2 id="0120---2026-12-01">[0.12.0] - 2026-12-01<a class="heading-anchor" href="#0120---2026-12-01" aria-label="Link to section">#</a></h2>
-<h3 id="added-3">Added<a class="heading-anchor" href="#added-3" aria-label="Link to section">#</a></h3>
+<h3 id="added-4">Added<a class="heading-anchor" href="#added-4" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Tables on <strong>Reference Data</strong>, <strong>Reference Genomes</strong> and <strong>Tools</strong> sort by any column: click a heading for ascending, again for descending. <strong>Default Sort</strong>, beside the filter, restores the original order.</li>
 <li>Setup's first step checks for an app update. The desktop app's startup check fills it in, and <strong>Rerun Setup</strong> checks again, so one click shows whether the app itself needs an update.</li>
@@ -378,7 +431,7 @@
 <li><strong>Compare Two Microarray RAW Files</strong> action and Result Card under <strong>Analyze: RAW</strong>, running <code>wgsextract microarray compare</code> with XY PAR reconciliation, chromosome concordance breakdown, genotype distribution, and inline mismatches when fewer than 100 (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1840" target="_blank" rel="noopener noreferrer">#1840, pairwise microarray RAW file compare</a>).</li>
 <li><strong>Extract: RAW</strong> now includes <strong>Merge Microarray RAW Files</strong> to combine 2 to 10 microarray RAW files into a single superkit in selected vendor formats (23andMe, AncestryDNA, FamilyTreeDNA, or MyHeritage), with conflict policy options and an inline summary result card (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1849" target="_blank" rel="noopener noreferrer">#1849, Extract: RAW microarray merge</a>).</li>
 </ul>
-<h3 id="changed-3">Changed<a class="heading-anchor" href="#changed-3" aria-label="Link to section">#</a></h3>
+<h3 id="changed-4">Changed<a class="heading-anchor" href="#changed-4" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.12.0</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 <li>The sidebar is reorganized by what a page does with each kind of file. <strong>Analyze</strong> has <strong>FASTQ</strong>, <strong>BAM/CRAM</strong>, <strong>VCF</strong> and a new <strong>RAW</strong> page; <strong>Extract</strong> has <strong>FASTQ</strong>, <strong>BAM/CRAM</strong>, <strong>VCF</strong> and <strong>RAW</strong>; <strong>Explore</strong> has <strong>Genome viewer</strong>, <strong>Gene page</strong>, a new <strong>Gene Region BED</strong> page and <strong>Workflows</strong>. The <strong>Microarray</strong>, <strong>Ancestry</strong> and <strong>Annotate</strong> pages are split among them: haplogroups, genotyping and Y-STRs go to Analyze: BAM/CRAM, microarray generation to Extract: BAM/CRAM, chip identification (now in Basic) to Analyze: RAW, and trio and VEP analysis to Analyze: VCF. Each page's heading names its group, such as <strong>Analyze: BAM/CRAM</strong>.</li>
@@ -394,12 +447,12 @@
 <li><strong>Unsort</strong> writes a copy sorted by read name, each read beside its mate, instead of only marking the header unsorted.</li>
 <li><strong>Variant Table</strong> and its options move from <strong>VCF Management</strong> to a section of their own, last on <strong>Extract: VCF</strong>.</li>
 </ul>
-<h3 id="removed-1">Removed<a class="heading-anchor" href="#removed-1" aria-label="Link to section">#</a></h3>
+<h3 id="removed-2">Removed<a class="heading-anchor" href="#removed-2" aria-label="Link to section">#</a></h3>
 <ul>
 <li>The <strong>Privacy mode</strong> checkbox and the <strong>Network &amp; Privacy</strong> section. <strong>Check for updates at launch</strong> became <strong>Allow check for updates</strong> and keeps its saved choice; Privacy mode on reads as unchecked.</li>
 <li>The <strong>Reference Genome</strong>, <strong>Input VCF</strong>, <strong>Mother VCF</strong>, <strong>Father VCF</strong> and <strong>Haplogrep JAR Path</strong> settings. Choose inputs on each command's page; Haplogrep is part of the installed CLI.</li>
 </ul>
-<h3 id="fixed-3">Fixed<a class="heading-anchor" href="#fixed-3" aria-label="Link to section">#</a></h3>
+<h3 id="fixed-4">Fixed<a class="heading-anchor" href="#fixed-4" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Actions keep showing progress and can still be cancelled when the local job server's event streams are busy (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1711" target="_blank" rel="noopener noreferrer">#1711, local server hardening</a>).</li>
 <li>Closing the desktop app, including with Cmd+Q on macOS, stops its background server without freezing the window.</li>
@@ -417,7 +470,7 @@
 <li>Desktop updates are cached privately and checked again before installation. The desktop window also blocks navigation away from its local app server.</li>
 </ul>
 <h2 id="090---2026-11-28">[0.9.0] - 2026-11-28<a class="heading-anchor" href="#090---2026-11-28" aria-label="Link to section">#</a></h2>
-<h3 id="added-4">Added<a class="heading-anchor" href="#added-4" aria-label="Link to section">#</a></h3>
+<h3 id="added-5">Added<a class="heading-anchor" href="#added-5" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Open an hg19 or hg38 Gene page result in gene.iobio after reviewing its licence and confirming each launch. The hand-off sends the gene symbol and reference build, not sample files or IDs (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1113" target="_blank" rel="noopener noreferrer">#1113, gene.iobio integration</a>).</li>
 <li><strong>Privacy mode</strong> under Settings → Network &amp; Privacy pauses the app's automatic network activity. While it is on, a red <strong>PRIVACY</strong> badge shows under the app's name; its tooltip says where to turn it off (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1548" target="_blank" rel="noopener noreferrer">#1548</a>).</li>
@@ -433,7 +486,7 @@
 <li>The Tools page has a "Hide mandatory and pre-installed" checkbox beside its filter, checked by default. A mandatory or pre-installed tool that is missing stays in the list (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1657" target="_blank" rel="noopener noreferrer">#1657, Tools page follow-ups</a>).</li>
 <li>The Tools page installs Dorado. Its Install button first shows Dorado's licence, the Oxford Nanopore Technologies PLC. Public License Version 2.0 (research use only), and installs only when you choose <strong>Accept and install</strong>. PLINK 2 now has an Install button too (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1658" target="_blank" rel="noopener noreferrer">#1658</a>).</li>
 </ul>
-<h3 id="changed-4">Changed<a class="heading-anchor" href="#changed-4" aria-label="Link to section">#</a></h3>
+<h3 id="changed-5">Changed<a class="heading-anchor" href="#changed-5" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.9.0</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.9.0" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 <li>The gene.iobio consent dialog now lists the local files used for the current gene result and which indexes to select on the website. The browser link still sends only the gene and reference build (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1113" target="_blank" rel="noopener noreferrer">#1113, gene.iobio integration</a>).</li>
@@ -453,7 +506,7 @@
 <li>Tools, Reference Data and Reference Genomes come back at once when you return to them: their lists are kept until an install, download, uninstall or other change that affects them, or until the app restarts (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1657" target="_blank" rel="noopener noreferrer">#1657, Tools page follow-ups</a>).</li>
 <li>A "not available" tool's row says why it can't be had on this computer. A tool's tooltip no longer repeats the row's note (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1657" target="_blank" rel="noopener noreferrer">#1657, Tools page follow-ups</a>).</li>
 </ul>
-<h3 id="fixed-4">Fixed<a class="heading-anchor" href="#fixed-4" aria-label="Link to section">#</a></h3>
+<h3 id="fixed-5">Fixed<a class="heading-anchor" href="#fixed-5" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Reference Data shows the installed bootstrap version, current download size, and an update badge for older installations. The reference path shows the actual folder, and the Gene page sidebar label stays on one line beside its icon.</li>
 <li>Switching between Basic and Advanced always redraws the page, even when saving the choice fails (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1657" target="_blank" rel="noopener noreferrer">#1657, Tools page follow-ups</a>).</li>
@@ -461,18 +514,18 @@
 <li>After a desktop app upgrade, Setup now offers to install the CLI version required by the app. On Windows, a failed CLI upgrade restores the previous installation. Your workspace and settings stay in place.</li>
 </ul>
 <h2 id="0810---2026-11-24">[0.8.10] - 2026-11-24<a class="heading-anchor" href="#0810---2026-11-24" aria-label="Link to section">#</a></h2>
-<h3 id="added-5">Added<a class="heading-anchor" href="#added-5" aria-label="Link to section">#</a></h3>
+<h3 id="added-6">Added<a class="heading-anchor" href="#added-6" aria-label="Link to section">#</a></h3>
 <ul>
 <li>The Microarray page keeps <strong>CombinedKit v3</strong> alongside <strong>CombinedKit v5</strong> (expanding v3), places <code>23andMe v1/v2</code> before <code>v3</code> and <code>FTDNA v1 (Affy)</code> before <code>v2</code> on their main rows, puts FTDNA's GRCh38 Y formats (<code>v2y</code>, <code>v3y</code>, <code>v4y</code>) on a dedicated <strong>FTDNA (Y only, Build 38)</strong> row, exposes the consumer vendor formats from <a href="https://github.com/WGSExtract/wgsextract-cli/pull/1107" target="_blank" rel="noopener noreferrer">#1107 (Microarray: letter-named vendor variants and CombinedKit v5)</a> (AncestryDNA <code>v2ab</code>, <code>v2cd</code>, <code>v2e</code>; FamilyTreeDNA <code>v4</code>; MyHeritage <code>v3</code>; <code>tellmeGen</code>, <code>Genera</code>, <code>MTHFR Genetics</code>, <code>meuDNA</code> <code>v1</code>/<code>v2</code>, <code>SelfDecode</code>, and <code>Nucleus</code>), and removes the dropped minor date/size variants and standalone <code>ancestry_v2</code>.</li>
 <li>A result's findings (Personal Report) and mtDNA haplogroup variants are listed under it, each with <strong>Show in viewer</strong> at its own position on the sample's BAM, CRAM or VCF. The viewer opens a row's contig in the matched reference's spelling (<code>chr1</code> or <code>1</code>, <code>chrM</code> or <code>MT</code>), opens ClinVar and ACMG findings only on a reference of their evidence's build, and opens Haplogrep's rCRS positions only on a mitochondrion whose sequence is the rCRS (not hg19's Yoruba or T2T's CHM13 chrM). A row without a single position, or whose sample file is missing, unindexed or outside My Genomes, shows a disabled link with the reason; <code>POST /api/viewer/check</code> checks the file without granting any bytes (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1161" target="_blank" rel="noopener noreferrer">#1161, viewer links from result tables</a>).</li>
 <li>A <strong>Gene page</strong> in the WGSExtract sidebar: enter a gene symbol to see its RefSeq transcripts and exons, your variants in it (consequence, ClinVar, gnomAD, research-only ACMG; filters for rare and damaging, ClinVar P/LP and ACMG P/LP; <strong>Export TSV</strong>) and read depth over each exon against a callable threshold, all from <code>wgsextract info gene</code> on this computer. Missing data names the command that provides it; <strong>Open in genome viewer</strong> shows the gene with the new <strong>RefSeq transcripts</strong> track (<a href="https://github.com/WGSExtract/wgsextract-cli/blob/v0.8.10/gui/docs/gene-page.md" target="_blank" rel="noopener noreferrer">gene-page.md</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1166" target="_blank" rel="noopener noreferrer">#1166, offline gene page</a>).</li>
 <li>VCF Info, VariantQC, Granite-QC, and multi-VCF picker actions, provenance tooltips on Reference Data/Genomes/Tools tables, and genome viewer rsID and annotation tracks (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/1463" target="_blank" rel="noopener noreferrer">#1463, VCF Info/QC/Viewer tools</a>).</li>
 </ul>
-<h3 id="changed-5">Changed<a class="heading-anchor" href="#changed-5" aria-label="Link to section">#</a></h3>
+<h3 id="changed-6">Changed<a class="heading-anchor" href="#changed-6" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.8.10</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.8.10" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 </ul>
-<h3 id="fixed-5">Fixed<a class="heading-anchor" href="#fixed-5" aria-label="Link to section">#</a></h3>
+<h3 id="fixed-6">Fixed<a class="heading-anchor" href="#fixed-6" aria-label="Link to section">#</a></h3>
 <ul>
 <li>The genome viewer's file endpoints answer a <code>HEAD</code> without a <code>Range</code> with <code>200</code> and the file's full size for files over 32 MiB too, instead of <code>416</code>; whole-file <code>GET</code>s keep their 32 MiB limit (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1227" target="_blank" rel="noopener noreferrer">#1227</a>).</li>
 <li>Two settings saves at once, from two windows or from the app and the CLI, no longer lose one of the changes: each save takes a lock the CLI shares and merges into the file as it is (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1230" target="_blank" rel="noopener noreferrer">#1230, lost concurrent settings saves</a>).</li>
@@ -483,7 +536,7 @@
 <li>The next job starts a fresh local job server after all running processes are stopped (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1459" target="_blank" rel="noopener noreferrer">#1459, job server restart</a>).</li>
 </ul>
 <h2 id="089---2026-11-21">[0.8.9] - 2026-11-21<a class="heading-anchor" href="#089---2026-11-21" aria-label="Link to section">#</a></h2>
-<h3 id="added-6">Added<a class="heading-anchor" href="#added-6" aria-label="Link to section">#</a></h3>
+<h3 id="added-7">Added<a class="heading-anchor" href="#added-7" aria-label="Link to section">#</a></h3>
 <ul>
 <li>A built-in genome viewer: <strong>Genome viewer</strong> in the sidebar, or <strong>View reads</strong> beside a BAM/CRAM/VCF input, shows reads and variants with the matching installed reference, offline. BAM, CRAM and indexed VCF/gVCF results get <strong>Show in viewer</strong>; a single-region <strong>Extract custom</strong> result opens at its extracted locus. It adds local BED, bedGraph and bigWig tracks, installed RefSeq gene spans with gene-symbol search and installed cytobands, and <strong>Connect and view remote file</strong> views files on a WGS Extract server after consent to each transfer (<a href="genome-viewer.html">genome-viewer.md</a>).</li>
 <li>A <strong>Tools</strong> page, below Reference Genomes, lists every mandatory and optional tool from the dependency check (<code>wgsextract deps list</code>): whether it is installed, its version and the Pixi environment it comes from. Optional tools packaged in Pixi environments of their own get <strong>Install</strong> (<code>wgsextract deps install</code>) and <strong>Uninstall</strong> (<code>wgsextract deps uninstall</code>, after a confirmation naming every tool that environment provides); a tool this computer can't have shows <strong>Not available</strong>, and one the user installs (plink2, Dorado) <strong>Install it yourself</strong>, each with the reason as its tooltip.</li>
@@ -491,14 +544,14 @@
 <li>A data source may declare <code>timeoutSeconds</code> (15 by default).</li>
 <li>Analysis actions show their result when the run ends, even while the terminal is collapsed. An action with <code>resultCard: true</code> gets a result card: the self-contained page <code>wgsextract --card</code> writes, with the printed result, warnings, outputs, tool versions and input file. It pops up over the app, naming the <code>.card.html</code> it is shown from, and <strong>View Card</strong> shows it again. An action with <code>openOutput</code> opens a report its tool wrote in the system's default app. The manifest's <code>resultDocument.cardArguments</code> asks commands for the card, and jobs get <code>?card=1</code>. WGSExtract shows cards for its info, coverage, identification, haplogroup, Y-STR, typing, VCF QC, trio, full-analysis and manifest-verification actions. It opens the FastQC (MultiQC when made), FastP, MultiQC, Personal Report and PharmCAT reports.</li>
 </ul>
-<h3 id="changed-6">Changed<a class="heading-anchor" href="#changed-6" aria-label="Link to section">#</a></h3>
+<h3 id="changed-7">Changed<a class="heading-anchor" href="#changed-7" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bug-report actions stay off until setup succeeds; setup checks an already installed Pixi and stops, naming its path and version, when it is too old.</li>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.8.9</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.8.9" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 <li>Actions take an <code>advancedTitle</code>, shown instead of <code>title</code> in Advanced mode. WGSExtract's Variant Calling <strong>Default</strong> button is now <strong>BCFTools</strong> in Basic and <strong>BCFTools, Delly</strong> in Advanced, naming the callers each mode can run (Advanced adds SVs and CNVs, called with Delly).</li>
 </ul>
 <h2 id="088---2026-11-18">[0.8.8] - 2026-11-18<a class="heading-anchor" href="#088---2026-11-18" aria-label="Link to section">#</a></h2>
-<h3 id="added-7">Added<a class="heading-anchor" href="#added-7" aria-label="Link to section">#</a></h3>
+<h3 id="added-8">Added<a class="heading-anchor" href="#added-8" aria-label="Link to section">#</a></h3>
 <ul>
 <li>In Advanced mode each titled section starts collapsed to its header row, with a down arrow on the right to open it and an up arrow to close it again. Sections marked <code>&quot;collapsible&quot;: false</code> stay open; WGSExtract uses this for its Inputs sections. <code>&quot;collapsible&quot;: &quot;open&quot;</code> sections start open instead; WGSExtract uses this for Generate Microarray Target Formats.</li>
 <li>Checkbox groups take <code>&quot;layout&quot;: &quot;inline&quot;</code>: the options side by side, and consecutive inline groups share one row.</li>
@@ -507,7 +560,7 @@
 <li>A data source can name a <code>transform</code>, an export of an ES module in the bundle that maps the JSON its command prints to the payload the app shows (<a href="../devdocs/data-sources.html">devdocs/data-sources.md</a>). WGSExtract's reference genome dropdowns and Reference Genomes table now read <code>wgsextract --json ref library --list</code> through one, and its <code>list-reference-genomes</code> scripts, which read the CLI's catalog file from inside its install, are gone. The table and dropdowns show the same genomes, states and sizes as before.</li>
 <li>Data sources take <code>optionalArguments</code>, as action commands do: a group is left out when a placeholder in it is empty.</li>
 </ul>
-<h3 id="changed-7">Changed<a class="heading-anchor" href="#changed-7" aria-label="Link to section">#</a></h3>
+<h3 id="changed-8">Changed<a class="heading-anchor" href="#changed-8" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.8.8</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.8.8" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 <li>Workspace migration refuses symlink/junction aliases of the same physical folder before removing old state. Legacy My Genomes settings now move their actual library contents, and bundle test runs expand direct users-workspace placeholders against their separate users root.</li>
@@ -539,30 +592,30 @@
 <li>WGSExtract's last wrapper scripts are gone: Unalign to FASTQ runs <code>wgsextract bam unalign</code> (which now names the FASTQs <code>&lt;input&gt;_R1.fastq.gz</code> and <code>_R2</code> itself), FastQC runs <code>wgsextract qc fastqc --r2 … --multiqc</code>, the BAM page's Detailed Coverage button reads <code>wgsextract --json info calculate-coverage --status</code> through <code>transforms/coverage-status.mjs</code>, and the library, microarray, VCF and My Genomes sections read <code>wgsextract ref status --values</code> directly. FastQC runs now also save a result document.</li>
 </ul>
 <h2 id="087---2026-11-11">[0.8.7] - 2026-11-11<a class="heading-anchor" href="#087---2026-11-11" aria-label="Link to section">#</a></h2>
-<h3 id="added-8">Added<a class="heading-anchor" href="#added-8" aria-label="Link to section">#</a></h3>
+<h3 id="added-9">Added<a class="heading-anchor" href="#added-9" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bundles can declare a <code>prerequisites</code> check that runs before an action. When the action needs data that isn't installed, it doesn't start; a dialog names what is missing and offers <strong>Install and Continue</strong>, <strong>Continue</strong> (after installing it yourself; the app checks again) or <strong>Cancel</strong> (<a href="../devdocs/prerequisites.html">devdocs/prerequisites.md</a>). WGSExtract checks with <code>wgsextract ref needs</code>, so running Info, variant calling, extraction and the rest on a CRAM whose reference genome (for example hs37d5) isn't installed offers to install it first, as the old WGS Extract did. The VCF annotation commands do the same for their annotation data.</li>
 <li>Options can give <code>groupTooltip</code> and <code>categoryTooltip</code>, shown beside their group's heading or row title and their category's heading. WGSExtract's Microarray formats use them for Consumer Tests, Reich Lab and AADR; the AADR file-format note moves from the section description to Reich Lab.</li>
 <li>A settings file (<code>configFile</code>) can list <code>previousPaths</code>. On load the app moves the file from the first that exists to its declared path, removes the old folder if that leaves it empty, and treats a saved choice of an old path as the declared one.</li>
 </ul>
-<h3 id="changed-8">Changed<a class="heading-anchor" href="#changed-8" aria-label="Link to section">#</a></h3>
+<h3 id="changed-9">Changed<a class="heading-anchor" href="#changed-9" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.8.7</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.8.7" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 <li>The app keeps its own data in <code>WGSExtract-gui</code> in the platform's app data folder (<code>%LOCALAPPDATA%\WGSExtract-gui</code>, <code>~/Library/Application Support/WGSExtract-gui</code>, <code>~/.local/share/WGSExtract-gui</code>), and setup installs the WGS Extract CLI there (<code>runtime/wgsextract-cli</code>) instead of in the workspace, so the workspace holds only the user's files and moving it no longer reinstalls the CLI. Bundles reach the folder as <code>{{appData}}</code> and their scripts as <code>WGSEXTRACT_GUI_APP_DATA</code>. The desktop app's identifier is <code>dev.wgsextract-gui</code> (its webview data and logs). Environment variables are renamed from <code>GUI_FOR_CLI_*</code> to <code>WGSEXTRACT_GUI_*</code> (<code>GUI_FOR_CLI_APP_SUPPORT_NAME</code> is now <code>WGSEXTRACT_GUI_APP_DATA_NAME</code>), and the uninstall CLI's <code>--app-support-name</code> is now <code>--app-data-name</code>, optional. Installs up to 0.8.6 migrate on the first start: the app's settings come over from <code>dev.guiforcli.web.embed.wgsextract</code>, setup is offered again since its CLI is gone, and once it has installed the CLI in the new place it removes the old one from the workspace (on Windows, with its Pixi environment). The Windows installer removes a 0.8.6 app installed in another folder than the new one.</li>
 <li>WGSExtract's <code>config.toml</code> moves from <code>&lt;workspace&gt;/settings/</code> to the workspace folder itself (<code>~/wgs-extract/config.toml</code> by default), and the <code>settings</code> folder goes. Existing installs' files move on the next start. A relative path in it, such as a custom Y tree's <code>tree = &quot;mytree.json&quot;</code>, now means a file in the workspace folder.</li>
 </ul>
-<h3 id="fixed-6">Fixed<a class="heading-anchor" href="#fixed-6" aria-label="Link to section">#</a></h3>
+<h3 id="fixed-7">Fixed<a class="heading-anchor" href="#fixed-7" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Linux AppImage: setup, actions and uninstall no longer run with the AppImage's library and tool paths (<code>LD_LIBRARY_PATH</code>, <code>PATH</code>, <code>PYTHONHOME</code> and the like). The system's programs loaded the image's older libraries instead of their own, so setup failed on newer systems such as Ubuntu 26.04 (<code>libcrypto.so.3: version &#x27;OPENSSL_3.3.0&#x27; not found</code>).</li>
 <li>Windows: saving settings no longer fails with <code>EPERM</code> when another program has the file open for a moment, such as the CLI reading its <code>config.toml</code> or a virus scanner. The save retries for up to about two seconds.</li>
 </ul>
 <h2 id="086---2026-11-09">[0.8.6] - 2026-11-09<a class="heading-anchor" href="#086---2026-11-09" aria-label="Link to section">#</a></h2>
-<h3 id="added-9">Added<a class="heading-anchor" href="#added-9" aria-label="Link to section">#</a></h3>
+<h3 id="added-10">Added<a class="heading-anchor" href="#added-10" aria-label="Link to section">#</a></h3>
 <ul>
 <li>A Basic / Advanced mode switch in the sidebar, saved with the app's state. Pages, sections, controls, options, actions, columns and library rows can be marked <code>advancedOnly</code>; Basic runs commands with hidden settings at their defaults. Sections can be <code>subsection</code>s, dropdowns take <code>emptyText</code>, and checkbox groups can lay options out in vendor rows (<code>layout: &quot;rows&quot;</code>).</li>
 <li>WGSExtract: Advanced mode covers the CLI's remaining user options, with a new Workflows page. Detailed Coverage shows the depth bins; Extract has MT-only, Y-only, Y and MT, and Autosomes and X buttons; Library Install buttons turn into Delete.</li>
 </ul>
-<h3 id="changed-9">Changed<a class="heading-anchor" href="#changed-9" aria-label="Link to section">#</a></h3>
+<h3 id="changed-10">Changed<a class="heading-anchor" href="#changed-10" aria-label="Link to section">#</a></h3>
 <ul>
 <li>WGSExtract's Library page splits into Reference Data and Reference Genomes, and a new Datasets page (just above Reference Data) holds User Datasets: the Dataset Library folder (<code>dataset_library</code>, formerly <code>genome_library</code>; new installs use <code>&lt;workspace&gt;/datasets</code>), the Test Dataset and Example Datasets. A new Reference Genomes Library setting (<code>reference_genome_library</code>, new installs <code>&lt;workspace&gt;/genomes</code>) holds only the reference genomes; existing installs keep their folders. The Manage Reference Genomes table shows sizes for FTP-hosted genomes too. Downloading Example Datasets over 25 GB (every example, about 441 GB, or a large tag) asks first. Manage Reference Data's buttons show in Basic; Annotate moves above Workflows.</li>
 <li>WGSExtract pages reorganised around Inputs sections; Align, Realign and Variant Calling move to Extract and VCF annotation to the VCF page.</li>
@@ -570,7 +623,7 @@
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.8.6</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.8.6" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 </ul>
 <h2 id="085---2026-11-07">[0.8.5] - 2026-11-07<a class="heading-anchor" href="#085---2026-11-07" aria-label="Link to section">#</a></h2>
-<h3 id="added-10">Added<a class="heading-anchor" href="#added-10" aria-label="Link to section">#</a></h3>
+<h3 id="added-11">Added<a class="heading-anchor" href="#added-11" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bundles can declare a local <code>jobServer</code>, and actions can carry a <code>serverOperation</code>. Those actions then run as jobs on the server, with live progress and clean cancellation, and run their command when the server isn't available (<a href="../devdocs/job-server.html">devdocs/job-server.md</a>). The WGSExtract bundle runs its coverage actions on <code>wgsextract serve</code> once its bundled CLI supports <code>serve --ready-json</code>; until then they run their commands.</li>
 <li>Bundles can declare which commands print a JSON result document (<code>resultDocument</code>). The app then lists the files a run wrote with <strong>Open</strong> and <strong>Show in Folder</strong>, shows its warnings and key metrics, shows a refused option next to the action, and offers <strong>Open Setup</strong> when a tool is missing (<a href="../devdocs/result-documents.html">devdocs/result-documents.md</a>). Bundle test plans can check the document with <code>expectedResult</code>. The WGSExtract bundle reads its <code>wgsextract</code> actions' documents through <code>--result-file</code>, and its wrapper scripts exit 2 when they refuse an input (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/529" target="_blank" rel="noopener noreferrer">#529</a>).</li>
@@ -579,7 +632,7 @@
 <li>Page sections accept <code>visibleWhen</code>, and conditions can read the built-in <code>hostPlatform</code> placeholder (<code>windows</code>, <code>macos</code>, <code>linux</code>, or <code>posix</code>).</li>
 <li>Commands and conditions can name the last action run in the app, and the last failed one, with <code>{{lastResultDocumentPath}}</code> and <code>{{lastFailedResultDocumentPath}}</code> (<a href="../devdocs/result-documents.html#the-last-run">devdocs/result-documents.md</a>). WGSExtract's <strong>Preview Bug Report</strong> uses them, so it describes the action you ran rather than a background library check.</li>
 </ul>
-<h3 id="changed-10">Changed<a class="heading-anchor" href="#changed-10" aria-label="Link to section">#</a></h3>
+<h3 id="changed-11">Changed<a class="heading-anchor" href="#changed-11" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.8.5</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.8.5" target="_blank" rel="noopener noreferrer">release notes</a>).</li>
 <li>The WGS Extract workspace now defaults to a visible <code>wgs-extract</code> folder in your home folder, not the app's data folder, and holds temporary files and run logs too. The Settings page can move it, with its contents, to another disk; setup then reinstalls the CLI runtime there. Paths inside it are shown as <code>{{bundleWorkspace}}/...</code>. Existing workspaces are not moved over: run setup again. Run logs keep the newest 100 runs. If a folder or file of yours is already called <code>wgs-extract</code>, the workspace goes in <code>wgs-extract-2</code> instead.</li>
@@ -588,13 +641,13 @@
 <li>Bundle WGSExtract CLI <code>v0.6.5</code>: fresh Windows installs work again and invalid configuration values produce clear warnings. Includes the v0.6.4 opt-in MultiQC, expanded microarray/AADR exports and targeted Y analysis, streamed eligible small paired realignment, and safer downloads, outputs and Windows cancellation (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.6.5" target="_blank" rel="noopener noreferrer">v0.6.5 release notes</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.6.4" target="_blank" rel="noopener noreferrer">v0.6.4 features</a>).</li>
 <li>Bundle WGSExtract CLI <code>v0.6.3</code>: alignment output no longer depends on thread count, BWA-MEM2 sorts in less memory, alignment checks memory before starting and falls back to BWA when MEM2 won't fit, long jobs show memory and disk estimates up front, and SNP/indel calling can optionally run per chromosome in parallel. Native Windows is now validated on full genomes (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.6.3" target="_blank" rel="noopener noreferrer">CLI release notes</a>).</li>
 </ul>
-<h3 id="fixed-7">Fixed<a class="heading-anchor" href="#fixed-7" aria-label="Link to section">#</a></h3>
+<h3 id="fixed-8">Fixed<a class="heading-anchor" href="#fixed-8" aria-label="Link to section">#</a></h3>
 <ul>
 <li>WGSExtract <strong>Run Yleaf</strong> works again: it no longer sends <code>--yleaf-path</code>, which the CLI dropped when Yleaf became built in, and the dead Yleaf path settings are gone. Run Yleaf gains Y tree, ancient DNA and genotyped-positions-only options. CI now parses every bundle command with this repository's CLI, so a dropped or renamed flag fails CI (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/538" target="_blank" rel="noopener noreferrer">#538</a>).</li>
 <li>The Web UI server rejects an invalid <code>--port</code> (not a decimal integer from 0 to 65535) with a clear error before it starts, instead of failing later inside Node.</li>
 </ul>
 <h2 id="062---2026-10-27">[0.6.2] - 2026-10-27<a class="heading-anchor" href="#062---2026-10-27" aria-label="Link to section">#</a></h2>
-<h3 id="changed-11">Changed<a class="heading-anchor" href="#changed-11" aria-label="Link to section">#</a></h3>
+<h3 id="changed-12">Changed<a class="heading-anchor" href="#changed-12" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bundle WGSExtract CLI <code>v0.6.2</code>: Windows setup now runs natively without WSL or MSYS2, with faster Windows tools. This release also adds microarray templates and Ultima support, and fixes microarray output (<a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.6.2" target="_blank" rel="noopener noreferrer">CLI release notes</a>).</li>
 <li>GUI for CLI is now one TypeScript app packaged with Tauri for Windows, macOS, and Linux. macOS releases ship the Tauri app (signed, notarized, and self-updating through <code>latest.json</code>) instead of the SwiftUI app and Sparkle; the macOS app is no longer named <code>WebUI</code>.</li>
@@ -610,17 +663,17 @@
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.4.1</code>, whose Windows installer no longer needs Git (setup on a PC without Git failed installing Yleaf), runs GATK and HaploGrep on Windows, and removes MSYS2 on uninstall.</li>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.4.0</code>, which adds the <code>--config</code> option the bundle now uses to keep its settings in the workspace, and fixes haplogroups for installs under paths with spaces.</li>
 </ul>
-<h3 id="removed-2">Removed<a class="heading-anchor" href="#removed-2" aria-label="Link to section">#</a></h3>
+<h3 id="removed-3">Removed<a class="heading-anchor" href="#removed-3" aria-label="Link to section">#</a></h3>
 <ul>
 <li>The SwiftUI macOS app, Swift CLI, iOS and AppKit apps, Electron, NodeGUI, the TypeScript TUI, the macOS WebView shell, the Rust/Go/C/C++/.NET/Dart/Kotlin/Python/Mojo experimental renderers, and the benchmark, screenshot, and macOS updater-e2e tooling. They are preserved on the <code>old-experimental</code> branch.</li>
 </ul>
 <h2 id="038---2026-06-09">[0.3.8] - 2026-06-09<a class="heading-anchor" href="#038---2026-06-09" aria-label="Link to section">#</a></h2>
-<h3 id="changed-12">Changed<a class="heading-anchor" href="#changed-12" aria-label="Link to section">#</a></h3>
+<h3 id="changed-13">Changed<a class="heading-anchor" href="#changed-13" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Bump the bundled WGSExtract CLI installer target to <code>v0.3.8</code> so new GUI builds pick up the microarray output fixes.</li>
 </ul>
 <h2 id="0114---2026-06-08">[0.1.14] - 2026-06-08<a class="heading-anchor" href="#0114---2026-06-08" aria-label="Link to section">#</a></h2>
-<h3 id="added-11">Added<a class="heading-anchor" href="#added-11" aria-label="Link to section">#</a></h3>
+<h3 id="added-12">Added<a class="heading-anchor" href="#added-12" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Local CI runner (<code>tools/ci/ci_local.py</code>) that mirrors the GitHub Actions pipeline; expose as <code>make ci</code> (full) and <code>make ci-fast</code> (skip iOS).</li>
 <li>Linux Swift Package CI job (Ubuntu, Swift 6.2 container) that runs <code>swift build</code> + <code>swift test</code> against <code>GUIForCLICore</code>.</li>
@@ -631,7 +684,7 @@
 <li>macOS and Windows worktree setup targets for installer lifecycle validation.</li>
 <li>SmartScreen install guidance on the WGSExtract download page.</li>
 </ul>
-<h3 id="changed-13">Changed<a class="heading-anchor" href="#changed-13" aria-label="Link to section">#</a></h3>
+<h3 id="changed-14">Changed<a class="heading-anchor" href="#changed-14" aria-label="Link to section">#</a></h3>
 <ul>
 <li>Refactor blitz: split the four largest files into focused topic groups via Swift extensions.
 <ul>
@@ -645,7 +698,7 @@
 <li>CI workflow now runs the same Python script CI uses, so local <code>make ci</code> and remote CI cannot drift.</li>
 <li>Bumped <code>actions/checkout</code> to <code>@v6</code> (Node 24 runtime).</li>
 </ul>
-<h3 id="fixed-8">Fixed<a class="heading-anchor" href="#fixed-8" aria-label="Link to section">#</a></h3>
+<h3 id="fixed-9">Fixed<a class="heading-anchor" href="#fixed-9" aria-label="Link to section">#</a></h3>
 <ul>
 <li><code>LocaleLinterRunner</code> strict mode regex no longer matches <code>, 0 errors</code>/<code>, 0 warnings</code>.</li>
 <li><code>DataSourceRunner.signature</code> array literal split so Swift 6.2 type-checker doesn't time out on iOS Simulator builds.</li>
