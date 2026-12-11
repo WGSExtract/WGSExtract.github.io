@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Terminology rules | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/terminology.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Terminology rules</span></nav>
+<h1 id="terminology-rules">Terminology rules</h1>
+<p>These rules decide the words WGS Extract shows to people: desktop app text, CLI help and messages, reports, docs and the website. Agents follow them when writing or reviewing any user-facing text. The companion <a href="ai-isms.html">AI-isms ban list</a> covers phrasing to avoid.</p>
+<p>If a term in the product looks odd, assume an AI invented it rather than an owner choosing it, and check it against these rules before keeping it. Randy Harr's experience of what genetic genealogists and testers actually say is the tie-breaker for genealogy and reference-genome wording.</p>
+<h2 id="principles">Principles<a class="heading-anchor" href="#principles" aria-label="Link to section">#</a></h2>
+<ol>
+<li><strong>Plain words first.</strong> Use terms someone outside the field would understand, especially on everyday, front-line features.</li>
+<li><strong>Use the established term when there is one.</strong> Don't invent a new term when the field or market already has a popular one, unless that term is jargon (such as <em>admixture</em>). If all the field has is jargon, that's a sign a plain new phrase is needed.</li>
+<li><strong>Both is fine.</strong> A plain term with the established one in brackets, such as <strong>Ancestral Roots (Admixture)</strong>, is good where people search for the technical word.</li>
+<li><strong>One concept, one term.</strong> Use the same term everywhere: app, CLI, docs and reports. Don't call it <em>Ancestral Roots</em> in one place and <em>ancestral divisions</em> in another. Add new agreed terms to the table below.</li>
+<li><strong>Specialist features use industry terms.</strong> For features only specialists use (methylation, variant calling, BQSR, coverage), use the standard technical term.</li>
+<li><strong>Accuracy beats familiarity.</strong> Don't merge two things people commonly conflate when they differ, such as GRCh37 and hg19 (see <a href="#reference-genomes">Reference genomes</a>).</li>
+</ol>
+<h2 id="agreed-terms">Agreed terms<a class="heading-anchor" href="#agreed-terms" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Use</th><th>Instead of</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>microarray</strong> test, microarray file</td><td>kit, DNA kit, DNA-test kit, autosomal test</td><td>Consumer genotyping-chip tests such as 23andMe, AncestryDNA, MyHeritage and FTDNA Family Finder. This rule applies to generic wording, not established vendor or format names or literal inputs such as <code>--kit</code>. The chips carry more than autosomal markers; vendors strip or use only some of them. <em>RAW file</em> or <em>raw data file</em> is fine for the downloaded file. Biologists' <em>genotyping chip</em> or <em>genotyping test</em> is accurate but less familiar; use it only in specialist text.</td></tr>
+<tr><td><strong>Ancestral Roots (Admixture)</strong></td><td>Proportions, ancestry proportions, ancestral divisions</td><td>The feature name. Call the result the <em>mixture</em> (from admixture), not <em>proportion</em> or <em>proportions</em>. Use those terms elsewhere when they are scientifically accurate.</td></tr>
+</tbody>
+</table></div>
+<p>Decided 2026-12-08: the New UI says <em>microarray files</em> for its export page and files, matching the CLI, rather than <em>DNA-test files</em>. This can be revisited later.</p>
+<h2 id="reference-genomes">Reference genomes<a class="heading-anchor" href="#reference-genomes" aria-label="Link to section">#</a></h2>
+<p>GRCh37 and hg19 are <strong>not</strong> the same reference, and neither are GRCh38 and hg38. They differ in chromosome naming, the mitochondrial sequence and other details. Never present them as synonyms, for example <em>GRCh37 (hg19)</em> or <em>GRCh37/hg19</em>. Name the exact model in use, or the major build when only the coordinates matter.</p>
+<p>A human reference model has four parts (from Randy Harr's <a href="https://bit.ly/Human_Genome_Reference_Models" target="_blank" rel="noopener noreferrer">Human Genome Reference Models</a>; its Table 1 lists the major tags):</p>
+<ul>
+<li><strong>Major build:</strong> coordinate-accurate and unique, e.g. 37, 38, T2T-CHM13, T2T-HG002. Use this when only positions matter.</li>
+<li><strong>Minor class:</strong> accurate for the sequence values, e.g. HGnnm, 1Knn, EBIxx, NCBIxx.</li>
+<li><strong>Mitochondrial model:</strong> Yoruba for build 19 and lower, rCRS for build 36 and higher.</li>
+<li><strong>Chromosome naming convention</strong> (the suffix): <code>h</code> for UCSC/HGP (<code>chrN</code>), <code>g</code> for EBI/GRCh (numeric), and so on.</li>
+</ul>
+<p>When a message only needs the build, say <em>build 37</em> or <em>GRCh37</em>. When the exact model matters (a mismatch, a download, a conversion), name the model the tool detected.</p>
+<h2 id="how-to-apply">How to apply<a class="heading-anchor" href="#how-to-apply" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Check new or changed user-facing text against these rules and the <a href="ai-isms.html">AI-isms ban list</a> before committing.</li>
+<li>When you find a term that breaks a rule, fix it everywhere it appears in the same change, not just in the line you touched.</li>
+<li>When an owner or Randy agrees a new term or bans one, add a row here (or to the ban list) in the same PR that applies it. Rules here are short instructions; add a sentence on how to think about it only when it's subtle.</li>
+</ul>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/terminology.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/terminology.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
