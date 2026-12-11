@@ -64,7 +64,87 @@
 <li><strong>Placeholder telemetry</strong>: <em>0 bytes</em>, <em>Unknown</em>, <em>—</em> shown where nothing is known. Hide the field instead.</li>
 </ul>
 <h2 id="adding-an-entry">Adding an entry<a class="heading-anchor" href="#adding-an-entry" aria-label="Link to section">#</a></h2>
-<p>Add the word or pattern, what to write instead, and, if it isn't obvious, one line on why. Fix existing occurrences in the same PR, or link the issue that will.</p>
+<p>Add the word or pattern, what to write instead, and, if it isn't obvious, one line on why. When the entry can be checked mechanically, also add or update it in the rule block below so <code>scripts/check_terminology.py</code> enforces it (see <a href="terminology.html#automated-check-and-periodic-re-audit">automated check and periodic re-audit</a>). Fix existing occurrences in the same PR, or link the issue that will.</p>
+<p>&lt;details&gt; &lt;summary&gt;Machine-readable lint rules&lt;/summary&gt;</p>
+<pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;ai-marketing-verbs&quot;,
+    &quot;pattern&quot;: &quot;\\b(?:elevat(?:e|es|ed|ing)|supercharg(?:e|es|ed|ing)|unleash(?:es|ed|ing)?|empower(?:s|ed|ing)?|unlock(?:s|ed|ing)?|transform(?:s|ed|ing)?|streamlin(?:e|es|ed|ing))\\b&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;english_only&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;replacement&quot;: &quot;say what it does&quot;
+  },
+  {
+    &quot;id&quot;: &quot;ai-marketing-adjectives&quot;,
+    &quot;pattern&quot;: &quot;\\b(?:seamless(?:ly)?|effortless(?:ly)?|powerful|intuitive|cutting-edge|next-generation|robust)\\b&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;english_only&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;exclude_patterns&quot;: [
+      &quot;\\bnext-generation\\s+sequencing\\b&quot;
+    ],
+    &quot;replacement&quot;: &quot;delete, or give the measurable fact&quot;
+  },
+  {
+    &quot;id&quot;: &quot;ai-contrast-formula&quot;,
+    &quot;pattern&quot;: &quot;\\b(?:it[&#x27;’]?s|it\\s+is)\\s+not\\s+just\\b[^.!?\\n]{1,100}\\bit[&#x27;’]?s\\b&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;english_only&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;replacement&quot;: &quot;say what it is&quot;
+  },
+  {
+    &quot;id&quot;: &quot;ai-chatty-opener&quot;,
+    &quot;pattern&quot;: &quot;\\bwelcome\\s+back\\b|\\bready\\s+to\\b[^.!?\\n]{0,60}\\?&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;english_only&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;replacement&quot;: &quot;use the page title or state the task directly&quot;
+  },
+  {
+    &quot;id&quot;: &quot;app-plumbing-terms&quot;,
+    &quot;pattern&quot;: &quot;\\b(?:CLI|[Jj]ob\\s+server|[Rr]untime|[Bb]undle|[Rr]ecipes?)\\b&quot;,
+    &quot;ignore_case&quot;: false,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;],
+    &quot;replacement&quot;: &quot;describe the person&#x27;s task instead of internal app plumbing&quot;,
+    &quot;note&quot;: &quot;Applies to GUI app strings only; real preview features are allowed.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;app-plumbing-raw-enum&quot;,
+    &quot;pattern&quot;: &quot;(?&lt;![-\\w])(?:illumina|ont)(?![-\\w])&quot;,
+    &quot;ignore_case&quot;: false,
+    &quot;english_only&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;],
+    &quot;replacement&quot;: &quot;use platform labels Illumina or ONT, not raw enum values&quot;
+  },
+  {
+    &quot;id&quot;: &quot;app-plumbing-op-name&quot;,
+    &quot;pattern&quot;: &quot;(?&lt;![-\\w/])\\b(?:vcf|bam|raw|ref|qc|call|reads|extract|ancestry|health|annotate|lineage|consensus|microarray|methylation|cohort|pet|panel|report)/[a-z][a-z0-9_-]+\\b&quot;,
+    &quot;ignore_case&quot;: false,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;],
+    &quot;exclude_patterns&quot;: [
+      &quot;\\bcall/no-call\\b&quot;
+    ],
+    &quot;replacement&quot;: &quot;use the plain task name instead of an internal op name&quot;
+  },
+  {
+    &quot;id&quot;: &quot;policy-button-offline&quot;,
+    &quot;pattern&quot;: &quot;\\b(?:run\\s+again|verified)\\s+offline\\b&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;english_only&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;],
+    &quot;replacement&quot;: &quot;state the privacy promise once, not on buttons&quot;
+  },
+  {
+    &quot;id&quot;: &quot;emoji-in-ui&quot;,
+    &quot;pattern&quot;: &quot;[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF]&quot;,
+    &quot;ignore_case&quot;: false,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;],
+    &quot;replacement&quot;: &quot;remove emoji from UI text&quot;
+  }
+]</code></pre>
+<p>&lt;/details&gt;</p>
       </div>
     </main>
     <footer class="footer">

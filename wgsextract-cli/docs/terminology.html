@@ -74,6 +74,80 @@
 <li>When you find a term that breaks a rule, fix it everywhere it appears in the same change, not just in the line you touched.</li>
 <li>When an owner or Randy agrees a new term or bans one, add a row here (or to the ban list) in the same PR that applies it. Rules here are short instructions; add a sentence on how to think about it only when it's subtle.</li>
 </ul>
+<h2 id="automated-check-and-periodic-re-audit">Automated check and periodic re-audit<a class="heading-anchor" href="#automated-check-and-periodic-re-audit" aria-label="Link to section">#</a></h2>
+<p><code>scripts/check_terminology.py</code> enforces the mechanically checkable rules from this file and <a href="ai-isms.html">AI-isms ban list</a> across GUI locale tables (English by default), CLI help and API descriptions, user docs and website sources.</p>
+<pre><code class="language-sh">python scripts/check_terminology.py                 # ratchet check (used by lint and pre-commit)
+python scripts/check_terminology.py --report        # counts by rule and top offending files
+python scripts/check_terminology.py --report --all-locales  # include de, fr and pt-BR locales</code></pre>
+<ul>
+<li>Reviewed exceptions live in <code>scripts/check_terminology_allowlist.json</code>, each with a <code>reason</code>. Add an entry only when a match is legitimate, such as a physical cheek-swab kit, a lab kit ID, or a technical glossary entry.</li>
+<li>The ratchet baseline lives in <code>scripts/check_terminology_baseline.json</code>. CI fails on any new violation above the baseline and on any stale allowance whose count has dropped, so the baseline only shrinks. After cleaning up existing text, run <code>python scripts/check_terminology.py --update-baseline</code> and commit the smaller baseline.</li>
+</ul>
+<h3 id="periodic-re-audit">Periodic re-audit<a class="heading-anchor" href="#periodic-re-audit" aria-label="Link to section">#</a></h3>
+<p>Regex rules only catch known terms. Monthly or before each release:</p>
+<ol>
+<li>Run <code>python scripts/check_terminology.py --report --all-locales</code> to review remaining baseline counts and check translations.</li>
+<li>Sample recent user-facing additions (new GUI pages, CLI help, release guides and website pages) against Principles 1 to 6 above and the judgment-only patterns in <a href="ai-isms.html">AI-isms ban list</a> (hints that repeat their button, decorative status badges, placeholder telemetry and eyebrow labels).</li>
+<li>Fix what you find, lower <code>scripts/check_terminology_baseline.json</code>, and add any newly spotted banned phrase to the table and rule block in the same PR.</li>
+</ol>
+<p>&lt;details&gt; &lt;summary&gt;Machine-readable lint rules&lt;/summary&gt;</p>
+<pre><code class="language-json">[
+  {
+    &quot;id&quot;: &quot;ancestry-proportion&quot;,
+    &quot;pattern&quot;: &quot;\\bproportions?\\b&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;context_pattern&quot;: &quot;(?:ancestr|admix|k=\\d+|roots|heritage|ethnic|herkunft|ascendance|ancestralidade)&quot;,
+    &quot;replacement&quot;: &quot;Ancestral Roots (Admixture); use &#x27;mixture&#x27; for the result&quot;,
+    &quot;note&quot;: &quot;Only flagged in ancestry/admixture context; scientific uses elsewhere are allowed.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;ancestral-divisions&quot;,
+    &quot;pattern&quot;: &quot;\\bancestral\\s+divisions?\\b&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;english_only&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;replacement&quot;: &quot;Ancestral Roots (Admixture)&quot;
+  },
+  {
+    &quot;id&quot;: &quot;generic-kit&quot;,
+    &quot;pattern&quot;: &quot;(?&lt;![-\\w])\\bkits?\\b(?![-\\w])&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;exclude_patterns&quot;: [
+      &quot;--kits?\\b&quot;,
+      &quot;\\bDNA\\s+Kit\\s+Studio\\b&quot;,
+      &quot;\\bY-STR\\s+Kit\\b&quot;,
+      &quot;\\bkit\\s+de\\s+ferramentas\\b&quot;
+    ],
+    &quot;replacement&quot;: &quot;microarray test or microarray file&quot;,
+    &quot;note&quot;: &quot;Keep vendor product names, format names such as CombinedKit, and literal inputs such as --kit.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;autosomal-test&quot;,
+    &quot;pattern&quot;: &quot;\\bautosomal(?:\\s+DNA)?\\s+tests?\\b&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;english_only&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;replacement&quot;: &quot;microarray test&quot;
+  },
+  {
+    &quot;id&quot;: &quot;dna-test-files&quot;,
+    &quot;pattern&quot;: &quot;\\bDNA[- ]test\\s+files?\\b&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;english_only&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;replacement&quot;: &quot;microarray files&quot;
+  },
+  {
+    &quot;id&quot;: &quot;reference-build-conflation&quot;,
+    &quot;pattern&quot;: &quot;\\b(?:GRCh37\\s*(?:\\(\\s*hg19\\s*\\)|/\\s*hg19\\b)|hg19\\s*(?:\\(\\s*GRCh37\\s*\\)|/\\s*GRCh37\\b)|GRCh38\\s*(?:\\(\\s*hg38\\s*\\)|/\\s*hg38\\b)|hg38\\s*(?:\\(\\s*GRCh38\\s*\\)|/\\s*GRCh38\\b))&quot;,
+    &quot;ignore_case&quot;: true,
+    &quot;scopes&quot;: [&quot;gui-strings&quot;, &quot;cli-help&quot;, &quot;docs&quot;, &quot;site&quot;],
+    &quot;replacement&quot;: &quot;the exact reference model, or the major build (e.g. build 37 or GRCh37)&quot;
+  }
+]</code></pre>
+<p>&lt;/details&gt;</p>
       </div>
     </main>
     <footer class="footer">

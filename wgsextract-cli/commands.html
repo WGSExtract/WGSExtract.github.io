@@ -1103,8 +1103,8 @@
 </tr>
 <tr>
 <td><code>ancestry admixture</code></td>
-<td>Estimate admixture proportions (HGDP+1KG) from BAM/CRAM, VCF or microarray.</td>
-<td>&lt;stem&gt;.ancestry.tsv: K=7 and K=12 proportions with confidence intervals.</td>
+<td>Estimate Ancestral Roots (Admixture, HGDP+1KG) from BAM/CRAM, VCF or microarray.</td>
+<td>&lt;stem&gt;.ancestry.tsv: K=7 and K=12 mixture shares with confidence intervals.</td>
 <td>samtools; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
 <td><code>wgsextract ancestry admixture --input sample.cram</code></td>
 </tr>
@@ -1408,7 +1408,7 @@
 <p><code>wgsextract help &lt;topic&gt;</code> explains:</p>
 <ul>
 <li><code>references</code>: Reference genomes: what they are, where they come from.</li>
-<li><code>builds</code>: Genome builds (hg19, hg38, T2T) and moving between them.</li>
+<li><code>builds</code>: Genome builds (build 37, build 38, T2T) and moving between them.</li>
 <li><code>mygenomes-library</code>: Keep each person's files in a folder; select it with --genome.</li>
 <li><code>coverage</code>: Coverage and depth, and the low-depth warnings.</li>
 <li><code>storage</code>: SSD working copies.</li>

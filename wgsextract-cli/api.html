@@ -477,7 +477,7 @@ Certification: Tested. Sampled chromosome breadth checked on fixture alignments 
 </table></div>
 <h3><code>api.info.chip(ChipParams)</code></h3>
 <p>CLI: <code>wgsextract info chip</code>.
-Certification: Tested. Chip revision identification and listing checked on fixture kits.</p>
+Certification: Tested. Chip revision identification and listing checked on fixture microarray files.</p>
 <p>Identify a raw-data file's chip or (with <code>detailed=True</code>) compute its
 full per-chromosome, reference-comparison, ploidy, and allele summary.
 <code>details</code> holds the candidates (and summary tables in detailed mode) and
@@ -2023,8 +2023,8 @@ Certification: Tested. Fixture contamination workflow and report checks.</p>
 <p>Estimate contamination (output roles <code>contamination_report</code> and
 <code>contamination_ancestry</code>).</p>
 <p><code>QcContaminationParams</code>: Estimate how much of a BAM/CRAM's DNA comes from another person
-(FREEMIX) with VerifyBamID2 at 1000 Genomes sites (GRCh37/hg19 or
-GRCh38). Writes <code>&lt;stem&gt;.contamination.selfSM</code> and <code>.Ancestry</code>.
+(FREEMIX) with VerifyBamID2 at 1000 Genomes sites (build 37 or
+build 38). Writes <code>&lt;stem&gt;.contamination.selfSM</code> and <code>.Ancestry</code>.
 Metrics: <code>freemix</code>, <code>freemix_sites</code>, <code>freemix_depth</code> and the
 ancestry PCs; recorded as the sample's <code>contamination</code> fact. Optional
 (<code>pixi install -e verifybamid2</code>); not on Windows.</p>
@@ -2058,7 +2058,7 @@ ancestry PCs; recorded as the sample's <code>contamination</code> fact. Optional
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Indexed BAM or CRAM aligned to GRCh37/hg19 or GRCh38.</td>
+<td>Indexed BAM or CRAM aligned to build 37 or build 38.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -2189,15 +2189,15 @@ reference when there is one.</p>
 </tbody>
 </table></div>
 <h2><code>api.ancestry</code></h2>
-<p><code>ancestry</code>: admixture proportions, relatedness/kinship and runs of homozygosity.</p>
+<p><code>ancestry</code>: Ancestral Roots (Admixture), relatedness/kinship and runs of homozygosity.</p>
 <h3><code>api.ancestry.admixture(AncestryAdmixtureParams)</code></h3>
 <p>CLI: <code>wgsextract ancestry admixture</code>.
 Certification: Experimental. Reference-dependent ancestry estimates are not clinical classifications.</p>
-<p>Estimate HGDP+1KG reference proportions (output role <code>ancestry_table</code>;
+<p>Estimate HGDP+1KG reference mixture shares (output role <code>ancestry_table</code>;
 <code>details[&quot;levels&quot;]</code> holds the K=7 and K=12 components and 95% intervals).</p>
-<p><code>AncestryAdmixtureParams</code>: Admixture-style proportions of 7 continental and 12 sub-continental
-HGDP+1KG reference components (not an ethnicity), with 95% intervals,
-from a BAM/CRAM, VCF, diploid FASTA or microarray file. Writes
+<p><code>AncestryAdmixtureParams</code>: Ancestral Roots (Admixture) mixture shares of 7 continental and 12
+sub-continental HGDP+1KG reference components (not an ethnicity), with 95%
+intervals, from a BAM/CRAM, VCF, diploid FASTA or microarray file. Writes
 <code>&lt;stem&gt;.ancestry.tsv</code> and the <code>ancestry</code> fact, and with <code>--paint</code>
 <code>&lt;stem&gt;.ancestry.painting.tsv</code>; see docs/ancestry.md.</p>
 <div class="table-wrap"><table>
@@ -2952,7 +2952,7 @@ outside call. Metrics: <code>cyp2d6_genotype</code>, <code>cyp2d6_filter</code>,
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Indexed BAM or CRAM aligned to GRCh37/hg19 or GRCh38.</td>
+<td>Indexed BAM or CRAM aligned to build 37 or build 38.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -3022,7 +3022,7 @@ median depth no calls are reported (files kept as
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Indexed BAM or CRAM aligned to GRCh37/hg19 or GRCh38.</td>
+<td>Indexed BAM or CRAM aligned to build 37 or build 38.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -3245,7 +3245,7 @@ decoys and chr6 ALT contigs. Metrics: diplotypes of HLA-A, -B, -C,
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Indexed BAM or CRAM aligned to GRCh37/hg19 or GRCh38.</td>
+<td>Indexed BAM or CRAM aligned to build 37 or build 38.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -3322,7 +3322,7 @@ all-weak or incomplete call,
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Indexed BAM or CRAM aligned to GRCh37/hg19 or GRCh38.</td>
+<td>Indexed BAM or CRAM aligned to build 37 or build 38.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -11405,8 +11405,8 @@ files generated from a BAM/CRAM or VCF.</p>
 <h3><code>api.microarray.generate(MicroarrayParams)</code></h3>
 <p>CLI: <code>wgsextract microarray</code>.
 Certification: Validated. HG00096 GRCh38 and CHM13 vendor exports compared with independent chip truth in sampled windows, not at every chip site.</p>
-<p>Generate the kits; each output carries its marker tallies in <code>metrics</code>.</p>
-<p><code>MicroarrayParams</code>: Generate a combined 23andMe-style kit and the selected vendor or AADR
+<p>Generate the microarray files; each output carries its marker tallies in <code>metrics</code>.</p>
+<p><code>MicroarrayParams</code>: Generate a CombinedKit file and the selected vendor or AADR
 formats from a BAM, CRAM, VCF/gVCF, or diploid consensus FASTA (.dfna).</p>
 <p>Fields left at <code>None</code> fall back to config.toml (<code>microarray_*</code>
 settings) and then to the documented default. Missing public liftOver
@@ -11476,7 +11476,7 @@ chains require <code>download</code>; lifting sample coordinates stays local.</p
 <td><code>str</code></td>
 <td><code>'all'</code></td>
 <td><code>--formats</code></td>
-<td>Comma-separated formats to generate, e.g. &quot;23andme_v5,ancestry_v2&quot; (default: &quot;all&quot;, the combined kit only); see <code>wgsextract microarray --help</code> for the list.</td>
+<td>Comma-separated formats to generate, e.g. &quot;23andme_v5,ancestry_v2&quot; (default: &quot;all&quot;, CombinedKit only); see <code>wgsextract microarray --help</code> for the list.</td>
 </tr>
 <tr>
 <td><code>table_format</code></td>
