@@ -84,7 +84,7 @@ wgsextract info --input sample.cram --detailed
 wgsextract microarray --input sample.cram --formats 23andme_v5
 
 # Extract mitochondrial variants and predict the maternal haplogroup
-wgsextract extract mito-vcf --input sample.cram
+wgsextract call mt --input sample.cram
 wgsextract lineage mt --input sample.cram --download</code></pre>
 <p><code>--download</code> explicitly allows the first-use public haplogroup tree download, which <code>ref bootstrap</code> does not include. Omit it for offline use once cached; no sample data is uploaded.</p>
 <p>Try a small region (<code>--region chrM</code>, where supported) before a whole genome: large jobs can take hours and hundreds of gigabytes of working space. See <a href="docs/resource_estimates.html">resource estimates</a> before starting.</p>

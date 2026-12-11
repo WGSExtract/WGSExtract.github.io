@@ -42,7 +42,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Command</th><th>Table</th><th>TSV (default)</th><th>With <code>--format parquet</code></th></tr></thead>
 <tbody>
-<tr><td><code>vcf table</code></td><td>One row per variant allele (<a href="variant-table.html">docs</a>)</td><td><code>&lt;stem&gt;_variants.tsv</code></td><td><code>&lt;stem&gt;_variants.parquet</code>, in place of the TSV. The SQLite database is unchanged.</td></tr>
+<tr><td><code>vcf export</code></td><td>One row per variant allele (<a href="variant-table.html">docs</a>)</td><td><code>&lt;stem&gt;_variants.tsv</code></td><td><code>&lt;stem&gt;_variants.parquet</code>, in place of the TSV. The SQLite database is unchanged.</td></tr>
 <tr><td><code>vcf compare</code></td><td>Pairwise allele concordance, N-way support, and optional per-allele states (<a href="variant-comparison.html">docs</a>)</td><td><code>compare.summary.tsv</code>, <code>compare.support.tsv</code>, optional <code>compare.variants.tsv</code></td><td>The requested tables as <code>.parquet</code>; <code>compare.summary.json</code> is unchanged.</td></tr>
 <tr><td><code>methylation pileup</code></td><td>Per-modification summary</td><td><code>&lt;stem&gt;.&lt;context&gt;.methylation.tsv</code></td><td><code>&lt;stem&gt;.&lt;context&gt;.methylation.parquet</code></td></tr>
 <tr><td><code>methylation pileup</code></td><td>Every site in modkit's bedMethyl</td><td>Not written: <code>.bedmethyl.gz</code> is the source</td><td><code>&lt;stem&gt;.&lt;context&gt;.bedmethyl.parquet</code>, besides the bedMethyl</td></tr>
@@ -69,14 +69,14 @@
 <tbody>
 <tr><td><code>wgsextract_version</code></td><td>The version that wrote the file.</td></tr>
 <tr><td><code>created</code></td><td>UTC time, ISO 8601.</td></tr>
-<tr><td><code>command</code></td><td>The command, for example <code>vcf table</code>.</td></tr>
+<tr><td><code>command</code></td><td>The command, for example <code>vcf export</code>.</td></tr>
 <tr><td><code>command_line</code></td><td>The command line, with secrets redacted. From the Python API, <code>params</code> (the parameters as JSON) instead.</td></tr>
 <tr><td><code>input</code>, <code>input_fingerprint</code></td><td>The input's path and its <code>wgse-fp1:</code> fingerprint (the one the <a href="result-manifest.html">result manifest</a> uses).</td></tr>
 <tr><td><code>reference_build</code></td><td>For example <code>hg38</code>, when it is known.</td></tr>
 <tr><td><code>sorted_by</code></td><td>The row order.</td></tr>
 </tbody>
 </table></div>
-<p>Commands add their own keys: <code>vcf table</code> adds the sample, the region and the annotations it found, and <code>info</code> says how breadth was measured.</p>
+<p>Commands add their own keys: <code>vcf export</code> adds the sample, the region and the annotations it found, and <code>info</code> says how breadth was measured.</p>
 <p>Read the metadata with DuckDB or pyarrow:</p>
 <pre><code class="language-sh">duckdb -c &quot;SELECT decode(key), decode(value)
            FROM parquet_kv_metadata(&#x27;sample_variants.parquet&#x27;)&quot;
@@ -85,7 +85,7 @@ python -c &quot;import pyarrow.parquet as pq; print(pq.read_schema(&#x27;sample_
 <h2 id="installing-pyarrow">Installing pyarrow<a class="heading-anchor" href="#installing-pyarrow" aria-label="Link to section">#</a></h2>
 <p>Parquet needs <code>pyarrow</code>, which WGS Extract does not install by default. A command given <code>--format parquet</code> without it stops before doing any work, says which Python lacks it, and suggests <code>--format tsv</code>. To add it:</p>
 <ul>
-<li><strong>Pixi (an <code>install.sh</code> install or a source checkout):</strong> install the <code>parquet</code> environment with <code>pixi install --locked -e parquet</code> from the app directory (<code>wgsextract-cli/app/</code>) or the checkout, then run commands in it: <code>pixi run -e parquet wgsextract vcf table --vcf-input x.vcf.gz --format parquet</code>. The <code>dev</code> environment includes pyarrow too.</li>
+<li><strong>Pixi (an <code>install.sh</code> install or a source checkout):</strong> install the <code>parquet</code> environment with <code>pixi install --locked -e parquet</code> from the app directory (<code>wgsextract-cli/app/</code>) or the checkout, then run commands in it: <code>pixi run -e parquet wgsextract vcf export --vcf-input x.vcf.gz --format parquet</code>. The <code>dev</code> environment includes pyarrow too.</li>
 <li><strong>Your own Python environment:</strong> <code>pip install pyarrow</code>, or install this package with its <code>parquet</code> extra (<code>pip install &#x27;.[parquet]&#x27;</code> from a checkout).</li>
 </ul>
 <p>pyarrow publishes builds for Linux x86-64 and ARM64, macOS (Intel and Apple silicon) and Windows x86-64, which covers every Pixi platform WGS Extract supports. It has <strong>no Windows ARM64 build</strong> on PyPI or conda-forge, so on the native Windows ARM64 Python being qualified in <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/packaging/windows-arm64/README.md" target="_blank" rel="noopener noreferrer"><code>packaging/windows-arm64</code></a>, <code>--format parquet</code> fails with the error above. Use <code>--format tsv</code> there.</p>

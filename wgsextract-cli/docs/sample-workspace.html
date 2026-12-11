@@ -59,7 +59,7 @@ fastq_r2 = &quot;raw-fastqs/sample_R2.fastq.gz&quot;</code></pre>
 <pre><code class="language-bash">wgsextract info --genome joe
 wgsextract microarray --genome &quot;ken mcdonald&quot; --formats 23andme_v5
 wgsextract vcf filter --genome joe --expr &#x27;QUAL&gt;30&#x27;</code></pre>
-<p>For commands that accept <code>--vcf-input</code> and <code>--input</code> for the same VCF, <code>--vcf-input</code> wins over <code>--input</code>. Either explicit option skips VCF selection from the genome folder, even when it has multiple VCFs. <code>vcf phase</code> and <code>vcf trio</code> have separate input roles.</p>
+<p>For commands that accept <code>--vcf-input</code> and <code>--input</code> for the same VCF, <code>--vcf-input</code> wins over <code>--input</code>. Either explicit option skips VCF selection from the genome folder, even when it has multiple VCFs. <code>call phase</code> and <code>vcf trio</code> have separate input roles.</p>
 <h2 id="example-genomes">Example genomes<a class="heading-anchor" href="#example-genomes" aria-label="Link to section">#</a></h2>
 <p><code>example-genome</code> downloads curated 1000 Genomes/HGSVC2 datasets into the library. Check size with <code>--dry-run</code>: some are very large. Interrupted downloads resume; <code>--force</code> starts over and bypasses developer cache reads/writes. Switching an interrupted segmented HTTP download to Aspera discards sparse partial data before resuming.</p>
 <pre><code class="language-bash">wgsextract example-genome list
@@ -67,7 +67,7 @@ wgsextract example-genome download hgsvc2-hg00733-pacbio-hifi-bam --dry-run
 wgsextract example-genome download hgsvc2-hg00733-pacbio-hifi-bam
 
 pixi run -e pacbio wgsextract --genome test-1000genomes/hgsvc2-hg00733-pacbio-hifi-bam reads align --platform hifi --ref /path/to/hs38.fa
-pixi run -e pacbio wgsextract --genome test-1000genomes/hgsvc2-hg00733-pacbio-hifi-bam vcf sv --pacbio --ref /path/to/hs38.fa</code></pre>
+pixi run -e pacbio wgsextract --genome test-1000genomes/hgsvc2-hg00733-pacbio-hifi-bam call sv --pacbio --ref /path/to/hs38.fa</code></pre>
 <p>See <a href="reference-genomes.html#download-safety">download safety</a> for partial-file identity and checksum handling.</p>
 <h2 id="what-it-records">What it records<a class="heading-anchor" href="#what-it-records" aria-label="Link to section">#</a></h2>
 <p>The bundled <code>assets/schemas/wgsextract.sample.1.schema.json</code> is generated from the Python types in <code>core/sample_document.py</code> (<code>scripts/regen.py</code> regenerates it). It describes the TOML document below, not the JSON view returned by <code>sample show</code>. Unknown document keys and detected facts remain compatible with schema version 1. Python writers use fact-name-specific value types, so a <code>sex</code> record accepts <code>&quot;Male&quot;</code> or <code>&quot;Female&quot;</code>, while an ancestry record accepts numeric mixture shares. The CLI still normalizes user override aliases such as <code>m</code> and <code>nanopore</code>.</p>
@@ -113,7 +113,7 @@ at = &quot;2026-11-04T22:31:02+00:00&quot;</code></pre>
 <thead><tr><th>Fact</th><th>Detected by</th><th>Used by</th></tr></thead>
 <tbody>
 <tr><td><code>sex</code></td><td><code>info --detailed</code>, or sampled non-PAR/autosomal depth on first use</td><td><code>lineage y</code>, <code>extract ydna</code>, chrX/chrY ploidy in <code>vcf snp</code>/<code>indel</code>, <code>microarray</code> and <code>vep</code>, <code>health repeats</code>, <code>vcf trio</code> (proband)</td></tr>
-<tr><td><code>platform</code></td><td>read-group <code>PL</code> tag, else the first read name or a bounded FASTQ header/length/quality sample (see <a href="ont.html">platform detection</a>)</td><td><code>vcf snp</code>, <code>vcf deepvariant</code>, <code>vcf sv</code>, <code>methylation</code>, <code>reads align</code></td></tr>
+<tr><td><code>platform</code></td><td>read-group <code>PL</code> tag, else the first read name or a bounded FASTQ header/length/quality sample (see <a href="ont.html">platform detection</a>)</td><td><code>vcf snp</code>, <code>vcf deepvariant</code>, <code>call sv</code>, <code>methylation</code>, <code>reads align</code></td></tr>
 <tr><td><code>build</code></td><td>header contig MD5s or lengths</td><td>reference resolution for every command</td></tr>
 <tr><td><code>target_depths</code></td><td><code>info --detailed</code>, else a read count on first use</td><td>the low-depth warning of <code>vcf snp</code>/<code>indel</code>, <code>microarray</code> and <code>lineage</code>; how <code>ancestry admixture --paint</code> reads a BAM/CRAM</td></tr>
 <tr><td><code>read_length</code>, <code>mean_coverage</code></td><td><code>info</code></td><td><code>target_depths</code>; shown by <code>sample show</code></td></tr>

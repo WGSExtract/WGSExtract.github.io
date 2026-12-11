@@ -50,7 +50,7 @@
 </blockquote>
 <pre><code class="language-sh">wgsextract vcf snp --input sample.cram --reference-evidence gvcf
 wgsextract health callability --vcf-input snps.vcf.gz
-wgsextract vcf clinvar --vcf-input bcftools.g.vcf.gz --ref reference.fa
+wgsextract annotate clinvar --vcf-input bcftools.g.vcf.gz --ref reference.fa
 wgsextract report --input sample.cram</code></pre>
 <h2 id="inputs">Inputs<a class="heading-anchor" href="#inputs" aria-label="Link to section">#</a></h2>
 <ul>
@@ -108,14 +108,14 @@ wgsextract health callability --vcf-input sample.g.vcf.gz --panel my_panel.json<
 <tr><td><code>reported</code></td><td>the ClinVar section lists a consensus P/LP call in the gene (with its confidence)</td></tr>
 <tr><td><code>not_reported</code></td><td>no call, and every coding exon was read</td></tr>
 <tr><td><code>not_readable</code></td><td>no call, but not every coding exon was read</td></tr>
-<tr><td><code>not_run</code></td><td><code>vcf clinvar</code> has not run, the gene is not in its gene list, or the gene was not assessed; also every gene without a call when the two runs can't be combined (warning <code>clinvar_not_combined</code>). Membership is by the report's own gene list symbols</td></tr>
+<tr><td><code>not_run</code></td><td><code>annotate clinvar</code> has not run, the gene is not in its gene list, or the gene was not assessed; also every gene without a call when the two runs can't be combined (warning <code>clinvar_not_combined</code>). Membership is by the report's own gene list symbols</td></tr>
 </tbody>
 </table></div>
-<p>Run <code>vcf clinvar</code> on the assessed gVCF itself. Annotating a variant-only companion such as <code>snps.vcf.gz</code> can omit indels. The report compares the gVCF fingerprints recorded by both runs and suppresses <code>not_reported</code> if they don't match, the builds differ, or ClinVar findings could not all be placed in genes.</p>
+<p>Run <code>annotate clinvar</code> on the assessed gVCF itself. Annotating a variant-only companion such as <code>snps.vcf.gz</code> can omit indels. The report compares the gVCF fingerprints recorded by both runs and suppresses <code>not_reported</code> if they don't match, the builds differ, or ClinVar findings could not all be placed in genes.</p>
 <h2 id="what-a-callable-exon-does-not-cover">What a callable exon does not cover<a class="heading-anchor" href="#what-a-callable-exon-does-not-cover" aria-label="Link to section">#</a></h2>
 <p>A callable gene still leaves these unassessed (the JSON's <code>unassessed_variant_classes</code>):</p>
 <ul>
-<li>exon or gene deletions and duplications and other structural variants (<code>vcf sv</code>, <code>vcf cnv</code>);</li>
+<li>exon or gene deletions and duplications and other structural variants (<code>call sv</code>, <code>call cnv</code>);</li>
 <li>repeat expansions longer than a read (<code>health repeats</code>);</li>
 <li>promoters, untranslated regions and deep intronic variants;</li>
 <li>exons only in other transcripts;</li>

@@ -290,7 +290,7 @@ lock with a staged prefix, and rebuild after interruption rather than trusting
 partial files. See <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hardware.md#cpu-aligners">hardware-specific index requirements</a>
 for native versions that do not need <code>.0123</code>.</p>
 <p><code>reads align</code> always validates and publishes atomically, even with <code>--no-atomic-output</code>,
-so validation failure preserves previous alignments. <code>vcf to-fasta</code> also stages
+so validation failure preserves previous alignments. <code>consensus apply</code> also stages
 its FASTA, indexes, and requested chain beside their destinations; if generation
 or indexing fails, the previous files are unchanged. A hidden lock file stays
 in the output directory so concurrent retries cannot mix results.
@@ -645,7 +645,7 @@ other operation-specific consent. See
 <td><code>vep_engine</code></td>
 <td><code>vep-rs</code> or <code>ensembl</code></td>
 <td>unset</td>
-<td>Engine <code>vep run</code> annotates with: vep-rs (default) or ensembl</td>
+<td>Engine <code>annotate vep</code> annotates with: vep-rs (default) or ensembl</td>
 </tr>
 <tr>
 <td><code>pharmcat_directory</code></td>

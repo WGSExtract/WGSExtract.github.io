@@ -85,11 +85,11 @@
 <tr><td>Realign</td><td>BAM / CRAM: Extract &amp; Transform: Realign BAM/CRAM</td><td><code>reads realign</code></td><td></td></tr>
 <tr><td>Extract WES (TruSeq/xGen BED)</td><td>BAM / CRAM: Extract &amp; Transform: BAM Subset with WES Regions</td><td><code>reads subset --wes</code></td><td>The library's TruSeq (GRCh37) or xGen (GRCh38) BED, matched to the BAM's chromosome names</td></tr>
 <tr><td>Microarray: formats, Recommended, Generate</td><td>BAM / CRAM: Extract &amp; Transform: Generate</td><td><code>microarray --formats ...</code></td><td><code>all</code> means CombinedKit only (below)</td></tr>
-<tr><td>MT FASTA / BAM / VCF</td><td>BAM / CRAM: Extract &amp; Transform: MT-only</td><td><code>extract mito-fasta</code>, <code>extract mt-bam</code>, <code>extract mito-vcf</code></td><td></td></tr>
+<tr><td>MT FASTA / BAM / VCF</td><td>BAM / CRAM: Extract &amp; Transform: MT-only</td><td><code>consensus mt</code>, <code>extract mt-bam</code>, <code>call mt</code></td><td></td></tr>
 <tr><td>Y BAM; Y+MT BAM</td><td>BAM / CRAM: Extract &amp; Transform: Y-only; Y and MT</td><td><code>extract ydna-bam</code>, <code>extract y-mt-extract</code></td><td>No <code>chrY_KI270740v1_random</code> reads (#1184)</td></tr>
 <tr><td>Y+MT BAM for yFull</td><td>Tasks: yFull</td><td><code>extract y-mt-extract --t2t</code></td><td>New: on T2T CHM13 v2.0, realigned from other builds</td></tr>
 <tr><td>Y BAM (Poz)</td><td>BAM / CRAM: Extract &amp; Transform</td><td><code>extract ydna-bam --poz</code></td><td></td></tr>
-<tr><td>Targeted Y VCF (yBrowse)</td><td>BAM / CRAM: Extract &amp; Transform</td><td><code>extract ydna-vcf --ybrowse</code></td><td>GRCh38; GRCh37 after <code>ref ybrowse --install --grch37</code>, lifted from GRCh38, not YBrowse's GRCh37 file (<a href="lineage.html#grch37">lineage</a>)</td></tr>
+<tr><td>Targeted Y VCF (yBrowse)</td><td>BAM / CRAM: Extract &amp; Transform</td><td><code>call y --ybrowse</code></td><td>GRCh38; GRCh37 after <code>ref ybrowse --install --grch37</code>, lifted from GRCh38, not YBrowse's GRCh37 file (<a href="lineage.html#grch37">lineage</a>)</td></tr>
 <tr><td>Y haplogroup (Yleaf)</td><td>BAM / CRAM: Analyze &amp; Report: Run Yleaf</td><td><code>lineage y</code></td><td>Yleaf 4.1.6-derived engine; trees selectable</td></tr>
 <tr><td>mt haplogroup (Haplogrep)</td><td>BAM / CRAM: Analyze &amp; Report: Run Mito Haplogrep</td><td><code>lineage mt</code></td><td>Haplogrep 3, not 2.4.0</td></tr>
 <tr><td>Unmapped export</td><td>BAM / CRAM: Extract &amp; Transform: Unmapped</td><td><code>extract unmapped</code>, <code>--fastq</code></td><td>Paired singletons kept as a separate output; the app always writes the FASTQs</td></tr>
@@ -98,8 +98,8 @@
 <tr><td>fastp; FastQC (+MultiQC)</td><td>FASTQ: Analyze &amp; Report: FastP; FastQC</td><td><code>qc fastp</code>, <code>qc fastqc --multiqc</code></td><td></td></tr>
 <tr><td>Whole-genome SNP VCF</td><td>BAM / CRAM: Extract &amp; Transform: BCFTools</td><td><code>vcf snp</code></td><td>Sex-aware ploidy</td></tr>
 <tr><td>InDel VCF</td><td>BAM / CRAM: Extract &amp; Transform: BCFTools</td><td><code>vcf indel</code></td><td>v44.2 wrote no indels (below)</td></tr>
-<tr><td>Annotate / Filter / VariantQC ("Coming Soon" in v4)</td><td>VCF / gVCF: Analyze &amp; Report</td><td><code>vcf annotate</code>, <code>vcf filter</code>, <code>qc vcf</code></td><td>New in practice: v4's buttons were stubs</td></tr>
-<tr><td>CNV / SV (hidden in v4)</td><td>BAM / CRAM: Extract &amp; Transform (Advanced)</td><td><code>vcf cnv</code>, <code>vcf sv</code></td><td>New</td></tr>
+<tr><td>Annotate / Filter / VariantQC ("Coming Soon" in v4)</td><td>VCF / gVCF: Analyze &amp; Report</td><td><code>annotate custom</code>, <code>vcf filter</code>, <code>qc vcf</code></td><td>New in practice: v4's buttons were stubs</td></tr>
+<tr><td>CNV / SV (hidden in v4)</td><td>BAM / CRAM: Extract &amp; Transform (Advanced)</td><td><code>call cnv</code>, <code>call sv</code></td><td>New</td></tr>
 <tr><td>DEBUG: subset</td><td>BAM / CRAM: Extract &amp; Transform: BAM Subset</td><td><code>reads subset --fraction 0.1</code></td><td>Combines with <code>--wes</code></td></tr>
 <tr><td>DEBUG: parallel CombinedKit</td><td>BAM / CRAM: Extract &amp; Transform: Generate</td><td><code>microarray</code> (parallel with <code>--threads</code> above 1)</td><td>v4 kept its parallel path off; its comments report about 1% wrong values</td></tr>
 <tr><td>DEBUG: memory/threads</td><td>Settings</td><td><code>cpu_threads</code>, <code>memory_limit</code>, <code>--threads</code></td><td></td></tr>
@@ -120,7 +120,7 @@ wgsextract microarray --input sample.cram --formats 23andme_v3,23andme_v5,23andm
 wgsextract microarray --input sample.cram --formats 23andme_v3 --call-reasons --outdir new_outputs
 
 # mtDNA and Y-DNA
-wgsextract extract mito-vcf --input sample.cram --outdir new_outputs
+wgsextract call mt --input sample.cram --outdir new_outputs
 wgsextract extract y-mt-extract --input sample.cram --outdir new_outputs
 wgsextract extract y-mt-extract --input sample.cram --t2t --outdir new_outputs
 wgsextract lineage y --input sample.cram --outdir new_outputs

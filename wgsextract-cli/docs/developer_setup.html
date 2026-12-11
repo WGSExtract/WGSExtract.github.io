@@ -69,14 +69,14 @@ pixi run pre-commit install --hook-type post-checkout --allow-missing-config</co
 <thead><tr><th>Environment</th><th>Used for</th></tr></thead>
 <tbody>
 <tr><td><code>default</code></td><td>Standard commands</td></tr>
-<tr><td><code>pacbio</code></td><td>pbmm2, pbsv, Sniffles; <code>pixi run -e pacbio wgsextract vcf sv --pacbio</code></td></tr>
-<tr><td><code>vep-rs</code></td><td>Default <code>vep run</code> / <code>vep download</code>, all platforms; <a href="vep-engines.html">engines</a></td></tr>
-<tr><td><code>vep</code></td><td><code>vep run --engine ensembl</code>, not native Windows</td></tr>
+<tr><td><code>pacbio</code></td><td>pbmm2, pbsv, Sniffles; <code>pixi run -e pacbio wgsextract call sv --pacbio</code></td></tr>
+<tr><td><code>vep-rs</code></td><td>Default <code>annotate vep</code> / <code>vep download</code>, all platforms; <a href="vep-engines.html">engines</a></td></tr>
+<tr><td><code>vep</code></td><td><code>annotate vep --engine ensembl</code>, not native Windows</td></tr>
 <tr><td><code>cyrius</code>, <code>smn</code>, <code>t1k</code>, <code>expansionhunter</code>, <code>longtr</code>, <code>strkit</code></td><td>CYP2D6, SMN, HLA and repeat typing, Linux/macOS; <a href="variants.html#pharmacogenomics-and-repeat-typing">requirements/licences</a></td></tr>
 <tr><td><code>pharmcat</code></td><td>PharmCAT Python/Java/bcftools runtime</td></tr>
 <tr><td><code>modkit</code></td><td>Methylation pileup, Linux/macOS</td></tr>
 <tr><td><code>verifybamid2</code></td><td>Contamination QC, Linux/macOS</td></tr>
-<tr><td><code>parquet</code></td><td>pyarrow for <code>--format parquet</code>, e.g. <code>pixi run -e parquet wgsextract vcf table ... --format parquet</code>; no Windows ARM64; <a href="parquet.html">details</a></td></tr>
+<tr><td><code>parquet</code></td><td>pyarrow for <code>--format parquet</code>, e.g. <code>pixi run -e parquet wgsextract vcf export ... --format parquet</code>; no Windows ARM64; <a href="parquet.html">details</a></td></tr>
 <tr><td><code>dev</code></td><td>pytest, Ruff, mypy; automatically selected by development tasks</td></tr>
 </tbody>
 </table></div>

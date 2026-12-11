@@ -41,18 +41,18 @@
 <p>The <code>.dfna</code> (<strong>diploid FASTA nucleic acid</strong>) format is a coordinate-preserving multi-FASTA standard in the <strong>RAW</strong> category for exchanging quality-processed 30x WGS diploid genotype calls — serving the same simple, self-contained role for whole-genome sequencing that consumer microarray RAW files serve for SNP chips.</p>
 <h2 id="commands">Commands<a class="heading-anchor" href="#commands" aria-label="Link to section">#</a></h2>
 <pre><code class="language-bash"># Convert a gVCF (or VCF) to a bgzipped, faidx-indexed diploid consensus .dfna.gz
-wgsextract raw to-fasta --input sample.g.vcf.gz --ref hs38.fa.gz
+wgsextract consensus dfasta --input sample.g.vcf.gz --ref hs38.fa.gz
 
 # Apply depth/GQ thresholds before stripping quality fields
-wgsextract raw to-fasta --input sample.g.vcf.gz --ref hs38.fa.gz --min-dp 10 --min-gq 20
+wgsextract consensus dfasta --input sample.g.vcf.gz --ref hs38.fa.gz --min-dp 10 --min-gq 20
 
 # Reconstruct a standard bgzipped, tabix-indexed gVCF from a .dfna / .dfna.gz
-wgsextract raw from-fasta --input sample.dfna.gz --ref hs38.fa.gz
+wgsextract consensus to-gvcf --input sample.dfna.gz --ref hs38.fa.gz
 
 # Emit haploid genotypes (0/1/.) on haploid contigs when converting back
-wgsextract raw from-fasta --input sample.dfna.gz --ref hs38.fa.gz --haploid-contigs chrY,chrM</code></pre>
-<p><code>raw to-fasta</code> also takes a BAM/CRAM: it first calls the sample's gVCF into the output folder (<code>bcftools.g.vcf.gz</code>, as <code>vcf call --reference-evidence gvcf</code> writes it), then converts that, in one run.</p>
-<pre><code class="language-bash">wgsextract raw to-fasta --input sample.cram --ref hs38.fa.gz</code></pre>
+wgsextract consensus to-gvcf --input sample.dfna.gz --ref hs38.fa.gz --haploid-contigs chrY,chrM</code></pre>
+<p><code>consensus dfasta</code> also takes a BAM/CRAM: it first calls the sample's gVCF into the output folder (<code>bcftools.g.vcf.gz</code>, as <code>call all --reference-evidence gvcf</code> writes it), then converts that, in one run.</p>
+<pre><code class="language-bash">wgsextract consensus dfasta --input sample.cram --ref hs38.fa.gz</code></pre>
 <p>In the desktop app, <strong>Tasks: Generate dFASTA</strong> makes a .dfna from a BAM/CRAM or a gVCF: choose the input type, then the file. <strong>RAW: Extract &amp; Transform</strong> turns a .dfna back into a gVCF, under <strong>dFASTA to gVCF</strong>.</p>
 <h2 id="encoding-table">Encoding table<a class="heading-anchor" href="#encoding-table" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
@@ -83,7 +83,7 @@ wgsextract raw from-fasta --input sample.dfna.gz --ref hs38.fa.gz --haploid-cont
 </ul>
 <h2 id="comparison-with-bcftools-consensus---iupac-codes">Comparison with <code>bcftools consensus --iupac-codes</code><a class="heading-anchor" href="#comparison-with-bcftools-consensus---iupac-codes" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
-<thead><tr><th>Feature</th><th><code>.dfna</code> standard (<code>wgsextract raw to-fasta</code>)</th><th><code>bcftools consensus -I</code> (v1.25)</th></tr></thead>
+<thead><tr><th>Feature</th><th><code>.dfna</code> standard (<code>wgsextract consensus dfasta</code>)</th><th><code>bcftools consensus -I</code> (v1.25)</th></tr></thead>
 <tbody>
 <tr><td>Homozygous &amp; het SNVs / MNVs</td><td><code>ACGT</code> + <code>RYSWKM</code></td><td>Same (<code>ACGT</code> + <code>RYSWKM</code>)</td></tr>
 <tr><td>Raw gVCF (<code>&lt;NON_REF&gt;</code> / <code>&lt;*&gt;</code>)</td><td>Supported natively (with <code>MIN_DP</code>/<code>GQ</code>)</td><td>Fails unless pre-trimmed with <code>bcftools view --trim-alt-alleles</code></td></tr>

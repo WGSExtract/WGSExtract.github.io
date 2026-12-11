@@ -67,11 +67,11 @@
 <thead><tr><th>Missing</th><th>Command</th></tr></thead>
 <tbody>
 <tr><td>Transcript and exon models (hg19 and hg38, about 17 MB from UCSC)</td><td><code>wgsextract ref gene-map</code></td></tr>
-<tr><td>Consequences and impacts</td><td><code>wgsextract vep run --vcf-input VCF</code></td></tr>
-<tr><td>ClinVar significance</td><td><code>wgsextract vcf clinvar --vcf-input VCF</code></td></tr>
-<tr><td>gnomAD frequencies (needed to pick out rare variants)</td><td><code>wgsextract vcf gnomad --vcf-input VCF</code></td></tr>
+<tr><td>Consequences and impacts</td><td><code>wgsextract annotate vep --vcf-input VCF</code></td></tr>
+<tr><td>ClinVar significance</td><td><code>wgsextract annotate clinvar --vcf-input VCF</code></td></tr>
+<tr><td>gnomAD frequencies (needed to pick out rare variants)</td><td><code>wgsextract annotate gnomad --vcf-input VCF</code></td></tr>
 <tr><td>Research-only ACMG classes</td><td><code>wgsextract health acmg --vcf-input VCF</code></td></tr>
-<tr><td>A VCF</td><td><code>wgsextract vcf call --input BAM</code></td></tr>
+<tr><td>A VCF</td><td><code>wgsextract call all --input BAM</code></td></tr>
 </tbody>
 </table></div>
 <p>When required reference files are missing (such as <strong>Gene Maps</strong> from <code>wgsextract ref gene-map</code> or the CRAM reference genome), <strong>Show gene</strong> stops before running and offers <strong>Cancel</strong>, <strong>Continue</strong> (if you installed them elsewhere), or <strong>Install and Continue</strong> — matching other desktop commands. Missing VCF annotation columns (VEP, ClinVar, gnomAD, ACMG) are listed under <strong>Missing data</strong> without blocking the page or prompting to download anything. T2T references have gene spans but no transcript models.</p>

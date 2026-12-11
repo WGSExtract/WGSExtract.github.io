@@ -47,10 +47,10 @@
 <h2>Start from what you have</h2>
 <ul>
 <li><strong>Nothing yet (a first run):</strong> <code>deps check</code> (check that the external tools are installed) → <code>ref bootstrap</code> (download the small shared files, e.g. liftover chains) → <code>ref library</code> (download a reference genome) → <code>example-genome download</code> (get a public example genome to practise on)</li>
-<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>info</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>vcf snp</code> (call SNPs into a VCF) → <code>vep run</code> (predict each variant's effect on genes) → <code>report</code> (summarise everything in one HTML report)</li>
+<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>info</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>vcf snp</code> (call SNPs into a VCF) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>report</code> (summarise everything in one HTML report)</li>
 <li><strong>A BAM or CRAM on the wrong build (hg19 when you want hg38, or the reverse):</strong> <code>info</code> (see which build it is) → <code>reads realign</code> (re-map it to the other build) → <code>info</code> (check the new file, then continue as above)</li>
 <li><strong>FASTQ files (raw reads):</strong> <code>info</code> (see the layout, read count, read length and platform) → <code>reads align</code> (map the reads to a reference, making a BAM/CRAM) → <code>info</code> (check the result, then continue as for a BAM/CRAM)</li>
-<li><strong>A VCF (from a provider or another pipeline):</strong> <code>info</code> (see its build, samples and record counts) → <code>vcf prepare</code> (fix its compression, sorting, contig names and index) → <code>vcf clinvar</code> (add ClinVar clinical significance) → <code>vcf filter</code> (keep a gene, region or quality range) → <code>vep run</code> (predict each variant's effect on genes) → <code>vcf table</code> (one row per variant, for spreadsheets and SQL)</li>
+<li><strong>A VCF (from a provider or another pipeline):</strong> <code>info</code> (see its build, samples and record counts) → <code>vcf repair</code> (fix its compression, sorting, contig names and index) → <code>annotate clinvar</code> (add ClinVar clinical significance) → <code>vcf filter</code> (keep a gene, region or quality range) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>vcf export</code> (one row per variant, for spreadsheets and SQL)</li>
 <li><strong>A consumer raw-data file (23andMe, AncestryDNA, ...):</strong> <code>info</code> (identify the vendor, chip and revision)</li>
 </ul>
 <h2>Start here, in this order</h2>
@@ -150,20 +150,6 @@
 <td><code>wgsextract lineage mt --input sample.cram</code></td>
 </tr>
 <tr>
-<td><code>extract mito-fasta</code></td>
-<td>Write the chrM consensus FASTA.</td>
-<td>&lt;input stem&gt;_MT.fasta: the mtDNA consensus sequence.</td>
-<td>bcftools, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
-<td><code>wgsextract extract mito-fasta --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>extract mito-vcf</code></td>
-<td>Call mitochondrial variants.</td>
-<td>&lt;input stem&gt;_MT.vcf.gz (+ .tbi).</td>
-<td>bcftools, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
-<td><code>wgsextract extract mito-vcf --input sample.cram</code></td>
-</tr>
-<tr>
 <td><code>extract mt-bam</code></td>
 <td>Copy all mitochondrial reads to BAM.</td>
 <td>&lt;input stem&gt;_mtDNA.bam (+ .bai).</td>
@@ -176,13 +162,6 @@
 <td>&lt;input stem&gt;_Y.bam (+ .bai).</td>
 <td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract extract ydna-bam --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>extract ydna-vcf</code></td>
-<td>Call chrY variants.</td>
-<td>&lt;input stem&gt;_Y.vcf.gz (+ .tbi), or _Y_associated.vcf.gz with --y-scope associated, or _Y_ybrowse.vcf.gz with --ybrowse (primary Y only).</td>
-<td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
-<td><code>wgsextract extract ydna-vcf --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>extract y-mt-extract</code></td>
@@ -234,6 +213,97 @@
 <td><code>wgsextract reads realign --input sample_hg19.bam --ref hs38.fa</code></td>
 </tr>
 <tr>
+<td><code>call all</code></td>
+<td>Call SNPs, indels, SVs and CNVs together.</td>
+<td>Each type's own VCF (snps.vcf.gz, indels.vcf.gz, the SV caller's VCF, cnv.vcf.gz), with --reference-evidence gvcf one bcftools.g.vcf.gz for SNPs and indels instead; --merge replaces them with variants.vcf.gz (variants.g.vcf.gz with the gVCF) (+ .tbi).</td>
+<td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip, delly, pbsv, sambamba, sniffles; hours on a 30x genome</td>
+<td><code>wgsextract call all --input sample.cram --types snp,indel --merge</code></td>
+</tr>
+<tr>
+<td><code>call mt</code></td>
+<td>Call mitochondrial variants.</td>
+<td>&lt;input stem&gt;_MT.vcf.gz (+ .tbi).</td>
+<td>bcftools, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
+<td><code>wgsextract call mt --input sample.cram</code></td>
+</tr>
+<tr>
+<td><code>call y</code></td>
+<td>Call chrY variants.</td>
+<td>&lt;input stem&gt;_Y.vcf.gz (+ .tbi), or _Y_associated.vcf.gz with --y-scope associated, or _Y_ybrowse.vcf.gz with --ybrowse (primary Y only).</td>
+<td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
+<td><code>wgsextract call y --input sample.cram</code></td>
+</tr>
+<tr>
+<td><code>consensus mt</code></td>
+<td>Write the chrM consensus FASTA.</td>
+<td>&lt;input stem&gt;_MT.fasta: the mtDNA consensus sequence.</td>
+<td>bcftools, samtools, tabix; depending on options and inputs, also: sambamba; minutes on a 30x genome</td>
+<td><code>wgsextract consensus mt --input sample.cram</code></td>
+</tr>
+<tr>
+<td><code>annotate custom</code></td>
+<td>Add external metadata (like population frequencies or disease risk) to your VCF file.</td>
+<td>annotated.vcf.gz (+ .tbi).</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate custom --vcf-input sample.vcf.gz --ann-vcf dbsnp.vcf.gz --cols ID</code></td>
+</tr>
+<tr>
+<td><code>annotate clinvar</code></td>
+<td>Annotate VCF with ClinVar pathogenicity data.</td>
+<td>clinvar_annotated.vcf.gz and clinvar_pathogenic.vcf.gz (+ .tbi).</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate clinvar --vcf-input sample.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate revel</code></td>
+<td>Annotate VCF with REVEL pathogenicity scores.</td>
+<td>revel_annotated.vcf.gz (+ .tbi); with --min-score N, also revel_gt_N.vcf.gz.</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate revel --vcf-input sample.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate gnomad</code></td>
+<td>Annotate VCF with gnomAD population frequencies.</td>
+<td>gnomad_annotated.vcf.gz (+ .tbi); with --max-af AF, also gnomad_af_lt_AF.vcf.gz and its .confidence.tsv table.</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate gnomad --vcf-input sample.vcf.gz --max-af 0.01</code></td>
+</tr>
+<tr>
+<td><code>annotate gnomad-sv</code></td>
+<td>Annotate SVs with gnomAD-SV/gnomAD-LR frequencies.</td>
+<td>sv_freq_annotated.vcf.gz (+ .tbi) and sv_freq.tsv.</td>
+<td>bcftools, bgzip, tabix; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate gnomad-sv --vcf-input sniffles.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate pharmgkb</code></td>
+<td>Annotate VCF with PharmGKB drug metabolism data.</td>
+<td>pharmgkb_annotated.vcf.gz (+ .tbi)</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate pharmgkb --vcf-input sample.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate regulatory</code></td>
+<td>Annotate GRCh38 variants with offline SCREEN cCRE overlap (research only).</td>
+<td>regulatory_annotated.vcf.gz (+ .tbi)</td>
+<td>bcftools, tabix, bgzip; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate regulatory --vcf-input sample.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate gtex</code></td>
+<td>Write exact-ALT GRCh38 GTEx v10 eQTL matches.</td>
+<td>gtex_eqtl.tsv (SuSiE) or gtex_eqtl_pairs.tsv (significant pairs).</td>
+<td>bcftools; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate gtex --vcf-input sample.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate vep</code></td>
+<td>Variant Effect Predictor, with vep-rs (default) or Ensembl VEP (--engine ensembl).</td>
+<td>&lt;input stem&gt;_vep.vcf.gz (or .tsv/.json with --format), with VEP's summary.</td>
+<td>bcftools, tabix, vep-rs; depending on options and inputs, also: samtools, vep; minutes on a 30x genome</td>
+<td><code>wgsextract annotate vep --input sample.vcf.gz</code></td>
+</tr>
+<tr>
 <td><code>vcf snp</code></td>
 <td>Call Single Nucleotide Polymorphisms (SNPs) using bcftools.</td>
 <td>snps.vcf.gz (+ .tbi); with --reference-evidence gvcf also bcftools.g.vcf.gz (+ .tbi).</td>
@@ -248,20 +318,6 @@
 <td><code>wgsextract vcf indel --input sample.cram</code></td>
 </tr>
 <tr>
-<td><code>vcf call</code></td>
-<td>Call SNPs, indels, SVs and CNVs together.</td>
-<td>Each type's own VCF (snps.vcf.gz, indels.vcf.gz, the SV caller's VCF, cnv.vcf.gz), with --reference-evidence gvcf one bcftools.g.vcf.gz for SNPs and indels instead; --merge replaces them with variants.vcf.gz (variants.g.vcf.gz with the gVCF) (+ .tbi).</td>
-<td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip, delly, pbsv, sambamba, sniffles; hours on a 30x genome</td>
-<td><code>wgsextract vcf call --input sample.cram --types snp,indel --merge</code></td>
-</tr>
-<tr>
-<td><code>vcf annotate</code></td>
-<td>Add external metadata (like population frequencies or disease risk) to your VCF file.</td>
-<td>annotated.vcf.gz (+ .tbi).</td>
-<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf annotate --vcf-input sample.vcf.gz --ann-vcf dbsnp.vcf.gz --cols ID</code></td>
-</tr>
-<tr>
 <td><code>vcf filter</code></td>
 <td>Filter your results.</td>
 <td>filtered.vcf.gz (+ .tbi).</td>
@@ -269,18 +325,18 @@
 <td><code>wgsextract vcf filter --vcf-input sample.vcf.gz --genes BRCA1,BRCA2 --bed targets.bed</code></td>
 </tr>
 <tr>
-<td><code>vcf table</code></td>
+<td><code>vcf export</code></td>
 <td>Export one row per ALT with annotations and provenance to TSV, Parquet or SQLite.</td>
 <td>&lt;input stem&gt;_variants.tsv (or .parquet with --format parquet) and &lt;input stem&gt;_variants.sqlite: one row per variant allele, with its annotations.</td>
 <td>bcftools; depending on options and inputs, also: bgzip, tabix; minutes on a 30x genome</td>
-<td><code>wgsextract vcf table --vcf-input sample.vcf.gz --bed targets.bed</code></td>
+<td><code>wgsextract vcf export --vcf-input sample.vcf.gz --bed targets.bed</code></td>
 </tr>
 <tr>
-<td><code>vcf prepare</code></td>
+<td><code>vcf repair</code></td>
 <td>Repair and index a sequencing-service VCF.</td>
 <td>&lt;input stem&gt;_prepared.vcf.gz (+ .tbi, or .csi for contigs over 512 Mb).</td>
 <td>bcftools, tabix; minutes on a 30x genome</td>
-<td><code>wgsextract vcf prepare --vcf-input sample.vcf.gz</code></td>
+<td><code>wgsextract vcf repair --vcf-input sample.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>vcf compare</code></td>
@@ -288,55 +344,6 @@
 <td>compare.summary.json and compare.summary.tsv (or .parquet); optional per-allele table, indexed anchor VCF, and indexed two-callset VCF partitions.</td>
 <td>bcftools; depending on options and inputs, also: samtools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract vcf compare --callset a=caller-a.vcf.gz --callset b=caller-b.vcf.gz --ref GRCh38.fa</code></td>
-</tr>
-<tr>
-<td><code>vcf clinvar</code></td>
-<td>Annotate VCF with ClinVar pathogenicity data.</td>
-<td>clinvar_annotated.vcf.gz and clinvar_pathogenic.vcf.gz (+ .tbi).</td>
-<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf clinvar --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf revel</code></td>
-<td>Annotate VCF with REVEL pathogenicity scores.</td>
-<td>revel_annotated.vcf.gz (+ .tbi); with --min-score N, also revel_gt_N.vcf.gz.</td>
-<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf revel --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf gnomad</code></td>
-<td>Annotate VCF with gnomAD population frequencies.</td>
-<td>gnomad_annotated.vcf.gz (+ .tbi); with --max-af AF, also gnomad_af_lt_AF.vcf.gz and its .confidence.tsv table.</td>
-<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf gnomad --vcf-input sample.vcf.gz --max-af 0.01</code></td>
-</tr>
-<tr>
-<td><code>vcf sv-freq</code></td>
-<td>Annotate SVs with gnomAD-SV/gnomAD-LR frequencies.</td>
-<td>sv_freq_annotated.vcf.gz (+ .tbi) and sv_freq.tsv.</td>
-<td>bcftools, bgzip, tabix; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf sv-freq --vcf-input sniffles.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf pharmgkb</code></td>
-<td>Annotate VCF with PharmGKB drug metabolism data.</td>
-<td>pharmgkb_annotated.vcf.gz (+ .tbi)</td>
-<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf pharmgkb --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf regulatory</code></td>
-<td>Annotate GRCh38 variants with offline SCREEN cCRE overlap (research only).</td>
-<td>regulatory_annotated.vcf.gz (+ .tbi)</td>
-<td>bcftools, tabix, bgzip; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf regulatory --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf gtex</code></td>
-<td>Write exact-ALT GRCh38 GTEx v10 eQTL matches.</td>
-<td>gtex_eqtl.tsv (SuSiE) or gtex_eqtl_pairs.tsv (significant pairs).</td>
-<td>bcftools; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf gtex --vcf-input sample.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>vcf info</code></td>
@@ -360,11 +367,11 @@
 <td><code>wgsextract vcf unindex --vcf-input sample.vcf.gz</code></td>
 </tr>
 <tr>
-<td><code>vcf bgzf</code></td>
+<td><code>vcf compress</code></td>
 <td>Recompress a VCF as BGZF and index it.</td>
 <td>BGZF VCF and .tbi. Uses &lt;stem&gt;_bgzf.vcf.gz if the default name would match the input.</td>
 <td>bcftools, bgzip; depending on options and inputs, also: tabix; minutes on a 30x genome</td>
-<td><code>wgsextract vcf bgzf --vcf-input sample.vcf.gz</code></td>
+<td><code>wgsextract vcf compress --vcf-input sample.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>vcf sort</code></td>
@@ -402,34 +409,6 @@
 <td><code>wgsextract vcf granite-qc --vcf-input sample.vcf.gz</code></td>
 </tr>
 <tr>
-<td><code>vep download</code></td>
-<td>Build vep-rs's VEP cache from Ensembl's files (GRCh37/38, T2T-CHM13v2.0), or download Ensembl VEP's with --engine ensembl, for offline annotation.</td>
-<td>Into the VEP cache directory (vep_cache, or --vep-cache).</td>
-<td>samtools, vep-cache-builder; depending on options and inputs, also: tar; depends on download speed</td>
-<td><code>wgsextract vep download --assembly GRCh38</code></td>
-</tr>
-<tr>
-<td><code>vep verify</code></td>
-<td>Check your existing VEP cache for missing files or corruption.</td>
-<td>Prints what is missing or damaged; writes no files.</td>
-<td>no external tools; seconds</td>
-<td><code>wgsextract vep verify --assembly GRCh38</code></td>
-</tr>
-<tr>
-<td><code>vep delete</code></td>
-<td>Delete one release and assembly of your VEP cache.</td>
-<td>Deletes &lt;cache&gt;/&lt;species&gt;/&lt;release&gt;_&lt;assembly&gt;; writes no files.</td>
-<td>no external tools; seconds</td>
-<td><code>wgsextract vep delete --assembly GRCh38</code></td>
-</tr>
-<tr>
-<td><code>vep run</code></td>
-<td>Variant Effect Predictor, with vep-rs (default) or Ensembl VEP (--engine ensembl).</td>
-<td>&lt;input stem&gt;_vep.vcf.gz (or .tsv/.json with --format), with VEP's summary.</td>
-<td>bcftools, tabix, vep-rs; depending on options and inputs, also: samtools, vep; minutes on a 30x genome</td>
-<td><code>wgsextract vep run --input sample.vcf.gz</code></td>
-</tr>
-<tr>
 <td><code>report</code></td>
 <td>Summarise a sample's results in one local HTML report.</td>
 <td>&lt;sample&gt;_personal_report.html, .md and .json and &lt;sample&gt;_personal_report_findings.tsv (or .parquet with --format parquet) in the sample folder (or --outdir); evidence links are relative to the sample folder.</td>
@@ -450,6 +429,27 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>vep download</code></td>
+<td>Build vep-rs's VEP cache from Ensembl's files (GRCh37/38, T2T-CHM13v2.0), or download Ensembl VEP's with --engine ensembl, for offline annotation.</td>
+<td>Into the VEP cache directory (vep_cache, or --vep-cache).</td>
+<td>samtools, vep-cache-builder; depending on options and inputs, also: tar; depends on download speed</td>
+<td><code>wgsextract vep download --assembly GRCh38</code></td>
+</tr>
+<tr>
+<td><code>vep verify</code></td>
+<td>Check your existing VEP cache for missing files or corruption.</td>
+<td>Prints what is missing or damaged; writes no files.</td>
+<td>no external tools; seconds</td>
+<td><code>wgsextract vep verify --assembly GRCh38</code></td>
+</tr>
+<tr>
+<td><code>vep delete</code></td>
+<td>Delete one release and assembly of your VEP cache.</td>
+<td>Deletes &lt;cache&gt;/&lt;species&gt;/&lt;release&gt;_&lt;assembly&gt;; writes no files.</td>
+<td>no external tools; seconds</td>
+<td><code>wgsextract vep delete --assembly GRCh38</code></td>
+</tr>
 <tr>
 <td><code>ref aadr</code></td>
 <td>Explicitly fetch the hash-pinned CC0 AADR v66.p1 2M SNP panel.</td>
@@ -480,7 +480,7 @@
 </tr>
 <tr>
 <td><code>ref gnomad-sv</code></td>
-<td>Explicitly fetch hash-pinned gnomAD SV tables for vcf sv-freq.</td>
+<td>Explicitly fetch hash-pinned gnomAD SV tables for annotate gnomad-sv.</td>
 <td>Into the reference library (reflib): gnomAD SV tables in gnomad-sv/ (--delete removes them).</td>
 <td>bcftools, bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref gnomad-sv --install --source lr</code></td>
@@ -934,11 +934,95 @@
 <td><code>wgsextract reads restore --input sample.wgfq --output sample.fastq</code></td>
 </tr>
 <tr>
-<td><code>vcf to-fasta</code></td>
+<td><code>call cnv</code></td>
+<td>Call Copy Number Variants (CNVs) using Delly.</td>
+<td>cnv.vcf.gz (+ .tbi).</td>
+<td>bcftools, bgzip, delly, samtools, tabix; hours on a 30x genome</td>
+<td><code>wgsextract call cnv --input sample.cram</code></td>
+</tr>
+<tr>
+<td><code>call sv</code></td>
+<td>Call structural variants from short or long reads.</td>
+<td>sv.vcf.gz (Delly), pbsv.vcf.gz or sniffles.vcf.gz (+ .tbi).</td>
+<td>bcftools, samtools, tabix, bgzip; depending on options and inputs, also: delly, pbsv, sambamba, sniffles; hours on a 30x genome</td>
+<td><code>wgsextract call sv --input sample.cram</code></td>
+</tr>
+<tr>
+<td><code>call phase</code></td>
+<td>Phase heterozygous calls with sequencing reads.</td>
+<td>phased.vcf.gz (+ .tbi) and phased.blocks.tsv; with --haplotag, haplotagged.bam or .cram (+ index).</td>
+<td>bcftools, samtools, tabix; depending on options and inputs, also: longphase, whatshap; hours on a 30x genome</td>
+<td><code>wgsextract call phase --input ont.bam --vcf-input clair3.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>call impute</code></td>
+<td>Impute GRCh38 genotypes using the 1000 Genomes 30x panel.</td>
+<td>imputed.vcf.gz (+ .tbi): every imputed record marked INFO/IMP, low-confidence ones FILTERed ImpLowConf.</td>
+<td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: GLIMPSE2_ligate, GLIMPSE2_phase; hours on a 30x genome</td>
+<td><code>wgsextract call impute --input lowpass.bam --chromosomes chr20</code></td>
+</tr>
+<tr>
+<td><code>consensus apply</code></td>
 <td>Apply variants to a reference FASTA to build a consensus.</td>
 <td>&lt;input stem&gt;_consensus.fa.gz (+ .fai); with --chain, a .chain file.</td>
 <td>bcftools, bgzip, samtools, tabix; minutes on a 30x genome</td>
-<td><code>wgsextract vcf to-fasta --vcf-input sample.vcf.gz --ref hs38.fa</code></td>
+<td><code>wgsextract consensus apply --vcf-input sample.vcf.gz --ref hs38.fa</code></td>
+</tr>
+<tr>
+<td><code>consensus dfasta</code></td>
+<td>Convert gVCF/VCF or BAM/CRAM to diploid consensus FASTA (.dfna.gz).</td>
+<td>&lt;stem&gt;.dfna.gz (+ .fai/.gzi) or plain .dfna with --no-compress.</td>
+<td>bcftools, bgzip, samtools, tabix; minutes from a gVCF (hours from a BAM/CRAM)</td>
+<td><code>wgsextract consensus dfasta --input sample.g.vcf.gz --ref hs38.fa.gz</code></td>
+</tr>
+<tr>
+<td><code>consensus to-gvcf</code></td>
+<td>Convert diploid consensus FASTA (.dfna) to gVCF.</td>
+<td>&lt;stem&gt;.g.vcf.gz (+ .tbi) reconstructed from a .dfna file.</td>
+<td>bgzip, samtools, tabix; minutes on a 30x genome</td>
+<td><code>wgsextract consensus to-gvcf --input sample.dfna.gz --ref hs38.fa.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate phylop</code></td>
+<td>Annotate VCF with PhyloP conservation scores.</td>
+<td>phylop_annotated.vcf.gz (+ .tbi); with --min-score N, also phylop_gt_N.vcf.gz.</td>
+<td>bcftools, bgzip, tabix; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate phylop --vcf-input sample.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate cadd</code></td>
+<td>Annotate VCF with CADD deleteriousness scores (CADD_RAW, CADD_PHRED).</td>
+<td>cadd_annotated.vcf.gz (+ .tbi); with --min-score N, also cadd_gt_N.vcf.gz.</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate cadd --vcf-input sample.vcf.gz --min-score 20</code></td>
+</tr>
+<tr>
+<td><code>annotate gerp</code></td>
+<td>Annotate VCF with GERP++ conservation scores (GERP).</td>
+<td>gerp_annotated.vcf.gz (+ .tbi); with --min-score N, also gerp_gt_N.vcf.gz.</td>
+<td>bcftools, bgzip, tabix; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate gerp --vcf-input sample.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate spliceai</code></td>
+<td>Annotate VCF with SpliceAI splicing scores.</td>
+<td>spliceai_annotated.vcf.gz (+ .tbi)</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate spliceai --vcf-input sample.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate alphamissense</code></td>
+<td>Annotate VCF with AlphaMissense pathogenicity scores.</td>
+<td>alphamissense_annotated.vcf.gz (+ .tbi); with --min-score N, also alphamissense_gt_N.vcf.gz.</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract annotate alphamissense --vcf-input sample.vcf.gz</code></td>
+</tr>
+<tr>
+<td><code>annotate chain</code></td>
+<td>Apply annotation tracks to a VCF in order.</td>
+<td>chain_annotated.vcf.gz (+ index), chain_annotate.steps.json; with gtex, chain_gtex_eqtl.tsv (or chain_gtex_eqtl_pairs.tsv); with --to-table, chain_annotated_variants.tsv (or .parquet) and .sqlite.</td>
+<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools, vep, vep-rs; minutes on a 30x genome</td>
+<td><code>wgsextract annotate chain --vcf-input sample.vcf.gz --annotations clinvar,gnomad --region chr22:19000000-20000000 --threads 4 --to-table</code></td>
 </tr>
 <tr>
 <td><code>vcf trio</code></td>
@@ -946,20 +1030,6 @@
 <td>trio_&lt;mode&gt;.vcf.gz, trio.manifest.json. VCF denovo/comphet: trio_&lt;mode&gt;_inconclusive.vcf.gz. BAM/CRAM: trio_joint.vcf.gz and trio_denovo_isolated.vcf.gz (denovo).</td>
 <td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip; minutes on a 30x genome</td>
 <td><code>wgsextract vcf trio --proband child.vcf.gz --mother mother.vcf.gz --father father.vcf.gz --mode denovo</code></td>
-</tr>
-<tr>
-<td><code>vcf cnv</code></td>
-<td>Call Copy Number Variants (CNVs) using Delly.</td>
-<td>cnv.vcf.gz (+ .tbi).</td>
-<td>bcftools, bgzip, delly, samtools, tabix; hours on a 30x genome</td>
-<td><code>wgsextract vcf cnv --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>vcf sv</code></td>
-<td>Call structural variants from short or long reads.</td>
-<td>sv.vcf.gz (Delly), pbsv.vcf.gz or sniffles.vcf.gz (+ .tbi).</td>
-<td>bcftools, samtools, tabix, bgzip; depending on options and inputs, also: delly, pbsv, sambamba, sniffles; hours on a 30x genome</td>
-<td><code>wgsextract vcf sv --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>vcf freebayes</code></td>
@@ -995,62 +1065,6 @@
 <td>Float32 Clair3 probabilities in NPY format at --output; no VCF.</td>
 <td>no external tools; minutes per tensor file</td>
 <td><code>wgsextract vcf clair3-onnx --stage pileup --model pileup.onnx --tensors pileup.npy --output pileup.prediction</code></td>
-</tr>
-<tr>
-<td><code>vcf phase</code></td>
-<td>Phase heterozygous calls with sequencing reads.</td>
-<td>phased.vcf.gz (+ .tbi) and phased.blocks.tsv; with --haplotag, haplotagged.bam or .cram (+ index).</td>
-<td>bcftools, samtools, tabix; depending on options and inputs, also: longphase, whatshap; hours on a 30x genome</td>
-<td><code>wgsextract vcf phase --input ont.bam --vcf-input clair3.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf impute</code></td>
-<td>Impute GRCh38 genotypes using the 1000 Genomes 30x panel.</td>
-<td>imputed.vcf.gz (+ .tbi): every imputed record marked INFO/IMP, low-confidence ones FILTERed ImpLowConf.</td>
-<td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: GLIMPSE2_ligate, GLIMPSE2_phase; hours on a 30x genome</td>
-<td><code>wgsextract vcf impute --input lowpass.bam --chromosomes chr20</code></td>
-</tr>
-<tr>
-<td><code>vcf phylop</code></td>
-<td>Annotate VCF with PhyloP conservation scores.</td>
-<td>phylop_annotated.vcf.gz (+ .tbi); with --min-score N, also phylop_gt_N.vcf.gz.</td>
-<td>bcftools, bgzip, tabix; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf phylop --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf cadd</code></td>
-<td>Annotate VCF with CADD deleteriousness scores (CADD_RAW, CADD_PHRED).</td>
-<td>cadd_annotated.vcf.gz (+ .tbi); with --min-score N, also cadd_gt_N.vcf.gz.</td>
-<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf cadd --vcf-input sample.vcf.gz --min-score 20</code></td>
-</tr>
-<tr>
-<td><code>vcf gerp</code></td>
-<td>Annotate VCF with GERP++ conservation scores (GERP).</td>
-<td>gerp_annotated.vcf.gz (+ .tbi); with --min-score N, also gerp_gt_N.vcf.gz.</td>
-<td>bcftools, bgzip, tabix; depending on options and inputs, also: samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf gerp --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf spliceai</code></td>
-<td>Annotate VCF with SpliceAI splicing scores.</td>
-<td>spliceai_annotated.vcf.gz (+ .tbi)</td>
-<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf spliceai --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf alphamissense</code></td>
-<td>Annotate VCF with AlphaMissense pathogenicity scores.</td>
-<td>alphamissense_annotated.vcf.gz (+ .tbi); with --min-score N, also alphamissense_gt_N.vcf.gz.</td>
-<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf alphamissense --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf chain-annotate</code></td>
-<td>Apply annotation tracks to a VCF in order.</td>
-<td>chain_annotated.vcf.gz (+ index), chain_annotate.steps.json; with gtex, chain_gtex_eqtl.tsv (or chain_gtex_eqtl_pairs.tsv); with --to-table, chain_annotated_variants.tsv (or .parquet) and .sqlite.</td>
-<td>bcftools, tabix; depending on options and inputs, also: bgzip, samtools, vep, vep-rs; minutes on a 30x genome</td>
-<td><code>wgsextract vcf chain-annotate --vcf-input sample.vcf.gz --annotations clinvar,gnomad --region chr22:19000000-20000000 --threads 4 --to-table</code></td>
 </tr>
 <tr>
 <td><code>bam to-cram</code></td>
@@ -1261,20 +1275,6 @@
 <td>&lt;sample&gt;_R1.fastq.gz and _R2 (or _interleaved, or .fastq.gz single-end), BGZF, in the output folder; a run or lane kept apart adds _&lt;flowcell&gt; or _L&lt;lane&gt;. Source files are not modified.</td>
 <td>bgzip; hours on a 30x genome</td>
 <td><code>wgsextract fastq merge --input sample_S1_L001_R1_001.fastq.gz --merge-lanes</code></td>
-</tr>
-<tr>
-<td><code>raw to-fasta</code></td>
-<td>Convert gVCF/VCF or BAM/CRAM to diploid consensus FASTA (.dfna.gz).</td>
-<td>&lt;stem&gt;.dfna.gz (+ .fai/.gzi) or plain .dfna with --no-compress.</td>
-<td>bcftools, bgzip, samtools, tabix; minutes from a gVCF (hours from a BAM/CRAM)</td>
-<td><code>wgsextract raw to-fasta --input sample.g.vcf.gz --ref hs38.fa.gz</code></td>
-</tr>
-<tr>
-<td><code>raw from-fasta</code></td>
-<td>Convert diploid consensus FASTA (.dfna) to gVCF.</td>
-<td>&lt;stem&gt;.g.vcf.gz (+ .tbi) reconstructed from a .dfna file.</td>
-<td>bgzip, samtools, tabix; minutes on a 30x genome</td>
-<td><code>wgsextract raw from-fasta --input sample.dfna.gz --ref hs38.fa.gz</code></td>
 </tr>
 <tr>
 <td><code>raw info</code></td>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Genotype imputation (vcf impute) | WGS Extract CLI</title>
+    <title>Genotype imputation (call impute) | WGS Extract CLI</title>
     <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/imputation.html" />
     <link rel="stylesheet" href="../assets/site.css" />
     <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
@@ -36,18 +36,18 @@
     </nav>
     <main class="doc-article">
       <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Genotype imputation (vcf impute)</span></nav>
-<h1 id="genotype-imputation-vcf-impute">Genotype imputation (<code>vcf impute</code>)</h1>
-<p><code>wgsextract vcf impute</code> fills in a GRCh38 sample's genotypes at the sites of the 1000 Genomes 30x reference panel (3,202 people, NYGC, phased):</p>
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Genotype imputation (call impute)</span></nav>
+<h1 id="genotype-imputation-call-impute">Genotype imputation (<code>call impute</code>)</h1>
+<p><code>wgsextract call impute</code> fills in a GRCh38 sample's genotypes at the sites of the 1000 Genomes 30x reference panel (3,202 people, NYGC, phased):</p>
 <ul>
 <li><strong>Low-coverage reads</strong> (a BAM or CRAM at about 0.5–8x) with <a href="https://github.com/odelaneau/GLIMPSE" target="_blank" rel="noopener noreferrer">GLIMPSE2</a> (Rubinacci et al. 2023, <em>Nature Genetics</em>; MIT). GLIMPSE2 reads the reads at every panel site and combines what little they show with the haplotypes of the panel.</li>
 <li><strong>Genotype-only VCFs</strong>, such as microarray calls, with <a href="https://faculty.washington.edu/browning/beagle/beagle.html" target="_blank" rel="noopener noreferrer">Beagle 5</a> (Browning et al. 2021; GPL-3, run as a separate program).</li>
 </ul>
 <pre><code class="language-sh">pixi install -e imputation                                    # once: GLIMPSE2, Beagle, Java
 wgsextract ref imputation --install --chromosomes chr20      # once per chromosome
-wgsextract vcf impute --input lowpass.cram --chromosomes chr20
-wgsextract vcf impute --vcf-input chip.vcf.gz</code></pre>
-<p>Above about 8x, call the reads directly (<code>vcf snp</code>, <code>vcf deepvariant</code>): imputation adds little there and can only find variants the panel holds. <code>vcf impute</code> warns (<code>high_depth_imputation</code>) when the reads are deeper.</p>
+wgsextract call impute --input lowpass.cram --chromosomes chr20
+wgsextract call impute --vcf-input chip.vcf.gz</code></pre>
+<p>Above about 8x, call the reads directly (<code>vcf snp</code>, <code>vcf deepvariant</code>): imputation adds little there and can only find variants the panel holds. <code>call impute</code> warns (<code>high_depth_imputation</code>) when the reads are deeper.</p>
 <h2 id="low-pass-autosomal-workflow">Low-pass autosomal workflow<a class="heading-anchor" href="#low-pass-autosomal-workflow" aria-label="Link to section">#</a></h2>
 <p>Start with your GRCh38 BAM or CRAM. Try <code>chr20</code> using the commands above, then use <code>--chromosomes chr1-22</code> in both commands for all autosomes. <code>ref imputation --install</code> downloads public panel data; your reads stay local.</p>
 <p>For a <a href="microarray.html">chip export</a>, disable the read depth and genotype quality thresholds because GLIMPSE2 does not supply those fields:</p>
@@ -77,7 +77,7 @@ wgsextract vcf impute --vcf-input chip.vcf.gz</code></pre>
 <p>Downstream commands use these labels:</p>
 <ul>
 <li><code>qc vcf</code> warns that the file is imputed (<code>imputed_vcf</code>).</li>
-<li><code>vcf table</code> has an <code>imputed</code> column and the genotype's probability (<a href="variant-table.html">variant-table.md</a>).</li>
+<li><code>vcf export</code> has an <code>imputed</code> column and the genotype's probability (<a href="variant-table.html">variant-table.md</a>).</li>
 <li>Confidence labels (<a href="variant-confidence.html">variant-confidence.md</a>) make every imputed call <code>low</code> (reason <code>imputed</code>), and an imputed allele rarer than 1% in the panel is never listed as a ClinVar or rare-variant finding.</li>
 <li><code>microarray</code> exports <code>ImpLowConf</code> genotypes as no-calls, not as the reference. Targets absent from an imputed VCF are also no-calls: the panel did not assess them, so they cannot be filled as homozygous reference.</li>
 </ul>
@@ -123,8 +123,8 @@ wgsextract vcf impute --vcf-input chip.vcf.gz</code></pre>
 <tr><td>One-time panel preparation</td><td>about 10 min</td><td>—</td></tr>
 </tbody>
 </table></div>
-<p>GLIMPSE2's <code>--threads</code> only splits work between target samples, and <code>vcf impute</code> imputes one, so those four threads did no more than one (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1118" target="_blank" rel="noopener noreferrer">#1118, imputation speed</a>). <code>vcf impute</code> therefore runs <strong><code>--threads</code> chunks at once, one thread each</strong>, largest first. Each chunk's peak memory is estimated from its binary reference (about 1.2 GB for a typical chunk, 3 GB for chr20's centromeric one), and chunks start only while the running ones fit in 80% of the memory available when the command starts, or in <code>--memory</code> per chunk; one always runs. Each chunk's output doesn't depend on how many run, so the result is identical to running them one at a time. (GLIMPSE2 2.0.1's own threads, used before, sometimes changed a chunk's genotypes from run to run.) A failed chunk stops the others, and the error names it and quotes GLIMPSE2's message.</p>
-<p>On an M1 Pro (10 cores, 32 GB, a shared host, so absolute times are pessimistic), <code>vcf impute</code> of HG002 1x chr20 (26 chunks, 1,430,673 sites) with Bioconda's x86-64 GLIMPSE2 2.0.1 under Rosetta took:</p>
+<p>GLIMPSE2's <code>--threads</code> only splits work between target samples, and <code>call impute</code> imputes one, so those four threads did no more than one (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1118" target="_blank" rel="noopener noreferrer">#1118, imputation speed</a>). <code>call impute</code> therefore runs <strong><code>--threads</code> chunks at once, one thread each</strong>, largest first. Each chunk's peak memory is estimated from its binary reference (about 1.2 GB for a typical chunk, 3 GB for chr20's centromeric one), and chunks start only while the running ones fit in 80% of the memory available when the command starts, or in <code>--memory</code> per chunk; one always runs. Each chunk's output doesn't depend on how many run, so the result is identical to running them one at a time. (GLIMPSE2 2.0.1's own threads, used before, sometimes changed a chunk's genotypes from run to run.) A failed chunk stops the others, and the error names it and quotes GLIMPSE2's message.</p>
+<p>On an M1 Pro (10 cores, 32 GB, a shared host, so absolute times are pessimistic), <code>call impute</code> of HG002 1x chr20 (26 chunks, 1,430,673 sites) with Bioconda's x86-64 GLIMPSE2 2.0.1 under Rosetta took:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Run</th><th>Wall time</th><th>GLIMPSE2 memory, all running / largest</th></tr></thead>
 <tbody>
@@ -135,10 +135,10 @@ wgsextract vcf impute --vcf-input chip.vcf.gz</code></pre>
 </tbody>
 </table></div>
 <p>The three new runs wrote identical genotypes, dosages and probabilities. The old <code>--threads 4</code> run differed from them at 798 genotypes. The native ARM64 build phased these chunks in 479 s one at a time and 100 s eight at once in the initial <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1118" target="_blank" rel="noopener noreferrer">#1118 speed study</a>. Preparing the chr20 panel took 577 s.</p>
-<p>Extrapolating chr20 (about 2.2% of autosomal bases) gives <strong>about 5.6 hours for whole-autosome GLIMPSE2 one chunk at a time, and about 1 hour with eight at once</strong>, needing about 10–14 GB at eight. Beagle extrapolates to about 45 minutes. These are projections, not measured whole-genome runs, and exclude panel preparation. <code>vcf impute</code> prints its selected-chromosome time/RAM estimate before running.</p>
+<p>Extrapolating chr20 (about 2.2% of autosomal bases) gives <strong>about 5.6 hours for whole-autosome GLIMPSE2 one chunk at a time, and about 1 hour with eight at once</strong>, needing about 10–14 GB at eight. Beagle extrapolates to about 45 minutes. These are projections, not measured whole-genome runs, and exclude panel preparation. <code>call impute</code> prints its selected-chromosome time/RAM estimate before running.</p>
 <p>The Phase 0 scripts, per-bin JSON, time.tsv and logs are retained in <code>out/621/phase0/</code> in the validation checkout, with the result summary on <a href="https://github.com/WGSExtract/wgsextract-cli/issues/621" target="_blank" rel="noopener noreferrer">issue #621</a>.</p>
 <h3 id="product-command-validation">Product-command validation<a class="heading-anchor" href="#product-command-validation" aria-label="Link to section">#</a></h3>
-<p>The actual <code>ref imputation --install --chromosomes chr20</code> and <code>vcf impute</code> commands were run on the same Linux host against the same 1x BAM, under an agent-coord four-core/8 GiB lease (nominal 1x input; product depth estimate 1.15x). The installer reused and SHA-256-verified the original download on that host, then prepared its own panel and binary chunks.</p>
+<p>The actual <code>ref imputation --install --chromosomes chr20</code> and <code>call impute</code> commands were run on the same Linux host against the same 1x BAM, under an agent-coord four-core/8 GiB lease (nominal 1x input; product depth estimate 1.15x). The installer reused and SHA-256-verified the original download on that host, then prepared its own panel and binary chunks.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Panel MAF</th><th>Phase 0 dosage r²</th><th>Product dosage r²</th></tr></thead>
 <tbody>

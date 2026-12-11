@@ -87,7 +87,7 @@
 <li><code>lineage y</code>: find the paternal haplogroup</li>
 <li><code>lineage mt</code>: find the maternal haplogroup</li>
 <li><code>vcf snp</code>: call <abbr data-tooltip="SNPs: Single Nucleotide Polymorphisms: one-base markers or variants, commonly used by microarray SNP chips." aria-label="SNPs: Single Nucleotide Polymorphisms: one-base markers or variants, commonly used by microarray SNP chips.">SNPs</abbr> into a <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr></li>
-<li><code>vep run</code>: predict each variant's effect on genes</li>
+<li><code>annotate vep</code>: predict each variant's effect on genes</li>
 <li><code>report</code>: summarise everything in one <abbr data-tooltip="HTML: HyperText Markup Language: the document format generated for the static website." aria-label="HTML: HyperText Markup Language: the document format generated for the static website.">HTML</abbr> report</li>
 </ul>
 </article>
@@ -111,11 +111,11 @@
 <h3>A <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> (from a provider or another pipeline)</h3>
 <ul>
 <li><code>info</code>: see its build, samples and record counts</li>
-<li><code>vcf prepare</code>: fix its compression, sorting, contig names and index</li>
-<li><code>vcf clinvar</code>: add <a class="term-link" href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a> clinical significance</li>
+<li><code>vcf repair</code>: fix its compression, sorting, contig names and index</li>
+<li><code>annotate clinvar</code>: add <a class="term-link" href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a> clinical significance</li>
 <li><code>vcf filter</code>: keep a gene, region or quality range</li>
-<li><code>vep run</code>: predict each variant's effect on genes</li>
-<li><code>vcf table</code>: one row per variant, for spreadsheets and SQL</li>
+<li><code>annotate vep</code>: predict each variant's effect on genes</li>
+<li><code>vcf export</code>: one row per variant, for spreadsheets and SQL</li>
 </ul>
 </article>
 <article class="card">
@@ -142,14 +142,17 @@
 <li><code>lineage</code>: Find your paternal (<abbr data-tooltip="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy." aria-label="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy.">Y-DNA</abbr>) and maternal (<abbr data-tooltip="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria." aria-label="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria.">mtDNA</abbr>) haplogroups.</li>
 <li><code>extract</code>: Copy Y, <abbr data-tooltip="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria." aria-label="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria.">mtDNA</abbr>, unmapped or one region's reads to a file.</li>
 <li><code>reads</code>: Align, realign, basecall, sort, index and archive reads.</li>
-<li><code>vcf</code>: Call variants into a <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr>, then annotate and filter them.</li>
-<li><code>vep</code>: Predict what each variant does to genes, with Ensembl <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a>.</li>
+<li><code>call</code>: Call variants, phase calls or impute genotypes.</li>
+<li><code>consensus</code>: Make consensus sequences or reconstruct a gVCF.</li>
+<li><code>annotate</code>: Add evidence to variant calls.</li>
+<li><code>vcf</code>: Inspect, filter, repair and export variant files.</li>
 <li><code>report</code>: Summarise a sample's results in one local <abbr data-tooltip="HTML: HyperText Markup Language: the document format generated for the static website." aria-label="HTML: HyperText Markup Language: the document format generated for the static website.">HTML</abbr> report.</li>
 </ul>
 </article>
 <article class="card">
 <h3>Setup</h3>
 <ul>
+<li><code>vep</code>: Download, verify and delete <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> caches.</li>
 <li><code>ref</code>: Download and check reference genomes and annotation data.</li>
 <li><code>deps</code>: Check, install and remove the external tools.</li>
 <li><code>example-genome</code>: Download public example genomes to practise on.</li>
@@ -168,7 +171,7 @@
 <li><code>health</code>: Research-only clinical, PGx, gene and panel analyses.</li>
 <li><code>qc</code>: Read and <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> quality reports; fake test data.</li>
 <li><code>fastq</code>: Describe and merge <abbr data-tooltip="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores." aria-label="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr> files by lane and run.</li>
-<li><code>raw</code>: Diploid consensus <abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> (.dfna) and RAW transforms.</li>
+<li><code>raw</code>: Inspect, compare and phase diploid <abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> (.dfna) files.</li>
 <li><code>cohort</code>: Summarize variants across a local cohort.</li>
 <li><code>repair</code>: Fix <abbr data-tooltip="FTDNA: FamilyTreeDNA: a consumer genealogy service and raw-data format target." aria-label="FTDNA: FamilyTreeDNA: a consumer genealogy service and raw-data format target.">FTDNA</abbr> <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> formatting problems.</li>
 <li><code>analyze</code>: Run several analyses in one go, for one or many genomes.</li>
@@ -180,7 +183,7 @@
 <li><code>benchmark</code>: Time the main workflows on test data.</li>
 <li><code>serve</code>: Local HTTP/JSON and MCP server for apps and AI agents.</li>
 </ul>
-<p>Advanced subcommands of core groups: <code>lineage y-private</code>, <code>reads archive</code>, <code>reads basecall</code>, <code>reads index</code>, <code>reads merge</code>, <code>reads repair</code>, <code>reads restore</code>, <code>reads sort</code>, <code>reads split</code>, <code>reads subset</code>, <code>reads unindex</code>, <code>reads unsort</code>, <code>vcf alphamissense</code>, <code>vcf cadd</code>, <code>vcf chain-annotate</code>, <code>vcf clair3</code>, <code>vcf clair3-onnx</code>, <code>vcf cnv</code>, <code>vcf deepvariant</code>, <code>vcf freebayes</code>, <code>vcf gatk</code>, <code>vcf gerp</code>, <code>vcf impute</code>, <code>vcf phase</code>, <code>vcf phylop</code>, <code>vcf spliceai</code>, <code>vcf sv</code>, <code>vcf to-fasta</code>, <code>vcf trio</code>.</p>
+<p>Advanced subcommands of core groups: <code>annotate alphamissense</code>, <code>annotate cadd</code>, <code>annotate chain</code>, <code>annotate gerp</code>, <code>annotate phylop</code>, <code>annotate spliceai</code>, <code>call cnv</code>, <code>call impute</code>, <code>call phase</code>, <code>call sv</code>, <code>consensus apply</code>, <code>consensus dfasta</code>, <code>consensus to-gvcf</code>, <code>lineage y-private</code>, <code>reads archive</code>, <code>reads basecall</code>, <code>reads index</code>, <code>reads merge</code>, <code>reads repair</code>, <code>reads restore</code>, <code>reads sort</code>, <code>reads split</code>, <code>reads subset</code>, <code>reads unindex</code>, <code>reads unsort</code>, <code>vcf clair3</code>, <code>vcf clair3-onnx</code>, <code>vcf deepvariant</code>, <code>vcf freebayes</code>, <code>vcf gatk</code>, <code>vcf trio</code>.</p>
 </article>
 </div>
 </div>
@@ -207,7 +210,7 @@
 <span class="cmd">wgsextract --input sample.bam microarray --formats 23andme_v5,ancestry_v2</span>
 
 <span class="comment"># Extract mitochondrial variants and Y-DNA reads</span>
-<span class="cmd">wgsextract --input sample.bam extract mito-vcf</span>
+<span class="cmd">wgsextract --input sample.bam call mt</span>
 <span class="cmd">wgsextract --input sample.bam extract ydna-bam</span>
 
 <span class="comment"># Call and filter variants</span>
@@ -234,12 +237,12 @@
 <article class="card">
 <h3>pacbio</h3>
 <p>PacBio-aware structural variant workflows using pbmm2, pbsv, and sniffles where available.</p>
-<pre><code><span class="cmd">pixi run -e pacbio wgsextract vcf sv --pacbio</span></code></pre>
+<pre><code><span class="cmd">pixi run -e pacbio wgsextract call sv --pacbio</span></code></pre>
 </article>
 <article class="card">
 <h3>vep</h3>
-<p>Ensembl <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> for <code>vep run</code>, <code>vep download</code>, and <code>vep verify</code>. Not available on native Windows.</p>
-<pre><code><span class="cmd">pixi run -e vep wgsextract vep run</span></code></pre>
+<p>Ensembl <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> for <code>annotate vep</code>, <code>vep download</code>, and <code>vep verify</code>. Not available on native Windows.</p>
+<pre><code><span class="cmd">pixi run -e vep wgsextract annotate vep</span></code></pre>
 </article>
 <article class="card">
 <h3>gatk and <a class="term-link" href="https://github.com/freebayes/freebayes">freebayes</a></h3>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Structural-variant population frequencies (vcf sv-freq) | WGS Extract CLI</title>
+    <title>Structural-variant population frequencies (annotate gnomad-sv) | WGS Extract CLI</title>
     <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/sv-frequency.html" />
     <link rel="stylesheet" href="../assets/site.css" />
     <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
@@ -36,14 +36,14 @@
     </nav>
     <main class="doc-article">
       <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Structural-variant population frequencies (vcf sv-freq)</span></nav>
-<h1 id="structural-variant-population-frequencies-vcf-sv-freq">Structural-variant population frequencies (<code>vcf sv-freq</code>)</h1>
-<p><code>vcf sv</code> and <code>vcf cnv</code> list hundreds to tens of thousands of structural variants (SVs). Most of them are common in the population and unlikely to matter for a rare condition. <code>vcf sv-freq</code> looks up each call in gnomAD's SV catalogues, adds its population frequency, and flags the common ones, so the variant table and the personal report can put the rare SVs first.</p>
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Structural-variant population frequencies (annotate gnomad-sv)</span></nav>
+<h1 id="structural-variant-population-frequencies-annotate-gnomad-sv">Structural-variant population frequencies (<code>annotate gnomad-sv</code>)</h1>
+<p><code>call sv</code> and <code>call cnv</code> list hundreds to tens of thousands of structural variants (SVs). Most of them are common in the population and unlikely to matter for a rare condition. <code>annotate gnomad-sv</code> looks up each call in gnomAD's SV catalogues, adds its population frequency, and flags the common ones, so the variant table and the personal report can put the rare SVs first.</p>
 <pre><code class="language-sh">wgsextract ref gnomad-sv --install              # once: gnomAD-SV (GRCh38 1.7 GB, GRCh37 141 MB downloads)
 wgsextract ref gnomad-sv --install --source lr  # optional, GRCh38: gnomAD-LR long-read SVs (53 GB, one chromosome at a time)
-wgsextract vcf sv --input me.cram               # or vcf cnv, or any VCF of SVs
-wgsextract vcf sv-freq --vcf-input sv.vcf.gz
-wgsextract vcf table --vcf-input sv_freq_annotated.vcf.gz</code></pre>
+wgsextract call sv --input me.cram               # or call cnv, or any VCF of SVs
+wgsextract annotate gnomad-sv --vcf-input sv.vcf.gz
+wgsextract vcf export --vcf-input sv_freq_annotated.vcf.gz</code></pre>
 <h2 id="catalogues">Catalogues<a class="heading-anchor" href="#catalogues" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Source</th><th>Build</th><th>Samples</th><th>Licence</th><th>Installed table</th></tr></thead>
@@ -63,7 +63,7 @@ wgsextract vcf table --vcf-input sv_freq_annotated.vcf.gz</code></pre>
 <li><strong>Deletions, duplications and inversions</strong>: the same event type and a reciprocal overlap of at least <code>--min-overlap</code> (default 0.5): the shared span divided by the longer of the two.</li>
 <li><strong>Insertions</strong>: starts at most <code>--max-distance</code> bp apart (default 500, truvari's default) and sizes at least <code>--min-size-similarity</code> alike (shorter / longer; default 0.5) when both are known. Only insertion-to-insertion matches are used. A nearby duplication of similar size is insufficient evidence of sequence equivalence, even for sequence-resolved insertions.</li>
 <li><strong>Nondirectional CNVs</strong>: neither matched to DEL/DUP nor to other CNVs; without direction-specific allele frequencies, their frequency is left unset (<code>novel</code>). This also applies to copy-number symbolic calls such as <code>&lt;CN0&gt;</code> recorded as <code>SVTYPE=CNV</code>; no baseline ploidy is guessed.</li>
-<li>Calls are recognised from <code>SVTYPE</code> and <code>END</code>/<code>SVLEN</code> (Delly, Sniffles, pbsv, <code>vcf cnv</code>'s <code>&lt;CN0&gt;</code>... alleles), or, for sequence-resolved VCFs without <code>SVTYPE</code>, from the REF and ALT lengths (50 bp or more).</li>
+<li>Calls are recognised from <code>SVTYPE</code> and <code>END</code>/<code>SVLEN</code> (Delly, Sniffles, pbsv, <code>call cnv</code>'s <code>&lt;CN0&gt;</code>... alleles), or, for sequence-resolved VCFs without <code>SVTYPE</code>, from the REF and ALT lengths (50 bp or more).</li>
 </ul>
 <p>Of all the matching SVs, in every catalogue, the one with the highest allele frequency is reported, as SVAFotate does, with its match quality. So an SV that is common in any matching record is flagged common. This matters: gnomAD-SV lists some SVs twice at identical breakpoints, once rare and once common (e.g. two 6,041 bp deletions at chr1:184,845,609, AF 0.00002 and 0.58).</p>
 <p>Why not run truvari, SVAFotate or svdb? None installs on Windows (all need pysam or cyvcf2), truvari has no mode that annotates calls from a catalogue, SVAFotate ships its own older catalogue, and svdb has no size-similarity rule for insertions. The rules above are short and use only bcftools, bgzip and tabix.</p>
@@ -80,7 +80,7 @@ wgsextract vcf table --vcf-input sv_freq_annotated.vcf.gz</code></pre>
 <tr><td><code>SV_COMMON</code></td><td>Flag: a common SV.</td></tr>
 </tbody>
 </table></div>
-<p><code>sv_freq.tsv</code> has one row per SV with the same values. The result manifest's metrics count the SVs, the matched fraction and each class. <code>vcf table</code> fills its <code>sv_af</code> and <code>sv_freq</code> columns from the VCF, and <code>report</code> lists each carried PASS SV with <code>SV_FREQ=rare</code> in its "Rare structural variants" section, labelled "rare (AF &lt; 0.001)".</p>
+<p><code>sv_freq.tsv</code> has one row per SV with the same values. The result manifest's metrics count the SVs, the matched fraction and each class. <code>vcf export</code> fills its <code>sv_af</code> and <code>sv_freq</code> columns from the VCF, and <code>report</code> lists each carried PASS SV with <code>SV_FREQ=rare</code> in its "Rare structural variants" section, labelled "rare (AF &lt; 0.001)".</p>
 <p>"Novel" means no eligible same-type match in these catalogues, which is not the same as rare: many novel calls are caller artefacts or SVs in repeats that short reads cannot resolve. The same-type geometric matches are population screening annotations, not proof of sequence-level allele equivalence, particularly for insertions whose sequence is unknown. The VCF INFO description, run log, and personal report use "no eligible same-type match" rather than implying absence from gnomAD. Nondirectional CNV comparisons are unassessed even when a pooled CNV is present in the catalogue; their <code>novel</code> label is not evidence of absence or rarity.</p>
 <h2 id="validation-on-hg002">Validation on HG002<a class="heading-anchor" href="#validation-on-hg002" aria-label="Link to section">#</a></h2>
 <p>On 2026-11-14, the direction-specific matcher annotated the complete GIAB HG002 v5.0q SV benchmark with real bcftools and the installed gnomAD tables:</p>
@@ -93,7 +93,7 @@ wgsextract vcf table --vcf-input sv_freq_annotated.vcf.gz</code></pre>
 </table></div>
 <h3 id="historical-permissive-matching">Historical permissive matching<a class="heading-anchor" href="#historical-permissive-matching" aria-label="Link to section">#</a></h3>
 <p>The measurements below predate the direction-specific matching fix and used the former permissive CNV and INS/DUP matching rules; they are historical, not accuracy or match-rate claims for the current matcher.</p>
-<p>On 2026-11-10, against the GIAB HG002 v5.0q SV benchmark (SVs of 50 bp or more from <code>HG002_GRCh38_v5.0q_stvar.vcf.gz</code>, 46,504 calls; GRCh37 36,051) and <code>vcf sv</code> Sniffles 2.8.1 calls on the #431 whole-genome ONT CRAM (24,587 SVs):</p>
+<p>On 2026-11-10, against the GIAB HG002 v5.0q SV benchmark (SVs of 50 bp or more from <code>HG002_GRCh38_v5.0q_stvar.vcf.gz</code>, 46,504 calls; GRCh37 36,051) and <code>call sv</code> Sniffles 2.8.1 calls on the #431 whole-genome ONT CRAM (24,587 SVs):</p>
 <div class="table-wrap"><table>
 <thead><tr><th>VCF</th><th>Catalogues</th><th>Matched</th><th>Common</th><th>Low</th><th>Rare</th><th>Not in gnomAD</th></tr></thead>
 <tbody>
