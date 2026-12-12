@@ -100,7 +100,7 @@ by = &quot;wgsextract 0.9.0 info&quot;
 at = &quot;2026-11-04T22:18:27+00:00&quot;
 
 [outputs.&quot;HG002_snps.vcf.manifest.json&quot;]
-command = &quot;vcf snp&quot;
+command = &quot;call small&quot;
 status = &quot;ok&quot;
 at = &quot;2026-11-04T22:31:02+00:00&quot;</code></pre>
 <ul>
@@ -112,15 +112,15 @@ at = &quot;2026-11-04T22:31:02+00:00&quot;</code></pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Fact</th><th>Detected by</th><th>Used by</th></tr></thead>
 <tbody>
-<tr><td><code>sex</code></td><td><code>info --detailed</code>, or sampled non-PAR/autosomal depth on first use</td><td><code>lineage y</code>, <code>extract ydna</code>, chrX/chrY ploidy in <code>vcf snp</code>/<code>indel</code>, <code>microarray</code> and <code>vep</code>, <code>health repeats</code>, <code>vcf trio</code> (proband)</td></tr>
-<tr><td><code>platform</code></td><td>read-group <code>PL</code> tag, else the first read name or a bounded FASTQ header/length/quality sample (see <a href="ont.html">platform detection</a>)</td><td><code>vcf snp</code>, <code>vcf deepvariant</code>, <code>call sv</code>, <code>methylation</code>, <code>reads align</code></td></tr>
+<tr><td><code>sex</code></td><td><code>info --detailed</code>, or sampled non-PAR/autosomal depth on first use</td><td><code>lineage y</code>, <code>extract ydna</code>, chrX/chrY ploidy in <code>call small</code>/<code>indel</code>, <code>microarray</code> and <code>vep</code>, <code>health repeats</code>, <code>vcf trio</code> (proband)</td></tr>
+<tr><td><code>platform</code></td><td>read-group <code>PL</code> tag, else the first read name or a bounded FASTQ header/length/quality sample (see <a href="ont.html">platform detection</a>)</td><td><code>call small</code>, <code>call small --caller deepvariant</code>, <code>call sv</code>, <code>methylation</code>, <code>reads align</code></td></tr>
 <tr><td><code>build</code></td><td>header contig MD5s or lengths</td><td>reference resolution for every command</td></tr>
-<tr><td><code>target_depths</code></td><td><code>info --detailed</code>, else a read count on first use</td><td>the low-depth warning of <code>vcf snp</code>/<code>indel</code>, <code>microarray</code> and <code>lineage</code>; how <code>ancestry admixture --paint</code> reads a BAM/CRAM</td></tr>
+<tr><td><code>target_depths</code></td><td><code>info --detailed</code>, else a read count on first use</td><td>the low-depth warning of <code>call small</code>/<code>indel</code>, <code>microarray</code> and <code>lineage</code>; how <code>ancestry admixture --paint</code> reads a BAM/CRAM</td></tr>
 <tr><td><code>read_length</code>, <code>mean_coverage</code></td><td><code>info</code></td><td><code>target_depths</code>; shown by <code>sample show</code></td></tr>
 <tr><td><code>somalier_sex</code></td><td><code>ancestry relate</code> (chrX heterozygosity, chrY depth)</td><td>checked against <code>sex</code>: a disagreement is a <code>sex_mismatch</code> warning</td></tr>
 <tr><td><code>superpopulation</code></td><td><code>ancestry relate</code> with <code>ref somalier --install</code></td><td>shown by <code>sample show</code></td></tr>
 <tr><td><code>ancestry</code></td><td><code>ancestry admixture</code> (K=7 reference mixture shares of at least 0.5%)</td><td>the personal report; shown by <code>sample show</code></td></tr>
-<tr><td><code>contamination</code></td><td><code>qc contamination</code> (VerifyBamID2 FREEMIX)</td><td>the contamination warning of <code>vcf snp</code>/<code>indel</code>, <code>microarray</code> and <code>lineage</code>; confidence labels of rare and clinical findings in the genome folder; the personal report</td></tr>
+<tr><td><code>contamination</code></td><td><code>qc contamination</code> (VerifyBamID2 FREEMIX)</td><td>the contamination warning of <code>call small</code>/<code>indel</code>, <code>microarray</code> and <code>lineage</code>; confidence labels of rare and clinical findings in the genome folder; the personal report</td></tr>
 </tbody>
 </table></div>
 <h3 id="sex-evidence-and-unknown-ploidy">Sex evidence and Unknown ploidy<a class="heading-anchor" href="#sex-evidence-and-unknown-ploidy" aria-label="Link to section">#</a></h3>

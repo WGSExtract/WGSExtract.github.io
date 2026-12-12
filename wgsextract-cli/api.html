@@ -49,7 +49,7 @@
 <pre><code class="language-python">from pathlib import Path
 from wgsextract_cli import api
 
-res = api.vcf.snp(api.VcfSnpParams(input=Path(&quot;x.cram&quot;), region=&quot;chrM&quot;))
+res = api.call.small(api.CallSmallParams(input=Path(&quot;x.cram&quot;), region=&quot;chrM&quot;))
 res.outputs, res.metrics, res.warnings
 </code></pre>
 <p>Operations raise <code>CommandFailed</code> (carrying the failed <code>Result</code>) unless
@@ -78,7 +78,7 @@ from its Params fields, so the API and <code>--help</code> cannot drift.</p>
 <code>api.info</code>, <code>api.bam</code>, <code>api.qc</code>, <code>api.ancestry</code>, <code>api.health</code>,
 <code>api.reads</code>, <code>api.call</code>, <code>api.consensus</code>, <code>api.annotate</code>,
 <code>api.vcf</code>, <code>api.lineage</code>, <code>api.methylation</code>,
-<code>api.microarray</code>, <code>api.raw</code>, <code>api.ref</code>, <code>api.repair</code>, <code>api.report</code>,
+<code>api.microarray</code>, <code>api.raw</code>, <code>api.ref</code>, <code>api.report</code>,
 <code>api.lookup</code>, <code>api.sample</code>, <code>api.mygenomes</code>, <code>api.support</code>,
 <code>api.pet</code>, <code>api.analyze</code>, <code>api.sign</code>, <code>api.deps</code>, <code>api.examples</code>,
 <code>api.vep</code>, <code>api.benchmark</code>, <code>api.fastq</code>) follow
@@ -164,7 +164,7 @@ microarray raw-data file and runs <code>fastq info</code>, <code>vcf info</code>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -258,7 +258,7 @@ variants in it with their annotations, and read depth over its exons.
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -341,7 +341,7 @@ reports <code>with_bins</code> writes are <code>current</code> (both newer than 
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -450,7 +450,7 @@ Certification: Tested. Sampled chromosome breadth checked on fixture alignments 
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -524,7 +524,7 @@ is off).</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -562,404 +562,6 @@ into smaller BAM, VCF or FASTA files.</p>
 <p>Outputs are named after the input (<code>sample.bam</code> gives <code>sample_Y.bam</code>) and
 written to <code>outdir</code>, else beside the input. Calling and consensus commands
 (<code>region</code> with a VCF or FASTA) need the matching reference; the others use it only to decode a CRAM.</p>
-<h3><code>api.extract.mt_bam(MtBamParams)</code></h3>
-<p>CLI: <code>wgsextract extract mt-bam</code>.
-Certification: Tested. Mitochondrial read extraction checked on fixture alignments.</p>
-<p>Extract the chrM reads (output role <code>mt_bam</code>).</p>
-<p><code>MtBamParams</code>: The chrM reads as <code>&lt;input&gt;_mtDNA.bam</code>.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to extract from.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.extract.ydna_bam(YdnaBamParams)</code></h3>
-<p>CLI: <code>wgsextract extract ydna-bam</code>.
-Certification: Tested. Y read extraction checked on fixture alignments.</p>
-<p>Extract the chrY reads (output role <code>y_bam</code>).</p>
-<p><code>YdnaBamParams</code>: The chrY reads as <code>&lt;input&gt;_Y.bam</code> (<code>&lt;input&gt;_Y_poz.bam</code> with <code>poz</code>,
-<code>&lt;input&gt;_Y_associated.bam</code> with <code>y_scope=&quot;associated&quot;</code>, which also reads
-the reference's Y-associated contigs). Warns when the sample appears female,
-whose chrY reads are mismapped.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to extract from.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
-</tr>
-<tr>
-<td><code>poz</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--poz</code></td>
-<td>Restrict Y reads to the bundled CombBED/McDonald/Poznik union (GRCh37, GRCh38 or T2T).</td>
-</tr>
-<tr>
-<td><code>y_scope</code></td>
-<td><code>str</code></td>
-<td><code>'primary'</code></td>
-<td><code>--y-scope</code></td>
-<td>Y contigs to read: primary (chrY only) or associated (also the reference's qualified Y-associated contigs, as WGS Extract v4 did; GRCh38 chrY_KI270740v1_random). Written as &lt;input&gt;_..._associated. One of: <code>primary</code>, <code>associated</code></td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.extract.y_mt_extract(YMtExtractParams)</code></h3>
-<p>CLI: <code>wgsextract extract y-mt-extract</code>.
-Certification: Tested. Sorted Y and mitochondrial output checked on fixtures.</p>
-<p>Extract the chrY and chrM reads together (output role <code>y_mt_bam</code>).</p>
-<p><code>YMtExtractParams</code>: The chrY and chrM reads in one <code>&lt;input&gt;_Y_MT.bam</code>, or with
-<code>y_scope=&quot;associated&quot;</code> those and the reference's Y-associated contigs'
-in <code>&lt;input&gt;_Y_MT_associated.bam</code>. With <code>t2t</code>, the chrY and chrM reads
-on T2T CHM13 v2.0, as yFull asks for, in <code>&lt;input&gt;_Y_MT_T2T.bam</code>: an
-alignment to another build has its Y, Y-associated and mtDNA reads
-realigned to the reference library's T2T CHM13 v2.0 (<code>ref library --install T2Tv20</code>) first.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to extract from.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
-</tr>
-<tr>
-<td><code>y_scope</code></td>
-<td><code>str</code></td>
-<td><code>'primary'</code></td>
-<td><code>--y-scope</code></td>
-<td>Y contigs to read: primary (chrY only) or associated (also the reference's qualified Y-associated contigs, as WGS Extract v4 did; GRCh38 chrY_KI270740v1_random). Written as &lt;input&gt;_..._associated. One of: <code>primary</code>, <code>associated</code></td>
-</tr>
-<tr>
-<td><code>t2t</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--t2t</code></td>
-<td>Write the chrY and chrM reads on T2T CHM13 v2.0 (for yFull) as &lt;input&gt;_Y_MT_T2T.bam, realigning them to the library's T2T CHM13 v2.0 when the input is on another build</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.extract.unmapped(UnmappedParams)</code></h3>
-<p>CLI: <code>wgsextract extract unmapped</code>.
-Certification: Tested. Unmapped read and mate preservation checked on fixtures.</p>
-<p>Extract the unmapped reads (output role <code>unmapped_bam</code>; with <code>fastq</code>
-also <code>fastq_r1</code>, <code>fastq_r2</code>, <code>fastq_other</code> and <code>fastq_singletons</code>
-for the FASTQs that have reads).</p>
-<p><code>UnmappedParams</code>: The unmapped reads as <code>&lt;input&gt;_unmapped.bam</code>.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to extract from.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
-</tr>
-<tr>
-<td><code>fastq</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--fastq</code></td>
-<td>Also write paired, single-end and singleton unmapped FASTQs.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.extract.custom(CustomParams)</code></h3>
-<p>CLI: <code>wgsextract extract custom</code>.
-Certification: Tested. Region and BED extraction checked on fixture alignments.</p>
-<p>Extract the reads of a region, BED file or gene (output role
-<code>region_bam</code>).</p>
-<p><code>CustomParams</code>: The reads in a region, a comma-separated list of regions, a BED file or a
-gene as <code>&lt;input&gt;_&lt;region&gt;.bam</code>. <code>region</code> or <code>gene</code> is required.
-Regions may come in any order and overlap: the BAM is coordinate-sorted
-and holds each read once.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to extract from.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Region (chrY:10000-20000), comma-separated regions, or a BED file.</td>
-</tr>
-<tr>
-<td><code>gene</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--gene</code></td>
-<td>A gene name (e.g. BRCA1) to extract, looked up in the reference library's gene map (hg19/hg38 only); the region wins when both are set.</td>
-</tr>
-</tbody>
-</table></div>
 <h3><code>api.extract.region(ExtractRegionParams)</code></h3>
 <p>CLI: <code>wgsextract extract region</code>.
 Certification: Tested. Regional BAM and CRAM outputs checked on fixture alignments.</p>
@@ -978,7 +580,7 @@ reference's Y-associated contigs, named <code>&lt;input&gt;_Y_associated.*</code
 <code>&lt;input&gt;_Y_MT_associated.*</code>.
 chrM and chrY are called haploid with bcftools, indels included; autosomes
 and X are SNPs called contig by contig with the sex-aware ploidy of
-<code>vcf snp</code>. The FASTA is the region's reference with those calls applied,
+<code>call small</code>. The FASTA is the region's reference with those calls applied,
 a heterozygous SNP as its IUPAC code. VCF and FASTA need the matching
 reference. Warns when a Y target's sample appears female, whose chrY reads
 are mismapped.</p>
@@ -1019,7 +621,7 @@ are mismapped.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -1033,7 +635,7 @@ are mismapped.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -1132,7 +734,7 @@ yourself sends these genotypes to Erasmus MC.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>build</code></td>
@@ -1206,7 +808,7 @@ or gene.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -1220,7 +822,7 @@ or gene.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -1295,7 +897,7 @@ gene.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -1309,7 +911,7 @@ gene.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -1373,7 +975,7 @@ than one read group, which FASTQ can't keep apart.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -1387,7 +989,7 @@ than one read group, which FASTQ can't keep apart.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -1477,7 +1079,7 @@ full header is also printed.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>header</code></td>
@@ -1569,7 +1171,7 @@ without read groups gets one from <code>sample</code>, <code>library</code> and
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -1583,7 +1185,7 @@ without read groups gets one from <code>sample</code>, <code>library</code> and
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -1718,7 +1320,7 @@ single-end reads; a run or lane kept apart adds <code>_&lt;flowcell&gt;</code> o
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1786,7 +1388,7 @@ rate and duplication rate are metrics.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1856,7 +1458,7 @@ the read count are metrics (<code>r2_</code>-prefixed for <code>r2</code>). With
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1964,11 +1566,9 @@ metrics in WGS Extract result manifests; MultiQC isn't needed.</p>
 </table></div>
 <h3><code>api.qc.vcf(QcVcfParams)</code></h3>
 <p>CLI: <code>wgsextract qc vcf</code>.
-Certification: Tested. bcftools QC statistics checked on fixture VCFs.</p>
-<p>Write the VCF statistics (output role <code>vcf_stats</code>).</p>
-<p><code>QcVcfParams</code>: <code>bcftools stats</code> on a VCF as <code>&lt;vcf&gt;.vcfstats.txt</code>; record, SNP and
-indel counts and Ts/Tv are metrics. Set <code>input</code> or <code>vcf_input</code>; the
-latter wins.</p>
+Certification: Tested. bcftools statistics and alternate engine dispatch checked on fixtures; not all report metrics are qualified.</p>
+<p>Write a QC report (<code>vcf_stats</code>, <code>variantqc_report</code> or <code>granite_qc_json</code>).</p>
+<p><code>QcVcfParams</code>: Report VCF quality with bcftools, DISCVRSeq VariantQC or granite.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1999,21 +1599,84 @@ latter wins.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>VCF file.</td>
+<td>VCF unless <code>vcf_input</code> is set.</td>
 </tr>
 <tr>
 <td><code>vcf_input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
-<td>VCF file.</td>
+<td>Overrides input. CLI fallback: config default_input_vcf.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>output_directory</code>)</td>
 <td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
+</tr>
+<tr>
+<td><code>engine</code></td>
+<td><code>str</code></td>
+<td><code>'bcftools'</code></td>
+<td><code>--engine</code></td>
+<td>Report format: bcftools text, VariantQC HTML or granite JSON. One of: <code>bcftools</code>, <code>variantqc</code>, <code>granite</code></td>
+</tr>
+<tr>
+<td><code>extra_vcf</code></td>
+<td><code>tuple[Path, ...] | None</code></td>
+<td><code>None</code></td>
+<td><code>--extra-vcf</code></td>
+<td>Extra VCF for VariantQC (repeatable).</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>memory_limit</code>)</td>
+<td><code>--memory</code>, <code>-m</code></td>
+<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
+</tr>
+<tr>
+<td><code>pedigree</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--pedigree</code></td>
+<td>Pedigree: VariantQC takes .ped; granite takes JSON.</td>
+</tr>
+<tr>
+<td><code>discvrseq_jar</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--discvrseq-jar</code></td>
+<td>VariantQC JAR (default: discvrseq_jar or jar_directory).</td>
+</tr>
+<tr>
+<td><code>samples</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--samples</code></td>
+<td>Granite sample IDs (comma-separated; default: all).</td>
+</tr>
+<tr>
+<td><code>trio_errors</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--trio-errors</code></td>
+<td>Count Mendelian errors; needs a pedigree with parents.</td>
+</tr>
+<tr>
+<td><code>granite_path</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--granite-path</code></td>
+<td>Granite executable (default: granite_executable or PATH).</td>
 </tr>
 </tbody>
 </table></div>
@@ -2065,7 +1728,7 @@ ancestry PCs; recorded as the sample's <code>contamination</code> fact. Optional
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -2079,7 +1742,7 @@ ancestry PCs; recorded as the sample's <code>contamination</code> fact. Optional
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>sites</code></td>
@@ -2177,7 +1840,7 @@ reference when there is one.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -2244,7 +1907,7 @@ intervals, from a BAM/CRAM, VCF, diploid FASTA or microarray file. Writes
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -2258,7 +1921,7 @@ intervals, from a BAM/CRAM, VCF, diploid FASTA or microarray file. Writes
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -2343,7 +2006,7 @@ sketch reuse, output tables and sample-swap checks.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -2357,7 +2020,7 @@ sketch reuse, output tables and sample-swap checks.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>sites</code></td>
@@ -2606,14 +2269,14 @@ unless <code>research_acmg</code> is set; GRCh38 only.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>research_acmg</code></td>
@@ -2720,7 +2383,7 @@ reference publisher.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>pharmcat_dir</code></td>
@@ -2959,7 +2622,7 @@ outside call. Metrics: <code>cyp2d6_genotype</code>, <code>cyp2d6_filter</code>,
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -2973,7 +2636,7 @@ outside call. Metrics: <code>cyp2d6_genotype</code>, <code>cyp2d6_filter</code>,
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -3029,7 +2692,7 @@ median depth no calls are reported (files kept as
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -3043,7 +2706,7 @@ median depth no calls are reported (files kept as
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -3092,7 +2755,7 @@ with clear depth evidence. This is a screen, not a diagnosis.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -3106,7 +2769,7 @@ with clear depth evidence. This is a screen, not a diagnosis.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>bed</code></td>
@@ -3168,7 +2831,7 @@ calls and explicit no-calls. ONT is experimental and unvalidated.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -3182,7 +2845,7 @@ calls and explicit no-calls. ONT is experimental and unvalidated.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>genes</code></td>
@@ -3252,7 +2915,7 @@ decoys and chr6 ALT contigs. Metrics: diplotypes of HLA-A, -B, -C,
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -3266,7 +2929,7 @@ decoys and chr6 ALT contigs. Metrics: diplotypes of HLA-A, -B, -C,
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>hla_index</code></td>
@@ -3329,7 +2992,7 @@ all-weak or incomplete call,
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -3343,7 +3006,7 @@ all-weak or incomplete call,
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>caller</code></td>
@@ -3629,7 +3292,7 @@ target count, bases and fraction of the genome.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -3836,7 +3499,7 @@ Research use only, not a diagnosis.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>table_format</code></td>
@@ -4006,7 +3669,7 @@ workspace.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>input_ref</code></td>
@@ -4027,7 +3690,7 @@ workspace.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -4250,7 +3913,7 @@ settings and tools are unchanged.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4264,7 +3927,7 @@ settings and tools are unchanged.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -4386,7 +4049,7 @@ sent to Oxford Nanopore). Without it, use a local model directory.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4441,7 +4104,7 @@ checks that the temporary and final files fit on disk.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4455,7 +4118,7 @@ checks that the temporary and final files fit on disk.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -4525,7 +4188,7 @@ this order already.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4693,7 +4356,7 @@ merged file's autosomal depth.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4707,7 +4370,7 @@ merged file's autosomal depth.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -4788,7 +4451,125 @@ error.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.reads.extract(ReadsExtractParams)</code></h3>
+<p>CLI: <code>wgsextract reads extract</code>.
+Certification: Tested. Preset, coordinate and BED extraction checked on fixture alignments.</p>
+<p>Extract a preset or custom region (see <code>ReadsExtractParams</code>).</p>
+<p><code>ReadsExtractParams</code>: Extract reads from an alignment, keeping each preset's BAM filename
+and output role. With a coordinate region, BED or gene, write a sorted
+BAM with each read once. The unmapped preset can also export FASTQ.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>BAM or CRAM to extract from.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>memory_limit</code>)</td>
+<td><code>--memory</code>, <code>-m</code></td>
+<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
+</tr>
+<tr>
+<td><code>poz</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--poz</code></td>
+<td>Restrict Y reads to the bundled CombBED/McDonald/Poznik union (GRCh37, GRCh38 or T2T).</td>
+</tr>
+<tr>
+<td><code>y_scope</code></td>
+<td><code>str</code></td>
+<td><code>'primary'</code></td>
+<td><code>--y-scope</code></td>
+<td>Y contigs to read: primary (chrY only) or associated (also the reference's qualified Y-associated contigs, as WGS Extract v4 did; GRCh38 chrY_KI270740v1_random). Written as &lt;input&gt;_..._associated. One of: <code>primary</code>, <code>associated</code></td>
+</tr>
+<tr>
+<td><code>t2t</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--t2t</code></td>
+<td>Write the chrY and chrM reads on T2T CHM13 v2.0 (for yFull) as &lt;input&gt;_Y_MT_T2T.bam, realigning them to the library's T2T CHM13 v2.0 when the input is on another build</td>
+</tr>
+<tr>
+<td><code>fastq</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--fastq</code></td>
+<td>Also write paired, single-end and singleton unmapped FASTQs.</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>-r</code>, <code>--region</code></td>
+<td>Preset: mt, y, ymt (Y and mtDNA), unmapped; or a region (chrY:10000-20000), comma-separated regions, or a BED file.</td>
+</tr>
+<tr>
+<td><code>literal_region</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--literal-region</code></td>
+<td>Region or BED name, never a preset (use instead of --region).</td>
+</tr>
+<tr>
+<td><code>gene</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--gene</code></td>
+<td>A gene name (e.g. BRCA1) to extract, looked up in the reference library's gene map (hg19/hg38 only); the region wins when both are set.</td>
 </tr>
 </tbody>
 </table></div>
@@ -4839,7 +4620,7 @@ is required.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4853,7 +4634,7 @@ is required.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -4936,14 +4717,14 @@ accept it. A CRAM is decoded with <code>ref</code>, else the reference it names.
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--output</code></td>
-<td>Repaired BAM to write (default: &lt;outdir&gt;/&lt;input stem&gt;_repaired.bam); not the input itself.</td>
+<td>Repaired BAM to write; not the input itself.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5132,7 +4913,7 @@ required; the CLI's <code>--genome</code> may fill it in from a sample workspace
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5146,7 +4927,7 @@ required; the CLI's <code>--genome</code> may fill it in from a sample workspace
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -5202,7 +4983,7 @@ metric counts them).</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5216,7 +4997,7 @@ metric counts them).</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -5273,7 +5054,7 @@ installed primary-Y SNP targets as <code>&lt;input&gt;_Y_ybrowse.vcf.gz</code>.<
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5287,7 +5068,7 @@ installed primary-Y SNP targets as <code>&lt;input&gt;_Y_ybrowse.vcf.gz</code>.<
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -5318,8 +5099,8 @@ Certification: Tested. SNP/indel and gVCF orchestration checked on fixture align
 <p>Call the chosen types; each type's output carries its own role, and
 <code>merge</code> adds <code>merged_variants</code>.</p>
 <p><code>CallAllParams</code>: Call the chosen variant types in one run, each into the file its own
-command writes: <code>snps.vcf.gz</code> (<code>vcf snp</code>), <code>indels.vcf.gz</code>
-(<code>vcf indel</code>), the SV caller's VCF (<code>call sv</code>) and <code>cnv.vcf.gz</code>
+command writes: <code>snps.vcf.gz</code> (<code>call small</code>), <code>indels.vcf.gz</code>
+(<code>call small --variants indel</code>), the SV caller's VCF (<code>call sv</code>) and <code>cnv.vcf.gz</code>
 (<code>call cnv</code>). With <code>reference_evidence</code> gvcf, SNPs and indels go into
 <code>bcftools.g.vcf.gz</code> alone. <code>merge</code> joins the parts, by position, into
 <code>variants.vcf.gz</code> (<code>variants.g.vcf.gz</code> with the gVCF, or
@@ -5362,7 +5143,7 @@ command writes: <code>snps.vcf.gz</code> (<code>vcf snp</code>), <code>indels.vc
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5376,7 +5157,7 @@ command writes: <code>snps.vcf.gz</code> (<code>vcf snp</code>), <code>indels.vc
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -5411,7 +5192,7 @@ command writes: <code>snps.vcf.gz</code> (<code>vcf snp</code>), <code>indels.vc
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--ploidy</code></td>
-<td>SNP and indel ploidy name or value, as for vcf snp.</td>
+<td>SNP and indel ploidy name or value, as for call small.</td>
 </tr>
 <tr>
 <td><code>cnv_ploidy</code></td>
@@ -5471,6 +5252,256 @@ command writes: <code>snps.vcf.gz</code> (<code>vcf snp</code>), <code>indels.vc
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.call.small(CallSmallParams)</code></h3>
+<p>CLI: <code>wgsextract call small</code>.
+Certification: Tested. Caller dispatch and VCF outputs tested on fixtures.</p>
+<p>Call small variants (see <code>CallSmallParams</code> for callers and formats).</p>
+<p><code>CallSmallParams</code>: Write indexed small-variant calls from a BAM or CRAM. bcftools calls
+SNPs or indels; other callers write both types.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>BAM or CRAM to call.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
+</tr>
+<tr>
+<td><code>ploidy_file</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--ploidy-file</code></td>
+<td>File defining ploidy per chromosome (auto-resolved from --ref if possible)</td>
+</tr>
+<tr>
+<td><code>ploidy</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--ploidy</code></td>
+<td>Predefined ploidy name or value</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>-r</code>, <code>--region</code></td>
+<td>Region; BED and lists depend on the caller.</td>
+</tr>
+<tr>
+<td><code>parallel</code></td>
+<td><code>bool | None</code></td>
+<td><code>None</code></td>
+<td><code>--parallel</code></td>
+<td>Use contig workers (default: on above 1 thread). Recall SNP sites above 255 reads in one stream.</td>
+</tr>
+<tr>
+<td><code>baq</code></td>
+<td><code>bool | None</code></td>
+<td><code>None</code> (config <code>baq</code>)</td>
+<td><code>--baq</code></td>
+<td>Use heuristic BAQ (bcftools 1.13+, not Ultima). May reduce low-depth recall. Default: off unless configured.</td>
+</tr>
+<tr>
+<td><code>qc_min_depth</code></td>
+<td><code>float | None</code></td>
+<td><code>None</code></td>
+<td><code>--qc-min-depth</code></td>
+<td>Warn below this mean depth for this run; 0 disables (default: config qc_min_diploid_depth 15, or qc_min_haploid_depth 3 for chrY/mtDNA)</td>
+</tr>
+<tr>
+<td><code>reference_evidence</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>reference_evidence</code>)</td>
+<td><code>--reference-evidence</code></td>
+<td>gvcf also writes a gVCF and its index (output roles reference_evidence, reference_evidence_index); the variant VCF is unchanged. None uses config reference_evidence, else none. See docs/reference-evidence.md. One of: <code>none</code>, <code>gvcf</code></td>
+</tr>
+<tr>
+<td><code>mimalloc</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>mimalloc</code>)</td>
+<td><code>--mimalloc</code></td>
+<td>Apple Silicon: use wgse-mimalloc if installed (auto) or skip it (off). One of: <code>auto</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>scatter</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--scatter</code></td>
+<td>Opt in to GATK Ultima flow-mode interval scattering. Can change genotypes and annotations; limited by threads and RAM (6 GiB per worker).</td>
+</tr>
+<tr>
+<td><code>gpu</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--gpu</code></td>
+<td>GPU calling (GATK, DeepVariant or Clair3).</td>
+</tr>
+<tr>
+<td><code>pair_hmm_cuda</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--pair-hmm-cuda</code></td>
+<td>Opt in to GATK 4.6.2.0 CUDA PairHMM on Linux x86-64. Not with --gpu or --scatter.</td>
+</tr>
+<tr>
+<td><code>pair_hmm_neon</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--pair-hmm-neon</code></td>
+<td>Opt in to GATK 4.6.2.0 NEON PairHMM on Apple Silicon. Not with --gpu or --scatter.</td>
+</tr>
+<tr>
+<td><code>no_gpu_memory_check</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--no-gpu-memory-check</code></td>
+<td>Run on the GPU despite too little GPU or host memory; Parabricks' low-memory options are still chosen to fit.</td>
+</tr>
+<tr>
+<td><code>wes</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--wes</code></td>
+<td>Set model type to WES (default: WGS)</td>
+</tr>
+<tr>
+<td><code>model_type</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--model-type</code></td>
+<td>DeepVariant model: ONT_R104 for R10.4.1 on x86-64, ULTIMA for flow-tagged reads, PACBIO for HiFi/CCS. Default: detect ONT/Ultima, else WGS; Linux ARM64 is WGS only. One of: <code>WGS</code>, <code>WES</code>, <code>PACBIO</code>, <code>HYBRID_PACBIO_ILLUMINA</code>, <code>ULTIMA</code>, <code>ONT_R104</code></td>
+</tr>
+<tr>
+<td><code>ont</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--ont</code></td>
+<td>Alias for ONT_R104 (R10.4.1, x86-64).</td>
+</tr>
+<tr>
+<td><code>pacbio</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--pacbio</code></td>
+<td>Alias for --model-type PACBIO.</td>
+</tr>
+<tr>
+<td><code>checkpoint</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--checkpoint</code></td>
+<td>A custom model: its directory, or a checkpoint prefix.</td>
+</tr>
+<tr>
+<td><code>batch_size</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
+<td><code>--batch-size</code></td>
+<td>call_variants batch size (upstream default: 1024; not Parabricks). Use 256 to lower TensorFlow peak RAM without changing models or precision; --threads controls make_examples shards, not this batch.</td>
+</tr>
+<tr>
+<td><code>direct_cram31</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--direct-cram31</code></td>
+<td>Skip CRAM staging; unsafe with default x86-64 images.</td>
+</tr>
+<tr>
+<td><code>no_preflight</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--no-preflight</code></td>
+<td>Run despite too little disk or RAM (not recommended).</td>
+</tr>
+<tr>
+<td><code>restart</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--force</code>, <code>--no-resume</code></td>
+<td>Rerun every step, ignoring the steps an earlier run completed.</td>
+</tr>
+<tr>
+<td><code>force_steps</code></td>
+<td><code>tuple[str, ...] | None</code></td>
+<td><code>None</code></td>
+<td><code>--force-step</code></td>
+<td>Steps to rerun with the steps that use their outputs; None reruns none. Steps: stage_reads, make_examples, call_variants, postprocess_variants. One of: <code>stage_reads</code>, <code>make_examples</code>, <code>call_variants</code>, <code>postprocess_variants</code></td>
+</tr>
+<tr>
+<td><code>dry_run</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--dry-run</code></td>
+<td>Log which steps would run or be skipped, and why, and run none.</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--model</code></td>
+<td>Clair3 model for the reads' basecaller. Overrides clair3_model; default: detect from reads.</td>
+</tr>
+<tr>
+<td><code>caller</code></td>
+<td><code>str</code></td>
+<td><code>'bcftools'</code></td>
+<td><code>--caller</code></td>
+<td>Small-variant caller. One of: <code>bcftools</code>, <code>freebayes</code>, <code>gatk</code>, <code>deepvariant</code>, <code>clair3</code></td>
+</tr>
+<tr>
+<td><code>variants</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--variants</code></td>
+<td>bcftools only: call snp (default) or indel. One of: <code>snp</code>, <code>indel</code></td>
+</tr>
+</tbody>
+</table></div>
 <h3><code>api.call.cnv(CallCnvParams)</code></h3>
 <p>CLI: <code>wgsextract call cnv</code>.
 Certification: Experimental. Integration fixtures do not qualify CNV accuracy.</p>
@@ -5513,7 +5544,7 @@ Certification: Experimental. Integration fixtures do not qualify CNV accuracy.</
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5527,7 +5558,7 @@ Certification: Experimental. Integration fixtures do not qualify CNV accuracy.</
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -5606,7 +5637,7 @@ or <code>pacbio</code>), else delly. The <code>caller_reason</code> metric says 
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5620,7 +5651,7 @@ or <code>pacbio</code>), else delly. The <code>caller_reason</code> metric says 
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -5727,7 +5758,7 @@ HP/PS tags to <code>haplotagged.bam</code> (or <code>.cram</code>).</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5741,7 +5772,7 @@ HP/PS tags to <code>haplotagged.bam</code> (or <code>.cram</code>).</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -5854,7 +5885,7 @@ the output doesn't depend on how many.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5868,7 +5899,7 @@ the output doesn't depend on how many.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -5945,7 +5976,7 @@ reads called haploid with bcftools and applied to the reference's chrM.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -5959,7 +5990,7 @@ reads called haploid with bcftools and applied to the reference's chrM.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>
@@ -6028,14 +6059,14 @@ Certification: Tested. Consensus sequence checked on fixture variants and refere
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -6143,7 +6174,7 @@ it), then converts that.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -6171,7 +6202,7 @@ it), then converts that.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -6275,7 +6306,7 @@ into a standard bgzipped and tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</co
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -6296,7 +6327,7 @@ into a standard bgzipped and tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</co
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -6340,242 +6371,6 @@ into a standard bgzipped and tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</co
 <p>Outputs go to <code>outdir</code>, else beside the input.</p>
 <h3><code>api.vcf.reference_evidence_param(gvcf: str, cost: str) -&gt; Any</code></h3>
 <p><code>--reference-evidence</code>: every caller's opt-in gVCF (#863).</p>
-<h3><code>api.vcf.snp(VcfSnpParams)</code></h3>
-<p>CLI: <code>wgsextract vcf snp</code>.
-Certification: Validated. HG002 GRCh38 30× Windows qualification matched published counts; not per-genotype parity or all presets.</p>
-<p>Call SNPs; the <code>snps</code> output carries the record count in its metrics.</p>
-<p><code>VcfSnpParams</code>: Call SNPs from a BAM/CRAM into <code>snps.vcf.gz</code>.</p>
-<p>Ploidy comes from <code>ploidy</code> or <code>ploidy_file</code>, else the reference
-library's ploidy file, else bcftools' built-in GRCh37/GRCh38 table for
-a build confirmed by the input or reference sequence dictionary.
-A file or folder name alone does not select a ploidy table.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to call.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>ploidy_file</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--ploidy-file</code></td>
-<td>File defining ploidy per chromosome (auto-resolved from --ref if possible)</td>
-</tr>
-<tr>
-<td><code>ploidy</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--ploidy</code></td>
-<td>Predefined ploidy name or value</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Contig, one base, or inclusive range</td>
-</tr>
-<tr>
-<td><code>parallel</code></td>
-<td><code>bool | None</code></td>
-<td><code>None</code></td>
-<td><code>--parallel</code></td>
-<td>Call contigs in parallel with up to --threads workers (default: on with --threads above 1). SNP calling recalls the stretches with sites deeper than 255 reads in one stream, because bcftools subsamples them with one random stream per process, so the calls match a single stream.</td>
-</tr>
-<tr>
-<td><code>baq</code></td>
-<td><code>bool | None</code></td>
-<td><code>None</code> (config <code>baq</code>)</td>
-<td><code>--baq</code></td>
-<td>Omit mpileup -B for both variant calls and optional reference evidence. This is heuristic BAQ, not full BAQ (-D) or redo BAQ (-E). Ultima input is rejected because its profile disables BAQ. Requires bcftools 1.13 or newer. None uses config baq, else off. See docs/variant-confidence.md.</td>
-</tr>
-<tr>
-<td><code>qc_min_depth</code></td>
-<td><code>float | None</code></td>
-<td><code>None</code></td>
-<td><code>--qc-min-depth</code></td>
-<td>Warn below this mean depth for this run; 0 disables (default: config qc_min_diploid_depth 15, or qc_min_haploid_depth 3 for chrY/mtDNA)</td>
-</tr>
-<tr>
-<td><code>reference_evidence</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>reference_evidence</code>)</td>
-<td><code>--reference-evidence</code></td>
-<td>gvcf also writes bcftools.g.vcf.gz and its index (output roles reference_evidence, reference_evidence_index); the variant VCF is unchanged. None uses config reference_evidence, else none. See docs/reference-evidence.md. One of: <code>none</code>, <code>gvcf</code></td>
-</tr>
-<tr>
-<td><code>mimalloc</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>mimalloc</code>)</td>
-<td><code>--mimalloc</code></td>
-<td>auto: bcftools uses wgse-mimalloc on Apple Silicon if installed. One of: <code>auto</code>, <code>off</code></td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.vcf.indel(VcfIndelParams)</code></h3>
-<p>CLI: <code>wgsextract vcf indel</code>.
-Certification: Validated. HG002 GRCh38 30× Windows qualification matched published counts; not per-genotype parity or all presets.</p>
-<p>Call indels; the <code>indels</code> output carries the record count in its metrics.</p>
-<p><code>VcfIndelParams</code>: Call indels from a BAM/CRAM into <code>indels.vcf.gz</code>; ploidy as for SNPs.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to call.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>ploidy_file</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--ploidy-file</code></td>
-<td>File defining ploidy per chromosome (auto-resolved from --ref if possible)</td>
-</tr>
-<tr>
-<td><code>ploidy</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--ploidy</code></td>
-<td>Predefined ploidy name or value</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Contig, one base, or inclusive range</td>
-</tr>
-<tr>
-<td><code>parallel</code></td>
-<td><code>bool | None</code></td>
-<td><code>None</code></td>
-<td><code>--parallel</code></td>
-<td>Call contigs in parallel with up to --threads workers (default: on with --threads above 1). SNP calling recalls the stretches with sites deeper than 255 reads in one stream, because bcftools subsamples them with one random stream per process, so the calls match a single stream.</td>
-</tr>
-<tr>
-<td><code>baq</code></td>
-<td><code>bool | None</code></td>
-<td><code>None</code> (config <code>baq</code>)</td>
-<td><code>--baq</code></td>
-<td>Omit mpileup -B for both variant calls and optional reference evidence. This is heuristic BAQ, not full BAQ (-D) or redo BAQ (-E). Ultima input is rejected because its profile disables BAQ. Requires bcftools 1.13 or newer. None uses config baq, else off. See docs/variant-confidence.md.</td>
-</tr>
-<tr>
-<td><code>qc_min_depth</code></td>
-<td><code>float | None</code></td>
-<td><code>None</code></td>
-<td><code>--qc-min-depth</code></td>
-<td>Warn below this mean depth for this run; 0 disables (default: config qc_min_diploid_depth 15, or qc_min_haploid_depth 3 for chrY/mtDNA)</td>
-</tr>
-<tr>
-<td><code>reference_evidence</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>reference_evidence</code>)</td>
-<td><code>--reference-evidence</code></td>
-<td>gvcf also writes bcftools.g.vcf.gz and its index (output roles reference_evidence, reference_evidence_index); the variant VCF is unchanged. None uses config reference_evidence, else none. See docs/reference-evidence.md. One of: <code>none</code>, <code>gvcf</code></td>
-</tr>
-<tr>
-<td><code>mimalloc</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>mimalloc</code>)</td>
-<td><code>--mimalloc</code></td>
-<td>auto: bcftools uses wgse-mimalloc on Apple Silicon if installed. One of: <code>auto</code>, <code>off</code></td>
-</tr>
-</tbody>
-</table></div>
 <h3><code>api.vcf.filter(VcfFilterParams)</code></h3>
 <p>CLI: <code>wgsextract vcf filter</code>.
 Certification: Tested. Filtering of fixture variants checked with bcftools.</p>
@@ -6633,7 +6428,7 @@ Certification: Tested. Filtering of fixture variants checked with bcftools.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>gene</code></td>
@@ -6759,7 +6554,7 @@ split multiallelic records alongside the other annotations.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>gene</code></td>
@@ -7000,16 +6795,20 @@ Certification: Validated. Normalized allele and gVCF comparison checked on a 12 
 </table></div>
 <h3><code>api.vcf.repair(VcfRepairParams)</code></h3>
 <p>CLI: <code>wgsextract vcf repair</code>.
-Certification: Tested. Normalization and preparation checked on fixture VCFs.</p>
+Certification: Tested. Normalization, indexing and legacy FTDNA FILTER repair checked on fixture VCFs.</p>
 <p>Write the prepared VCF (role <code>prepared_vcf</code>, with its <code>records</code>) and
 its index (<code>prepared_vcf_index</code>); every repair is a <code>vcf_prepare_*</code>
-warning.</p>
+warning. With <code>source=&quot;ftdna&quot;</code>, write a plain VCF (role <code>repaired_vcf</code>)
+instead, fixing legacy FILTER values.</p>
 <p><code>VcfRepairParams</code>: Repair a VCF that downstream tools reject (plain gzip, unsorted, missing
 or stale index, undeclared contigs or IDs, other contig names than the
 reference) into <code>&lt;stem&gt;_prepared.vcf.gz</code> with its index; never changes
 the input. With <code>ref</code>, contigs take the reference's names, order and
 lengths and REFs are checked; <code>normalize</code> also splits multiallelic
-records and left-aligns indels. Each repair is a structured warning.</p>
+records and left-aligns indels. Each repair is a structured warning. With
+<code>source=&quot;ftdna&quot;</code>, instead write a plain <code>&lt;stem&gt;_repaired.vcf</code> with
+valid FILTER IDs. Failed calls never become PASS; original expressions
+are kept in INFO/FTDNA_FILTER.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -7057,25 +6856,32 @@ records and left-aligns indels. Each repair is a structured warning.</p>
 <td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
 </tr>
 <tr>
+<td><code>source</code></td>
+<td><code>str</code></td>
+<td><code>'generic'</code></td>
+<td><code>--source</code></td>
+<td>generic: repair and index a VCF; ftdna: fix legacy Family Tree DNA FILTER IDs. One of: <code>generic</code>, <code>ftdna</code></td>
+</tr>
+<tr>
 <td><code>ref</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>output</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--output</code></td>
-<td>Prepared VCF to write, ending in .vcf.gz (default: &lt;outdir&gt;/&lt;input stem&gt;_prepared.vcf.gz); never the input itself.</td>
+<td>Output VCF path, never the input itself; .vcf.gz for generic repair, .vcf for FTDNA.</td>
 </tr>
 <tr>
 <td><code>normalize</code></td>
@@ -7145,14 +6951,14 @@ or jointly call a family from BAM/CRAMs.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>mother</code></td>
@@ -7228,477 +7034,6 @@ or jointly call a family from BAM/CRAMs.</p>
 </table></div>
 <h3><code>api.vcf.call_types(value: str) -&gt; list[str]</code></h3>
 <p><code>--types</code>' variant types, each once, in <code>CALL_TYPES</code> order.</p>
-<h3><code>api.vcf.freebayes(VcfFreebayesParams)</code></h3>
-<p>CLI: <code>wgsextract vcf freebayes</code>.
-Certification: Tested. Real FreeBayes calls checked against a planted SNP.</p>
-<p>Call with FreeBayes; output role <code>variants</code>.</p>
-<p><code>VcfFreebayesParams</code>: Call small variants with FreeBayes into <code>freebayes.vcf.gz</code>.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to call.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Chromosomal region (e.g. chrM, chrY:10000-20000)</td>
-</tr>
-<tr>
-<td><code>qc_min_depth</code></td>
-<td><code>float | None</code></td>
-<td><code>None</code></td>
-<td><code>--qc-min-depth</code></td>
-<td>Warn below this mean depth for this run; 0 disables (default: config qc_min_diploid_depth 15, or qc_min_haploid_depth 3 for chrY/mtDNA)</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.vcf.gatk(VcfGatkParams)</code></h3>
-<p>CLI: <code>wgsextract vcf gatk</code>.
-Certification: Tested. Fixture GATK calls and CRAM/BAM handling checked.</p>
-<p>Call with GATK; output role <code>variants</code>.</p>
-<p><code>VcfGatkParams</code>: Call small variants with GATK HaplotypeCaller into <code>gatk.vcf.gz</code>
-(flow mode for Ultima reads), or with Parabricks on a GPU.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to call.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Comma-separated region(s) to call (e.g. chrM), or a BED file.</td>
-</tr>
-<tr>
-<td><code>scatter</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--scatter</code></td>
-<td>Opt-in Ultima flow-mode interval scattering, bounded by --threads and available RAM (6 GiB per worker, 4 GiB Java heap). Can change genotypes/annotations away from interval boundaries; default: one unscattered process.</td>
-</tr>
-<tr>
-<td><code>gpu</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--gpu</code></td>
-<td>Call on an NVIDIA GPU with Parabricks (Linux, Docker; see docs/hardware.md#nvidia-gpus-parabricks).</td>
-</tr>
-<tr>
-<td><code>pair_hmm_cuda</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--pair-hmm-cuda</code></td>
-<td>Experimental Linux x86-64 CUDA PairHMM sidecar jar for GATK 4.6.2.0, with GKL CPU fallback. Opt-in; not Parabricks. See native/pairhmm/README.md. Not with --gpu or --scatter.</td>
-</tr>
-<tr>
-<td><code>pair_hmm_neon</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--pair-hmm-neon</code></td>
-<td>Experimental Apple Silicon double-precision NEON PairHMM sidecar jar for GATK 4.6.2.0, with Java fallback. Opt-in; not Parabricks. See packaging/arm64/gkl/README.md. Not with --gpu or --scatter.</td>
-</tr>
-<tr>
-<td><code>no_gpu_memory_check</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--no-gpu-memory-check</code></td>
-<td>Run on the GPU despite too little GPU or host memory; Parabricks' low-memory options are still chosen to fit.</td>
-</tr>
-<tr>
-<td><code>qc_min_depth</code></td>
-<td><code>float | None</code></td>
-<td><code>None</code></td>
-<td><code>--qc-min-depth</code></td>
-<td>Warn below this mean depth for this run; 0 disables (default: config qc_min_diploid_depth 15, or qc_min_haploid_depth 3 for chrY/mtDNA)</td>
-</tr>
-<tr>
-<td><code>reference_evidence</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>reference_evidence</code>)</td>
-<td><code>--reference-evidence</code></td>
-<td>gvcf also writes gatk.g.vcf.gz and its index (output roles reference_evidence, reference_evidence_index); the variant VCF is unchanged. None uses config reference_evidence, else none. See docs/reference-evidence.md. One of: <code>none</code>, <code>gvcf</code></td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.vcf.deepvariant(VcfDeepvariantParams)</code></h3>
-<p>CLI: <code>wgsextract vcf deepvariant</code>.
-Certification: Validated. GIAB-scored ONT chr20 and same-input Linux WGS ARM/x64 parity; not all DeepVariant modes.</p>
-<p>Call with DeepVariant; output role <code>variants</code>.</p>
-<p><code>VcfDeepvariantParams</code>: Call small variants with DeepVariant into <code>deepvariant.vcf.gz</code>.</p>
-<p>The model follows <code>ont</code>, <code>pacbio</code>, <code>model_type</code> and <code>wes</code>, else the
-reads (ONT_R104 for ONT, ULTIMA for flow-tagged Ultima reads, else WGS).
-DeepVariant's own pipeline runs in stages that a rerun resumes. <code>gpu</code>
-runs Parabricks in one step, except for ULTIMA, which Parabricks lacks:
-Google's ULTIMA GPU image runs the stages with call_variants on the GPU.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to call.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Region(s) to call (e.g. chrM) or BED files of them, separated by spaces (commas with gpu).</td>
-</tr>
-<tr>
-<td><code>wes</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--wes</code></td>
-<td>Set model type to WES (default: WGS)</td>
-</tr>
-<tr>
-<td><code>model_type</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--model-type</code></td>
-<td>DeepVariant model type (default: ONT_R104 for detected ONT, ULTIMA for Ultima reads with their flow tags, else WGS). ONT_R104 supports R10.4.1 only and requires x86-64; Linux ARM64 supports WGS only. Use PACBIO for PacBio HiFi/CCS alignments. One of: <code>WGS</code>, <code>WES</code>, <code>PACBIO</code>, <code>HYBRID_PACBIO_ILLUMINA</code>, <code>ULTIMA</code>, <code>ONT_R104</code></td>
-</tr>
-<tr>
-<td><code>ont</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--ont</code></td>
-<td>Alias for --model-type ONT_R104 (R10.4.1 only; x86-64).</td>
-</tr>
-<tr>
-<td><code>pacbio</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--pacbio</code></td>
-<td>Alias for --model-type PACBIO.</td>
-</tr>
-<tr>
-<td><code>checkpoint</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--checkpoint</code></td>
-<td>A custom model: its directory, or a checkpoint prefix.</td>
-</tr>
-<tr>
-<td><code>batch_size</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code></td>
-<td><code>--batch-size</code></td>
-<td>call_variants batch size (upstream default: 1024; not Parabricks). Use 256 to lower TensorFlow peak RAM without changing models or precision; --threads controls make_examples shards, not this batch.</td>
-</tr>
-<tr>
-<td><code>direct_cram31</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--direct-cram31</code></td>
-<td>Experimental: skip staging. Unsafe with default x86-64 images.</td>
-</tr>
-<tr>
-<td><code>gpu</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--gpu</code></td>
-<td>NVIDIA GPU (x86-64 Linux): WGS/ONT via wgse-deepvariant if set up, else Parabricks; Ultima: Google's GPU image (docs/hardware.md#nvidia-gpus-parabricks).</td>
-</tr>
-<tr>
-<td><code>no_gpu_memory_check</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--no-gpu-memory-check</code></td>
-<td>Run on the GPU despite too little GPU or host memory; Parabricks' low-memory options are still chosen to fit.</td>
-</tr>
-<tr>
-<td><code>no_preflight</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--no-preflight</code></td>
-<td>Run despite too little disk or RAM (not recommended).</td>
-</tr>
-<tr>
-<td><code>qc_min_depth</code></td>
-<td><code>float | None</code></td>
-<td><code>None</code></td>
-<td><code>--qc-min-depth</code></td>
-<td>Warn below this mean depth for this run; 0 disables (default: config qc_min_diploid_depth 15, or qc_min_haploid_depth 3 for chrY/mtDNA)</td>
-</tr>
-<tr>
-<td><code>reference_evidence</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>reference_evidence</code>)</td>
-<td><code>--reference-evidence</code></td>
-<td>gvcf also writes deepvariant.g.vcf.gz and its index (output roles reference_evidence, reference_evidence_index); the variant VCF is unchanged. None uses config reference_evidence, else none. See docs/reference-evidence.md. One of: <code>none</code>, <code>gvcf</code></td>
-</tr>
-<tr>
-<td><code>restart</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--force</code>, <code>--no-resume</code></td>
-<td>Rerun every step, ignoring the steps an earlier run completed.</td>
-</tr>
-<tr>
-<td><code>force_steps</code></td>
-<td><code>tuple[str, ...] | None</code></td>
-<td><code>None</code></td>
-<td><code>--force-step</code></td>
-<td>Steps to rerun with the steps that use their outputs; None reruns none. Steps: stage_reads, make_examples, call_variants, postprocess_variants. One of: <code>stage_reads</code>, <code>make_examples</code>, <code>call_variants</code>, <code>postprocess_variants</code></td>
-</tr>
-<tr>
-<td><code>dry_run</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--dry-run</code></td>
-<td>Log which steps would run or be skipped, and why, and run none.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.vcf.clair3(VcfClair3Params)</code></h3>
-<p>CLI: <code>wgsextract vcf clair3</code>.
-Certification: Validated. HG002 chr20–22 CPU/MPS checks against GIAB truth; no whole-genome or all-model guarantee.</p>
-<p>Call with Clair3; output role <code>variants</code>.</p>
-<p><code>VcfClair3Params</code>: Call small variants in Nanopore reads with Clair3 into
-<code>clair3.vcf.gz</code>.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to call.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Contig, base, range, or BED</td>
-</tr>
-<tr>
-<td><code>model</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--model</code></td>
-<td>Clair3 model directory, or the name of a bundled model, matching the reads' basecaller (e.g. r1041_e82_400bps_sup_v500). Overrides config clair3_model; default: chosen from the basecaller metadata.</td>
-</tr>
-<tr>
-<td><code>gpu</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--gpu</code></td>
-<td>Call on Apple Silicon MPS (WGSE-built caller), or an NVIDIA GPU in HKU's Clair3 GPU image (x86-64 Linux, Docker; see docs/ont.md).</td>
-</tr>
-<tr>
-<td><code>no_preflight</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--no-preflight</code></td>
-<td>Run despite too little disk or RAM (not recommended).</td>
-</tr>
-<tr>
-<td><code>qc_min_depth</code></td>
-<td><code>float | None</code></td>
-<td><code>None</code></td>
-<td><code>--qc-min-depth</code></td>
-<td>Warn below this mean depth for this run; 0 disables (default: config qc_min_diploid_depth 15, or qc_min_haploid_depth 3 for chrY/mtDNA)</td>
-</tr>
-<tr>
-<td><code>reference_evidence</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>reference_evidence</code>)</td>
-<td><code>--reference-evidence</code></td>
-<td>gvcf also writes clair3.g.vcf.gz and its index (output roles reference_evidence, reference_evidence_index); the variant VCF is unchanged. None uses config reference_evidence, else none. See docs/reference-evidence.md. One of: <code>none</code>, <code>gvcf</code></td>
-</tr>
-</tbody>
-</table></div>
 <h3><code>api.vcf.clair3_onnx(VcfClair3OnnxParams)</code></h3>
 <p>CLI: <code>wgsextract vcf clair3-onnx</code>.
 Certification: Experimental. Checks inference only; not a native Windows BAM-to-VCF pipeline.</p>
@@ -7822,7 +7157,7 @@ Certification: Tested. VCF statistics and build checks on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -8082,7 +7417,7 @@ index it without modifying the input.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -8234,175 +7569,6 @@ called on different reference builds are refused.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.vcf.variantqc(VcfVariantQcParams)</code></h3>
-<p>CLI: <code>wgsextract vcf variantqc</code>.
-Certification: Validated. Real DISCVRSeq 1.3.86 on Java 17 matched bcftools counts for HG002 GRCh38 calls on Windows; the same tool WGS Extract v5 used. Report content beyond variant counts is DISCVRSeq's own.</p>
-<p>Run DISCVRSeq VariantQC; output role <code>variantqc_report</code>.</p>
-<p><code>VcfVariantQcParams</code>: Run DISCVRSeq VariantQC to write an interactive HTML VCF quality report.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>VCF unless <code>vcf_input</code> is set.</td>
-</tr>
-<tr>
-<td><code>vcf_input</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--vcf-input</code></td>
-<td>Overrides input. CLI fallback: config default_input_vcf.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
-</tr>
-<tr>
-<td><code>extra_vcf</code></td>
-<td><code>tuple[Path, ...] | None</code></td>
-<td><code>None</code></td>
-<td><code>--extra-vcf</code></td>
-<td>Additional VCF file(s) to analyze together in the same VariantQC report (repeat flag for multiple).</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
-</tr>
-<tr>
-<td><code>pedigree</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--pedigree</code></td>
-<td>Optional pedigree file (.ped) for sex- and family-aware VariantQC metrics.</td>
-</tr>
-<tr>
-<td><code>discvrseq_jar</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>discvrseq_jar</code>)</td>
-<td><code>--discvrseq-jar</code></td>
-<td>Path to DISCVRseq.jar (default: config discvrseq_jar or jar_directory).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.vcf.granite_qc(VcfGraniteQcParams)</code></h3>
-<p>CLI: <code>wgsextract vcf granite-qc</code>.
-Certification: Experimental. External GRANITE integration does not establish output correctness.</p>
-<p>Run granite qcVCF; output role <code>granite_qc_json</code>.</p>
-<p><code>VcfGraniteQcParams</code>: Run granite qcVCF (dbmi-bgm/granite) to compute single-sample or family VCF QC metrics.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>VCF unless <code>vcf_input</code> is set.</td>
-</tr>
-<tr>
-<td><code>vcf_input</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--vcf-input</code></td>
-<td>Overrides input. CLI fallback: config default_input_vcf.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
-</tr>
-<tr>
-<td><code>pedigree</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--pedigree</code></td>
-<td>Optional granite pedigree JSON file (auto-generated from VCF samples if omitted).</td>
-</tr>
-<tr>
-<td><code>samples</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--samples</code></td>
-<td>Comma-separated sample IDs to include (default: all samples in the VCF header).</td>
-</tr>
-<tr>
-<td><code>trio_errors</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--trio-errors</code></td>
-<td>Include Mendelian trio error statistics (requires a pedigree with parents).</td>
-</tr>
-<tr>
-<td><code>granite_path</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>granite_executable</code>)</td>
-<td><code>--granite-path</code></td>
-<td>Path to the granite executable (default: config granite_executable or PATH).</td>
-</tr>
-</tbody>
-</table></div>
 <h2><code>api.annotate</code></h2>
 <p><code>annotate</code>: add evidence to a VCF. Annotators take their resource
 from the input field, config.toml or the reference library (<code>ref</code>).</p>
@@ -8481,7 +7647,7 @@ Certification: Tested. Annotation field copying checked with real bcftools.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>ann_vcf</code></td>
@@ -8563,14 +7729,14 @@ their own confidence table, not the consensus pathogenic subset.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>clinvar_file</code></td>
@@ -8666,14 +7832,14 @@ Certification: Tested. REVEL score annotation checked on fixture alleles.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>revel_file</code></td>
@@ -8749,14 +7915,14 @@ Certification: Tested. Frequency annotation checked on fixture alleles.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>gnomad_file</code></td>
@@ -8860,14 +8026,14 @@ CNV carrier frequencies and cross-type INS/DUP matches are excluded.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -8984,14 +8150,14 @@ Certification: Tested. PharmGKB annotations checked on fixture variants.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>pharmgkb_file</code></td>
@@ -9058,14 +8224,14 @@ Certification: Tested. Per-ALT SCREEN overlap checked on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -9126,7 +8292,7 @@ Certification: Tested. Exact-ALT GTEx associations checked on fixtures and HG002
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>pairs</code></td>
@@ -9179,7 +8345,7 @@ Certification: Tested. Fixture annotation output checked; not all engines and op
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -9193,7 +8359,7 @@ Certification: Tested. Fixture annotation output checked; not all engines and op
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>engine</code></td>
@@ -9345,14 +8511,14 @@ Certification: Tested. phyloP annotation checked on fixture score tracks.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>phylop_file</code></td>
@@ -9428,14 +8594,14 @@ Certification: Tested. CADD score annotation checked on fixture alleles.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>cadd_file</code></td>
@@ -9517,14 +8683,14 @@ Certification: Tested. GERP annotation checked on fixture score tracks.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>gerp_file</code></td>
@@ -9598,14 +8764,14 @@ Certification: Tested. SpliceAI scores checked on fixture variants.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>spliceai_file</code></td>
@@ -9673,14 +8839,14 @@ Certification: Tested. AlphaMissense scores checked on fixture variants.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>am_file</code></td>
@@ -9757,14 +8923,14 @@ Set <code>continue_on_error</code> to warn and skip missing or failed tracks.</p
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>annotations</code></td>
@@ -9906,7 +9072,7 @@ an HTML summary.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>verify_md5</code></td>
@@ -9988,7 +9154,7 @@ compare a <code>.dfna</code> file against a consumer microarray RAW file.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>max_mismatches</code></td>
@@ -10099,7 +9265,7 @@ maternal and paternal haploid FASTAs (<code>.hfna.gz</code>) using one or both p
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -10558,7 +9724,7 @@ or <code>vcf_input_paths</code> supply them.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -10572,7 +9738,7 @@ or <code>vcf_input_paths</code> supply them.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -10701,7 +9867,7 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -10729,7 +9895,7 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>haplogrep_path</code></td>
@@ -10824,7 +9990,7 @@ or VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -10970,7 +10136,7 @@ FamilyTreeDNA-order CSV), optionally comparing against a local FTDNA CSV.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -11094,7 +10260,7 @@ and pass strict allele-fraction, read and quality gates. Outputs go to
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -11210,7 +10376,7 @@ methylation_combine_strands, else CpG, 5mC only and strands combined.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -11224,7 +10390,7 @@ methylation_combine_strands, else CpG, 5mC only and strands combined.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -11375,7 +10541,7 @@ Certification: Validated. HG002 promoter/island BGZF–Parquet parity and chr21 
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>hydroxymethyl</code></td>
@@ -11449,7 +10615,7 @@ the reference bootstrap; nothing is downloaded.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -11463,7 +10629,7 @@ the reference bootstrap; nothing is downloaded.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>formats</code></td>
@@ -11652,7 +10818,7 @@ standalone HTML report alongside the Result Card.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -11736,7 +10902,7 @@ and optionally exporting selected vendor template formats.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -11829,7 +10995,7 @@ bootstrap; the genotypes never leave this computer.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -11894,7 +11060,7 @@ server is slow, so the panel is only downloaded on request.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -11942,7 +11108,7 @@ uses, about 85 MB, or delete them.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -11996,14 +11162,14 @@ and prepare GLIMPSE2 binary references, or delete installed chromosomes.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12050,7 +11216,7 @@ delete it.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12117,7 +11283,7 @@ a time).</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12170,7 +11336,7 @@ Certification: Tested. Pinned GTEx archive installation checked on fixtures and 
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12237,7 +11403,7 @@ Certification: Tested. SCREEN track acquisition checked on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12305,7 +11471,7 @@ library, or delete the installed snapshots; <code>grch37</code> lifts it to GRCh
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12477,7 +11643,7 @@ FASTA's files, or delete them. Needs wgse-bwa 0.11.0 or later on PATH;
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12666,7 +11832,7 @@ lists the catalog's genomes and <code>status</code> reports what is installed.</
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -13122,7 +12288,7 @@ Certification: Tested. Gene maps and aliases checked on fixture annotations.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -13161,7 +12327,7 @@ Certification: Tested. ClinVar resource preparation checked on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>delete</code></td>
@@ -13209,7 +12375,7 @@ offline SQLite rsID search index) for hg38 and hg19, or delete them.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>build</code></td>
@@ -13262,7 +12428,7 @@ Certification: Tested. REVEL resource preparation checked on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>delete</code></td>
@@ -13308,7 +12474,7 @@ Certification: Tested. phyloP resource preparation checked on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>build</code></td>
@@ -13362,7 +12528,7 @@ table (max group FAF95, homozygote counts).</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>release</code></td>
@@ -13376,7 +12542,7 @@ table (max group FAF95, homozygote counts).</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>download</code></td>
@@ -13430,7 +12596,7 @@ manual hg19 download; or delete the installed score files.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>delete</code></td>
@@ -13476,7 +12642,7 @@ Certification: Tested. AlphaMissense resource preparation checked on fixtures.</
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>delete</code></td>
@@ -13522,7 +12688,7 @@ Certification: Tested. PharmGKB resource preparation checked on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>delete</code></td>
@@ -13568,7 +12734,7 @@ Certification: Tested. CADD resource preparation checked on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>build</code></td>
@@ -13621,7 +12787,7 @@ Certification: Tested. GERP resource preparation checked on fixtures.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>build</code></td>
@@ -13727,14 +12893,14 @@ reruns resume. Downloads public sources only with <code>--download</code>.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -13776,7 +12942,7 @@ config.toml <code>reference_library</code> if unset (CLI only, not server).</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -13825,74 +12991,7 @@ downloaded: run <code>ref bootstrap</code> to install or update the targets.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
-</tr>
-</tbody>
-</table></div>
-<h2><code>api.repair</code></h2>
-<p><code>repair</code>: fix the formatting errors in Family Tree DNA (FTDNA) VCF files
-that make standard tools reject them.</p>
-<p><code>ftdna_vcf</code> maps legacy FILTER expressions to declared IDs
-(docs/ftdna-vcf-repair.md). It writes <code>&lt;input stem&gt;_repaired.vcf</code> in
-<code>outdir</code>, else beside the input, or the <code>output</code> path. The result's metrics
-count the records read (<code>records</code>) and changed (<code>repaired_records</code>). The
-CLI also repairs a stream from stdin to stdout when <code>--input</code> is not given;
-the API reads and writes files only.</p>
-<h3><code>api.repair.ftdna_vcf(RepairFtdnaVcfParams)</code></h3>
-<p>CLI: <code>wgsextract repair ftdna-vcf</code>.
-Certification: Tested. VCF repair checked on fixture records.</p>
-<p>Repair an FTDNA VCF's FILTER column (see <code>RepairFtdnaVcfParams</code>).</p>
-<p><code>RepairFtdnaVcfParams</code>: Copy an FTDNA VCF (plain, gzipped or BCF) to a plain VCF whose FILTER
-IDs are all declared, so bcftools and VEP accept it. Legacy expressions
-become IDs that keep their meaning (<code>DP=1</code> becomes <code>DP1</code>, <code>QUAL=12</code>
-<code>Q40</code>); ones it can't interpret become <code>FTDNA_UNKNOWN</code> with a
-warning. Failed calls never become PASS, and the original expressions
-are kept in <code>INFO/FTDNA_FILTER</code>. See docs/ftdna-vcf-repair.md.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>The FTDNA VCF, .vcf.gz or BCF to repair.</td>
-</tr>
-<tr>
-<td><code>output</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--output</code></td>
-<td>Repaired VCF to write (default: &lt;outdir&gt;/&lt;input stem&gt;_repaired.vcf); not the input itself.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 </tbody>
 </table></div>
@@ -13970,7 +13069,7 @@ Certification: Tested. Fixture signatures created and checked with ssh-keygen.</
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -14047,7 +13146,7 @@ key); with no signature file, only the hashes are checked.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 </tbody>
 </table></div>
@@ -14324,7 +13423,7 @@ there. Local files only; writes nothing.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or reference library folder; resolved from the input's header when omitted (default: config reference_fasta).</td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
 </tr>
 <tr>
 <td><code>limit</code></td>
@@ -15357,7 +14456,7 @@ for every step.</p>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
 <td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads; None picks a count for this machine (default: config cpu_threads, else auto).</td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
 </tr>
 <tr>
 <td><code>memory</code></td>

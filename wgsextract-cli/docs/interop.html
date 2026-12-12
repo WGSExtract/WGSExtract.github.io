@@ -50,7 +50,7 @@
 <tbody>
 <tr><td><code>reads align</code>, <code>reads realign</code></td><td>Coordinate-sorted, indexed BAM or CRAM (<code>--format</code>). There is one read group: <code>ID</code> is the reads' file stem, <code>SM</code>/<code>LB</code> come from <code>--sample</code>, and <code>PL</code> comes from <code>--platform</code>. Duplicates are marked with samblaster on short reads. There is no base quality recalibration.</td></tr>
 <tr><td>CRAM</td><td>Decodes only with the exact FASTA it was written against, which is the one in your reference library (<code>ref library --list</code>). Pass the same file to every downstream tool. A different "GRCh38" (for example GATK's <code>Homo_sapiens_assembly38.fasta</code> against our <code>hs38DH</code>) has different extra contigs and cannot decode it. When in doubt, convert with <code>bam to-bam</code>. Tools we run never fetch a CRAM's reference over the network: while a command runs, htslib's <code>REF_PATH</code> keeps only your local entries (http, https and ftp entries are dropped), or is htslib's local <code>hts-ref</code> cache folder when you have none, so a missing reference fails instead of being looked up on EBI's server.</td></tr>
-<tr><td><code>vcf snp</code>/<code>indel</code>/<code>gatk</code>/<code>deepvariant</code>/...</td><td>bgzipped, tabix-indexed, single-sample VCF named after the input, with chromosome names as in the reference.</td></tr>
+<tr><td><code>call small</code>/<code>indel</code>/<code>gatk</code>/<code>deepvariant</code>/...</td><td>bgzipped, tabix-indexed, single-sample VCF named after the input, with chromosome names as in the reference.</td></tr>
 <tr><td><code>vcf export</code></td><td><code>&lt;stem&gt;_variants.tsv</code> and <code>&lt;stem&gt;_variants.sqlite</code>: one row per carried ALT allele with fixed, typed columns (position, gene, consequence, HGVS, ClinVar, gnomAD AF, genotype, depth, ...). See <a href="variant-table.html">Variant table</a>.</td></tr>
 <tr><td><code>--format parquet</code></td><td>Typed, zstd-compressed Parquet copies of our tables (variant table, methylation, <code>info</code>, microarray genotypes) with provenance in the footer, for DuckDB, Polars, Spark or pandas. See <a href="parquet.html">Parquet output</a>.</td></tr>
 <tr><td><code>*.manifest.json</code></td><td>The <a href="result-manifest.html">result manifest</a> of each run: inputs, outputs, metrics, warnings and provenance.</td></tr>
@@ -119,7 +119,7 @@ nextflow run epi2me-labs/wf-human-variation -profile standard \
 </ul>
 <p>For example:</p>
 <pre><code class="language-bash">gatk HaplotypeCaller -R hs38DH.fa -I sample.cram -O sample.g.vcf.gz -ERC GVCF</code></pre>
-<p><code>wgsextract vcf gatk</code> runs HaplotypeCaller for you. <code>bam to-ubam</code> writes the unaligned BAM that GATK's Best Practices preprocessing starts from.</p>
+<p><code>wgsextract call small --caller gatk</code> runs HaplotypeCaller for you. <code>bam to-ubam</code> writes the unaligned BAM that GATK's Best Practices preprocessing starts from.</p>
 <h2 id="bringing-vcfs-back">Bringing VCFs back<a class="heading-anchor" href="#bringing-vcfs-back" aria-label="Link to section">#</a></h2>
 <ul>
 <li><strong>Multi-sample VCFs</strong>, such as a joint-called cohort or a trio:

@@ -164,46 +164,6 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-extract-mt-bam">
-<td><code>extract mt-bam</code></td>
-<td>core</td>
-<td>Tested</td>
-<td>Mitochondrial read extraction checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-extract-ydna-bam">
-<td><code>extract ydna-bam</code></td>
-<td>core</td>
-<td>Tested</td>
-<td>Y read extraction checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-extract-y-mt-extract">
-<td><code>extract y-mt-extract</code></td>
-<td>core</td>
-<td>Tested</td>
-<td>Sorted Y and mitochondrial output checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-extract-unmapped">
-<td><code>extract unmapped</code></td>
-<td>core</td>
-<td>Tested</td>
-<td>Unmapped read and mate preservation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-extract-custom">
-<td><code>extract custom</code></td>
-<td>core</td>
-<td>Tested</td>
-<td>Region and BED extraction checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-extract-region">
 <td><code>extract region</code></td>
 <td>core</td>
@@ -234,6 +194,14 @@
 <td>Validated</td>
 <td>HG002 30× SNP/indel qualification and ONT CUDA parity on tested inputs. The optional bonefish backend is Experimental. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1121#issuecomment-7160085047">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1122#issuecomment-7040247624">2</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">3</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_realign.py">4</a></td>
 <td>Linux, Windows</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-call-small">
+<td><code>call small</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Caller dispatch and VCF outputs tested on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_callers.py">1</a></td>
+<td>—</td>
 <td>2026-11-25</td>
 </tr>
 <tr id="command-call-all">
@@ -340,22 +308,6 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-vcf-snp">
-<td><code>vcf snp</code></td>
-<td>core</td>
-<td>Validated</td>
-<td>HG002 GRCh38 30× Windows qualification matched published counts; not per-genotype parity or all presets. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_basic.py">2</a></td>
-<td>Windows</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-vcf-indel">
-<td><code>vcf indel</code></td>
-<td>core</td>
-<td>Validated</td>
-<td>HG002 GRCh38 30× Windows qualification matched published counts; not per-genotype parity or all presets. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_basic.py">2</a></td>
-<td>Windows</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-vcf-filter">
 <td><code>vcf filter</code></td>
 <td>core</td>
@@ -376,7 +328,7 @@
 <td><code>vcf repair</code></td>
 <td>core</td>
 <td>Tested</td>
-<td>Normalization and preparation checked on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_prepare.py">1</a></td>
+<td>Normalization, indexing and legacy FTDNA FILTER repair checked on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_prepare.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -441,22 +393,6 @@
 <td>core</td>
 <td>Tested</td>
 <td>Fixture SNP, indel and SV VCFs merged and checked with bcftools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_call.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-vcf-variantqc">
-<td><code>vcf variantqc</code></td>
-<td>core</td>
-<td>Validated</td>
-<td>Real DISCVRSeq 1.3.86 on Java 17 matched bcftools counts for HG002 GRCh38 calls on Windows; the same tool WGS Extract v5 used. Report content beyond variant counts is DISCVRSeq's own. <a href="https://github.com/BimberLab/DISCVRSeq">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">2</a></td>
-<td>Windows</td>
-<td>2026-11-26</td>
-</tr>
-<tr id="command-vcf-granite-qc">
-<td><code>vcf granite-qc</code></td>
-<td>core</td>
-<td>Experimental</td>
-<td>External GRANITE integration does not establish output correctness. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_genotype_qc.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -996,6 +932,14 @@
 <td>—</td>
 <td>2026-11-29</td>
 </tr>
+<tr id="command-reads-extract">
+<td><code>reads extract</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Preset, coordinate and BED extraction checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
 <tr id="command-reads-subset">
 <td><code>reads subset</code></td>
 <td>advanced</td>
@@ -1138,38 +1082,6 @@
 <td>Tested</td>
 <td>Trio sample and inheritance states checked on fixture variants. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_trio_vcfs.py">1</a></td>
 <td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-vcf-freebayes">
-<td><code>vcf freebayes</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Real FreeBayes calls checked against a planted SNP. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_callers.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-vcf-gatk">
-<td><code>vcf gatk</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Fixture GATK calls and CRAM/BAM handling checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_callers.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-vcf-deepvariant">
-<td><code>vcf deepvariant</code></td>
-<td>advanced</td>
-<td>Validated</td>
-<td>GIAB-scored ONT chr20 and same-input Linux WGS ARM/x64 parity; not all DeepVariant modes. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ont.md#validation-on-giab-hg002">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/deepvariant-arm64.md#completed-public-whole-genome-qualification">2</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deepvariant_native.py">3</a></td>
-<td>Linux</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-vcf-clair3">
-<td><code>vcf clair3</code></td>
-<td>advanced</td>
-<td>Validated</td>
-<td>HG002 chr20–22 CPU/MPS checks against GIAB truth; no whole-genome or all-model guarantee. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ont.md#validation-on-giab-hg002">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1101#issuecomment-7175184245">2</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1124#issuecomment-7175184658">3</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ont_hg002.py">4</a></td>
-<td>Linux, macOS</td>
 <td>2026-11-25</td>
 </tr>
 <tr id="command-vcf-clair3-onnx">
@@ -1384,7 +1296,7 @@
 <td><code>qc vcf</code></td>
 <td>advanced</td>
 <td>Tested</td>
-<td>bcftools QC statistics checked on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">1</a></td>
+<td>bcftools statistics and alternate engine dispatch checked on fixtures; not all report metrics are qualified. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -1467,14 +1379,6 @@
 <td>Private burden genotype, set and covariate files checked on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_cohort_burden.py">1</a></td>
 <td>—</td>
 <td>2026-12-01</td>
-</tr>
-<tr id="command-repair-ftdna-vcf">
-<td><code>repair ftdna-vcf</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>VCF repair checked on fixture records. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_repair_ftdna.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
 </tr>
 <tr id="command-analyze-comprehensive">
 <td><code>analyze comprehensive</code></td>

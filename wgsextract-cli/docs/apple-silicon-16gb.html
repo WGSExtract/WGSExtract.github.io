@@ -60,7 +60,7 @@
 <ul>
 <li><strong>Fake genomes</strong> from the test fixtures: 53 commands, each within 30 s except <code>deps check</code>, and at most 4.1 GiB (<code>reads realign</code>). <code>deps check</code> took 74 s on its first, cold run; it now takes about 10 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/552" target="_blank" rel="noopener noreferrer">#552</a>). 44 passed. Of the 9 that exited non-zero, 7 stopped for the right reason, with a clear message: The other two were faults:
 <ul>
-<li><code>vcf deepvariant</code> needs Docker;</li>
+<li><code>call small --caller deepvariant</code> needs Docker;</li>
 <li><code>lineage y</code> and <code>lineage y-str</code> find no usable chrY markers in the fake genome;</li>
 <li><code>health repeats</code>, <code>health hla</code> and <code>health cyp2d6</code> refuse it because its scaled reference is neither GRCh37 nor GRCh38;</li>
 <li><code>microarray</code> needs the hg38-to-hg19 liftover chain from the reference library (<code>ref bootstrap</code>).</li>
@@ -77,8 +77,8 @@
 <tr><td><code>reads align</code>, default (<code>wgse-bwa</code> on Metal)</td><td>223 s</td><td>7.79 GiB</td></tr>
 <tr><td><code>reads align --native-aligners off</code> (bwa on the CPU)</td><td>955 s</td><td>7.55 GiB</td></tr>
 <tr><td><code>reads realign</code> of the CRAM</td><td>247 s</td><td>7.83 GiB</td></tr>
-<tr><td><code>vcf snp</code>, whole genome, contigs in parallel (4 threads)</td><td>211 s</td><td>0.46 GiB</td></tr>
-<tr><td><code>vcf snp</code>, whole genome, one stream (before)</td><td>849 s</td><td>0.52 GiB</td></tr>
+<tr><td><code>call small</code>, whole genome, contigs in parallel (4 threads)</td><td>211 s</td><td>0.46 GiB</td></tr>
+<tr><td><code>call small</code>, whole genome, one stream (before)</td><td>849 s</td><td>0.52 GiB</td></tr>
 <tr><td><code>call cnv</code></td><td>182 s</td><td>4.46 GiB</td></tr>
 <tr><td><code>call sv</code></td><td>47 s</td><td>1.40 GiB</td></tr>
 <tr><td><code>health hla</code></td><td>161 s</td><td>2.71 GiB</td></tr>
@@ -95,7 +95,7 @@
 <p>Earlier measurements drove the changes below. The CPU-estimate allowance in the first item has since been removed; the other changes remain in use.</p>
 <ul>
 <li><strong>An earlier optimization retained Metal despite low RAM.</strong> It allowed a GPU plan within the CPU aligner's own estimate and lowered sort memory to 512M (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/563" target="_blank" rel="noopener noreferrer">#563, earlier GPU selection</a>). It improved the old benchmark from about 11k to 41k reads/s, but the subsequent whole run exposed excessive swap traffic. The oversized CPU estimate no longer overrides the RAM budget (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/747" target="_blank" rel="noopener noreferrer">#747, low-memory realignment</a>).</li>
-<li><strong><code>vcf snp</code> and <code>vcf indel</code> used one core.</strong> They now call contigs in parallel when <code>--threads</code> is above 1, with identical records: 849 s became 211 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/560" target="_blank" rel="noopener noreferrer">#560</a>).</li>
+<li><strong><code>call small</code> and <code>call small --variants indel</code> used one core.</strong> They now call contigs in parallel when <code>--threads</code> is above 1, with identical records: 849 s became 211 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/560" target="_blank" rel="noopener noreferrer">#560</a>).</li>
 <li><strong><code>deps check</code> took 32 s warm (74 s cold)</strong>, mostly asking Pixi to size the checkout. It now takes 9.8 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/552" target="_blank" rel="noopener noreferrer">#552</a>).</li>
 <li><strong><code>reads realign</code>'s FASTQ extraction showed 0% for 23 minutes.</strong> It now reports how much of the input it has read, then how many reads it has written (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/564" target="_blank" rel="noopener noreferrer">#564</a>).</li>
 <li><strong><code>reads realign</code>'s disk pre-flight was a warning</strong> even when the disk had room. It is now information (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/556" target="_blank" rel="noopener noreferrer">#556</a>).</li>
@@ -107,7 +107,7 @@
 <li><strong>Variant caller.</strong> <code>bcftools</code> is the caller to use on a Mac.
 <ul>
 <li>GATK HaplotypeCaller runs on one core on arm64: chr20 was not half done after 44 minutes, which would be days for a genome.</li>
-<li>Google's DeepVariant image is x86-64 only and can't run on Apple Silicon: Docker Desktop's emulation lacks the AVX instructions its TensorFlow needs. <code>vcf deepvariant</code> refuses it. It runs <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/native/deepvariant/README.md" target="_blank" rel="noopener noreferrer">wgse-deepvariant</a> when that is on <code>PATH</code> (no Docker; call_variants on the GPU), else only the native ARM64 image (<a href="deepvariant-arm64.html#apple-silicon-macs">deepvariant-arm64.md</a>).</li>
+<li>Google's DeepVariant image is x86-64 only and can't run on Apple Silicon: Docker Desktop's emulation lacks the AVX instructions its TensorFlow needs. <code>call small --caller deepvariant</code> refuses it. It runs <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/native/deepvariant/README.md" target="_blank" rel="noopener noreferrer">wgse-deepvariant</a> when that is on <code>PATH</code> (no Docker; call_variants on the GPU), else only the native ARM64 image (<a href="deepvariant-arm64.html#apple-silicon-macs">deepvariant-arm64.md</a>).</li>
 </ul></li>
 </ul>
 <h2 id="a-whole-genome-hg002-at-35x">A whole genome (HG002 at 35x)<a class="heading-anchor" href="#a-whole-genome-hg002-at-35x" aria-label="Link to section">#</a></h2>
@@ -117,15 +117,15 @@
 <tbody>
 <tr><td><code>reads realign</code> (extract 23 min, align and sort 5 h 39 min, index 67 s)</td><td>6 h 2 min</td><td>8.40 GiB</td></tr>
 <tr><td><code>info --detailed</code></td><td>2 s</td><td>0.23 GiB</td></tr>
-<tr><td><code>vcf snp</code></td><td>31 min</td><td>0.53 GiB</td></tr>
-<tr><td><code>vcf indel</code></td><td>37 min</td><td>0.30 GiB</td></tr>
+<tr><td><code>call small</code></td><td>31 min</td><td>0.53 GiB</td></tr>
+<tr><td><code>call small --variants indel</code></td><td>37 min</td><td>0.30 GiB</td></tr>
 <tr><td><code>microarray</code></td><td>196 s</td><td>1.51 GiB</td></tr>
 <tr><td><code>lineage mt</code></td><td>3 s</td><td>0.23 GiB</td></tr>
 <tr><td><code>lineage y</code></td><td>11 s</td><td>0.59 GiB</td></tr>
 <tr><td><code>lineage y-str</code> (Y-37)</td><td>1 s</td><td>0.12 GiB</td></tr>
 <tr><td><code>consensus mt</code></td><td>5 s</td><td>0.11 GiB</td></tr>
 <tr><td><code>call y</code></td><td>69 s</td><td>0.11 GiB</td></tr>
-<tr><td><code>extract unmapped</code></td><td>70 s</td><td>0.12 GiB</td></tr>
+<tr><td><code>reads extract --region unmapped</code></td><td>70 s</td><td>0.12 GiB</td></tr>
 <tr><td><code>health hla</code></td><td>162 s</td><td>3.60 GiB</td></tr>
 <tr><td><code>health cyp2d6</code></td><td>25 s</td><td>0.58 GiB</td></tr>
 <tr><td><code>report</code></td><td>under 1 s</td><td>0.13 GiB</td></tr>
@@ -156,7 +156,7 @@
 </table></div>
 <p>They are close to the chr20-only result on the same Mac (SNPs 0.9932 recall, 0.9746 precision; indels 0.9498 and 0.9496). Google's DeepVariant image can't run on a Mac (see above).</p>
 <h2 id="native-deepvariant">Native DeepVariant<a class="heading-anchor" href="#native-deepvariant" aria-label="Link to section">#</a></h2>
-<p>The native engine needs no Docker. On this 16 GiB M1, the released <strong>wgse-deepvariant 0.1.1</strong> (<code>macos-deepvariant-2</code>, DeepVariant 1.10.0) ran HG002 NovaSeq PCR-free 35x chr20 through <code>vcf deepvariant -t 6 -r chr20</code>, with the automatically selected <strong>Metal FP32 batch 512</strong>:</p>
+<p>The native engine needs no Docker. On this 16 GiB M1, the released <strong>wgse-deepvariant 0.1.1</strong> (<code>macos-deepvariant-2</code>, DeepVariant 1.10.0) ran HG002 NovaSeq PCR-free 35x chr20 through <code>call small --caller deepvariant -t 6 -r chr20</code>, with the automatically selected <strong>Metal FP32 batch 512</strong>:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Stage</th><th>Wall seconds</th><th>Peak RSS, decimal GB</th></tr></thead>
 <tbody>
@@ -205,8 +205,8 @@
 <tr><td>swap</td><td>1.5 to 4.8 GiB</td><td>1.1 to 4.9 GiB</td></tr>
 <tr><td>lowest free memory</td><td>16%</td><td>18%</td></tr>
 <tr><td>disk above the input</td><td>166 GiB</td><td>164 GiB</td></tr>
-<tr><td><code>vcf snp</code></td><td>31 min</td><td>31.5 min</td></tr>
-<tr><td><code>vcf indel</code></td><td>37 min</td><td>36 min</td></tr>
+<tr><td><code>call small</code></td><td>31 min</td><td>31.5 min</td></tr>
+<tr><td><code>call small --variants indel</code></td><td>37 min</td><td>36 min</td></tr>
 </tbody>
 </table></div>
 <ul>
@@ -223,8 +223,8 @@
 <tbody>
 <tr><td>Initial <code>reads realign</code>: extraction, cold reference index, intentional interruption</td><td>62.65 min</td><td>7.72 GiB</td><td>9.02 GiB</td></tr>
 <tr><td>Resumed <code>reads realign</code>: cached FASTQs, align, sort and output index</td><td>323.96 min</td><td>8.30 GiB</td><td>10.11 GiB</td></tr>
-<tr><td><code>vcf snp</code>, mimalloc</td><td>27.04 min</td><td>0.514 GiB</td><td>1.29 GiB</td></tr>
-<tr><td><code>vcf indel</code>, mimalloc</td><td>31.16 min</td><td>0.305 GiB</td><td>1.37 GiB</td></tr>
+<tr><td><code>call small</code>, mimalloc</td><td>27.04 min</td><td>0.514 GiB</td><td>1.29 GiB</td></tr>
+<tr><td><code>call small --variants indel</code>, mimalloc</td><td>31.16 min</td><td>0.305 GiB</td><td>1.37 GiB</td></tr>
 <tr><td><code>report</code></td><td>0.47 s</td><td>0.063 GiB</td><td>—</td></tr>
 </tbody>
 </table></div>
@@ -277,7 +277,7 @@
 <li><strong>Close what you can before <code>reads realign</code> and check its chosen backend.</strong> CPU fallback can take substantially longer than the old GPU measurements; more workers add memory and are not an automatic speed improvement.</li>
 <li><strong>Plan disk space before starting.</strong> For a 35x run with the input and reference already present, the normal refusal check requires about <strong>204 GiB free</strong>. The conservative envelope is about <strong>260 GiB</strong> if reference indexes must be built. Download space for the input comes <strong>on top</strong>. Leave additional headroom for swap and the desktop rather than planning around the observed 166 GiB scratch-plus-results peak. The normal refusal check and the advisory conservative resource envelope are different checks; a passing refusal check is not a reservation.</li>
 <li><strong>Install the <code>macos-aligners</code> builds</strong> (<a href="hardware.html#apple-silicon-metal">Apple Silicon</a>). They provide CPU optimizations and GPU acceleration when the pipeline fits; installation is not a promise that a whole 35x run will use Metal.</li>
-<li><strong>Call with <code>vcf snp</code> and <code>vcf indel</code></strong> (<code>bcftools</code>). They use the four performance cores and little memory.</li>
+<li><strong>Call with <code>call small</code> and <code>call small --variants indel</code></strong> (<code>bcftools</code>). They use the four performance cores and little memory.</li>
 <li><strong>Run the other commands as you like.</strong> They take minutes and stay well within 16 GB.</li>
 </ul>
       </div>

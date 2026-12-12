@@ -47,7 +47,7 @@
 wgsextract ref imputation --install --chromosomes chr20      # once per chromosome
 wgsextract call impute --input lowpass.cram --chromosomes chr20
 wgsextract call impute --vcf-input chip.vcf.gz</code></pre>
-<p>Above about 8x, call the reads directly (<code>vcf snp</code>, <code>vcf deepvariant</code>): imputation adds little there and can only find variants the panel holds. <code>call impute</code> warns (<code>high_depth_imputation</code>) when the reads are deeper.</p>
+<p>Above about 8x, call the reads directly (<code>call small</code>, <code>call small --caller deepvariant</code>): imputation adds little there and can only find variants the panel holds. <code>call impute</code> warns (<code>high_depth_imputation</code>) when the reads are deeper.</p>
 <h2 id="low-pass-autosomal-workflow">Low-pass autosomal workflow<a class="heading-anchor" href="#low-pass-autosomal-workflow" aria-label="Link to section">#</a></h2>
 <p>Start with your GRCh38 BAM or CRAM. Try <code>chr20</code> using the commands above, then use <code>--chromosomes chr1-22</code> in both commands for all autosomes. <code>ref imputation --install</code> downloads public panel data; your reads stay local.</p>
 <p>For a <a href="microarray.html">chip export</a>, disable the read depth and genotype quality thresholds because GLIMPSE2 does not supply those fields:</p>

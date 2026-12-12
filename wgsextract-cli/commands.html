@@ -47,7 +47,7 @@
 <h2>Start from what you have</h2>
 <ul>
 <li><strong>Nothing yet (a first run):</strong> <code>deps check</code> (check that the external tools are installed) → <code>ref bootstrap</code> (download the small shared files, e.g. liftover chains) → <code>ref library</code> (download a reference genome) → <code>example-genome download</code> (get a public example genome to practise on)</li>
-<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>info</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>vcf snp</code> (call SNPs into a VCF) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>report</code> (summarise everything in one HTML report)</li>
+<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>info</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>call small</code> (call SNPs into a VCF) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>report</code> (summarise everything in one HTML report)</li>
 <li><strong>A BAM or CRAM on the wrong build (hg19 when you want hg38, or the reverse):</strong> <code>info</code> (see which build it is) → <code>reads realign</code> (re-map it to the other build) → <code>info</code> (check the new file, then continue as above)</li>
 <li><strong>FASTQ files (raw reads):</strong> <code>info</code> (see the layout, read count, read length and platform) → <code>reads align</code> (map the reads to a reference, making a BAM/CRAM) → <code>info</code> (check the result, then continue as for a BAM/CRAM)</li>
 <li><strong>A VCF (from a provider or another pipeline):</strong> <code>info</code> (see its build, samples and record counts) → <code>vcf repair</code> (fix its compression, sorting, contig names and index) → <code>annotate clinvar</code> (add ClinVar clinical significance) → <code>vcf filter</code> (keep a gene, region or quality range) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>vcf export</code> (one row per variant, for spreadsheets and SQL)</li>
@@ -150,41 +150,6 @@
 <td><code>wgsextract lineage mt --input sample.cram</code></td>
 </tr>
 <tr>
-<td><code>extract mt-bam</code></td>
-<td>Copy all mitochondrial reads to BAM.</td>
-<td>&lt;input stem&gt;_mtDNA.bam (+ .bai).</td>
-<td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
-<td><code>wgsextract extract mt-bam --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>extract ydna-bam</code></td>
-<td>Copy all chrY reads to BAM.</td>
-<td>&lt;input stem&gt;_Y.bam (+ .bai).</td>
-<td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
-<td><code>wgsextract extract ydna-bam --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>extract y-mt-extract</code></td>
-<td>Combine chrY and mitochondrial reads in one BAM.</td>
-<td>&lt;input stem&gt;_Y_MT.bam (+ .bai).</td>
-<td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
-<td><code>wgsextract extract y-mt-extract --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>extract unmapped</code></td>
-<td>Extract unaligned reads.</td>
-<td>&lt;input stem&gt;_unmapped.bam (+ .bai); FASTQ files with --fastq.</td>
-<td>samtools; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
-<td><code>wgsextract extract unmapped --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>extract custom</code></td>
-<td>Extract reads by region or gene.</td>
-<td>&lt;input stem&gt;_&lt;region&gt;.bam (+ .bai).</td>
-<td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
-<td><code>wgsextract extract custom --input sample.cram --region chr17:43044295-43125483</code></td>
-</tr>
-<tr>
 <td><code>extract region</code></td>
 <td>Export mtDNA, chrY, both, or autosomes plus chrX as BAM, VCF or consensus FASTA.</td>
 <td>Per chosen format: &lt;input stem&gt;_mtDNA|Y|Y_MT|autosomes_X.bam (+ .bai), &lt;input stem&gt;_MT|Y|Y_MT|autosomes_X.vcf.gz (+ .tbi) and .fasta.</td>
@@ -211,6 +176,13 @@
 <td>&lt;input stem&gt;_aligned.bam or .cram (+ index); with --keep-fastq, also &lt;input stem&gt;_R1/_R2.fastq.gz (single-end ONT/PacBio: &lt;input stem&gt;.fastq.gz). Completed steps are recorded in &lt;output&gt;.steps.json, so a rerun resumes after a crash.</td>
 <td>samtools; depending on options and inputs, also: bcftools, bgzip, bonefish, bwa, bwa-mem2, bwa-mem3, gatk, minimap2, pbmm2, sambamba, samblaster; hours on a 30x genome</td>
 <td><code>wgsextract reads realign --input sample_hg19.bam --ref hs38.fa</code></td>
+</tr>
+<tr>
+<td><code>call small</code></td>
+<td>Call small variants from aligned reads.</td>
+<td>snps.vcf.gz by default, indels.vcf.gz with --variants indel, or a caller-specific VCF, all indexed.</td>
+<td>samtools, tabix; depending on options and inputs, also: bcftools, bgzip, docker, freebayes, gatk, run_clair3.sh, run_deepvariant, sambamba, wgse-clair3, wgse-deepvariant; hours on a 30x genome</td>
+<td><code>wgsextract call small --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>call all</code></td>
@@ -304,20 +276,6 @@
 <td><code>wgsextract annotate vep --input sample.vcf.gz</code></td>
 </tr>
 <tr>
-<td><code>vcf snp</code></td>
-<td>Call Single Nucleotide Polymorphisms (SNPs) using bcftools.</td>
-<td>snps.vcf.gz (+ .tbi); with --reference-evidence gvcf also bcftools.g.vcf.gz (+ .tbi).</td>
-<td>bcftools, samtools, tabix; hours on a 30x genome</td>
-<td><code>wgsextract vcf snp --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>vcf indel</code></td>
-<td>Call Small Insertions and Deletions (InDels) using bcftools.</td>
-<td>indels.vcf.gz (+ .tbi); with --reference-evidence gvcf also bcftools.g.vcf.gz (+ .tbi).</td>
-<td>bcftools, samtools, tabix; hours on a 30x genome</td>
-<td><code>wgsextract vcf indel --input sample.cram</code></td>
-</tr>
-<tr>
 <td><code>vcf filter</code></td>
 <td>Filter your results.</td>
 <td>filtered.vcf.gz (+ .tbi).</td>
@@ -334,7 +292,7 @@
 <tr>
 <td><code>vcf repair</code></td>
 <td>Repair and index a sequencing-service VCF.</td>
-<td>&lt;input stem&gt;_prepared.vcf.gz (+ .tbi, or .csi for contigs over 512 Mb).</td>
+<td>&lt;input stem&gt;_prepared.vcf.gz (+ .tbi or .csi); with --source ftdna, &lt;input stem&gt;_repaired.vcf.</td>
 <td>bcftools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract vcf repair --vcf-input sample.vcf.gz</code></td>
 </tr>
@@ -393,20 +351,6 @@
 <td>&lt;stem&gt;_merged.vcf.gz + .tbi: every record of the VCFs, sorted by position.</td>
 <td>bcftools, tabix; depending on options and inputs, also: bgzip; minutes on a 30x genome</td>
 <td><code>wgsextract vcf merge --vcf-input snps.vcf.gz --extra-vcf sv.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf variantqc</code></td>
-<td>Run DISCVRSeq VariantQC to generate an interactive HTML VCF quality report.</td>
-<td>&lt;stem&gt;.variantqc.html interactive VariantQC report from DISCVRSeq.</td>
-<td>no external tools; depending on options and inputs, also: bcftools, bgzip, discvrseq, java17, samtools, tabix; minutes on a 30x genome</td>
-<td><code>wgsextract vcf variantqc --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
-<td><code>vcf granite-qc</code></td>
-<td>Run granite qcVCF (dbmi-bgm/granite) for single-sample or family VCF quality metrics.</td>
-<td>&lt;stem&gt;.granite_qc.json quality metrics report from granite qcVCF.</td>
-<td>bcftools; depending on options and inputs, also: granite, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract vcf granite-qc --vcf-input sample.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>report</code></td>
@@ -707,7 +651,7 @@
 <td>Report whether a command line can run on this computer without the network: its tools, images, GPUs, model weights, input, reference genome and indexes, checked offline without installing or downloading anything.</td>
 <td>Prints each prerequisite of the command line, its status and the explicit step that provides a missing one; writes no files. With --json, the result's details list every item and its evidence.</td>
 <td>no external tools; seconds</td>
-<td><code>wgsextract deps ready -- vcf snp --input sample.bam</code></td>
+<td><code>wgsextract deps ready -- call small --input sample.bam</code></td>
 </tr>
 <tr>
 <td><code>deps install</code></td>
@@ -830,7 +774,7 @@
 </tr>
 <tr>
 <td><code>help</code></td>
-<td>List every command, or explain one: 'help vcf snp'.</td>
+<td>List every command, or explain one: 'help call small'.</td>
 <td>Prints to stdout; writes no files.</td>
 <td>no external tools; instant</td>
 <td><code>wgsextract help --all</code></td>
@@ -904,6 +848,13 @@
 <td>&lt;sample&gt;[_&lt;flowcell&gt;][_L&lt;lane&gt;][_R1|_R2].fastq.gz, BGZF, one per part, with each part's read count. The source file is not modified.</td>
 <td>bgzip; hours on a 30x genome</td>
 <td><code>wgsextract reads split --input sample_interleaved.fastq.gz --split-pairs</code></td>
+</tr>
+<tr>
+<td><code>reads extract</code></td>
+<td>Extract reads by preset, region, BED or gene.</td>
+<td>A BAM for the selected reads; --region unmapped --fastq also writes FASTQs.</td>
+<td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
+<td><code>wgsextract reads extract --input sample.cram --region ymt</code></td>
 </tr>
 <tr>
 <td><code>reads subset</code></td>
@@ -1030,34 +981,6 @@
 <td>trio_&lt;mode&gt;.vcf.gz, trio.manifest.json. VCF denovo/comphet: trio_&lt;mode&gt;_inconclusive.vcf.gz. BAM/CRAM: trio_joint.vcf.gz and trio_denovo_isolated.vcf.gz (denovo).</td>
 <td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip; minutes on a 30x genome</td>
 <td><code>wgsextract vcf trio --proband child.vcf.gz --mother mother.vcf.gz --father father.vcf.gz --mode denovo</code></td>
-</tr>
-<tr>
-<td><code>vcf freebayes</code></td>
-<td>A Bayesian genetic variant detector.</td>
-<td>freebayes.vcf.gz (+ .tbi).</td>
-<td>bcftools, bgzip, freebayes, samtools, tabix; hours on a 30x genome</td>
-<td><code>wgsextract vcf freebayes --input sample.cram --region chr20</code></td>
-</tr>
-<tr>
-<td><code>vcf gatk</code></td>
-<td>Call SNPs and indels with GATK HaplotypeCaller using local de novo assembly.</td>
-<td>gatk.vcf.gz (+ .tbi).</td>
-<td>bgzip, gatk, samtools, tabix; depending on options and inputs, also: bcftools; hours on a 30x genome</td>
-<td><code>wgsextract vcf gatk --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>vcf deepvariant</code></td>
-<td>Google's Deep Variant variant caller.</td>
-<td>deepvariant.vcf.gz (+ .tbi), deepvariant.vcf.gz.steps.json; optional deepvariant.g.vcf.gz (+ .tbi). Resume work: .deepvariant.work.</td>
-<td>bgzip, samtools, tabix; depending on options and inputs, also: bcftools, docker, run_deepvariant, wgse-deepvariant, sambamba; hours on a 30x genome</td>
-<td><code>wgsextract vcf deepvariant --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>vcf clair3</code></td>
-<td>Call Nanopore small variants with Clair3.</td>
-<td>clair3.vcf.gz (+ .tbi).</td>
-<td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: docker, run_clair3.sh, sambamba, wgse-clair3; hours on a 30x genome</td>
-<td><code>wgsextract vcf clair3 --input ont.bam</code></td>
 </tr>
 <tr>
 <td><code>vcf clair3-onnx</code></td>
@@ -1243,9 +1166,9 @@
 </tr>
 <tr>
 <td><code>qc vcf</code></td>
-<td>Generate statistical reports for your VCF file to check the quality and distribution of your variant calls.</td>
-<td>&lt;input file name&gt;.vcfstats.txt (e.g. sample.vcf.gz.vcfstats.txt), in --outdir, else beside the input.</td>
-<td>bcftools; minutes on a 30x genome</td>
+<td>Report variant quality metrics for a VCF.</td>
+<td>&lt;input file name&gt;.vcfstats.txt by default, &lt;stem&gt;.variantqc.html with variantqc, or &lt;stem&gt;.granite_qc.json with granite.</td>
+<td>bcftools; depending on options and inputs, also: bgzip, discvrseq, granite, java17, samtools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract qc vcf --vcf-input sample.vcf.gz</code></td>
 </tr>
 <tr>
@@ -1317,13 +1240,6 @@
 <td>Private REGENIE set, annotation, mask and covariate TSVs, a PLINK-importable VCF and a result manifest.</td>
 <td>bcftools; minutes on a 30x genome</td>
 <td><code>wgsextract cohort export-burden cohort.json --masks masks.json --private-handoff --outdir burden</code></td>
-</tr>
-<tr>
-<td><code>repair ftdna-vcf</code></td>
-<td>Fix formatting errors in FTDNA VCF files to make them compatible with modern annotation tools like VEP.</td>
-<td>&lt;input stem&gt;_repaired.vcf, or the --output path.</td>
-<td>no external tools; depending on options and inputs, also: bcftools; seconds</td>
-<td><code>wgsextract repair ftdna-vcf --input ftdna.vcf</code></td>
 </tr>
 <tr>
 <td><code>analyze comprehensive</code></td>

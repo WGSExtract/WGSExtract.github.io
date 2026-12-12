@@ -531,19 +531,19 @@ other operation-specific consent. See
 <td><code>discvrseq_jar</code></td>
 <td>string, path (<code>~</code> expands)</td>
 <td>unset</td>
-<td>Path to DISCVRseq.jar for <code>vcf variantqc</code></td>
+<td>Path to DISCVRseq.jar for <code>qc vcf --engine variantqc</code></td>
 </tr>
 <tr>
 <td><code>java17_executable</code></td>
 <td>string, path (<code>~</code> expands)</td>
 <td>unset</td>
-<td>Path to a Java 17 binary for tools requiring Java 17 (such as <code>vcf variantqc</code>)</td>
+<td>Path to a Java 17 binary for tools requiring Java 17 (such as <code>qc vcf --engine variantqc</code>)</td>
 </tr>
 <tr>
 <td><code>granite_executable</code></td>
 <td>string, path (<code>~</code> expands)</td>
 <td>unset</td>
-<td>Path to the granite executable for <code>vcf granite-qc</code></td>
+<td>Path to the granite executable for <code>qc vcf --engine granite</code></td>
 </tr>
 <tr>
 <td><code>native_aligners</code></td>
@@ -585,19 +585,19 @@ other operation-specific consent. See
 <td><code>mimalloc</code></td>
 <td><code>auto</code> or <code>off</code></td>
 <td>unset</td>
-<td>Apple Silicon: <code>vcf snp</code>/<code>vcf indel</code> run bcftools with WGS Extract's wgse-mimalloc allocator. Native Windows: <code>bam to-cram --cram-version 3.1</code> with a local reference uses the matching samtools-mimalloc encoder. Only validated installed variants run (auto, default), or never (off)</td>
+<td>Apple Silicon: <code>call small</code>/<code>call small --variants indel</code> run bcftools with WGS Extract's wgse-mimalloc allocator. Native Windows: <code>bam to-cram --cram-version 3.1</code> with a local reference uses the matching samtools-mimalloc encoder. Only validated installed variants run (auto, default), or never (off)</td>
 </tr>
 <tr>
 <td><code>baq</code></td>
 <td>boolean</td>
 <td><code>false</code></td>
-<td><code>vcf snp</code>/<code>vcf indel</code>: enable heuristic base alignment quality (BAQ) in bcftools mpileup (slower; may reduce low-depth recall); off by default; see docs/variant-confidence.md</td>
+<td><code>call small</code>/<code>call small --variants indel</code>: enable heuristic base alignment quality (BAQ) in bcftools mpileup (slower; may reduce low-depth recall); off by default; see docs/variant-confidence.md</td>
 </tr>
 <tr>
 <td><code>reference_evidence</code></td>
 <td><code>none</code> or <code>gvcf</code></td>
 <td><code>&quot;none&quot;</code></td>
-<td><code>vcf snp</code>/<code>vcf indel</code>/<code>vcf deepvariant</code>/<code>vcf gatk</code>/<code>vcf clair3</code>: also write a gVCF of reference evidence (bcftools.g.vcf.gz, deepvariant.g.vcf.gz, gatk.g.vcf.gz, clair3.g.vcf.gz) beside the variant VCF (gvcf), or not (none, the default); see docs/reference-evidence.md</td>
+<td><code>call small</code>/<code>call small --variants indel</code>/<code>call small --caller deepvariant</code>/<code>call small --caller gatk</code>/<code>call small --caller clair3</code>: also write a gVCF of reference evidence (bcftools.g.vcf.gz, deepvariant.g.vcf.gz, gatk.g.vcf.gz, clair3.g.vcf.gz) beside the variant VCF (gvcf), or not (none, the default); see docs/reference-evidence.md</td>
 </tr>
 <tr>
 <td><code>haplocheck_executable</code></td>
@@ -669,7 +669,7 @@ other operation-specific consent. See
 <td><code>deepvariant_native</code></td>
 <td><code>auto</code> or <code>off</code></td>
 <td>unset</td>
-<td><code>vcf deepvariant</code> runs wgse-deepvariant (Apple Silicon, Linux x86-64) when it is on PATH (auto, the default) or never (off)</td>
+<td><code>call small --caller deepvariant</code> runs wgse-deepvariant (Apple Silicon, Linux x86-64) when it is on PATH (auto, the default) or never (off)</td>
 </tr>
 <tr>
 <td><code>deepvariant_weights</code></td>
@@ -693,13 +693,13 @@ other operation-specific consent. See
 <td><code>clair3_model</code></td>
 <td>string</td>
 <td>unset</td>
-<td>Clair3 ONT model for <code>vcf clair3</code>: a model directory or the name of one Clair3 bundles (default: chosen from the reads' basecaller metadata)</td>
+<td>Clair3 ONT model for <code>call small --caller clair3</code>: a model directory or the name of one Clair3 bundles (default: chosen from the reads' basecaller metadata)</td>
 </tr>
 <tr>
 <td><code>clair3_gpu_image</code></td>
 <td>string</td>
 <td>unset</td>
-<td>Clair3 GPU Docker image for <code>vcf clair3 --gpu</code> (default hkubal/clair3:v2.0.6_gpu, pinned by digest)</td>
+<td>Clair3 GPU Docker image for <code>call small --caller clair3 --gpu</code> (default hkubal/clair3:v2.0.6_gpu, pinned by digest)</td>
 </tr>
 <tr>
 <td><code>methylation_context</code></td>

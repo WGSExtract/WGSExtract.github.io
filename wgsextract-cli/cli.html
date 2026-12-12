@@ -86,7 +86,7 @@
 <li><code>microarray</code>: make 23andMe/AncestryDNA-style files to upload</li>
 <li><code>lineage y</code>: find the paternal haplogroup</li>
 <li><code>lineage mt</code>: find the maternal haplogroup</li>
-<li><code>vcf snp</code>: call <abbr data-tooltip="SNPs: Single Nucleotide Polymorphisms: one-base markers or variants, commonly used by microarray SNP chips." aria-label="SNPs: Single Nucleotide Polymorphisms: one-base markers or variants, commonly used by microarray SNP chips.">SNPs</abbr> into a <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr></li>
+<li><code>call small</code>: call <abbr data-tooltip="SNPs: Single Nucleotide Polymorphisms: one-base markers or variants, commonly used by microarray SNP chips." aria-label="SNPs: Single Nucleotide Polymorphisms: one-base markers or variants, commonly used by microarray SNP chips.">SNPs</abbr> into a <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr></li>
 <li><code>annotate vep</code>: predict each variant's effect on genes</li>
 <li><code>report</code>: summarise everything in one <abbr data-tooltip="HTML: HyperText Markup Language: the document format generated for the static website." aria-label="HTML: HyperText Markup Language: the document format generated for the static website.">HTML</abbr> report</li>
 </ul>
@@ -160,7 +160,7 @@
 <li><code>sample</code>: Show recorded sample facts; correct sex or platform.</li>
 <li><code>config</code>: Show the settings in use and the config.toml path.</li>
 <li><code>report-issue</code>: Report a problem: a redacted, pre-filled <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> bug report.</li>
-<li><code>help</code>: List every command, or explain one: 'help vcf snp'.</li>
+<li><code>help</code>: List every command, or explain one: 'help call small'.</li>
 </ul>
 </article>
 <article class="card">
@@ -173,7 +173,6 @@
 <li><code>fastq</code>: Describe and merge <abbr data-tooltip="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores." aria-label="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr> files by lane and run.</li>
 <li><code>raw</code>: Inspect, compare and phase diploid <abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> (.dfna) files.</li>
 <li><code>cohort</code>: Summarize variants across a local cohort.</li>
-<li><code>repair</code>: Fix <abbr data-tooltip="FTDNA: FamilyTreeDNA: a consumer genealogy service and raw-data format target." aria-label="FTDNA: FamilyTreeDNA: a consumer genealogy service and raw-data format target.">FTDNA</abbr> <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> formatting problems.</li>
 <li><code>analyze</code>: Run several analyses in one go, for one or many genomes.</li>
 <li><code>methylation</code>: 5mC/5hmC methylation from Nanopore and PacBio reads.</li>
 <li><code>pet-align</code>: Align and call variants for a cat or dog genome.</li>
@@ -183,7 +182,7 @@
 <li><code>benchmark</code>: Time the main workflows on test data.</li>
 <li><code>serve</code>: Local HTTP/JSON and MCP server for apps and AI agents.</li>
 </ul>
-<p>Advanced subcommands of core groups: <code>annotate alphamissense</code>, <code>annotate cadd</code>, <code>annotate chain</code>, <code>annotate gerp</code>, <code>annotate phylop</code>, <code>annotate spliceai</code>, <code>call cnv</code>, <code>call impute</code>, <code>call phase</code>, <code>call sv</code>, <code>consensus apply</code>, <code>consensus dfasta</code>, <code>consensus to-gvcf</code>, <code>lineage y-private</code>, <code>reads archive</code>, <code>reads basecall</code>, <code>reads index</code>, <code>reads merge</code>, <code>reads repair</code>, <code>reads restore</code>, <code>reads sort</code>, <code>reads split</code>, <code>reads subset</code>, <code>reads unindex</code>, <code>reads unsort</code>, <code>vcf clair3</code>, <code>vcf clair3-onnx</code>, <code>vcf deepvariant</code>, <code>vcf freebayes</code>, <code>vcf gatk</code>, <code>vcf trio</code>.</p>
+<p>Advanced subcommands of core groups: <code>annotate alphamissense</code>, <code>annotate cadd</code>, <code>annotate chain</code>, <code>annotate gerp</code>, <code>annotate phylop</code>, <code>annotate spliceai</code>, <code>call cnv</code>, <code>call impute</code>, <code>call phase</code>, <code>call sv</code>, <code>consensus apply</code>, <code>consensus dfasta</code>, <code>consensus to-gvcf</code>, <code>lineage y-private</code>, <code>reads archive</code>, <code>reads basecall</code>, <code>reads extract</code>, <code>reads index</code>, <code>reads merge</code>, <code>reads repair</code>, <code>reads restore</code>, <code>reads sort</code>, <code>reads split</code>, <code>reads subset</code>, <code>reads unindex</code>, <code>reads unsort</code>, <code>vcf clair3-onnx</code>, <code>vcf trio</code>.</p>
 </article>
 </div>
 </div>
@@ -211,10 +210,10 @@
 
 <span class="comment"># Extract mitochondrial variants and Y-DNA reads</span>
 <span class="cmd">wgsextract --input sample.bam call mt</span>
-<span class="cmd">wgsextract --input sample.bam extract ydna-bam</span>
+<span class="cmd">wgsextract --input sample.bam reads extract --region y</span>
 
 <span class="comment"># Call and filter variants</span>
-<span class="cmd">wgsextract --input sample.bam --ref /refs/hs38.fa vcf snp</span>
+<span class="cmd">wgsextract --input sample.bam --ref /refs/hs38.fa call small</span>
 <span class="cmd">wgsextract vcf filter --vcf-input calls.vcf.gz --expr &#x27;QUAL&gt;30&#x27;</span>
 
 <span class="comment"># Show the full command tree</span>
