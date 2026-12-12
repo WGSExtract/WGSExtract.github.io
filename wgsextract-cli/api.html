@@ -9881,7 +9881,7 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>haplogrep_tree</code>)</td>
 <td><code>--tree</code></td>
-<td>Haplogrep 3 tree (default: config haplogrep_tree, else phylotree-fu-rcrs, PhyloTree 17 Forensic Update). phylotree-rcrs is PhyloTree 17; mitotree-rcrs is FamilyTreeDNA Mitotree (non-commercial use only). One of: <code>phylotree-fu-rcrs</code>, <code>phylotree-rcrs</code>, <code>mitotree-rcrs</code></td>
+<td>Haplogrep 3 tree or comma-separated trees (default: config haplogrep_tree, else phylotree-fu-rcrs, PhyloTree 17 Forensic Update). Choices: phylotree-fu-rcrs, phylotree-rcrs, mitotree-rcrs. mitotree-rcrs is FamilyTreeDNA Mitotree (non-commercial use only).</td>
 </tr>
 <tr>
 <td><code>contamination</code></td>
@@ -10018,7 +10018,7 @@ or VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder.</p>
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>y_tree</code>)</td>
 <td><code>--tree</code></td>
-<td>Haplogroup tree: yfull (the pinned YFull YTree release), yfull_v10 (YFull 10.01), ftdna, isogg, or a config.toml [y_trees.&lt;id&gt;] tree (default: config y_tree, else yfull).</td>
+<td>Haplogroup tree or comma-separated trees, called in one run: yfull (the pinned YFull YTree release), ftdna, isogg, or a config.toml [y_trees.&lt;id&gt;] tree (default: config y_tree, else yfull).</td>
 </tr>
 <tr>
 <td><code>tree_file</code></td>
@@ -11465,6 +11465,108 @@ library, or delete the installed snapshots; <code>grch37</code> lifts it to GRCh
 <td><code>None</code></td>
 <td><code>--chain</code></td>
 <td>With --grch37, lift with this chain.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.ref.yleaf(RefYleafParams)</code></h3>
+<p>CLI: <code>wgsextract ref yleaf</code>.
+Certification: Tested. Yleaf tree and prediction table installation, status, and removal checked on fixtures.</p>
+<p>Install or delete Yleaf Y-DNA trees and tables; output role <code>reference_resource</code>.</p>
+<p><code>RefYleafParams</code>: Install every built-in Yleaf Y-DNA tree (YFull, FamilyTreeDNA, ISOGG)
+with its prediction and marker tables, or delete them all. One entry, so
+<code>lineage y</code> can call any or all trees offline.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--build</code></td>
+<td>Only this build's FamilyTreeDNA/ISOGG marker tables (default: all). One of: <code>hg19</code>, <code>hg38</code>, <code>t2t</code></td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--delete</code></td>
+<td>Delete the installed Yleaf trees and tables</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.ref.haplogrep(RefHaplogrepParams)</code></h3>
+<p>CLI: <code>wgsextract ref haplogrep</code>.
+Certification: Tested. Haplogrep tree installation, status, and removal checked on fixtures.</p>
+<p>Install or delete Haplogrep 3 mtDNA trees; output role <code>reference_resource</code>.</p>
+<p><code>RefHaplogrepParams</code>: Install every pinned Haplogrep 3 mtDNA tree (PhyloTree 17 Forensic
+Update, PhyloTree 17, FamilyTreeDNA Mitotree), or delete them all.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--delete</code></td>
+<td>Delete the installed Haplogrep mtDNA trees</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
