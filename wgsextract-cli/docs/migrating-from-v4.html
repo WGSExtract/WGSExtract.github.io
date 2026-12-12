@@ -137,7 +137,7 @@ wgsextract call small --input sample.cram --outdir new_outputs
 wgsextract call small --variants indel --input sample.cram --outdir new_outputs</code></pre>
 <h2 id="changed-defaults">Changed defaults<a class="heading-anchor" href="#changed-defaults" aria-label="Link to section">#</a></h2>
 <ul>
-<li><strong><code>--formats all</code> is the CombinedKit only</strong>, not every vendor kit and not v4's Recommended set. Name the kits you want; the CombinedKit is always written alongside them.</li>
+<li><strong><code>--formats all</code> is the CombinedKit only</strong>, not every vendor format and not v4's Recommended set. Name the formats you want; the CombinedKit is always written alongside them.</li>
 <li><strong>Quality gates.</strong> Microarray calls ignore reads below MAPQ 10 and no-call sites below depth 10 or GQ 20 (configurable; see <a href="microarray.html">Microarray</a> and <a href="genotype-qc.html">Genotype QC</a>). v4 had no such gates, so a low-coverage sample gets many more no-calls. A no-call is not a failed run: add <code>--call-reasons</code> to see each marker's reason (<code>low_dp</code>, <code>low_mapq</code>, <code>no_reads</code>, ...). Lowering one threshold does not reproduce v4: its calling prior, ploidy and liftover also differ.</li>
 <li><strong>Sex-aware ploidy.</strong> v4's v8 <code>ploidy.txt</code> made every contig diploid for everyone. The CLI calls male non-PAR X and Y haploid and treats a female's Y as no-call, from the sample's sex (<code>sample set --sex</code> overrides it).</li>
 <li><strong>Haploid output formatting.</strong> Haploid calls are written as one letter where the vendor does (23andMe MT), so files can differ from v4's doubled letters.</li>

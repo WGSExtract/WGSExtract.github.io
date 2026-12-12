@@ -79,7 +79,7 @@ wgsextract microarray --input sample.bam --ref reference \
 <p>One full-chr20 call has an out-of-panel allele and is correctly missing rather than forced into AADR's biallelic coding. Both runs preserve <strong>23/23 legacy output files byte-for-byte</strong> (21 vendor formats plus both CombinedKit builds) against main <code>99eb6df</code>. The built wheel is about 50.8 MB and contains the marker asset with the documented SHA256.</p>
 <p>Focused tests cover reference dosage, missing/third alleles, haploid calls, conflicting coordinates, panel selection, exact BED bytes, safe metadata, inverted/ambiguous liftover and deterministic genotype-free asset generation. Existing consumer formats are additionally compared byte-for-byte with main on the same public chromosome input.</p>
 <h2 id="targets-not-fabricated">Targets not fabricated<a class="heading-anchor" href="#targets-not-fabricated" aria-label="Link to section">#</a></h2>
-<p>MTHFR Genetics, Genera and meuDNA need a verifiable real export or public complete marker list, schema, build, strand and reuse terms. No such input was verified in the available local inventory. GEDmatch already accepts the combined 23andMe-style kit; no new fixed GEDmatch panel was verified. These are not aliases to unrelated vendors and are not invented templates.</p>
+<p>MTHFR Genetics, Genera and meuDNA need a verifiable real export or public complete marker list, schema, build, strand and reuse terms. No such input was verified in the available local inventory. GEDmatch already accepts the combined 23andMe-style microarray file; no new fixed GEDmatch panel was verified. These are not aliases to unrelated vendors and are not invented templates.</p>
       </div>
     </main>
     <footer class="footer">

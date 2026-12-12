@@ -41,7 +41,7 @@
 <p>WGS Extract is a desktop toolkit, not a pipeline framework. For production cohort work, the community-standard Nextflow pipelines are <a href="https://nf-co.re/sarek" target="_blank" rel="noopener noreferrer">nf-core/sarek</a> for short reads and EPI2ME's <a href="https://github.com/epi2me-labs/wf-human-variation" target="_blank" rel="noopener noreferrer">wf-human-variation</a> for Oxford Nanopore. This page covers three things:</p>
 <ul>
 <li>handing our BAM/CRAM files to those pipelines (or to GATK directly);</li>
-<li>bringing their VCFs back for the consumer-facing features, such as microarray kits, haplogroups and reports;</li>
+<li>bringing their VCFs back for the consumer-facing features, such as microarray files, haplogroups and reports;</li>
 <li>putting our metrics into the same MultiQC report as everything else.</li>
 </ul>
 <h2 id="our-files">Our files<a class="heading-anchor" href="#our-files" aria-label="Link to section">#</a></h2>
@@ -125,7 +125,7 @@ nextflow run epi2me-labs/wf-human-variation -profile standard \
 <li><strong>Multi-sample VCFs</strong>, such as a joint-called cohort or a trio:
 <ul>
 <li><code>microarray</code> refuses them unless you choose a sample with <code>--sample</code>. The error lists the samples.</li>
-<li>The kit and its manifest are named <code>&lt;vcf&gt;_&lt;sample&gt;_...</code>, and the manifest records the sample. <code>consensus apply</code> takes <code>--sample</code> the same way.</li>
+<li>The microarray file and its manifest are named <code>&lt;vcf&gt;_&lt;sample&gt;_...</code>, and the manifest records the sample. <code>consensus apply</code> takes <code>--sample</code> the same way.</li>
 </ul></li>
 <li><strong>gVCF input.</strong>
 <ul>
@@ -136,8 +136,8 @@ nextflow run epi2me-labs/wf-human-variation -profile standard \
 </ul></li>
 <li><strong>Builds.</strong>
 <ul>
-<li>Microarray kits need the VCF's build in your reference library; pass it with <code>--ref</code>. Reference-block bases come from that FASTA, whose <code>chr1</code> or <code>1</code> naming needn't match the VCF's.</li>
-<li>GRCh38 VCFs are lifted to the kits' hg19 coordinates exactly as our own calls are.</li>
+<li>Microarray exports need the VCF's build in your reference library; pass it with <code>--ref</code>. Reference-block bases come from that FASTA, whose <code>chr1</code> or <code>1</code> naming needn't match the VCF's.</li>
+<li>GRCh38 VCFs are lifted to the microarray files' hg19 coordinates exactly as our own calls are.</li>
 </ul></li>
 </ul>
 <h2 id="multiqc">MultiQC<a class="heading-anchor" href="#multiqc" aria-label="Link to section">#</a></h2>
@@ -153,7 +153,7 @@ multiqc sarek/ runs/multiqc            # our sections join sarek&#x27;s report</
 <tbody>
 <tr><td><code>wgsextract_alignment_mqc.json</code></td><td><code>info</code>: sex, depth, reads mapped, read length, insert size, duplicates, build/model, sequencer</td></tr>
 <tr><td><code>wgsextract_lineage_mqc.json</code></td><td><code>lineage</code>: mtDNA and Y haplogroups (with quality), Y-STR panel coverage</td></tr>
-<tr><td><code>wgsextract_microarray_mqc.json</code></td><td><code>microarray</code>: autosomal calls, homozygosity, kits, worst no-call rate</td></tr>
+<tr><td><code>wgsextract_microarray_mqc.json</code></td><td><code>microarray</code>: autosomal calls, homozygosity, exported vendor files, worst no-call rate</td></tr>
 <tr><td><code>wgsextract_variants_mqc.json</code></td><td>Record counts of the VCFs our callers and extractors wrote</td></tr>
 <tr><td><code>wgsextract_warnings_mqc.json</code></td><td>Count and codes of the structured warnings each sample raised</td></tr>
 <tr><td><code>wgsextract_general_stats_mqc.json</code></td><td>Sex, depth, % mapped, duplicates, haplogroups and warnings in MultiQC's General Statistics table</td></tr>

@@ -48,7 +48,7 @@ cd wgsextract-cli\gui
 powershell -ExecutionPolicy Bypass -File .\make.ps1 setup</code></pre>
 <h2 id="what-setup-does">What setup does<a class="heading-anchor" href="#what-setup-does" aria-label="Link to section">#</a></h2>
 <ul>
-<li>Installs missing <strong>user-level</strong> uv, Node.js (22+; bootstraps 24.15.0), and Rust/Cargo (minimal stable toolchain). uv supplies Python 3.11+ when needed. Node archives are verified against the publisher's SHA-256 checksums.</li>
+<li>Installs missing <strong>user-level</strong> uv, Node.js (22+; bootstraps 24.15.0), and Rust/Cargo (minimal stable toolchain). uv supplies Python 3.13+ when needed. Node archives are verified against the publisher's SHA-256 checksums.</li>
 <li>Runs <code>uv sync --locked</code> and installs the locked npm dependencies in <code>app/</code> and <code>next/</code>; does not rewrite lockfiles.</li>
 <li>Checks tool versions and locked Cargo metadata, compiles TypeScript, starts the real GitHelper server on an ephemeral loopback port, verifies HTTP 200, and stops it. Smoke children use a private app-support container under <code>tmp/dev-setup/</code>, removed afterward; existing GUI sessions are untouched. The smoke log is in <code>tmp/dev-setup/smoke.log</code>.</li>
 <li>Advises about GitHub CLI authentication and an optional AI-agent CLI. It does <strong>not</strong> install or authenticate these, or change your Git identity.</li>

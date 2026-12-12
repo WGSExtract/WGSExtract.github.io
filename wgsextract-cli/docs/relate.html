@@ -41,7 +41,7 @@
 <p><code>wgsextract ancestry relate</code> answers three questions with <a href="https://github.com/brentp/somalier" target="_blank" rel="noopener noreferrer">somalier</a> (Pedersen et al. 2020, <em>Genome Medicine</em>):</p>
 <ul>
 <li><strong>Is this file really mine?</strong> It infers the sex from chrX and chrY and checks it against the sex already recorded for the file.</li>
-<li><strong>Are these kits from relatives?</strong> It estimates the relatedness of every pair of inputs: about 1 for the same person, 0.5 for parent and child or full siblings, 0.25 for second-degree relatives and about 0 for unrelated people.</li>
+<li><strong>Are these samples from relatives?</strong> It estimates the relatedness of every pair of inputs: about 1 for the same person, 0.5 for parent and child or full siblings, 0.25 for second-degree relatives and about 0 for unrelated people.</li>
 <li><strong>Which continental group?</strong> It predicts one of the five 1000 Genomes superpopulations (AFR, AMR, EAS, EUR, SAS). This is a coarse continental estimate, not an ancestry breakdown.</li>
 </ul>
 <pre><code class="language-sh">pixi install -e somalier                 # once: the optional somalier tool
@@ -51,7 +51,7 @@ wgsextract ancestry relate child.cram mother.cram father.cram --ped trio.ped
 wgsextract ancestry relate me.cram somalier/cousin.somalier</code></pre>
 <h2 id="inputs">Inputs<a class="heading-anchor" href="#inputs" aria-label="Link to section">#</a></h2>
 <p>BAM, CRAM and VCF files, and <code>.somalier</code> sketches from an earlier run. Each BAM, CRAM or VCF is sketched at about 17,800 common SNPs (a few seconds for a VCF, a few minutes for a 30x CRAM). The reference is found from the file's header, as for other commands, or given with <code>--ref</code>. The sketches are kept in <code>&lt;outdir&gt;/somalier/</code>: they are a few hundred kilobytes, so a relative can send theirs instead of a whole genome.</p>
-<p>somalier picks the sites file that matches each input's build and contig names (hg38, hg19/GRCh37 and T2T-CHM13). Kits on different builds can be compared. <code>--sites</code> uses your own sites VCF instead, for example for an exome.</p>
+<p>somalier picks the sites file that matches each input's build and contig names (GRCh38, GRCh37 and T2T-CHM13). Samples on different builds can be compared. <code>--sites</code> uses your own sites VCF instead, for example for an exome.</p>
 <p>A BAM or CRAM gives the most accurate results. A VCF's genotypes are used as called (REF and the site's ALT only; filtered, missing or other-allele calls are unknown). A VCF lists only variants, so a site it lacks is usually homozygous reference, but only in a whole-genome call set:</p>
 <ul>
 <li>For a sample of a <strong>whole-genome, variants-only</strong> VCF (single-sample or joint-called), missing autosomal sites are written into its sketch as homozygous reference. Such a sketch can be reused, or compared with BAMs, without changing the result. "Whole genome" means non-reference calls on at least 95% of the autosomes, at least 80% of the variant sites the sites' allele frequencies predict, and at least 400 records per autosomal megabase in the whole file. Whole-genome VCFs reach 89-100% of the sites (GIAB HG002/HG003/HG004 v4.2.1 98%, 1000 Genomes NA19240 89% and HG00513 92%); HG002's chromosomes 1-6 alone reach 38% and its chr20 3%. somalier's sites suit exomes, so HG002 in the xGen exome (+-100 bp) still reaches 90%; its 25 records per megabase, against 1,408 for the whole VCF, tell it apart.</li>
