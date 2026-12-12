@@ -11409,8 +11409,8 @@ Certification: Validated. HG00096 GRCh38 and CHM13 vendor exports compared with 
 <p><code>MicroarrayParams</code>: Generate a CombinedKit file and the selected vendor or AADR
 formats from a BAM, CRAM, VCF/gVCF, or diploid consensus FASTA (.dfna).</p>
 <p>Fields left at <code>None</code> fall back to config.toml (<code>microarray_*</code>
-settings) and then to the documented default. Missing public liftOver
-chains require <code>download</code>; lifting sample coordinates stays local.</p>
+settings) and then to the documented default. liftOver chains come from
+the reference bootstrap; nothing is downloaded.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -11435,13 +11435,6 @@ chains require <code>download</code>; lifting sample coordinates stays local.</p
 <td><code>False</code></td>
 <td><code>--allow-large-download</code></td>
 <td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>download</code></td>
-<td><code>bool | None</code></td>
-<td><code>None</code> (config <code>allow_reference_downloads</code>)</td>
-<td><code>--download</code></td>
-<td>Allow missing public reference/model downloads; no sample files or genotypes are uploaded. Hosts and request data: docs/privacy.md. Default: config allow_reference_downloads, else off.</td>
 </tr>
 <tr>
 <td><code>input</code></td>
@@ -11768,8 +11761,8 @@ Certification: Tested. RAW build liftover with fixture chains: positions, droppe
 MyHeritage, ...) to another reference build, keeping the vendor's layout.</p>
 <p>Markers the liftOver chains don't place exactly once on the same
 chromosome are dropped and counted; calls in regions inverted between the
-builds are complemented. Missing public liftOver chains require
-<code>download</code>; the genotypes never leave this computer.</p>
+builds are complemented. The liftOver chains ship with the reference
+bootstrap; the genotypes never leave this computer.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -11794,13 +11787,6 @@ builds are complemented. Missing public liftOver chains require
 <td><code>False</code></td>
 <td><code>--allow-large-download</code></td>
 <td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>download</code></td>
-<td><code>bool | None</code></td>
-<td><code>None</code> (config <code>allow_reference_downloads</code>)</td>
-<td><code>--download</code></td>
-<td>Allow missing public reference/model downloads; no sample files or genotypes are uploaded. Hosts and request data: docs/privacy.md. Default: config allow_reference_downloads, else off.</td>
 </tr>
 <tr>
 <td><code>input</code></td>
@@ -12304,7 +12290,7 @@ library, or delete the installed snapshots; <code>grch37</code> lifts it to GRCh
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--grch37</code></td>
-<td>Lift the installed GRCh38 sites to GRCh37 with Ensembl's chain, checked against the GRCh37 FASTA --ref names or the library's.</td>
+<td>Lift the installed GRCh38 sites to GRCh37 with Ensembl's chain (from the reference bootstrap), checked against the GRCh37 FASTA --ref names or the library's.</td>
 </tr>
 <tr>
 <td><code>chain</code></td>
@@ -12312,13 +12298,6 @@ library, or delete the installed snapshots; <code>grch37</code> lifts it to GRCh
 <td><code>None</code></td>
 <td><code>--chain</code></td>
 <td>With --grch37, lift with this chain.</td>
-</tr>
-<tr>
-<td><code>download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--download</code></td>
-<td>With --grch37, download Ensembl's pinned chain (730 KB) if missing.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -13804,10 +13783,10 @@ config.toml <code>reference_library</code> if unset (CLI only, not server).</p>
 <p>CLI: <code>wgsextract ref microarray-targets</code>.
 Certification: Tested. Microarray target files and validation checked on fixtures.</p>
 <p>Build (output role <code>reference_resource</code>) or delete the targets.</p>
-<p><code>RefMicroarrayTargetsParams</code>: Build the genome-wide hg19 and hg38 microarray targets
-(<code>microarray/All_SNPs_&lt;build&gt;_ref.tab.gz</code>) from the bootstrap's chip
-templates, or delete them. Missing liftOver chains require <code>download</code>.
-<code>microarray</code> builds a missing target itself.</p>
+<p><code>RefMicroarrayTargetsParams</code>: Check the genome-wide microarray targets reference bootstrap v1 ships
+(<code>microarray/all_sites/All_SNPs_&lt;build&gt;_&lt;chr|num&gt;.tab.gz</code>), or delete
+the targets older releases built in the library. Nothing is built or
+downloaded: run <code>ref bootstrap</code> to install or update the targets.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -13832,13 +13811,6 @@ templates, or delete them. Missing liftOver chains require <code>download</code>
 <td><code>False</code></td>
 <td><code>--allow-large-download</code></td>
 <td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--download</code></td>
-<td>Fetch missing public liftOver chains from UCSC or its mirror; no sample data is sent.</td>
 </tr>
 <tr>
 <td><code>delete</code></td>
