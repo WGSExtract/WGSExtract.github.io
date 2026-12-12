@@ -261,6 +261,12 @@ pixi run -e dev python scripts/mutation_sample.py \
   --module src/wgsextract_cli/core/file_lock.py --tests tests/test_file_lock_shared.py</code></pre>
 <p><code>--baseline</code> exits 1 when a module's tests kill fewer mutants than the committed baseline: fewer kills of the same mutants, or a lower kill rate once the module or sample changed. A speed-up PR runs it on its base and its head and reports both. The script writes each mutant over the module and restores the original afterwards, so run it in a worktree where nothing else is running.</p>
 <p><code>pixi run test-smells --check</code> fails on private-internal patches or whole-argv asserts on added or changed lines under <code>tests/</code>, compared with the merge base with <code>origin/main</code>. Without <code>--check</code> it only reports findings. PR lint runs in blocking mode on the PR's changes; it ignores untouched files and existing findings on untouched lines.</p>
+<h3 id="local-parser-fuzzing-and-paired-benchmarks">Local parser fuzzing and paired benchmarks<a class="heading-anchor" href="#local-parser-fuzzing-and-paired-benchmarks" aria-label="Link to section">#</a></h3>
+<p>Two standalone helpers live under <code>scripts/</code> for local, on-demand checks only (never collected by pytest or run in PR CI):</p>
+<ul>
+<li><code>python scripts/fuzz_parsers.py --iterations 1000 --seed 1</code> runs seeded random, bit-flip, truncation, and splice mutations against the custom dFASTA, microarray, BGZF/header, HTTP framing, and My Genomes catalog parsers, reporting unexpected crashes, timeouts, or memory spikes with a hex reproducer.</li>
+<li><code>python scripts/bench_pair.py --cmd-a &quot;...&quot; --cmd-b &quot;...&quot; --rounds 2</code> (or <code>--ref-a</code>/<code>--ref-b</code> or <code>--worktree-a</code>/<code>--worktree-b</code> with <code>--cmd</code>, plus optional <code>--lease</code> for <code>agent-coord run</code>) runs paired ABBA side-by-side timings and prints per-run times, paired ratios, medians, min/max, and speedup as a Markdown table.</li>
+</ul>
 <h2 id="make-a-change-with-an-ai-agent">Make a change with an AI agent<a class="heading-anchor" href="#make-a-change-with-an-ai-agent" aria-label="Link to section">#</a></h2>
 <p>Coding agents follow <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">AGENTS.md</a>.</p>
 <ol>
