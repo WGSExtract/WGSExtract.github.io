@@ -6102,8 +6102,9 @@ sites with <code>N</code>, and insertions via lowercase anchor bases paired with
 trailing <code>&lt;chrom&gt;_&lt;pos&gt;</code> insertion contigs so every reference chromosome
 keeps exact 1:1 coordinate concordance. Alphabetic case changes only when
 an insertion occurs immediately after the base.</p>
-<p>From a BAM/CRAM it first calls the sample's gVCF into the output folder
-(<code>bcftools.g.vcf.gz</code>, as <code>call all --reference-evidence gvcf</code> writes
+<p>From a BAM/CRAM it first reuses or creates the sample's SNP, InDel and CNV
+gVCF in the output folder (<code>&lt;stem&gt;_snp.indel.cnv.g.vcf.gz</code>, as
+<code>call all --types snp,indel,cnv --reference-evidence gvcf --merge</code> writes
 it), then converts that.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -6189,9 +6190,9 @@ it), then converts that.</p>
 <tr>
 <td><code>uncalled</code></td>
 <td><code>str</code></td>
-<td><code>'auto'</code></td>
+<td><code>'n'</code></td>
 <td><code>--uncalled</code></td>
-<td>What to write where the input has no passing call: n ('N'), ref (reference base), or auto (default: n for a gVCF, ref for a variant-only VCF). One of: <code>auto</code>, <code>n</code>, <code>ref</code></td>
+<td>What to write where the input has no passing call: n ('N', default — unread or undetermined sites are never assumed to match the reference), ref (fill uncalled sites with the reference base), or auto (n for a gVCF, ref for a variant-only VCF). One of: <code>n</code>, <code>ref</code>, <code>auto</code></td>
 </tr>
 <tr>
 <td><code>min_dp</code></td>
