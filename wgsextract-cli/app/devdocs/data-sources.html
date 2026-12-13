@@ -45,9 +45,9 @@
   &quot;optionalArguments&quot;: [[&quot;--ref&quot;, &quot;{{ref_path}}&quot;]], // optional; a group is left out when a placeholder in it is empty
   &quot;environment&quot;: { &quot;LIBRARY&quot;: &quot;{{ref_path}}&quot; }, // optional
   &quot;workingDirectory&quot;: &quot;data&quot;,                   // optional, in the bundle; the bundle root by default
-  &quot;timeoutSeconds&quot;: 120                         // optional; 15 by default
+  &quot;timeoutSeconds&quot;: 120                         // optional; 15 by default (60 on Windows)
 }</code></pre>
-<p>It must exit 0 within 15 seconds, or the <code>timeoutSeconds</code> it declares. It runs with <code>WGSEXTRACT_GUI_DATA_SOURCE=1</code>, and each field and config value as <code>WGSEXTRACT_GUI_FIELD_&lt;ID&gt;</code> and <code>WGSEXTRACT_GUI_CONFIG_&lt;ID&gt;</code>.</p>
+<p>It must exit 0 within 15 seconds (60 on Windows, where starting a bundle script through PowerShell takes longer), or the <code>timeoutSeconds</code> it declares. It runs with <code>WGSEXTRACT_GUI_DATA_SOURCE=1</code>, and each field and config value as <code>WGSEXTRACT_GUI_FIELD_&lt;ID&gt;</code> and <code>WGSEXTRACT_GUI_CONFIG_&lt;ID&gt;</code>.</p>
 <h2 id="transforms">Transforms<a class="heading-anchor" href="#transforms" aria-label="Link to section">#</a></h2>
 <p>When the command prints JSON of its own, such as a CLI's <code>--json</code> output, <code>transform</code> maps it to the payload instead of a wrapper script:</p>
 <pre><code class="language-jsonc">&quot;dataSource&quot;: {

@@ -103,7 +103,7 @@
 <tr>
 <td><code>microarray</code></td>
 <td>Make 23andMe/AncestryDNA-style raw-data files to upload.</td>
-<td>&lt;input stem&gt;_&lt;format&gt;.txt (or the vendor's extension) per format, such as sample_23andMe_V5.txt, and &lt;input stem&gt;_CombinedKit.txt; with --format also &lt;input stem&gt;_genotypes.tsv or .parquet. Each output gets an &lt;output&gt;.inputs.json of the inputs and options that made it; a rerun reuses outputs whose inputs are unchanged.</td>
+<td>&lt;input stem&gt;_&lt;format&gt;.zip per format, holding the vendor's .txt or .csv (such as sample_23andMe_V5.zip), and a plain &lt;input stem&gt;_CombinedKit.txt; with --format also &lt;input stem&gt;_genotypes.tsv or .parquet. Each output gets an &lt;output&gt;.inputs.json of the inputs and options that made it; a rerun reuses outputs whose inputs are unchanged.</td>
 <td>bcftools, bgzip, samtools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract microarray --input sample.cram --formats 23andme_v5</code></td>
 </tr>
