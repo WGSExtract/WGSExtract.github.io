@@ -348,6 +348,12 @@ other operation-specific consent. See
 <td>Outbound network mode: full keeps existing opt-ins, low also requires --allow-large-download for bulk transfers, off refuses network access</td>
 </tr>
 <tr>
+<td><code>policy_region</code></td>
+<td><code>default</code> or <code>us</code> or <code>eu</code> or <code>gb</code></td>
+<td>unset</td>
+<td>Optional offline regional policy overlay for clinical-laboratory wording (default, US, EU, GB); unset derives offline from the OS locale tag (never GeoIP)</td>
+</tr>
+<tr>
 <td><code>cohort_min_samples</code></td>
 <td>integer, at least 1</td>
 <td><code>21</code></td>
@@ -469,9 +475,9 @@ other operation-specific consent. See
 </tr>
 <tr>
 <td><code>server_mcp_transport</code></td>
-<td><code>stdio</code> or <code>http</code></td>
-<td><code>&quot;stdio&quot;</code></td>
-<td>How <code>wgsextract serve --mcp</code> speaks MCP: stdio, or http (streamable HTTP on 127.0.0.1 with a per-launch token; needs the optional 'mcp' package)</td>
+<td><code>http</code></td>
+<td><code>&quot;http&quot;</code></td>
+<td>How <code>wgsextract serve --mcp</code> speaks MCP: http (native streamable HTTP on 127.0.0.1 with a per-launch token via wgsextractd)</td>
 </tr>
 <tr>
 <td><code>server_mcp_port</code></td>

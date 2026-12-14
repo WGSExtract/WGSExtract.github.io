@@ -341,8 +341,7 @@ Allowed folders: /home/&lt;user&gt;/wgs</code></pre>
 <thead><tr><th>Setting</th><th>Option</th><th>Default</th></tr></thead>
 <tbody>
 <tr><td><code>server_port</code></td><td><code>--port</code></td><td>0: any free port</td></tr>
-<tr><td><code>server.listen</code></td><td><code>--listen ADDRESS[:PORT]</code> (HTTP/JSON only)</td><td>127.0.0.1</td></tr>
-<tr><td><code>server.public_url</code></td><td><code>--public-url ORIGIN</code></td><td>unset; required for non-loopback</td></tr>
+<tr><td><code>server.listen</code></td><td><code>--listen ADDRESS[:PORT]</code> (HTTP/JSON loopback only)</td><td>127.0.0.1</td></tr>
 <tr><td><code>server.max_connections</code></td><td></td><td>32</td></tr>
 <tr><td><code>server.header_timeout_seconds</code></td><td></td><td>10 seconds, headers and keep-alive idle only</td></tr>
 <tr><td><code>server.allow_reference_removal</code></td><td></td><td><code>false</code>; opt in to catalog reference removal on loopback HTTP</td></tr>
@@ -355,12 +354,13 @@ Allowed folders: /home/&lt;user&gt;/wgs</code></pre>
 <tr><td><code>server_max_downloads</code></td><td><code>--max-downloads</code></td><td>3</td></tr>
 <tr><td><code>server_job_history_min_jobs</code></td><td><code>--job-history-min-jobs COUNT</code></td><td>100</td></tr>
 <tr><td><code>server_job_history_max_bytes</code></td><td><code>--job-history-max-bytes BYTES</code></td><td>67108864 (64 MiB, soft limit)</td></tr>
-<tr><td><code>server_mcp_transport</code></td><td><code>--mcp-transport stdio|http</code> (implies <code>--mcp</code>)</td><td>stdio</td></tr>
+<tr><td><code>server_mcp_transport</code></td><td><code>--mcp-transport http</code> (implies <code>--mcp</code>)</td><td>http</td></tr>
 <tr><td><code>server_mcp_port</code></td><td><code>--port</code>, for MCP over HTTP</td><td>0: any free port</td></tr>
 <tr><td></td><td><code>--allow-destructive</code></td><td>off: requests that delete data are refused</td></tr>
 <tr><td></td><td><code>--ready-json</code></td><td>off: the address is only printed to stderr and saved</td></tr>
 </tbody>
 </table></div>
+<p><code>wgsextract serve</code> always launches the native <code>wgsextractd</code> daemon (discovered via the active Python environment, <code>PATH</code>, or a built <code>daemon/</code> binary in a source checkout).</p>
 <p>Workers use the same config.toml as the server (<code>--config</code>). A request parameter that is left out takes its setting, as on the CLI.</p>
 <p>In the Next desktop app, Settings writes additional folders to <code>server_allowed_paths</code>, the analysis job limit to <code>server_max_jobs</code>, and the local-only removal opt-in to <code>server.allow_removals</code> in the users workspace's <code>config.toml</code>. Restart the desktop app to apply these changes to an existing listener; until then, it keeps its previous permissions and limit. Removing an additional folder does not revoke access provided by a built-in root or a different allowed parent, and never deletes the folder or its files.</p>
 <p>A program that starts the server itself, such as a desktop app, passes <code>--ready-json</code>. Once the server listens, it prints <code>{&quot;url&quot;: ..., &quot;token&quot;: ..., &quot;pid&quot;: ...}</code> as one JSON line on stdout, so the program needn't parse the banner or find the state folder. It works for the HTTP API and MCP over HTTP, not MCP over stdio, and not with <code>--json</code>. If the server can't start, for example because another server holds the state folder, it prints <code>{&quot;error&quot;: {&quot;message&quot;: ...}}</code> instead and exits. Such a program should also pass the global <code>--parent-pid</code> with its own process ID (<code>wgsextract --parent-pid PID serve ...</code>), so the server exits when the program dies, even when it is killed.</p>
