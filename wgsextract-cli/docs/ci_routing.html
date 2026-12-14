@@ -73,7 +73,7 @@ python -m scripts.ci_test_budget --nightly-artifact out/budget-nightly \
 <tr><td>Any draft PR</td><td>No validation; API-only review request for eligible collaborators</td><td>0 validation minutes</td></tr>
 <tr><td>Hand-written Markdown, including <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.github/copilot-instructions.md</code>, native READMEs</td><td><a href="#repository-guards">Repository guards</a> in the cheap docs lane, plus site-source validation if a site source changes</td><td>1–2 (previously ~125)</td></tr>
 <tr><td>Generated API/command reference only</td><td>Its freshness check in the cheap docs lane</td><td>1–3</td></tr>
-<tr><td>CLI source/tests</td><td>Affected test files on four OSes (fast tier for broad fallback), input-selected freshness, CodeQL</td><td>Exact-head certification can replace hosted tests</td></tr>
+<tr><td>CLI source/tests</td><td>Affected test files on Ubuntu, macOS and Windows, plus Linux ARM64 for platform-relevant edits, proven moves or broad fallback (fast tier for broad fallback; full ARM64 runs nightly), input-selected freshness, CodeQL</td><td>Exact-head certification can replace hosted tests</td></tr>
 <tr><td><code>.github/**</code>, <code>scripts/ci_*.py</code></td><td>actionlint and CI policy/routing/readiness; one-OS smoke for changed matrix workflow</td><td>Small checks, not the full CLI matrix</td></tr>
 <tr><td>Installer, packaging, Pixi lock/manifest, CLI entry points</td><td>Affected OS suites include setup and bundle checks; Install Lab is release-only</td><td>Depends on graph reachability</td></tr>
 <tr><td><code>pyproject.toml</code>, package build hooks (<code>scripts/build_package_artifacts.py</code>, <code>scripts/gen_server_openapi.py</code>, <code>scripts/package_smoke.py</code>), console entry point (<code>src/wgsextract_cli/main.py</code>), reached modules, or deleted/moved <code>src/wgsextract_cli/</code> or <code>scripts/</code> <code>.py</code> files</td><td><code>package-smoke</code> job (<code>pixi run -e dev --no-install package-smoke</code>) on <code>ubuntu-latest</code> for ready PRs and routed merge groups (skipped on drafts), gated by <code>required</code></td><td>~1 warm (39–49 s); slower on <code>pixi.lock</code> cache miss</td></tr>
@@ -163,7 +163,7 @@ just certify-setup -e default -e dev -e vep-rs --reference</code></pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Routed work</th><th>Local candidates beyond generic</th></tr></thead>
 <tbody>
-<tr><td>CLI source/tests, shared runtime inputs, assets/native files read by CLI tests, or broad fallback</td><td>Non-empty CLI lanes: Ubuntu → Linux x64; macOS → macOS ARM64; Windows → Windows x64; ARM64 → Linux ARM64. Routed optional integrations add Linux x64 for CLI changes.</td></tr>
+<tr><td>CLI source/tests, shared runtime inputs, assets/native files read by CLI tests, or broad fallback</td><td>Non-empty CLI lanes: Ubuntu → Linux x64; macOS → macOS ARM64; Windows → Windows x64; ARM64 → Linux ARM64 (for platform-relevant paths, imputation selections, proven moves or broad fallback; full ARM64 runs nightly). Routed optional integrations add Linux x64 for CLI changes.</td></tr>
 <tr><td>Prose, docs, site or CI policy/workflows without CLI inputs</td><td>None. Keep routed docs, site, policy, OS smoke and optional-tool checks hosted if not covered. The owner prose fast path still applies.</td></tr>
 <tr><td>GUI/native-only without CLI inputs, or pure moves</td><td>Preserve the separate GUI/native gates and hosted move guards.</td></tr>
 </tbody>

@@ -163,9 +163,9 @@ just gui-package      # build this platform&#x27;s installers into gui/out/relea
 <p>Root ruff, mypy and pytest skip <code>gui/</code>; changes there run GUI CI instead of the CLI's CI, and changes elsewhere don't run GUI CI.</p>
 <p>When you add or rename a command:</p>
 <ul>
-<li>Give a new top-level command a tier (core, setup or advanced) and a short summary in <code>COMMAND_TIERS</code> in <code>src/wgsextract_cli/commands/registry.py</code>.</li>
+<li>Give a new top-level command a tier (core, setup or advanced) and a short summary in <code>COMMAND_TIERS</code> in <code>src/wgsextract_cli/commands/_registry_metadata.py</code>.</li>
 <li>Give every runnable command an example and an outputs line in its command group's module under <code>src/wgsextract_cli/commands/_help_catalog/</code>.</li>
-<li>Register its parser in <code>src/wgsextract_cli/cli/registration/</code>, keeping execution imports inside handlers. <code>cli/_lazy.py</code> defers loading command implementations until execution; help must not import scientific libraries. Add its required/optional external tools and runtime to <code>NEEDS</code> in the same registration module.</li>
+<li>Register its parser in <code>src/wgsextract_cli/cli/registration/</code>, keeping execution imports inside handlers. <code>cli/_lazy.py</code> defers loading command implementations until execution; help must not import scientific libraries. Add its required/optional external tools and runtime to <code>COMMAND_NEEDS</code> in <code>src/wgsextract_cli/commands/_command_needs.py</code>.</li>
 <li>Run <code>pixi run site-build</code> to preview the automatically generated command reference and the cards on the site's CLI page.</li>
 </ul>
 <p>The compact help index is not committed. <code>just regen</code> and developer setup warm it, and the first <code>help --all --json</code> after <code>pixi install</code> also builds it if needed. Managed installs keep it in the installation's writable cache so uninstall removes it; other installs use the platform's per-user cache. The cache expires when the package version or parser and registry sources change.</p>
