@@ -552,6 +552,18 @@ other operation-specific consent. See
 <td>Path to the granite executable for <code>qc vcf --engine granite</code></td>
 </tr>
 <tr>
+<td><code>gatk_engine</code></td>
+<td><code>auto</code> or <code>gatk</code> or <code>rgatk</code></td>
+<td><code>&quot;auto&quot;</code></td>
+<td>GATK engine for <code>call small --caller gatk</code> and Ultima MarkDuplicates: <code>auto</code> (prefer installed <code>rgatk</code>, else Java <code>gatk</code>), <code>rgatk</code>, or <code>gatk</code></td>
+</tr>
+<tr>
+<td><code>rgatk_executable</code></td>
+<td>string, path (<code>~</code> expands)</td>
+<td>unset</td>
+<td>Path to the rgatk executable (Rust replacement for GATK/Picard tools)</td>
+</tr>
+<tr>
 <td><code>native_aligners</code></td>
 <td><code>auto</code> or <code>off</code></td>
 <td>unset</td>

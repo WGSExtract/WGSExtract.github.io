@@ -167,21 +167,21 @@
 <td><code>reads align</code></td>
 <td>Map raw FASTQ reads to a reference genome.</td>
 <td>&lt;reads stem&gt;_aligned.bam or .cram (+ index).</td>
-<td>samtools; depending on options and inputs, also: bcftools, bonefish, bwa, bwa-mem2, bwa-mem3, gatk, minimap2, pbmm2, sambamba, samblaster; hours on a 30x genome</td>
+<td>samtools; depending on options and inputs, also: bcftools, bonefish, bwa, bwa-mem2, bwa-mem3, gatk, minimap2, pbmm2, rgatk, sambamba, samblaster; hours on a 30x genome</td>
 <td><code>wgsextract reads align --r1 sample_R1.fastq.gz --r2 sample_R2.fastq.gz --ref hs38.fa</code></td>
 </tr>
 <tr>
 <td><code>reads realign</code></td>
 <td>Re-align an existing BAM/CRAM to a (possibly different) reference.</td>
 <td>&lt;input stem&gt;_aligned.bam or .cram (+ index); with --keep-fastq, also &lt;input stem&gt;_R1/_R2.fastq.gz (single-end ONT/PacBio: &lt;input stem&gt;.fastq.gz). Completed steps are recorded in &lt;output&gt;.steps.json, so a rerun resumes after a crash.</td>
-<td>samtools; depending on options and inputs, also: bcftools, bgzip, bonefish, bwa, bwa-mem2, bwa-mem3, gatk, minimap2, pbmm2, sambamba, samblaster; hours on a 30x genome</td>
+<td>samtools; depending on options and inputs, also: bcftools, bgzip, bonefish, bwa, bwa-mem2, bwa-mem3, gatk, minimap2, pbmm2, rgatk, sambamba, samblaster; hours on a 30x genome</td>
 <td><code>wgsextract reads realign --input sample_hg19.bam --ref hs38.fa</code></td>
 </tr>
 <tr>
 <td><code>call small</code></td>
 <td>Call small variants from aligned reads.</td>
 <td>snps.vcf.gz by default, indels.vcf.gz with --variants indel, or a caller-specific VCF, all indexed.</td>
-<td>samtools, tabix; depending on options and inputs, also: bcftools, bgzip, docker, freebayes, gatk, run_clair3.sh, run_deepvariant, sambamba, wgse-clair3, wgse-deepvariant; hours on a 30x genome</td>
+<td>samtools, tabix; depending on options and inputs, also: bcftools, bgzip, docker, freebayes, gatk, rgatk, run_clair3.sh, run_deepvariant, sambamba, wgse-clair3, wgse-deepvariant; hours on a 30x genome</td>
 <td><code>wgsextract call small --input sample.cram</code></td>
 </tr>
 <tr>
