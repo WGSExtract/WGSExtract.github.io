@@ -158,25 +158,42 @@ The warning codes are <code>cloud_synced_storage</code> and <code>network_storag
 do not block the run or guarantee that an unflagged path is local.</p>
 <h3>SSD working copies</h3>
 <p>Sampled, regional and target coverage, indexed or multi-pass bcftools
-SNP/indel calling, and chunked long-read realignment can read a verified
-copy on a local SSD. The cache keeps
-the original input and sidecar indexes untouched. Results, reference
-provenance and My Genomes still use the original paths. Whole-file streaming
-coverage and one-pass alignment extraction do not trigger a cold copy in
-<code>auto</code>.</p>
+SNP/indel calling, whole-genome ancestry admixture (<code>ancestry admixture</code>) and
+contamination estimation (<code>qc contamination</code>), targeted lineage/forensic
+callers (<code>lineage mt</code>, <code>lineage y</code>, <code>lineage y-private</code>, <code>lineage y-str</code>,
+<code>extract hirisplex</code>), and chunked long-read realignment can read a verified
+copy or bounded temporary slice on a local SSD. The cache keeps
+the original input and sidecar indexes untouched. Results, VCF headers,
+run provenance, and My Genomes still record the original archive paths.
+Whole-file streaming coverage and one-pass alignment extraction do not
+trigger a cold copy in <code>auto</code>.</p>
 <pre><code class="language-toml">[storage]
 working_copies = &quot;auto&quot;        # auto, always or never
 working_copy_dir = &quot;/data/ssd&quot; # parent of the private cache; optional
 working_copy_max_size = 250    # GiB per cache; 0 prevents new copies
 working_copy_idle_hours = 24   # since the last job released its copy
 </code></pre>
-<p><code>auto</code> keeps sampled and single-pass readers on the original. It can reuse
-a verified copy for concurrent-region or multi-pass reads. To make a new
-copy in <code>auto</code>, that reader must plan to cover the full input (100% of its
-addressable bases) and the original must be on a known rotational, USB/removable
-or network volume. Overlapping regions count once; an unknown scope cannot
-trigger a cold copy. Realignment mapper threads do not qualify on their own:
-the current chunk reader reads one chunk at a time.</p>
+<p>For full-file copies, <code>auto</code> keeps sampled and single-pass readers on the
+original and reuses a verified copy for concurrent-region or multi-pass reads.
+To make a new full copy in <code>auto</code>, that reader must plan to cover the full
+input (100% of its addressable bases) and the original must be on a known
+rotational, USB/removable or network volume. Overlapping regions count once;
+an unknown scope cannot trigger a cold full copy. When a whole-genome parallel
+reader (<code>ancestry admixture</code>, <code>qc contamination</code>) falls back to reading
+directly from slow storage (for example under <code>working_copies = &quot;never&quot;</code>, or
+when the alignment or reference FASTA exceeds the SSD budget), its worker
+concurrency is capped to 1 to avoid multi-way disk-head seeks. Realignment
+mapper threads do not qualify on their own: the current chunk reader reads
+one chunk at a time.</p>
+<p>For narrow targeted operations covering at most 15% of the genome (such as
+<code>chrY</code>, <code>chrM</code>, or bounded marker loci), WGSE first reuses an already-cached
+full SSD copy if present (zero copy cost). Otherwise, when reading from slow
+storage under <code>auto</code> (or any source under <code>always</code>), it admits a volume-locked
+byte budget and streams a disposable indexed BAM slice onto SSD, enforcing the
+admitted byte cap during extraction and indexing and removing the slice as
+soon as the job finishes. Wider partial scopes (&gt; 15% and &lt; 100%) do not
+extract a disposable slice and instead follow the full-copy policy (reusing an
+existing full copy when present, or reading the original directly in <code>auto</code>).</p>
 <p>A cold copy reads the entire input before analysis starts, so small jobs
 may take longer even with several readers. On one public 30× BAM, four-worker
 SNP+indel calling measured:</p>
