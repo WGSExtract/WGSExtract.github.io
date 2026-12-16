@@ -485,8 +485,8 @@ full per-chromosome, reference-comparison, ploidy, and allele summary.
 <p><code>ChipParams</code>: Identify the vendor, chip and revision of a consumer microarray
 raw-data file, compute a detailed per-chromosome/allele/reference summary
 with <code>--detailed</code> (saved as <code>&lt;stem&gt;_raw_info.html</code> unless html is off),
-or list the catalogued revisions (saved as <code>known_chips.html</code> unless html
-is off).</p>
+and/or list the catalogued revisions (saved as <code>known_chips.html</code> unless
+html is off).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -517,7 +517,7 @@ is off).</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Microarray raw-data file; required unless list_revisions.</td>
+<td>Microarray raw-data file; required unless list_revisions without detailed.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -13734,6 +13734,64 @@ folder-wide one and, with <code>input</code>, that file's own.</p>
 <td><code>False</code></td>
 <td><code>--platform</code></td>
 <td>Remove the platform override.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.sample.detect_sex(SampleDetectSexParams)</code></h3>
+<p>CLI: <code>wgsextract sample detect-sex</code>.
+Certification: Tested. Fast local sex detection across BAM/CRAM, VCF, microarray raw and dFASTA checked.</p>
+<p>Detect sample sex quickly from a local indexed alignment, single-sample
+VCF, microarray raw file or diploid FASTA without building indexes or
+overriding manual declarations.</p>
+<p><code>SampleDetectSexParams</code>: Detect sample sex quickly from an indexed BAM or CRAM, indexed
+single-sample VCF, microarray raw file or diploid FASTA within a bounded
+budget. Never builds indexes, never touches online-only files and never
+overrides manual declarations.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Indexed BAM, CRAM, single-sample VCF, microarray raw file or diploid FASTA to screen for sample sex.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+<tr>
+<td><code>raw</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--raw</code></td>
+<td>Treat --input as a microarray raw file (.txt, .csv, .tsv or .zip).</td>
 </tr>
 </tbody>
 </table></div>

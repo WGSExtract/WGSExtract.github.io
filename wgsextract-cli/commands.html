@@ -773,6 +773,13 @@
 <td><code>wgsextract sample unset --genome HG002 --sex</code></td>
 </tr>
 <tr>
+<td><code>sample detect-sex</code></td>
+<td>Detect sample sex quickly from an indexed BAM/CRAM, indexed single-sample VCF, microarray raw file or diploid FASTA without building indexes or overriding declarations.</td>
+<td>Read-only screening; emits structured sex evidence without writing to input or sample folders.</td>
+<td>no external tools; depending on options and inputs, also: samtools, bcftools; seconds on an indexed file</td>
+<td><code>wgsextract sample detect-sex --input sample.cram</code></td>
+</tr>
+<tr>
 <td><code>config</code></td>
 <td>Show the settings in use and the config.toml path.</td>
 <td>Prints the settings; in a terminal, offers to create a default config.toml.</td>
