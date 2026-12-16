@@ -116,7 +116,7 @@
 <thead><tr><th>Step</th><th>Time</th><th>Peak memory</th></tr></thead>
 <tbody>
 <tr><td><code>reads realign</code> (extract 23 min, align and sort 5 h 39 min, index 67 s)</td><td>6 h 2 min</td><td>8.40 GiB</td></tr>
-<tr><td><code>info --detailed</code></td><td>2 s</td><td>0.23 GiB</td></tr>
+<tr><td><code>inspect --detailed</code></td><td>2 s</td><td>0.23 GiB</td></tr>
 <tr><td><code>call small</code></td><td>31 min</td><td>0.53 GiB</td></tr>
 <tr><td><code>call small --variants indel</code></td><td>37 min</td><td>0.30 GiB</td></tr>
 <tr><td><code>microarray</code></td><td>196 s</td><td>1.51 GiB</td></tr>
@@ -128,7 +128,7 @@
 <tr><td><code>reads extract --region unmapped</code></td><td>70 s</td><td>0.12 GiB</td></tr>
 <tr><td><code>health hla</code></td><td>162 s</td><td>3.60 GiB</td></tr>
 <tr><td><code>health cyp2d6</code></td><td>25 s</td><td>0.58 GiB</td></tr>
-<tr><td><code>report</code></td><td>under 1 s</td><td>0.13 GiB</td></tr>
+<tr><td><code>report make</code></td><td>under 1 s</td><td>0.13 GiB</td></tr>
 </tbody>
 </table></div>
 <p>Peak memory is the largest single process. During <code>reads realign</code> all the user's processes together peaked at 10.42 GiB, and swap grew from 1.5 to 4.8 GiB; during calling they stayed under 1.6 GiB, and swap didn't grow in any later step.</p>
@@ -142,7 +142,7 @@
 <li>Y-37: 29 markers called, and 27 of them match NIST's HG002 values. The 8 not called are in palindromes, longer than the reads, or poorly supported.</li>
 <li>HLA: A\<em>01:01/\</em>26:01, B\<em>35:08/\</em>38:01, C\<em>04:01/\</em>12:03, DRB1\<em>04:02/\</em>10:01, DQB1\<em>03:02/\</em>05:01.</li>
 <li>CYP2D6 \<em>2/\</em>4.</li>
-<li><code>report</code> gathered these into one HTML page. Its sample overview is empty, because <code>info --detailed</code> records its metrics only inside a <a href="sample-workspace.html">sample workspace</a>.</li>
+<li><code>report make</code> gathered these into one HTML page. Its sample overview is empty, because <code>inspect --detailed</code> records its metrics only inside a <a href="sample-workspace.html">sample workspace</a>.</li>
 </ul></li>
 </ul>
 <h2 id="accuracy">Accuracy<a class="heading-anchor" href="#accuracy" aria-label="Link to section">#</a></h2>
