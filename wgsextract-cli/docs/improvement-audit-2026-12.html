@@ -51,6 +51,7 @@
 </ul>
 <p>Timings were taken on a busy 8-core workstation. Ratios held across repeats; absolute numbers are noisy.</p>
 <h2 id="suggested-order">Suggested order<a class="heading-anchor" href="#suggested-order" aria-label="Link to section">#</a></h2>
+<p>The <a href="#state-of-the-art-and-best-practice">state of the art section</a> sharpens several findings and adds <code>SOTA-</code> items. Read a finding's entry there before starting it. <code>SOTA-1</code> (htslib security release) and <code>SOTA-2</code> (GLIMPSE2 output fixes) belong near the top of this order once an owner approves them.</p>
 <ol>
 <li><code>CLI-1</code> (config shadowing), because it silently changes every run on an affected machine.</li>
 <li>The wrong-result risks: <code>CLI-3</code>, <code>CLI-4</code>, <code>CLI-5</code>, <code>CLI-9</code>, <code>CLI-10</code>.</li>
@@ -362,7 +363,7 @@
 <p>Test speed, S, verified.</p>
 <ul>
 <li>No <code>faulthandler_timeout</code> or per-test timeout in <code>pyproject.toml</code>, <code>pixi.toml</code> or <code>tests/conftest.py</code>. Job limits are 48 minutes.</li>
-<li>Change: add <code>faulthandler_timeout = 300</code> under pytest options.</li>
+<li>Change: add <code>faulthandler_timeout = 300</code> under pytest options. This dumps stacks but does not stop the test; add <code>pytest-timeout</code> as well.</li>
 </ul>
 <h3 id="ci-6-the-in-process-caller-fakes-lack-parity-tests">CI-6. The in-process caller fakes lack parity tests<a class="heading-anchor" href="#ci-6-the-in-process-caller-fakes-lack-parity-tests" aria-label="Link to section">#</a></h3>
 <p>Engineering, M, read.</p>
@@ -462,6 +463,7 @@
 <li>Suggestion: let <code>call impute</code> accept a raw-data file, or add a converter.</li>
 </ul>
 <h3 id="prod-9-a-cli-only-windows-install-has-no-launcher">PROD-9. A CLI-only Windows install has no launcher<a class="heading-anchor" href="#prod-9-a-cli-only-windows-install-has-no-launcher" aria-label="Link to section">#</a></h3>
+<p>Narrowed by the later research: machine-scope installs already write a launcher, so only user scope is affected.</p>
 <p>Install, S to M, read from docs.</p>
 <ul>
 <li><code>README.md:62</code> tells Windows users to run <code>pixi run wgsextract</code> from the repository directory; <code>install.sh</code> writes a launcher on macOS and Linux.</li>
@@ -507,6 +509,141 @@
 <li>Most commands print a "Tested certification" notice as their first line.</li>
 <li>The CLI docs have no "Updating" heading.</li>
 </ul>
+<h2 id="state-of-the-art-and-best-practice">State of the art and best practice<a class="heading-anchor" href="#state-of-the-art-and-best-practice" aria-label="Link to section">#</a></h2>
+<p>A second pass on 2026-12-16 compared the findings with published practice and current releases. Each review read the cited code and then researched on the web. This section records where that research changes a finding, what it adds, and what it advises against.</p>
+<ul>
+<li><strong>Standing</strong> is <em>ahead</em>, <em>level</em> or <em>behind</em> published practice.</li>
+<li><strong>Sources were read by one reviewer.</strong> Version numbers and dates were checked against release pages where the reviewer says so; nothing here was re-checked by a second pass except the locked htslib versions. Confirm a version or advisory at its source before acting on it.</li>
+<li>New items have <code>SOTA-</code> IDs. They follow the same rule as the rest of the report: no work without an owner-filed or endorsed issue.</li>
+</ul>
+<h3 id="where-the-project-stands">Where the project stands<a class="heading-anchor" href="#where-the-project-stands" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Area</th><th>Standing</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Test selection, result cache, red-green proof</td><td>Ahead</td><td>Static floor plus nightly coverage map, dependency-hash cache and a hosted parent-fails gate; most projects have none of the three</td></tr>
+<tr><td>Merge queue and required checks</td><td>Level</td><td>One aggregate <code>required</code> job and a router, as GitHub recommends</td></tr>
+<tr><td>Hang bounding, Go race tests, lint config</td><td>Behind</td><td>No per-test kill, no <code>testing/synctest</code> use, ruff target pinned low</td></tr>
+<tr><td>Reference identity in the callers</td><td>Ahead</td><td>Exact name and length plus MD5 with no unsafe override, stricter than GATK</td></tr>
+<tr><td>Build handling in lineage and ancestry</td><td>Behind</td><td>Header not consulted; three length tables</td></tr>
+<tr><td>Pseudoautosomal values</td><td>Level</td><td>All six tables match published coordinates; the structure is the problem</td></tr>
+<tr><td>Aligners and callers</td><td>Level</td><td>Most pins current; no pangenome path; validation cites GIAB v4.2.1 only</td></tr>
+<tr><td>Step journal and resume</td><td>Ahead</td><td>Keys on settings, tool versions and input identity, and verifies outputs on resume</td></tr>
+<tr><td>Output publication</td><td>Behind</td><td>Atomic writes are off by default and leave no in-progress marker</td></tr>
+<tr><td>Local server security</td><td>Level to ahead</td><td>Host allow-list, Origin check, per-launch token, narrow Tauri permissions</td></tr>
+<tr><td>Job delivery in the New UI</td><td>Behind</td><td>The server side is sound; the client polls</td></tr>
+<tr><td>API contracts</td><td>Behind</td><td>Hand-written Go structs; generated TypeScript types unused</td></tr>
+<tr><td>Privacy posture, reference downloads</td><td>Ahead</td><td>No telemetry, offline default, pinned and resumable downloads</td></tr>
+<tr><td>macOS notarisation, updater signing, Actions pinning</td><td>Level</td><td></td></tr>
+<tr><td>Installer authenticity, Windows signing</td><td>Behind</td><td>Installer served from <code>main</code>; no attestations; unsigned Windows installer</td></tr>
+<tr><td>Upstream and advisory tracking</td><td>Behind</td><td>No automated watch; see <code>SOTA-1</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="findings-the-research-sharpens-or-corrects">Findings the research sharpens or corrects<a class="heading-anchor" href="#findings-the-research-sharpens-or-corrects" aria-label="Link to section">#</a></h3>
+<p><strong>CLI core</strong></p>
+<ul>
+<li><strong>CLI-1.</strong> The implicit persistence is the real defect and has no precedent in git, cargo, uv or pixi; fix it first. Layer the legacy file under the workspace file, as git and pixi do, in preference to refusing to run. Add an origin view that prints each effective setting with the file it came from, like <code>git config --show-origin</code>. For the test guard, set <code>HOME</code> to a throwaway directory in the test task before Python starts, which also covers import-time and child-process writes. Sources: <a href="https://git-scm.com/docs/git-config" target="_blank" rel="noopener noreferrer">https://git-scm.com/docs/git-config</a>, <a href="https://docs.astral.sh/uv/concepts/configuration-files/" target="_blank" rel="noopener noreferrer">https://docs.astral.sh/uv/concepts/configuration-files/</a>.</li>
+<li><strong>CLI-2.</strong> This is import-time work, so lazy imports alone do not fix it. Guard the fix with a test that asserts the policy module is absent from <code>sys.modules</code> after <code>--version</code>, which avoids a wall-clock assertion.</li>
+<li><strong>CLI-3 and CLI-7.</strong> Standard practice is to split multiallelics, then left-align against the FASTA the calls were made on, for both query and resource; a FASTA is mandatory for any indel left-alignment. Without one, match only single-nucleotide records whose build the header proves, and mark indels as not matched. For <code>CLI-7</code>, run one uncompressed pipeline ending in <code>sort --threads N -Oz -W</code> (bcftools 1.25 added threaded sort), with no intermediate files. Sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4481842" target="_blank" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC4481842</a>, <a href="https://samtools.github.io/bcftools/howtos/scaling.html" target="_blank" rel="noopener noreferrer">https://samtools.github.io/bcftools/howtos/scaling.html</a>.</li>
+<li><strong>CLI-4 and CLI-5.</strong> Build one <code>resolve_build()</code> that returns a build with an evidence level: sequence MD5, then contig name and length, then length heuristic, then sampled REF alleles, then unknown. "Unknown" is a valid result and a contradiction is a refusal. <code>--build</code> becomes an assertion checked against the header. Sampling REF alleles also covers VCFs with no contig lengths. GA4GH refget Sequence Collections v1.0.0 (2025) defines an order-invariant name-and-length digest for the same purpose; <code>core/ref_library/assets.py:509</code> already computes a home-grown version. Sources: <a href="https://ga4gh.github.io/refget/seqcols/" target="_blank" rel="noopener noreferrer">https://ga4gh.github.io/refget/seqcols/</a>, <a href="https://www.htslib.org/doc/reference_seqs.html" target="_blank" rel="noopener noreferrer">https://www.htslib.org/doc/reference_seqs.html</a>, <a href="https://docs.rs/crate/ref-solver/latest" target="_blank" rel="noopener noreferrer">https://docs.rs/crate/ref-solver/latest</a>.</li>
+<li><strong>CLI-8.</strong> Read <code>environment_name</code> from <code>conda-meta/pixi</code> under <code>sys.prefix</code>, and use its <code>environment_lock_file_hash</code> as the persistent key for the version-probe cache. Capture the activation environment once per lock hash and reuse it for the JVM tools. Source: <a href="https://pixi.prefix.dev/latest/workspace/environment/" target="_blank" rel="noopener noreferrer">https://pixi.prefix.dev/latest/workspace/environment/</a>.</li>
+<li><strong>CLI-9.</strong> The values in all six tables match published coordinates (table below). The two-base difference in the GRCh38 ploidy template comes from bcftools' own preset, whose haploid intervals each end one base short of the GRC boundary. Keep that as a named variant or change it, but decide explicitly. Keep one table keyed by build with X and Y intervals and a source URL, and derive the bcftools ploidy file, the DeepVariant BED and the sampling intervals from it. Do not add XTR masking; a 2025 preprint found it gives ten times more false positives. The reported 23andMe V2 template bug was not examined in this pass.</li>
+<li><strong>CLI-10.</strong> Confirmed as the standard rule: identify the mitochondrial reference by MD5 or REF alleles, never by length, and refuse a VCF that matches neither rCRS nor CHM13.</li>
+<li><strong>CLI-11 and CLI-15.</strong> htslib's own benchmark gives the cost: BAM level 6 takes 3.4 times the encode CPU of level 1 for 11% less disk, and CRAM 3.1 <code>archive</code> decodes at 3.7 times the CPU of <code>normal</code> for 10% less disk. Write read-once checkpoints at level 1 or uncompressed, and put threads on decode stages. Source: <a href="https://www.htslib.org/benchmarks/CRAM.html" target="_blank" rel="noopener noreferrer">https://www.htslib.org/benchmarks/CRAM.html</a>.</li>
+<li><strong>CLI-12.</strong> If the atomic default stays off, add an in-progress marker for non-atomic writes, as Snakemake does, so a killed run is detectable without doubling disk use. Sources: <a href="https://docs.seqera.io/nextflow/cache-and-resume" target="_blank" rel="noopener noreferrer">https://docs.seqera.io/nextflow/cache-and-resume</a>.</li>
+<li><strong>CLI-13.</strong> Persist the stamp next to the recorded checksum and reuse the key <code>core/step_identity.py:30-88</code> already computes. Apply git's "racily clean" rule: distrust a stamp taken within the filesystem's timestamp granularity of the file's mtime. Stay on SHA-256. Source: <a href="https://git-scm.com/docs/racy-git" target="_blank" rel="noopener noreferrer">https://git-scm.com/docs/racy-git</a>.</li>
+</ul>
+<p><strong>Server and daemon</strong></p>
+<ul>
+<li><strong>SRV-1.</strong> Key the catalogue cache on the installed package version as well as the executable path; an in-place upgrade changes the catalogue without changing the path.</li>
+<li><strong>SRV-3.</strong> Prefer a persisted admission sequence over a nanosecond timestamp, because wall clocks step backwards. Go 1.27 has a standard <code>uuid.NewV7</code>, but changing the shipped ID format is a compatibility decision the sequence avoids.</li>
+<li><strong>SRV-8 and GUI-8.</strong> After the fixture-against-schema test, generate the Go model structs from the schema so drift cannot compile. Skip runtime validation between a client and daemon of the same version.</li>
+<li><strong>SRV-11.</strong> Set <code>IdleTimeout</code> and <code>MaxHeaderBytes</code>, and cap connections on the remote listener only. Do not set a server-wide <code>WriteTimeout</code> or <code>ReadTimeout</code>: they would cut off event streams and range downloads. Go 1.25 added <code>http.CrossOriginProtection</code> for cookie-authenticated routes. Still an <em>owner decision</em>.</li>
+</ul>
+<p><strong>Desktop app</strong></p>
+<ul>
+<li><strong>GUI-2.</strong> The daemon serves HTTP/1.1, where browsers allow about six connections per origin and each event stream holds one. Three per-job streams plus polls and viewer range requests share that budget, so one global stream is a correctness margin as well as a simplification.</li>
+<li><strong>GUI-3.</strong> Prefer a standard <code>Range: bytes=N-</code> request on the existing raw-log route, with 416 meaning nothing new, over a new offset parameter.</li>
+<li><strong>GUI-4.</strong> Also refresh once on <code>visibilitychange</code>; Chrome checks hidden timers about once a minute after five minutes.</li>
+<li><strong>GUI-6.</strong> A custom ESLint rule on the Svelte template AST fits the existing lint setup better than a pattern in the Python lint.</li>
+<li><strong>GUI-7.</strong> Key the single client error on the stable <code>code</code> field, never on English text.</li>
+<li><strong>GUI-12.</strong> One compiler version is not available today. TypeScript 7.0 has no programmatic API and Microsoft advises Svelte projects to stay on 6.0. Move <code>next</code> to 6.0, share a base config that states the 7.0 defaults explicitly, and use one workspace lockfile. Source: <a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/" target="_blank" rel="noopener noreferrer">https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/</a>.</li>
+</ul>
+<p><strong>CI and tests</strong></p>
+<ul>
+<li><strong>CI-2.</strong> The suggested map plus runtime guard is the Bazel model and is sound only if the guard runs on every execution. Generate the test-to-command-group map from the existing nightly observation run (<code>scripts/ci_impact_observations.py</code>), at the in-process dispatch point, not as a second hand-declared file. Keep the static import graph for code the observations have not seen; the two are complements.</li>
+<li><strong>CI-5.</strong> <code>faulthandler_timeout</code> only dumps tracebacks; the job still runs to its limit. Add <code>pytest-timeout</code> with a generous ceiling and keep faulthandler for the dump.</li>
+<li><strong>CI-6.</strong> Write one parametrised contract suite that runs against both the fake and the real stand-in for each tool, with the real arm nightly.</li>
+<li><strong>CI-10.</strong> Delete ruff's <code>target-version</code> so it is inferred from <code>requires-python</code>, after confirming no repository code runs in the older Pixi environments. Set pytest 9's <code>strict = true</code>; the lock makes it safe. Narrow mypy's global <code>ignore_missing_imports</code> to per-module overrides.</li>
+<li><strong>CI-14.</strong> One 2026 study found agent context files add over 20% inference cost without raising task success, while a smaller one found lower runtime. The evidence is thin, but it supports stating each rule once and moving anything checkable into tooling. Sources: <a href="https://arxiv.org/abs/2602.11988" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2602.11988</a>, <a href="https://arxiv.org/abs/2601.20404" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2601.20404</a>.</li>
+</ul>
+<p><strong>Product surface</strong></p>
+<ul>
+<li><strong>PROD-1.</strong> Common convention is stronger than a pointer: retired names keep running as hidden aliases with a warning on stderr for a stated window. Kubernetes requires 12 months or two releases. A pointer-only error is the minimum. Which to adopt is an <em>owner decision</em>.</li>
+<li><strong>PROD-4.</strong> <code>StepJournal</code> already has a dry-run mode and decision reasons (<code>core/steps.py:226</code>), so a shared plan output can reuse it.</li>
+<li><strong>PROD-8.</strong> The standard conversion is: detect the build, run <code>bcftools convert --tsv2vcf</code> against the matching FASTA, drop no-calls and insertion or deletion codes, lift over, then conform alleles to the panel and report how many sites were dropped and why. chrX imputation becomes feasible after <code>SOTA-2</code>.</li>
+<li><strong>PROD-9. Narrowed.</strong> Machine-scope installs already write <code>wgsextract.cmd</code> and set the path (<code>scripts/windows_machine_install.ps1:145</code>). Only the default user scope lacks a launcher.</li>
+<li><strong>PROD-13.</strong> Keep the small exit-code table and do not adopt <code>sysexits.h</code>. Widen code 3 to "a prerequisite is missing" and keep <code>tools needs</code> at 0 as a report, with an opt-in option for a non-zero status.</li>
+<li><strong>PROD-14.</strong> Add an advisory query (OSV or the GitHub advisory database) for each repository and each locked htslib, samtools and bcftools version to the weekly job. Issue-only output fits better than update PRs, because each pin fans out to recipes with hashes and patches.</li>
+<li><strong>PROD-15.</strong> GitHub immutable releases and artifact attestations are the lowest-effort credible setup: lock the tag and assets, add an attestation step, serve the install scripts as release assets and document <code>gh attestation verify</code>. <em>Owner decision.</em> Sources: <a href="https://github.blog/changelog/2025-10-28-immutable-releases-are-now-generally-available/" target="_blank" rel="noopener noreferrer">https://github.blog/changelog/2025-10-28-immutable-releases-are-now-generally-available/</a>.</li>
+</ul>
+<h3 id="new-items">New items<a class="heading-anchor" href="#new-items" aria-label="Link to section">#</a></h3>
+<p><strong>SOTA-1. Locked htslib versions predate a security release.</strong> Security, <em>owner decision</em>. Lock contents verified; advisory read by one reviewer.</p>
+<ul>
+<li>htslib published advisories on 2026-10-27 for versions up to 1.24, fixed in 1.25, 1.24.1, 1.23.3, 1.22.4 and 1.21.3. Source: <a href="https://www.openwall.com/lists/oss-security/2026/10/27/6" target="_blank" rel="noopener noreferrer">https://www.openwall.com/lists/oss-security/2026/10/27/6</a>.</li>
+<li><code>pixi.lock</code> carries htslib 1.24 build 0 in the default, dev and imputation environments on Linux, and 1.21 to 1.23.1 in optional environments. <code>native/upstream.toml</code> pins 1.24 for the Windows ARM64 and GLIMPSE2 builds. macOS default and Windows x64 are on 1.25.</li>
+<li>Cause: <code>pixi.toml:99-101</code> and <code>:65-67</code> hold Linux bcftools to a build that links htslib 1.24 because Delly needs it.</li>
+<li>Options: get 1.24.1 into the solve, or isolate Delly in its own environment as on macOS and lift the cap. Not yet known: whether a bioconda 1.24.1 build exists, and whether the locked builds carry backported fixes.</li>
+</ul>
+<p><strong>SOTA-2. GLIMPSE2 2.1.0 fixes wrong output.</strong> Correctness, M.</p>
+<ul>
+<li>Version 2.1.0 (2026-12-02) fixes an INFO score that was wrong, makes a truncated BAM or CRAM an error instead of a silent partial result, and fixes switch errors at chunk overlaps. The project pins 2.0.1 (<code>pixi.toml:352</code>), and <code>docs/imputation.md</code> relies on the INFO score for its confidence filter.</li>
+<li>Output changes, so re-baseline the HG002 fixture. Panels built with 2.0.1 still load. Source: <a href="https://odelaneau.github.io/GLIMPSE/changelog/" target="_blank" rel="noopener noreferrer">https://odelaneau.github.io/GLIMPSE/changelog/</a>.</li>
+</ul>
+<p><strong>SOTA-3. Other version drift.</strong> Routine.</p>
+<ul>
+<li>bwa-mem3 0.16.0 against 0.19.0, which adds a glibc 2.44 startup-crash fix, ALT-aware placement and about 11% lower peak memory. The link at <code>docs/hardware.md:200</code> points to a repository that no longer resolves; the project lives at <code>fg-labs/bwa-mem3</code>.</li>
+<li>GATK 4.6.2.0 against 4.7.0.0; the Clair3 native pin 2.0.5 against 2.0.6; the YFull tree 14.06 against 14.07; samtools 1.24 against 1.25.</li>
+<li>The ISOGG tree has not changed since 2020; say so in user-facing text.</li>
+</ul>
+<p><strong>SOTA-4. Qualification benchmarks.</strong> M. Validation cites GIAB v4.2.1 only (<code>docs/hardware.md:832-848</code>). Add the GIAB X/Y benchmark, which tests the ploidy handling directly, and the T2T-based Q100 benchmark.</p>
+<p><strong>SOTA-5. Pangenome-aware calling.</strong> Research spike. DeepVariant reports about 10% fewer errors with its pangenome-aware mode on BWA-mapped reads, which needs no realignment. Memory needs on consumer hardware are not yet known.</p>
+<p><strong>SOTA-6. Selector escape rate.</strong> S. <code>docs/ci_routing.md:1728</code> shows the symbol selector included 48 of 52 observed failures. Classify the four misses, publish a standing escape-rate figure and trip the existing kill switch automatically above a threshold.</p>
+<p><strong>SOTA-7. Deterministic race tests in Go.</strong> M. The daemon is on Go 1.27 with no use of <code>testing/synctest</code>, which gives a fake clock and deadlock detection. It fits <code>SRV-3</code>, <code>SRV-4</code> and <code>SRV-6</code> and the goal of #2294 (race tests). For Python races, use explicit seam hooks and Hypothesis state machines; the deterministic-simulation libraries are too young. Source: <a href="https://go.dev/blog/testing-time" target="_blank" rel="noopener noreferrer">https://go.dev/blog/testing-time</a>.</p>
+<p><strong>SOTA-8. Windows installer signing.</strong> <em>Owner decision</em> (cost and identity). The NSIS installer is unsigned (<code>docs/windows.md:550</code>). Azure Artifact Signing is the cheapest route found, with eligibility limits for individuals. Source: <a href="https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart" target="_blank" rel="noopener noreferrer">https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart</a>.</p>
+<p><strong>SOTA-9. Generated notices and SBOM.</strong> <em>Owner decision</em> for the licence questions. Generate a third-party notices file and a CycloneDX SBOM at release from the Pixi, Cargo and npm lockfiles. No mainstream generator was confirmed to read <code>pixi.lock</code> directly.</p>
+<p><strong>SOTA-10. Workflow hardening.</strong> S. Add zizmor to the lint task and a cooldown of a few days to dependency refreshes. Source: <a href="https://docs.zizmor.sh/audits/" target="_blank" rel="noopener noreferrer">https://docs.zizmor.sh/audits/</a>.</p>
+<p><strong>SOTA-11. sambamba sort preference.</strong> S. <code>core/alignment/samtools_commands.py:264-317</code> prefers sambamba for BAM sort on Linux. sambamba's last release was in January 2023 and its own README says samtools generally sorts faster. Benchmark it against current samtools and drop it unless it wins clearly.</p>
+<p><strong>SOTA-12. Smaller items.</strong></p>
+<ul>
+<li>Apply the racily-clean rule (<code>CLI-13</code>) to the library scanner's stamps, for filesystems with coarse timestamps.</li>
+<li>Check heteroplasmy depth near mitochondrial positions 1 and 16,569; no shifted-reference handling was found. State a NUMT floor in the docs.</li>
+<li>Add <code>__lazy_modules__</code> lists now, so heavy imports go lazy when the environment moves to Python 3.15.</li>
+<li>State the cost of the <code>archive</code> CRAM profile in its help text.</li>
+<li>Relatedness beyond about third degree needs an IBD-segment method beside somalier; otherwise state the limit in <code>docs/relate.md</code>. Product judgement.</li>
+<li>Optional TLS with a user-supplied certificate for the remote listener. <em>Owner decision</em>; the current advice to use a VPN matches common practice.</li>
+</ul>
+<h3 id="considered-and-not-recommended">Considered and not recommended<a class="heading-anchor" href="#considered-and-not-recommended" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>Bazel, Pants or learned test selection:</strong> no better precision than the current floor at this scale, or far more failure history than exists.</li>
+<li><strong>XTR masking, DRAGMAP (archived April 2026), Winnowmap, VRS identifiers.</strong></li>
+<li><strong>Switching hash to BLAKE3:</strong> with a stamp cache the hash runs once.</li>
+<li><strong>Paraglide, TypeSpec or Connect RPC migrations:</strong> not worth the move.</li>
+<li><strong>Filesystem watchers for network libraries:</strong> the kernel cannot see those changes.</li>
+<li><strong>Flatpak:</strong> the sandbox conflicts with launching managed native tools on arbitrary paths.</li>
+<li><strong><code>sysexits.h</code> exit codes:</strong> deprecated by the BSDs.</li>
+<li><strong>TUF or a self-managed signing key:</strong> not worth it at this size.</li>
+</ul>
+<h3 id="pseudoautosomal-coordinates">Pseudoautosomal coordinates<a class="heading-anchor" href="#pseudoautosomal-coordinates" aria-label="Link to section">#</a></h3>
+<p>1-based inclusive. GRCh38 was checked against the GRC page. NCBI36 is from the UCSC hg18 description, with the X PAR2 start corrected by one base so its length matches the Y copy. GRCh37 Y and T2T values were not checked at a primary source.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Build</th><th>X PAR1</th><th>X PAR2</th><th>Y PAR1</th><th>Y PAR2</th></tr></thead>
+<tbody>
+<tr><td>NCBI36</td><td>1–2,709,520</td><td>154,584,238–154,913,754</td><td>1–2,709,520</td><td>57,443,438–57,772,954</td></tr>
+<tr><td>GRCh37</td><td>60,001–2,699,520</td><td>154,931,044–155,260,560</td><td>10,001–2,649,520</td><td>59,034,050–59,363,566</td></tr>
+<tr><td>GRCh38</td><td>10,001–2,781,479</td><td>155,701,383–156,030,895</td><td>10,001–2,781,479</td><td>56,887,903–57,217,415</td></tr>
+<tr><td>T2T-CHM13v2.0</td><td>1–2,394,410</td><td>153,925,835–154,259,566</td><td>1–2,458,320</td><td>62,122,810–62,460,029</td></tr>
+</tbody>
+</table></div>
 <h2 id="checked-and-found-in-good-shape">Checked and found in good shape<a class="heading-anchor" href="#checked-and-found-in-good-shape" aria-label="Link to section">#</a></h2>
 <ul>
 <li><strong>CLI:</strong> lazy command loading; one parameter source for the parser and the API; pipe exit statuses checked; partial, verify, publish for downloads; per-contig scatter with correct ploidy partitioning.</li>
