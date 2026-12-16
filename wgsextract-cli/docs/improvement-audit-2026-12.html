@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Improvement audit, December 2026 | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/improvement-audit-2026-12.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Improvement audit, December 2026</span></nav>
+<h1 id="improvement-audit-december-2026">Improvement audit, December 2026</h1>
+<p>A read-only audit of the whole repository on 2026-12-16, covering performance, engineering, correctness, functionality, docs and process. It lists suggestions with evidence so that an agent can pick one up without repeating the investigation. Nothing here has been changed in code yet.</p>
+<h2 id="how-to-use-this-report">How to use this report<a class="heading-anchor" href="#how-to-use-this-report" aria-label="Link to section">#</a></h2>
+<ul>
+<li><strong>This is research, not a queue.</strong> The open issues are still the work queue. An owner turns a finding into work by filing or endorsing an issue that cites its ID (for example <code>CLI-2</code>). Don't start a finding that has no issue.</li>
+<li><strong>Check the evidence first.</strong> Four of the five reviews read commit <code>75aa5c97b</code>; the product review was re-checked on <code>61494e8ae</code> (batch #31, the v0.16.0 command reorganisation). Line numbers drift, so open the cited file and confirm the claim before changing anything.</li>
+<li><strong>Confidence labels.</strong> <em>Verified</em> means a second pass re-read the code or re-ran the command. <em>Read</em> means one reviewer confirmed it by reading or measuring. <em>Suspected</em> means reasoning that nobody has run. Treat <em>suspected</em> items as a question to answer with a small test first.</li>
+<li><strong>Effort</strong> is S (hours), M (a day or two) or L (more).</li>
+<li><strong>Owner approval.</strong> Items marked <em>owner decision</em> touch consent, network defaults, licences, security or product direction. They wait for an owner, as the supervisor rules require.</li>
+<li><strong>Bugs need red and green.</strong> Every correctness item needs a regression test that fails on the parent commit.</li>
+<li><strong>When a finding lands or is rejected,</strong> edit its line here: add the issue or PR number, or a one-line reason for declining it.</li>
+</ul>
+<p>Timings were taken on a busy 8-core workstation. Ratios held across repeats; absolute numbers are noisy.</p>
+<h2 id="suggested-order">Suggested order<a class="heading-anchor" href="#suggested-order" aria-label="Link to section">#</a></h2>
+<ol>
+<li><code>CLI-1</code> (config shadowing), because it silently changes every run on an affected machine.</li>
+<li>The wrong-result risks: <code>CLI-3</code>, <code>CLI-4</code>, <code>CLI-5</code>, <code>CLI-9</code>, <code>CLI-10</code>.</li>
+<li><code>PROD-1</code> (renamed commands give no pointer), now that the reorganisation has shipped.</li>
+<li><code>CI-1</code> (confirm the routing step time on one hosted run), then <code>CI-5</code> and <code>GUI-9</code> (bound hung tests).</li>
+<li>Cheap wins: <code>SRV-1</code>, <code>CLI-8</code>, <code>GUI-1</code>, <code>PROD-5</code>, <code>PROD-6</code>, <code>CI-10</code>, <code>CI-11</code>, <code>CI-12</code>.</li>
+<li>The larger pieces: <code>GUI-2</code>, <code>CI-2</code>, <code>SRV-2</code>, <code>SRV-9</code>.</li>
+</ol>
+<h2 id="cli-core-srcwgsextract_cli-excluding-server">CLI core (<code>src/wgsextract_cli/</code>, excluding <code>server/</code>)<a class="heading-anchor" href="#cli-core-srcwgsextract_cli-excluding-server" aria-label="Link to section">#</a></h2>
+<p>Paths in this section are relative to <code>src/wgsextract_cli/</code>.</p>
+<h3 id="cli-1-a-legacy-config-file-replaces-the-workspace-config-and-ref-bootstrap---ref-writes-one">CLI-1. A legacy config file replaces the workspace config, and <code>ref bootstrap --ref</code> writes one<a class="heading-anchor" href="#cli-1-a-legacy-config-file-replaces-the-workspace-config-and-ref-bootstrap---ref-writes-one" aria-label="Link to section">#</a></h3>
+<p>Correctness, S, verified.</p>
+<ul>
+<li><code>core/config.py:270-279</code>: <code>default_config_path()</code> returns a legacy file whenever one exists. <code>load_config()</code> (<code>:314-334</code>) only logs a warning, in Python's default log format, on every command. Nothing is layered.</li>
+<li><code>commands/ref/library_commands.py:697-712</code>: <code>run_bootstrap</code> calls <code>save_config({&quot;reference_library&quot;: ...})</code> when the setting is empty, so a per-run <code>--ref</code> flag becomes a persistent setting. A test or agent run with an un-isolated home directory then leaves a one-line config that hides the real one.</li>
+<li>Change: persist only behind an explicit flag. Layer the legacy file under the workspace file, or refuse to run when both exist. Add a test guard that fails when a test writes to the real user config directory.</li>
+</ul>
+<h3 id="cli-2-any-non-empty-config-loads-the-whole-policy-package-on-every-invocation">CLI-2. Any non-empty config loads the whole policy package on every invocation<a class="heading-anchor" href="#cli-2-any-non-empty-config-loads-the-whole-policy-package-on-every-invocation" aria-label="Link to section">#</a></h3>
+<p>Performance, M, read (measured).</p>
+<ul>
+<li><code>core/settings_schema.py:25-27</code> runs <code>load_default_policy()</code> at import; <code>core/config.py:361-372</code> imports that module whenever the config has content. That reads 8 JSON files and builds about 94 dataclasses.</li>
+<li><code>--version</code> took 212 ms with a one-line config and 79 ms with an empty one.</li>
+<li>Change: resolve policy-derived choices lazily in the fields that need them, or validate against a small static table.</li>
+</ul>
+<h3 id="cli-3-allele-annotators-skip-left-alignment-and-build-checks-when-no-fasta-resolves">CLI-3. Allele annotators skip left-alignment and build checks when no FASTA resolves<a class="heading-anchor" href="#cli-3-allele-annotators-skip-left-alignment-and-build-checks-when-no-fasta-resolves" aria-label="Link to section">#</a></h3>
+<p>Correctness, S, read.</p>
+<ul>
+<li><code>commands/vcf/annotation_helpers.py:367-386</code>: <code>normalized_inputs(...)</code> runs only under <code>if reference:</code>.</li>
+<li>ClinVar requires a FASTA (<code>commands/annotate/clinvar_revel.py:82-85</code>). REVEL, CADD, gnomAD, SpliceAI, AlphaMissense and PharmGKB pass <code>lib.fasta</code>, which may be <code>None</code>.</li>
+<li><code>commands/vcf/matching.py:734-737</code> returns early for tables without REF/ALT, so a user PhyloP table gets no build check.</li>
+<li>Change: require a FASTA as ClinVar does, or compare the query and resource header builds and warn in the result. Not yet known: how often <code>lib.fasta</code> is <code>None</code> in practice.</li>
+</ul>
+<h3 id="cli-4-an-input-with-no-recognisable-build-inherits-the-librarys-guess">CLI-4. An input with no recognisable build inherits the library's guess<a class="heading-anchor" href="#cli-4-an-input-with-no-recognisable-build-inherits-the-librarys-guess" aria-label="Link to section">#</a></h3>
+<p>Correctness, S for the commands and M for the resolver, verified for <code>lineage y</code>.</p>
+<ul>
+<li><code>commands/_lineage/ydna.py:203-207</code>: the build comes from <code>--build</code>, the VCF or <code>lib.build</code>. The BAM header, which <code>info</code> already reads, is not consulted, and <code>_yleaf_build</code> (<code>:114</code>) defaults to hg38 with only a warning. The mismatch guard at <code>:220</code> runs for VCF and CRAM input only.</li>
+<li><code>commands/_lineage/ystr.py:104-106</code> ranks the header's own chrY length last.</li>
+<li><code>core/ref_library/resolver.py:811-821</code>: <code>confirmed_build</code> falls through to the FASTA index build, where the FASTA may itself be a default. A reviewer reproduced a Y-only hg19 header resolving to hg38 against a library with only an hg38 index.</li>
+<li>Change: take the build from the input header first in both commands, and refuse when it is unknown. Not yet run: whether Yleaf then gives a wrong haplogroup or a no-call.</li>
+</ul>
+<h3 id="cli-5---build-is-trusted-without-a-header-check-in-some-commands">CLI-5. <code>--build</code> is trusted without a header check in some commands<a class="heading-anchor" href="#cli-5---build-is-trusted-without-a-header-check-in-some-commands" aria-label="Link to section">#</a></h3>
+<p>Correctness and duplication, S, read.</p>
+<ul>
+<li>Unchecked: <code>commands/ancestry/admixture.py:256</code> and <code>:443</code>, <code>commands/_lineage/ydna.py:203</code>, <code>commands/_lineage/ystr.py:105</code>.</li>
+<li>Checked in sibling commands: <code>commands/ancestry/roh.py:133-140</code>, <code>commands/_lineage/yprivate.py:134-146</code>, <code>core/raw/dfasta_ancestry.py:60-64</code>.</li>
+<li>The chrY-length-to-build table exists three times with different conflict rules: <code>commands/_extract_poz.py:11</code>, <code>ydna/ystr/analysis.py:25</code>, <code>core/mygenomes/facts.py:36</code>.</li>
+<li>Change: one <code>resolve_build(override, lengths)</code> in <code>core/builds.py</code> that raises on contradiction, used at every site.</li>
+</ul>
+<h3 id="cli-6-a-genome-whose-indexing-was-interrupted-is-downloaded-again-in-full">CLI-6. A genome whose indexing was interrupted is downloaded again in full<a class="heading-anchor" href="#cli-6-a-genome-whose-indexing-was-interrupted-is-downloaded-again-in-full" aria-label="Link to section">#</a></h3>
+<p>Performance, S, read by one reviewer only.</p>
+<ul>
+<li><code>core/ref_library/processing.py:343</code> downloads whenever status is not <code>&quot;installed&quot;</code>. <code>core/ref_library/catalog.py:277-281</code> reports <code>&quot;unindexed&quot;</code> for a FASTA without an index, and the download is published before recompression and indexing run.</li>
+<li>Change: for <code>unindexed</code>, go straight to <code>process_reference_file</code> when the file matches the catalogue checksum or is already BGZF.</li>
+</ul>
+<h3 id="cli-7-each-annotator-makes-6-to-9-single-threaded-passes-over-the-query">CLI-7. Each annotator makes 6 to 9 single-threaded passes over the query<a class="heading-anchor" href="#cli-7-each-annotator-makes-6-to-9-single-threaded-passes-over-the-query" aria-label="Link to section">#</a></h3>
+<p>Performance, M, read (not timed).</p>
+<ul>
+<li><code>commands/vcf/matching.py:219-239</code>: a per-record Python rewrite to an uncompressed file, then three separate compressed files (split, left-align, sort).</li>
+<li><code>commands/vcf/annotation_helpers.py:387-395</code> splits the already-split query again.</li>
+<li><code>commands/vcf/matching.py:169-186</code> tags every untagged record, including gVCF reference blocks that the annotate step excludes.</li>
+<li><code>commands/annotate/chain.py:561-590</code> runs each annotator as a child, so only the resource side is cached.</li>
+<li>Change: pipe split, left-align and sort uncompressed; drop the second split; skip tagging reference blocks; normalise once per chain.</li>
+</ul>
+<h3 id="cli-8-outside-an-activated-pixi-environment-every-tool-call-goes-through-pixi-run">CLI-8. Outside an activated Pixi environment, every tool call goes through <code>pixi run</code><a class="heading-anchor" href="#cli-8-outside-an-activated-pixi-environment-every-tool-call-goes-through-pixi-run" aria-label="Link to section">#</a></h3>
+<p>Performance, S to M, read (measured).</p>
+<ul>
+<li><code>core/pixi_tools.py:746-757</code> probes <code>sys.prefix</code> only when <code>PIXI_ENVIRONMENT_NAME</code> is set. Calling the environment's Python directly, as agents and the <code>api</code> package do, takes the slow path.</li>
+<li><code>info</code> on a 190 KB BAM took 4.8 s, against 0.8 s with the variable set.</li>
+<li>Change: treat a <code>sys.prefix</code> that contains <code>conda-meta/pixi</code> as the current environment. Tools that depend on activation scripts (the JVM ones) need the prefix <code>bin</code> on the child <code>PATH</code>.</li>
+<li>Related: the version-probe cache in <code>core/dependencies.py:116</code> lasts one process, so <code>tools check</code> re-probes 56 tools each run (7.2 s). Persist it by the fingerprint already computed at <code>core/dependency_checks.py:224-233</code>.</li>
+</ul>
+<h3 id="cli-9-pseudoautosomal-boundaries-are-defined-in-six-places">CLI-9. Pseudoautosomal boundaries are defined in six places<a class="heading-anchor" href="#cli-9-pseudoautosomal-boundaries-are-defined-in-six-places" aria-label="Link to section">#</a></h3>
+<p>Correctness, S to M, read. The template bug needs its own regression test.</p>
+<ul>
+<li>Tables: <code>core/sample_ploidy.py:296</code>, <code>core/microarray/raw_parse.py:68</code>, <code>core/raw/dfasta_info.py:77</code>, <code>core/microarray/templates.py:88</code>, <code>core/sex_inference.py:16</code>, <code>core/ref_library/processing.py:106</code>.</li>
+<li>Reported bug: <code>core/microarray/templates.py:936-942</code> passes the template's own-build position to <code>_haploid_letter</code>, which tests it against GRCh37 boundaries. The 23andMe V2 template is NCBI36, so four PAR2 markers in a male sample are written as one letter. The call site was re-read; the boundary mismatch was not.</li>
+<li><code>core/microarray/raw_parse.py:146</code> treats an unknown build as hg19.</li>
+<li>The GRCh38 ploidy template is two bases off the other tables. Its docstring says it mirrors bcftools, so that may be deliberate.</li>
+<li>Change: one table imported everywhere, and "unclassified" for an unknown build.</li>
+</ul>
+<h3 id="cli-10-lineage-mt-treats-matches-neither-reference-like-matches-both">CLI-10. <code>lineage mt</code> treats "matches neither reference" like "matches both"<a class="heading-anchor" href="#cli-10-lineage-mt-treats-matches-neither-reference-like-matches-both" aria-label="Link to section">#</a></h3>
+<p>Correctness, S, verified.</p>
+<ul>
+<li><code>commands/lineage.py:734-738</code> has only the <code>if rcrs != chm13:</code> branch, so a VCF whose REF alleles match neither rCRS nor CHM13 keeps whatever origin its header claimed.</li>
+<li>Change: refuse, or name the first disagreeing position, when both are false.</li>
+</ul>
+<h3 id="cli-11-reads-sort-decodes-single-threaded-and-several-writers-index-in-a-second-pass">CLI-11. <code>reads sort</code> decodes single-threaded and several writers index in a second pass<a class="heading-anchor" href="#cli-11-reads-sort-decodes-single-threaded-and-several-writers-index-in-a-second-pass" aria-label="Link to section">#</a></h3>
+<p>Performance, S per site, read (not timed).</p>
+<ul>
+<li><code>commands/bam.py:266-267</code>: the <code>samtools view</code> stage has no thread option; <code>:285</code> and <code>:313-314</code> index afterwards.</li>
+<li><code>commands/bam.py:638-643</code>: with sambamba installed, <code>to-bam</code> views then indexes; the other branch already writes the index while it writes.</li>
+<li>Same pattern: <code>commands/alignment/gpu.py:197-216</code>, <code>commands/alignment/backends.py:300-318</code>, <code>core/alignment/cram_staging.py:322-329</code>.</li>
+</ul>
+<h3 id="cli-12-a-few-outputs-are-rewritten-in-place">CLI-12. A few outputs are rewritten in place<a class="heading-anchor" href="#cli-12-a-few-outputs-are-rewritten-in-place" aria-label="Link to section">#</a></h3>
+<p>Correctness, S each, read.</p>
+<ul>
+<li><code>commands/alignment/output.py:276-281</code>: reheader, replace and index on an already-published BAM. A kill in between leaves a new BAM beside the old index.</li>
+<li><code>core/ref_library/processing.py:777-785</code>: ploidy files are opened for writing at the final path, and an empty file counts as installed.</li>
+<li><code>core/settings_schema.py:262</code>: <code>atomic_outputs</code> defaults to off, so 33 <code>safe_output</code> call sites write to the final path. This is documented and deliberate. Flipping the default is an <em>owner decision</em>.</li>
+</ul>
+<h3 id="cli-13-a-trust-on-first-use-fasta-is-hashed-on-every-referencelibrary-construction">CLI-13. A trust-on-first-use FASTA is hashed on every <code>ReferenceLibrary</code> construction<a class="heading-anchor" href="#cli-13-a-trust-on-first-use-fasta-is-hashed-on-every-referencelibrary-construction" aria-label="Link to section">#</a></h3>
+<p>Performance, S, read (not timed).</p>
+<ul>
+<li><code>core/ref_library/resolver.py:590-591</code> calls <code>verify_fasta()</code>; <code>core/ref_library/download_manifest.py:200-214</code> hashes with no cache. Affects genomes added with <code>ref download --url</code>.</li>
+<li>Change: memoise on path, device, inode, size and mtime.</li>
+</ul>
+<h3 id="cli-14-nine-hand-rolled-samtools-idxstats-call-sites">CLI-14. Nine hand-rolled <code>samtools idxstats</code> call sites<a class="heading-anchor" href="#cli-14-nine-hand-rolled-samtools-idxstats-call-sites" aria-label="Link to section">#</a></h3>
+<p>Engineering and performance, M, read.</p>
+<ul>
+<li>Sites include <code>core/alignment/metrics.py:629</code>, <code>core/output_checks.py:58</code>, <code>core/chunked_alignment.py:110</code>, <code>core/warnings.py:99</code>, <code>core/variant_files.py:718</code>, <code>core/y_contigs.py:223</code>, <code>commands/vcf/contig_calling.py:91</code>. Only <code>core/warnings.py</code> uses the CRAM container-header shortcut and the thread cap.</li>
+<li><code>core/chunked_alignment.py:110-116</code> reads a whole CRAM on every resume.</li>
+<li>Change: one helper, with the count cached in the chunk state file.</li>
+</ul>
+<h3 id="cli-15-long-read-chunked-alignment-encodes-records-twice">CLI-15. Long-read chunked alignment encodes records twice<a class="heading-anchor" href="#cli-15-long-read-chunked-alignment-encodes-records-twice" aria-label="Link to section">#</a></h3>
+<p>Performance, M, suspected.</p>
+<ul>
+<li><code>core/alignment/_chunk_groups.py:65-80</code> writes group files in the output profile; <code>core/chunked_alignment.py:818-833</code> decodes and re-encodes them. <code>core/staged_alignment.py:408-423</code> writes a read-once checkpoint at compression level 6. minimap2 dominates these runs, so the gain is a guess.</li>
+</ul>
+<h3 id="cli-two-unread-leads">CLI: two unread leads<a class="heading-anchor" href="#cli-two-unread-leads" aria-label="Link to section">#</a></h3>
+<ul>
+<li><code>core/resource_mirrors.py:235</code> may publish without a whole-file hash when <code>verify</code> is <code>None</code>.</li>
+<li><code>download_bootstrap</code> may lack a cross-process lock around archive extraction.</li>
+</ul>
+<h2 id="server-helpers-and-go-daemon-srcwgsextract_cliserver-daemon">Server helpers and Go daemon (<code>src/wgsextract_cli/server/</code>, <code>daemon/</code>)<a class="heading-anchor" href="#server-helpers-and-go-daemon-srcwgsextract_cliserver-daemon" aria-label="Link to section">#</a></h2>
+<p>The Go daemon is the only HTTP surface. <code>server/</code> is a set of stdin/stdout helpers that it spawns. The GUI contract is the schema under <code>src/wgsextract_cli/assets/schemas/</code>, generated from <code>server/transport.py</code>; <code>contracts/</code> holds CLI output-contract baselines.</p>
+<h3 id="srv-1-the-static-operation-catalogue-is-refetched-from-python-on-every-call">SRV-1. The static operation catalogue is refetched from Python on every call<a class="heading-anchor" href="#srv-1-the-static-operation-catalogue-is-refetched-from-python-on-every-call" aria-label="Link to section">#</a></h3>
+<p>Performance, S, verified.</p>
+<ul>
+<li><code>daemon/internal/mcp/server.go:1121</code> calls <code>ListOperations</code> on every MCP tool call; <code>mcp/server.go:631</code> and <code>daemon/internal/server/routes_ops_native.go:325</code> do the same.</li>
+<li>The response is 1.66 MB of JSON: 52 ms on a warm worker, about 1 s cold. Only <code>openapi</code> is cached in Go (<code>daemon/internal/jobs/preflight.go:1671</code>).</li>
+<li>Change: cache the operation list the same way, keyed on the resolved Python executable. Do the same for <code>capabilities</code>.</li>
+</ul>
+<h3 id="srv-2-opening-one-library-file-revalidates-the-whole-library-under-the-scan-lock">SRV-2. Opening one library file revalidates the whole library under the scan lock<a class="heading-anchor" href="#srv-2-opening-one-library-file-revalidates-the-whole-library-under-the-scan-lock" aria-label="Link to section">#</a></h3>
+<p>Performance, M, read (latency not measured).</p>
+<ul>
+<li><code>daemon/internal/server/routes_next_files.go:569</code> calls <code>ResolveFileLocation</code> (<code>daemon/internal/library/scanner.go:878</code>), which takes the scan lock, parses <code>library.json</code> (<code>:977</code>) and stats every tracked file (<code>:1606</code>, <code>:2760</code>) on each view, download or range request.</li>
+<li>Change: resolve the ID from the cached locations and validate only that file's stamp; fall back to the full path on a miss.</li>
+</ul>
+<h3 id="srv-3-whole-second-timestamps-still-decide-ordering">SRV-3. Whole-second timestamps still decide ordering<a class="heading-anchor" href="#srv-3-whole-second-timestamps-still-decide-ordering" aria-label="Link to section">#</a></h3>
+<p>Correctness, S, read. Same class as the mtime fix in #2747.</p>
+<ul>
+<li><code>daemon/internal/jobs/record.go:52</code>: the timestamp layout has no fractional seconds.</li>
+<li>Job listings sort by creation time and then by random ID (<code>daemon/internal/jobs/history.go:431</code>, <code>:455</code>, <code>:475</code>, <code>:1039</code>, <code>:1067</code>).</li>
+<li>The "latest result" picker does the same (<code>daemon/internal/server/routes_jobs_native.go:705</code>), as do <code>daemon/internal/jobs/coverage.go:187</code> and <code>daemon/internal/jobs/sex.go:120</code>.</li>
+<li>Change: use <code>FinishedNs</code> where present and add a nanosecond creation time or admission sequence.</li>
+</ul>
+<h3 id="srv-4-snapshot-coalescing-ignores-some-enrichment-options">SRV-4. Snapshot coalescing ignores some enrichment options<a class="heading-anchor" href="#srv-4-snapshot-coalescing-ignores-some-enrichment-options" aria-label="Link to section">#</a></h3>
+<p>Engineering, S, read. Latent today.</p>
+<ul>
+<li><code>daemon/internal/library/scanner.go:112</code>: the in-flight key has coverage and lineage but no sex flag; the cache fast path (<code>:985</code>) checks coverage and sex but not lineage.</li>
+<li>Change: one enrichment bitmask used in both.</li>
+</ul>
+<h3 id="srv-5-settings-files-are-re-read-on-every-viewer-byte-range-request">SRV-5. Settings files are re-read on every viewer byte-range request<a class="heading-anchor" href="#srv-5-settings-files-are-re-read-on-every-viewer-byte-range-request" aria-label="Link to section">#</a></h3>
+<p>Performance, S to M, read (cost not measured).</p>
+<ul>
+<li><code>daemon/internal/server/routes_viewer.go:1707</code> and <code>:497</code>; also <code>daemon/internal/server/server.go:1288</code> and <code>routes_remote.go:21</code> for remote sessions.</li>
+<li>Change: cache the parsed result keyed on the file's full stamp, so the fail-closed behaviour on a config change is kept.</li>
+</ul>
+<h3 id="srv-6-warm-python-workers-are-dropped-after-60-seconds-and-never-prewarmed">SRV-6. Warm Python workers are dropped after 60 seconds and never prewarmed<a class="heading-anchor" href="#srv-6-warm-python-workers-are-dropped-after-60-seconds-and-never-prewarmed" aria-label="Link to section">#</a></h3>
+<p>Performance, S, read (measured).</p>
+<ul>
+<li><code>daemon/internal/jobs/preflight_pool.go:25</code>. A cold call costs about 1 s; a warm worker holds about 61 MB.</li>
+<li>Change: start one worker once the listener is up and keep one with a much longer idle time.</li>
+</ul>
+<h3 id="srv-7-two-python-launches-bypass-the-hardened-launcher">SRV-7. Two Python launches bypass the hardened launcher<a class="heading-anchor" href="#srv-7-two-python-launches-bypass-the-hardened-launcher" aria-label="Link to section">#</a></h3>
+<p>Hardening, S, read.</p>
+<ul>
+<li><code>daemon/internal/server/routes_library_scan.go:412</code> and <code>:787</code> use a bare command, while the preflight path (<code>daemon/internal/jobs/preflight.go:2156</code>) scrubs the environment, sets a process group and terminates the tree.</li>
+<li>Change: route both through one shared launcher.</li>
+</ul>
+<h3 id="srv-8-go-response-structs-are-hand-written-against-a-schema-generated-from-python">SRV-8. Go response structs are hand-written against a schema generated from Python<a class="heading-anchor" href="#srv-8-go-response-structs-are-hand-written-against-a-schema-generated-from-python" aria-label="Link to section">#</a></h3>
+<p>Engineering, M, partly read.</p>
+<ul>
+<li>The schema has 88 definitions; about 9 are validated against live daemon responses in <code>tests/</code>. Nothing in <code>daemon/</code> references the schema.</li>
+<li>Change: a table-driven Go test that marshals one fixture per response struct and validates it against the checked-in schema.</li>
+</ul>
+<h3 id="srv-9-two-library-scanners-must-stay-byte-compatible">SRV-9. Two library scanners must stay byte-compatible<a class="heading-anchor" href="#srv-9-two-library-scanners-must-stay-byte-compatible" aria-label="Link to section">#</a></h3>
+<p>Engineering, L, read.</p>
+<ul>
+<li>Go <code>daemon/internal/library/scanner.go</code> (5,128 lines) and Python <code>server/library.py</code> <code>scan_library</code>, still used by <code>server/library_suggest.py:278</code> and scan import. Go reproduces Python's version hash exactly (<code>scanner.go:4557</code>).</li>
+<li>Change: have Go pass its snapshot to the Python helpers, then retire <code>scan_library</code>.</li>
+</ul>
+<h3 id="srv-10-parity-comments-point-at-sources-that-no-longer-exist">SRV-10. Parity comments point at sources that no longer exist<a class="heading-anchor" href="#srv-10-parity-comments-point-at-sources-that-no-longer-exist" aria-label="Link to section">#</a></h3>
+<p>Engineering, S, read.</p>
+<ul>
+<li>234 "matching X in Python/TS" comments in non-test Go files name 25 Python files and several Node files that are gone.</li>
+<li>Change: sweep them; keep only those with a live counterpart and say which side is authoritative.</li>
+</ul>
+<h3 id="srv-11-the-remote-listener-sets-no-idle-or-connection-limits">SRV-11. The remote listener sets no idle or connection limits<a class="heading-anchor" href="#srv-11-the-remote-listener-sets-no-idle-or-connection-limits" aria-label="Link to section">#</a></h3>
+<p>Hardening, S, read. <em>Owner decision.</em></p>
+<ul>
+<li><code>daemon/internal/server/remote_listener.go:259</code> and <code>daemon/cmd/wgsextractd/main.go:632</code> set only <code>ReadHeaderTimeout</code>.</li>
+<li>Suggestion: set <code>IdleTimeout</code> and <code>MaxHeaderBytes</code> and cap connections.</li>
+</ul>
+<h3 id="srv-12-the-router-keeps-two-hand-maintained-route-lists">SRV-12. The router keeps two hand-maintained route lists<a class="heading-anchor" href="#srv-12-the-router-keeps-two-hand-maintained-route-lists" aria-label="Link to section">#</a></h3>
+<p>Engineering, S to M, read.</p>
+<ul>
+<li>The switch at <code>daemon/internal/server/server.go:1368</code> and <code>isKnownPostRoute</code> at <code>:1537</code>. No test references the second.</li>
+<li>Change: one route table drives dispatch and the 404/405 decision.</li>
+</ul>
+<h3 id="srv-13-oversized-python-helpers-and-repeated-action-names">SRV-13. Oversized Python helpers and repeated action names<a class="heading-anchor" href="#srv-13-oversized-python-helpers-and-repeated-action-names" aria-label="Link to section">#</a></h3>
+<p>Engineering, M, read.</p>
+<ul>
+<li><code>server/plan_helper.py</code> (1,829 lines) has clean cuts at rerun (871-1112), public download (1113-1375), coverage (553-718) and analysis batch (752-870).</li>
+<li><code>server/reference_checksum_paths.py</code> (1,504 lines) is one <code>if cmd ==</code> chain from line 1230.</li>
+<li>Action names are string literals in <code>plan_helper.py:1501</code>, in Go's requests and in <code>daemon/internal/jobs/preflight_pool.go:39</code>. An action missing from the Go list silently loses its retry.</li>
+<li>Test files named after review rounds (<code>review_p3s1_server_test.go</code> and ten others) are hard to find by behaviour.</li>
+</ul>
+<h2 id="desktop-app-gui">Desktop app (<code>gui/</code>)<a class="heading-anchor" href="#desktop-app-gui" aria-label="Link to section">#</a></h2>
+<p><code>gui/next</code> is the Svelte New UI. <code>gui/app</code> holds the Classic client, shared TypeScript and the Tauri shell. Both are served by the Go daemon; the Node backend that some docs describe no longer exists. Both UIs still take about equal churn.</p>
+<h3 id="gui-1-docs-contradict-the-code-on-the-default-ui-and-the-backend">GUI-1. Docs contradict the code on the default UI and the backend<a class="heading-anchor" href="#gui-1-docs-contradict-the-code-on-the-default-ui-and-the-backend" aria-label="Link to section">#</a></h3>
+<p>Docs, S, verified. Fits the docs fast path.</p>
+<ul>
+<li><code>daemon/internal/server/routes_assets.go:75-92</code>: the New UI is the default unless the saved setting is <code>classic</code>. <code>gui/next/ARCHITECTURE.md:7</code> and <code>gui/next/README.md:12</code> say Classic is.</li>
+<li><code>gui/devdocs/architecture.md:12</code>, <code>gui/README.md:29</code>, <code>gui/next/README.md:41</code> and <code>gui/next/ARCHITECTURE.md:39</code> point at <code>gui/app/web/src/server/</code>, which is gone.</li>
+</ul>
+<h3 id="gui-2-the-daemons-global-job-event-stream-has-no-client">GUI-2. The daemon's global job event stream has no client<a class="heading-anchor" href="#gui-2-the-daemons-global-job-event-stream-has-no-client" aria-label="Link to section">#</a></h3>
+<p>Performance and engineering, M to L, verified.</p>
+<ul>
+<li><code>daemon/internal/server/routes_jobs_native.go:149</code> and <code>:443</code> serve the stream; only one browser test requests it.</li>
+<li>The New UI tracks jobs five ways instead: <code>next/src/jobs/store.svelte.ts:216-232</code> (list poll plus up to three per-job streams), <code>next/src/library.ts:280-393</code> (<code>watchJob</code>), <code>tools/ToolRunStrip.svelte:81</code> (1.2 s loop), <code>tools/JobReceipt.svelte:41</code> (1.5 s loop) and <code>batch/run.svelte.ts:370-376</code> (750 ms loop).</li>
+<li>There are two event-stream parsers and two progress parsers.</li>
+<li>Change: the jobs store subscribes to the global stream once, and the other four read from the store. Keep the list poll for reconnect only.</li>
+</ul>
+<h3 id="gui-3-the-live-job-log-re-downloads-its-whole-tail-every-12-seconds">GUI-3. The live job log re-downloads its whole tail every 1.2 seconds<a class="heading-anchor" href="#gui-3-the-live-job-log-re-downloads-its-whole-tail-every-12-seconds" aria-label="Link to section">#</a></h3>
+<p>Performance, S to M, read.</p>
+<ul>
+<li><code>next/src/jobs/JobLog.svelte:80-93</code>; <code>jobs/log.ts:1</code> keeps up to 256 KB and compares full strings. The daemon accepts <code>tail</code> and <code>max_bytes</code> (<code>routes_jobs_native.go:593-605</code>) but no offset.</li>
+<li>Change: add a byte-offset parameter and append on the client; back off when the text hasn't changed.</li>
+</ul>
+<h3 id="gui-4-most-polling-loops-ignore-window-visibility">GUI-4. Most polling loops ignore window visibility<a class="heading-anchor" href="#gui-4-most-polling-loops-ignore-window-visibility" aria-label="Link to section">#</a></h3>
+<p>Performance, S, read.</p>
+<ul>
+<li>Loops that keep running when hidden: <code>JobLog</code>, <code>ToolRunStrip</code>, <code>JobReceipt</code>, <code>watchJob</code>, <code>settings/RemoteAccess.svelte:107</code>, and the one-second clocks in <code>routes/library/JobProgress.svelte:40</code> and <code>ToolRunStrip.svelte:92</code>.</li>
+<li>Change: a shared <code>pollWhileVisible()</code> helper. <code>GUI-2</code> removes most of these.</li>
+</ul>
+<h3 id="gui-5-the-whole-english-catalogue-loads-before-first-paint">GUI-5. The whole English catalogue loads before first paint<a class="heading-anchor" href="#gui-5-the-whole-english-catalogue-loads-before-first-paint" aria-label="Link to section">#</a></h3>
+<p>Performance, M, read (size measured, paint cost not).</p>
+<ul>
+<li><code>next/src/main.ts:3,13,27</code>; <code>next/scripts/locale-catalogues.mjs:39-52</code> includes 5,980 keys, 502 KB, emitted as an object literal (<code>:74</code>).</li>
+<li>Change: a core catalogue plus per-route catalogues loaded by <code>route-loaders.ts</code>, emitted as <code>JSON.parse</code>.</li>
+</ul>
+<h3 id="gui-6-hard-coded-english-in-the-new-ui-with-no-lint-for-it">GUI-6. Hard-coded English in the New UI, with no lint for it<a class="heading-anchor" href="#gui-6-hard-coded-english-in-the-new-ui-with-no-lint-for-it" aria-label="Link to section">#</a></h3>
+<p>Localization, S to M, read.</p>
+<ul>
+<li>Examples: <code>App.svelte:264</code>, <code>jobs/ResultFiles.svelte:56-58</code>, <code>routes/library/PersonAncestry.svelte:240,290</code>, <code>routes/library/PersonTasks.svelte:87,131,230</code>, <code>jobs/JobResult.svelte:377</code>, <code>tools/multi-sources.ts:41-98</code>, <code>tools/pgs-recipe.ts:25-34</code>, <code>jobs/StatesPage.svelte:26-74</code>.</li>
+<li><code>jobs/api.ts:265</code> parses an English server sentence.</li>
+<li>Change: move them to the catalogue and add a rule to <code>gui/tools/localization/lint_next_locales.py</code> for literal text in markup.</li>
+</ul>
+<h3 id="gui-7-six-fetch-wrappers-and-seven-error-classes">GUI-7. Six fetch wrappers and seven error classes<a class="heading-anchor" href="#gui-7-six-fetch-wrappers-and-seven-error-classes" aria-label="Link to section">#</a></h3>
+<p>Engineering, M, read.</p>
+<ul>
+<li>The token header is attached by hand in <code>desktop-api.ts:16</code>, <code>jobs/api.ts:318</code>, <code>guided/operations.ts:28</code>, <code>references/api.ts:126</code>, <code>settings/api.ts:79</code> and <code>routes/learn/ExternalLink.svelte:78</code>. Only the jobs API handles an unauthorised response.</li>
+<li>Change: one <code>request()</code> on <code>desktopFetch</code> with one problem type, a default timeout and one unauthorised hook.</li>
+</ul>
+<h3 id="gui-8-generated-transport-types-are-unused">GUI-8. Generated transport types are unused<a class="heading-anchor" href="#gui-8-generated-transport-types-are-unused" aria-label="Link to section">#</a></h3>
+<p>Engineering, M, read.</p>
+<ul>
+<li><code>gui/app/scripts/build-server-contracts.mjs</code> generates <code>app/shared/generated/server-transport.ts</code> on every build; nothing imports it. <code>next/src/jobs/api.ts:12-110</code> hand-writes the job types, with fields the generated type lacks, so the OpenAPI source is behind the daemon.</li>
+<li>Change: extend the OpenAPI to the fields the UI reads and import the generated types.</li>
+</ul>
+<h3 id="gui-9-browser-tests-have-no-default-per-test-timeout">GUI-9. Browser tests have no default per-test timeout<a class="heading-anchor" href="#gui-9-browser-tests-have-no-default-per-test-timeout" aria-label="Link to section">#</a></h3>
+<p>Engineering, S, verified.</p>
+<ul>
+<li><code>gui/next/package.json:16</code>: <code>node --test</code> with no <code>--test-timeout</code>, which is unlimited by default. Classic has a 90 s per-test limit and a watchdog in <code>app/scripts/run-node-tests.mjs:19-22</code>. This is the pattern behind the host lock-up in #2011 (recursing browser test).</li>
+<li>Change: add <code>--test-timeout=120000</code> to the scripts and to <code>.github/workflows/gui-ci.yml:209</code>, or reuse the Classic runner.</li>
+</ul>
+<h3 id="gui-10-no-retirement-criteria-for-classic">GUI-10. No retirement criteria for Classic<a class="heading-anchor" href="#gui-10-no-retirement-criteria-for-classic" aria-label="Link to section">#</a></h3>
+<p>Engineering, L. <em>Owner decision.</em></p>
+<ul>
+<li>The New UI is already the default, yet Classic received a new interleaving harness and 13 race fixes in batch #26.</li>
+<li>Suggestion: a parity checklist of what Classic still does that the New UI doesn't, then freeze Classic to security and data-loss fixes.</li>
+</ul>
+<h3 id="gui-11-to-gui-14-smaller-items">GUI-11 to GUI-14. Smaller items<a class="heading-anchor" href="#gui-11-to-gui-14-smaller-items" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>GUI-11.</strong> Classic label tables exist in Go (<code>daemon/internal/server/classic_localization.go</code>) and TypeScript (<code>gui/app/shared/localization.ts</code>). Generate one from the other. M, not checked for drift.</li>
+<li><strong>GUI-12.</strong> Two toolchains type-check the same shared files: TypeScript 7 in <code>app</code>, 5.9 in <code>next</code>, with different strictness and two lockfiles. Consider one workspace and a shared base config. M.</li>
+<li><strong>GUI-13.</strong> The jobs list poll always requests full detail (<code>jobs/api.ts:330</code>) and the handler sets no ETag (<code>routes_jobs_native.go:180-186</code>). Add an ETag or a <code>since</code> cursor and page the history. M, impact suspected.</li>
+<li><strong>GUI-14.</strong> <code>tasks/TaskRoute.svelte:3-16</code> statically imports all guided flows, <code>routes/learn/LearnPage.svelte:35</code> loads all lessons eagerly and <code>App.svelte</code> imports four dialogs into the entry. Run a bundle report before spending effort. S to M, suspected.</li>
+</ul>
+<h2 id="ci-tests-and-tooling">CI, tests and tooling<a class="heading-anchor" href="#ci-tests-and-tooling" aria-label="Link to section">#</a></h2>
+<p>Known open work is not repeated here: #2606 (lazy command registry), #2297 (full suite 10 times faster), #2292 (halve runner-minutes), #1929 (consolidate CI), #2604 (certify batches once), #2294 (race tests) and #2290 (red-green proof).</p>
+<h3 id="ci-1-the-routing-step-may-have-become-5-to-10-times-slower">CI-1. The routing step may have become 5 to 10 times slower<a class="heading-anchor" href="#ci-1-the-routing-step-may-have-become-5-to-10-times-slower" aria-label="Link to section">#</a></h3>
+<p>CI cost, S to M. Local cost read; hosted regression suspected.</p>
+<ul>
+<li>A cold <code>select_tests()</code> costs 73.7 CPU-seconds locally. Saved job data from late November shows the hosted routing step at a 10 s median.</li>
+<li><code>.github/workflows/pr_ci.yml:165</code> runs <code>scripts/ci_changes.py</code> with no disk cache; <code>scripts/ci_scan_cache.py:21</code> leaves the directory unset.</li>
+<li>First step: read the step time from one current <code>changes</code> job. Then set the cache directory, restore and save it with the cache action, and print route seconds to the step summary.</li>
+</ul>
+<h3 id="ci-2-ci_select_testspy-grew-from-743-to-5147-lines-in-three-days">CI-2. <code>ci_select_tests.py</code> grew from 743 to 5,147 lines in three days<a class="heading-anchor" href="#ci-2-ci_select_testspy-grew-from-743-to-5147-lines-in-three-days" aria-label="Link to section">#</a></h3>
+<p>Engineering, L, read.</p>
+<ul>
+<li>About 1,800 lines (roughly 1000-2850) check by AST that <code>tests/cli_helpers.py</code> and <code>tests/_vcf_cli_helpers.py</code> match an exact shape. <code>_scan_cli_groups_inner</code> (<code>:2857</code>) is one 990-line function.</li>
+<li>Suggestion: replace the static proof with a generated map of test file to command groups, plus a runtime guard that fails a test invoking an undeclared group. If the static approach stays, split along its seams: module scanner, lazy-export table, helper verifiers, group extraction, import graph, policy and OS routing.</li>
+</ul>
+<h3 id="ci-3-a-one-file-leaf-command-change-still-selects-243-of-593-test-files">CI-3. A one-file leaf command change still selects 243 of 593 test files<a class="heading-anchor" href="#ci-3-a-one-file-leaf-command-change-still-selects-243-of-593-test-files" aria-label="Link to section">#</a></h3>
+<p>CI cost, S for the tool, read.</p>
+<ul>
+<li>Single-file changes to eight leaf commands select 243 to 320 files; their intersection is 243.</li>
+<li>Change: add <code>--explain CHANGED TEST</code> that prints the edge path, and report the floor size and floor seconds from <code>scripts/ci_dependency_fanout.py</code>.</li>
+</ul>
+<h3 id="ci-4-the-documented-pre-pr-commands-run-the-whole-suite-on-one-core">CI-4. The documented pre-PR commands run the whole suite on one core<a class="heading-anchor" href="#ci-4-the-documented-pre-pr-commands-run-the-whole-suite-on-one-core" aria-label="Link to section">#</a></h3>
+<p>Developer experience, S, read.</p>
+<ul>
+<li><code>pixi.toml:530</code> defines <code>test</code> as plain <code>pytest</code>; <code>just check</code> and <code>just ci</code> call it; <code>docs/developer_setup.md:194</code> recommends <code>just ci</code>. Serial runtime is roughly 85 to 95 minutes.</li>
+<li>Change: make <code>just check</code> run the diff-selected tests with <code>-n logical --dist loadgroup</code>, switch <code>test-ci</code> to <code>-n logical</code> and correct the doc line.</li>
+</ul>
+<h3 id="ci-5-nothing-bounds-a-hung-python-test-except-the-job-timeout">CI-5. Nothing bounds a hung Python test except the job timeout<a class="heading-anchor" href="#ci-5-nothing-bounds-a-hung-python-test-except-the-job-timeout" aria-label="Link to section">#</a></h3>
+<p>Test speed, S, verified.</p>
+<ul>
+<li>No <code>faulthandler_timeout</code> or per-test timeout in <code>pyproject.toml</code>, <code>pixi.toml</code> or <code>tests/conftest.py</code>. Job limits are 48 minutes.</li>
+<li>Change: add <code>faulthandler_timeout = 300</code> under pytest options.</li>
+</ul>
+<h3 id="ci-6-the-in-process-caller-fakes-lack-parity-tests">CI-6. The in-process caller fakes lack parity tests<a class="heading-anchor" href="#ci-6-the-in-process-caller-fakes-lack-parity-tests" aria-label="Link to section">#</a></h3>
+<p>Engineering, M, read.</p>
+<ul>
+<li><code>tests/fakes/in_process_callers.py</code> (1,923 lines) re-implements the GATK, Clair3, pbrun and Docker stand-ins and emulates <code>bgzip</code> pipes. Only the DeepVariant side has parity tests (<code>tests/test_in_process_dv.py</code>).</li>
+<li>Change: matching parity tests, and a <code>--real-stand-ins</code> option for one nightly job.</li>
+</ul>
+<h3 id="ci-7-three-tests-assert-on-wall-clock-milliseconds">CI-7. Three tests assert on wall-clock milliseconds<a class="heading-anchor" href="#ci-7-three-tests-assert-on-wall-clock-milliseconds" aria-label="Link to section">#</a></h3>
+<p>Engineering, S, suspected flake.</p>
+<ul>
+<li><code>tests/test_file_origin_detection.py:44</code> and <code>:60</code> (under 50 ms), <code>tests/test_personal_report_evidence.py:606</code> (under 0.5 s).</li>
+<li>Change: assert scaling between N and 4N, and add a rule to <code>scripts/test_smells.py</code>.</li>
+</ul>
+<h3 id="ci-8-the-checkout-state-guard-blames-tests-for-writes-by-other-processes">CI-8. The checkout-state guard blames tests for writes by other processes<a class="heading-anchor" href="#ci-8-the-checkout-state-guard-blames-tests-for-writes-by-other-processes" aria-label="Link to section">#</a></h3>
+<p>Developer experience, S, read.</p>
+<ul>
+<li><code>tests/conftest.py:285-303</code> fails the session on any change under <code>state/</code>. A running dev daemon writes there every few seconds, so pytest in that checkout fails while the dev app is open.</li>
+<li>Change: attribute writes with a per-session marker, or point the dev daemon's CLI state at its own workspace.</li>
+</ul>
+<h3 id="ci-9-two-import-time-tool-probes-cost-24-seconds-of-every-collection">CI-9. Two import-time tool probes cost 2.4 seconds of every collection<a class="heading-anchor" href="#ci-9-two-import-time-tool-probes-cost-24-seconds-of-every-collection" aria-label="Link to section">#</a></h3>
+<p>Test speed, S, read.</p>
+<ul>
+<li><code>tests/test_lineage_haplogroups.py:2076</code> (1.43 s) and <code>tests/htslib_helpers.py:29</code> (0.97 s). Collection is 17.5 s for 15,222 tests.</li>
+<li>Change: resolve <code>needs_tools</code> lazily or through the session probe cache.</li>
+</ul>
+<h3 id="ci-10-lint-and-type-configuration-gaps">CI-10. Lint and type configuration gaps<a class="heading-anchor" href="#ci-10-lint-and-type-configuration-gaps" aria-label="Link to section">#</a></h3>
+<p>Engineering, S for ruff and M for mypy, verified for ruff.</p>
+<ul>
+<li><code>pyproject.toml:47</code>: ruff targets <code>py310</code> while the project requires Python 3.13.</li>
+<li>mypy covers <code>src</code> and <code>scripts</code> but not the shared test fakes.</li>
+<li>pytest has no <code>--strict-markers</code> or <code>--strict-config</code>.</li>
+</ul>
+<h3 id="ci-11-draft-routing-code-can-never-run">CI-11. Draft routing code can never run<a class="heading-anchor" href="#ci-11-draft-routing-code-can-never-run" aria-label="Link to section">#</a></h3>
+<p>Engineering, S, verified.</p>
+<ul>
+<li><code>.github/workflows/pr_ci.yml:24</code> skips the <code>changes</code> job on drafts, so the draft flag at <code>:144</code> and <code>:154</code> is never set. That leaves <code>scripts/ci_changes.py:280-284,504,561</code> and 18 test references dead.</li>
+</ul>
+<h3 id="ci-12-app_release_watchyml-polls-hourly-although-the-release-triggers-it">CI-12. <code>app_release_watch.yml</code> polls hourly although the release triggers it<a class="heading-anchor" href="#ci-12-app_release_watchyml-polls-hourly-although-the-release-triggers-it" aria-label="Link to section">#</a></h3>
+<p>CI cost, S, verified.</p>
+<ul>
+<li>Cron <code>37 * * * *</code> at line 9; <code>release.yml:322</code> already dispatches it.</li>
+<li>Change: a daily cron as a backstop.</li>
+</ul>
+<h3 id="ci-13-to-ci-15-process">CI-13 to CI-15. Process<a class="heading-anchor" href="#ci-13-to-ci-15-process" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>CI-13.</strong> Seven rows in <code>docs/process_rules.md</code> passed their review date on 2026-12-10, and the weekly efficiency records stopped at week 48. Have <code>ci_weekly_reports.yml</code> list overdue rows and a missing record.</li>
+<li><strong>CI-14.</strong> <code>AGENTS.md</code> repeats several rules two or three times, and prescribes <code>scripts/ci_capacity.py --wait</code> (a two-hour poll by default, <code>:411</code>) without saying to run it in the background. It links to the commit attribution policy but doesn't state the trailer ban inline. <em>Owner decision</em>, because policy files need a PR and owner direction.</li>
+<li><strong>CI-15.</strong> Scratch output, archived evidence and merged local branches have no retention. Add an age-based prune to the <code>cleanup-worktrees</code> tool.</li>
+</ul>
+<h2 id="product-surface">Product surface<a class="heading-anchor" href="#product-surface" aria-label="Link to section">#</a></h2>
+<h3 id="prod-1-retired-command-names-fail-with-no-pointer-to-the-new-name">PROD-1. Retired command names fail with no pointer to the new name<a class="heading-anchor" href="#prod-1-retired-command-names-fail-with-no-pointer-to-the-new-name" aria-label="Link to section">#</a></h3>
+<p>Usability, S, verified.</p>
+<ul>
+<li><code>wgsextract deps check</code> prints only <code>unknown command &#x27;deps&#x27;</code>. <code>align</code> suggests <code>sign</code>.</li>
+<li>The old-to-new map exists as <code>RENAMED_COMMANDS</code> in <code>src/wgsextract_cli/core/command_migration.py:54</code> but only manifest and job migration use it.</li>
+<li>Change: have the parser's unknown-command path consult it, and suggest leaf matches so <code>align</code> offers <code>reads align</code>.</li>
+</ul>
+<h3 id="prod-2-missing-reference-errors-dont-name-the-reference-or-how-to-get-it">PROD-2. Missing-reference errors don't name the reference or how to get it<a class="heading-anchor" href="#prod-2-missing-reference-errors-dont-name-the-reference-or-how-to-get-it" aria-label="Link to section">#</a></h3>
+<p>Usability, S to M, read.</p>
+<ul>
+<li><code>microarray</code> and <code>lineage mt</code> (<code>src/wgsextract_cli/commands/lineage.py:317</code>) print only that <code>--ref</code> is required, with error kind <code>failure</code>. <code>call small</code> links <code>#reference_missing</code>. <code>tools needs</code> already prints the build and the install command.</li>
+<li>Change: one helper for every "reference required" failure.</li>
+</ul>
+<h3 id="prod-3-ref-library---list-doesnt-show-what---install-takes">PROD-3. <code>ref library --list</code> doesn't show what <code>--install</code> takes<a class="heading-anchor" href="#prod-3-ref-library---list-doesnt-show-what---install-takes" aria-label="Link to section">#</a></h3>
+<p>Usability, S, read.</p>
+<ul>
+<li>About 55 rows with no code or index column, duplicate rows for mirrors, <code>MISSING</code> for anything not installed, and no size.</li>
+<li>Change: add index and code columns, collapse mirrors, say "not installed", show catalogued sizes and flag a missing library folder.</li>
+</ul>
+<h3 id="prod-4-only-7-of-176-commands-have---dry-run">PROD-4. Only 7 of 176 commands have <code>--dry-run</code><a class="heading-anchor" href="#prod-4-only-7-of-176-commands-have---dry-run" aria-label="Link to section">#</a></h3>
+<p>Usability, M, read.</p>
+<ul>
+<li><code>call small --dry-run</code> rejects the default caller (<code>src/wgsextract_cli/api/vcf_specs/calling.py:582</code>). <code>reads align</code>, <code>call all</code>, <code>call sv</code>, <code>call impute</code> and <code>ref library --install</code> have no preview.</li>
+<li>Change: start with the default caller and <code>reads align</code>; consider a shared global option that prints resolved inputs, reference, tools and outputs.</li>
+</ul>
+<h3 id="prod-5-readmes-uninstall-text-contradicts-the-uninstaller">PROD-5. README's uninstall text contradicts the uninstaller<a class="heading-anchor" href="#prod-5-readmes-uninstall-text-contradicts-the-uninstaller" aria-label="Link to section">#</a></h3>
+<p>Docs, S, verified. Fits the docs fast path.</p>
+<ul>
+<li><code>README.md:74</code> says uninstall removes reference data; <code>uninstall.sh:325-331</code> refuses until the data is moved, and <code>docs/installation.md:128</code> agrees with the script.</li>
+</ul>
+<h3 id="prod-6-the-site-names-v0150-as-current-and-says-vep-is-unavailable-on-windows">PROD-6. The site names v0.15.0 as current and says VEP is unavailable on Windows<a class="heading-anchor" href="#prod-6-the-site-names-v0150-as-current-and-says-vep-is-unavailable-on-windows" aria-label="Link to section">#</a></h3>
+<p>Docs, S, read.</p>
+<ul>
+<li><code>site_src/install.md:7</code>, <code>site_src/index.md:73</code>, <code>site_src/cli.md:105</code>; <code>docs/windows.md:280-285</code> says the default engine runs there.</li>
+<li>Change: take the version from <code>pyproject.toml</code> in the site build and correct the VEP card.</li>
+</ul>
+<h3 id="prod-7-reads-align-has-no-resume">PROD-7. <code>reads align</code> has no resume<a class="heading-anchor" href="#prod-7-reads-align-has-no-resume" aria-label="Link to section">#</a></h3>
+<p>Functionality, M, read from docs and options.</p>
+<ul>
+<li><code>docs/step-resume.md</code> covers <code>reads realign</code>, DeepVariant calling, <code>workflow run</code> and <code>annotate chain</code>. <code>reads align</code> has neither <code>--no-resume</code> nor <code>--force-step</code>.</li>
+<li>Change: reuse the realign steps, or state the limit in the doc and help.</li>
+</ul>
+<h3 id="prod-8-imputing-from-a-microarray-file-stops-one-conversion-short">PROD-8. Imputing from a microarray file stops one conversion short<a class="heading-anchor" href="#prod-8-imputing-from-a-microarray-file-stops-one-conversion-short" aria-label="Link to section">#</a></h3>
+<p>Functionality, M, read. Demand is a judgement.</p>
+<ul>
+<li><code>docs/imputation.md:9-18</code> offers genotype-only VCF input, with a GRCh38 panel. Nothing converts a raw-data text file to VCF.</li>
+<li>Suggestion: let <code>call impute</code> accept a raw-data file, or add a converter.</li>
+</ul>
+<h3 id="prod-9-a-cli-only-windows-install-has-no-launcher">PROD-9. A CLI-only Windows install has no launcher<a class="heading-anchor" href="#prod-9-a-cli-only-windows-install-has-no-launcher" aria-label="Link to section">#</a></h3>
+<p>Install, S to M, read from docs.</p>
+<ul>
+<li><code>README.md:62</code> tells Windows users to run <code>pixi run wgsextract</code> from the repository directory; <code>install.sh</code> writes a launcher on macOS and Linux.</li>
+<li>Change: have <code>install_windows.bat</code> write a <code>wgsextract.cmd</code>, and document its standalone download path.</li>
+</ul>
+<h3 id="prod-10-four-conventions-for-fetching-data">PROD-10. Four conventions for fetching data<a class="heading-anchor" href="#prod-10-four-conventions-for-fetching-data" aria-label="Link to section">#</a></h3>
+<p>Usability, M, read. <em>Owner decision</em>, because it touches the offline default.</p>
+<ul>
+<li>Some bare <code>ref</code> commands download (<code>clinvar</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>bootstrap</code>); others need <code>--download</code> or <code>--install</code>; <code>vep download</code> and <code>tools install</code> are subcommands. Removal has three forms.</li>
+<li>Suggestion: one form, hinted aliases for the old spellings, and every bare <code>ref &lt;name&gt;</code> reports status.</li>
+</ul>
+<h3 id="prod-11-leftover-groups-and-overloaded-options-after-the-reorganisation">PROD-11. Leftover groups and overloaded options after the reorganisation<a class="heading-anchor" href="#prod-11-leftover-groups-and-overloaded-options-after-the-reorganisation" aria-label="Link to section">#</a></h3>
+<p>Usability, M, read.</p>
+<ul>
+<li>Groups: <code>fastq</code> holds one command; <code>bam</code> and <code>reads</code> split the same objects; <code>extract region</code> overlaps <code>reads extract</code>; <code>vep</code> cache management sits outside <code>ref</code>.</li>
+<li>Options: <code>microarray</code> has both <code>--formats</code> and <code>--format</code>; <code>vcf export</code> and <code>vcf filter</code> take both <code>--gene</code> and <code>--genes</code>; <code>ref download</code> uses <code>--out</code> where 17 commands use <code>--output</code>; platform is spelled differently on <code>reads align</code> and <code>call</code>.</li>
+<li>Nine options have no help text, on <code>lineage y</code>, <code>reads archive</code> and <code>reads restore</code>. Write those now.</li>
+</ul>
+<h3 id="prod-12-site-recipes-feature-developer-commands-and-omit-headline-features">PROD-12. Site recipes feature developer commands and omit headline features<a class="heading-anchor" href="#prod-12-site-recipes-feature-developer-commands-and-omit-headline-features" aria-label="Link to section">#</a></h3>
+<p>Docs, M, read.</p>
+<ul>
+<li>Two of seven sections in <code>site_src/workflows.md</code> (262-299) are <code>dev fake-data</code> and <code>dev benchmark</code>. The site pages don't mention <code>report make</code>, <code>workflow run</code>, <code>ancestry</code>, <code>call impute</code>, <code>mygenomes</code>, <code>example-genome</code>, <code>tools needs</code> or <code>tools ready</code>.</li>
+<li>The README quick start installs a reference before running <code>info</code>.</li>
+<li>Change: reorder to <code>info</code>, then <code>tools needs</code>, then the install line it prints.</li>
+</ul>
+<h3 id="prod-13-exit-codes-differ-for-something-is-missing">PROD-13. Exit codes differ for "something is missing"<a class="heading-anchor" href="#prod-13-exit-codes-differ-for-something-is-missing" aria-label="Link to section">#</a></h3>
+<p>Usability, S to M, read on <code>75aa5c97b</code> only.</p>
+<ul>
+<li>A missing reference exits 1, missing public data exits 2 (documented as a usage error), <code>tools ready</code> exits 3 and <code>tools needs</code> exits 0.</li>
+<li>Change: one exit code and one message shape, documented in <code>help exit-codes</code>.</li>
+</ul>
+<h3 id="prod-14-nothing-checks-whether-pinned-native-tools-have-fallen-behind-upstream">PROD-14. Nothing checks whether pinned native tools have fallen behind upstream<a class="heading-anchor" href="#prod-14-nothing-checks-whether-pinned-native-tools-have-fallen-behind-upstream" aria-label="Link to section">#</a></h3>
+<p>Install, S to M, read.</p>
+<ul>
+<li><code>native/upstream.toml</code> pins about 17 sources; <code>scripts/ci_native_upstream.py</code> is offline; <code>.github/dependabot.yml</code> doesn't cover them.</li>
+<li>Change: a weekly job that compares each pin with upstream's latest tag and keeps one tracking issue current.</li>
+</ul>
+<h3 id="prod-15-observations-for-the-owner">PROD-15. Observations for the owner<a class="heading-anchor" href="#prod-15-observations-for-the-owner" aria-label="Link to section">#</a></h3>
+<p>No change is designed for these.</p>
+<ul>
+<li><code>NOTICE</code> doesn't list the native rebuilds; their licences live only in each recipe.</li>
+<li>The installer is piped from <code>main</code> and its checksum comes from the same release, which proves integrity but not authenticity.</li>
+<li>Most commands print a "Tested certification" notice as their first line.</li>
+<li>The CLI docs have no "Updating" heading.</li>
+</ul>
+<h2 id="checked-and-found-in-good-shape">Checked and found in good shape<a class="heading-anchor" href="#checked-and-found-in-good-shape" aria-label="Link to section">#</a></h2>
+<ul>
+<li><strong>CLI:</strong> lazy command loading; one parameter source for the parser and the API; pipe exit statuses checked; partial, verify, publish for downloads; per-contig scatter with correct ploidy partitioning.</li>
+<li><strong>Daemon:</strong> <code>go vet</code> clean; loopback by default; signed per-path file grants with identity re-checks; bounded preflight pool; the embedded policy copy is guarded by <code>tests/test_policy_core.py:340</code>.</li>
+<li><strong>Desktop app:</strong> startup stays offline; route splitting; shared loading, empty and error states; accessibility basics.</li>
+<li><strong>CI:</strong> every external action is pinned by SHA; every workflow has a permissions block; PR workflows carry draft guards and cancelling concurrency; meta-tests are about 13% of tests.</li>
+<li><strong>Product:</strong> every documented command resolves on <code>61494e8ae</code>; <code>install.sh</code> and <code>uninstall.sh</code> are careful; <code>--json</code> output keeps logs on stderr; the offline default held.</li>
+</ul>
+<h2 id="not-covered">Not covered<a class="heading-anchor" href="#not-covered" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Classic client internals, the Tauri shell and the packagers.</li>
+<li><code>go test -race</code>, <code>staticcheck</code> and most of <code>daemon/internal/runner</code>.</li>
+<li>Real bundle sizes and end-to-end request latencies.</li>
+<li>The Windows installers beyond a search, and <code>packaging/</code> recipe contents.</li>
+<li>DeepVariant and Clair3 runners, the Y-STR and native Yleaf code, and <code>commands/health/</code>.</li>
+<li>Any analysis on full-size data.</li>
+<li>Flake history from hosted runs.</li>
+</ul>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/improvement-audit-2026-12.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/improvement-audit-2026-12.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
