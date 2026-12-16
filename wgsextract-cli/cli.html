@@ -200,7 +200,7 @@
 <span class="cmd">wgsextract --input out/sample/sample_sorted.bam reads index</span>
 
 <span class="comment"># Convert BAM to CRAM for storage</span>
-<span class="cmd">wgsextract --input sample.bam --ref /refs/hs38.fa bam to-cram</span>
+<span class="cmd">wgsextract --input sample.bam --ref /refs/hs38.fa reads convert --to cram</span>
 
 <span class="comment"># Generate consumer microarray-style outputs</span>
 <span class="cmd">wgsextract --input sample.bam microarray --formats 23andme_v5,ancestry_v2</span>

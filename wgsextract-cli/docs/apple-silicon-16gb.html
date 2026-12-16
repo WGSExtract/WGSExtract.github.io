@@ -66,7 +66,7 @@
 <li><code>microarray</code> needs the hg38-to-hg19 liftover chain from the reference library (<code>ref bootstrap</code>).</li>
 </ul>
 <ul>
-<li><code>bam unalign</code> was run without its required <code>--r1</code>/<code>--r2</code> (a test-script error); given them it passes in 4 s;</li>
+<li><code>reads convert --to fastq</code> was run without its required <code>--r1</code>/<code>--r2</code> (a test-script error); given them it passes in 4 s;</li>
 <li><code>workflow run</code> stopped at the Y haplogroup step instead of going on to call variants. That is fixed in <a href="https://github.com/WGSExtract/wgsextract-cli/pull/577" target="_blank" rel="noopener noreferrer">#577</a>.</li>
 </ul></li>
 <li><strong>5 million real HG002 read pairs</strong> (about 0.5x) aligned to hs38. Everything passed except Y haplogroup and Y-STR, which need more than the 1.9x of chrY these reads gave.</li>
@@ -235,7 +235,7 @@
 <p><strong>Disk fit, but the margin mattered.</strong> Free space started at 210.36 GiB above the already-present input and reference and fell to 37.42 GiB. The measurement harness's own 25 GiB free-space guard, which is not part of <code>reads realign</code>, never fired; <code>reads realign</code> checks its disk requirement only at start-up. Sampled scratch peaked at 134.86 GiB; scratch plus results peaked at 166.15 GiB. The free-space fall also includes newly built reference indexes and other system activity, so it is not the same measurement. The completed BAM was 43.20 GiB; the SNP and indel VCFs contained 4,392,799 and 918,481 variants. Keep extra space for the desktop, swap and reference indexing rather than treating the observed peak as a minimum free-space recommendation.</p>
 <p><code>report</code> successfully wrote its artifacts, but this sequence did not run annotation, lineage or typing. Its clinical sections were <code>not_run</code>; this is a pipeline/resource measurement, not a populated clinical report or a new accuracy benchmark.</p>
 <h3 id="whole-genome-validation-of-the-ram-adaptive-fallback">Whole-genome validation of the RAM-adaptive fallback<a class="heading-anchor" href="#whole-genome-validation-of-the-ram-adaptive-fallback" aria-label="Link to section">#</a></h3>
-<p>The same HG002 <strong>35x</strong> input and 195-contig reference were rerun with the RAM-adaptive policy from #747 (low-memory realignment). Public <code>bam unalign</code> first recreated the full FASTQ pair with the original four-worker/1G collate plan; both sizes and fingerprints matched the original retained files. <code>reads realign --r1/--r2</code> then exercised the alignment stage with normal disk checks and no backend, worker or sort-memory overrides.</p>
+<p>The same HG002 <strong>35x</strong> input and 195-contig reference were rerun with the RAM-adaptive policy from #747 (low-memory realignment). Public <code>reads convert --to fastq</code> first recreated the full FASTQ pair with the original four-worker/1G collate plan; both sizes and fingerprints matched the original retained files. <code>reads realign --r1/--r2</code> then exercised the alignment stage with normal disk checks and no backend, worker or sort-memory overrides.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Whole 35x alignment stage</th><th>Prior Metal4 / sort512</th><th>Automatic CPU4 / sort256</th></tr></thead>
 <tbody>

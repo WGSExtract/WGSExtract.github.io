@@ -113,7 +113,7 @@ next checkpoint. A token belongs to one operation.</p>
 <h3><code>api.CommandFailed</code></h3>
 <p>An operation failed; <code>result</code> holds the error, warnings and partial outputs.</p>
 <h2><code>api.info</code></h2>
-<p><code>info</code>: what a BAM/CRAM is (build, sequencer, sex, depth) and its coverage;
+<p><code>info</code>: what a BAM/CRAM is (build, sequencer, sex, depth);
 <code>info chip</code>: which microarray chip a raw-data file came from.</p>
 <h3><code>api.info.info(InfoParams)</code></h3>
 <p>CLI: <code>wgsextract info</code>.
@@ -192,184 +192,6 @@ microarray raw-data file and runs <code>fastq info</code>, <code>vcf info</code>
 <td><code>True</code></td>
 <td><code>--cache</code></td>
 <td>Save the metrics as <code>manifests/&lt;input&gt;.wgse_info.json</code> for later runs; an existing cache is read either way.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.info.calculate_coverage(CalculateCoverageParams)</code></h3>
-<p>CLI: <code>wgsextract info calculate-coverage</code>.
-Certification: Tested. Target depth and enrichment checked on fixture alignments.</p>
-<p>Exact coverage; outputs the coverage table (or the depth-bins TSV).</p>
-<p><code>CalculateCoverageParams</code>: Exact per-chromosome breadth and depth of coverage (<code>samtools coverage</code>).
-<code>status</code> reads nothing: its <code>details</code> say whether the whole-file
-reports <code>with_bins</code> writes are <code>current</code> (both newer than the input).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to describe. Required unless status.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Chromosomal region (e.g. chrM, chrY:10000-20000); with --by, declare the assessed scope (all targets must fit inside it); otherwise the whole alignment header is the assessed scope</td>
-</tr>
-<tr>
-<td><code>bins</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--bins</code></td>
-<td>Report exact per-contig depth 0, 1-3, 4-7 and 8+ breadth of the non-N bases in one streaming pass.</td>
-</tr>
-<tr>
-<td><code>with_bins</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--with-bins</code></td>
-<td>Also measure the --bins depth breadth and show its table in place of the coverage table, which info --detailed then shows; up-to-date whole-file reports are shown again instead of rescanned.</td>
-</tr>
-<tr>
-<td><code>by</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--by</code></td>
-<td>Report depth per target of this BED (e.g. from 'health panel bed'): mean, median and the fraction at &gt;=10x, 20x, 30x and --min-depth, plus the on- versus off-target enrichment</td>
-</tr>
-<tr>
-<td><code>wes</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--wes</code></td>
-<td>Like <code>by</code> with the reference library's exome (WES) BED for the input's build, matched to its contig names.</td>
-</tr>
-<tr>
-<td><code>min_depth</code></td>
-<td><code>int</code></td>
-<td><code>30</code></td>
-<td><code>--min-depth</code></td>
-<td>With --by or --wes, list targets whose mean depth is below this (default: 30)</td>
-</tr>
-<tr>
-<td><code>table_format</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--format</code></td>
-<td>Also save the per-chromosome table and the QC stats as &lt;input&gt;_chromosomes and &lt;input&gt;_qc .tsv or .parquet (needs pyarrow); implies --detailed; None saves none. With bins, by or wes, that table's format instead (None: tsv). One of: <code>tsv</code>, <code>parquet</code></td>
-</tr>
-<tr>
-<td><code>status</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--status</code></td>
-<td>Only report whether the with_bins reports in outdir are newer than the input; details <code>current</code>, <code>coverage</code>, <code>coverage_bins</code>.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.info.coverage_sample(CoverageSampleParams)</code></h3>
-<p>CLI: <code>wgsextract info coverage-sample</code>.
-Certification: Tested. Sampled chromosome breadth checked on fixture alignments with reference gaps.</p>
-<p>Sampled coverage estimate; outputs the coverage table.</p>
-<p><code>CoverageSampleParams</code>: Estimated per-chromosome breadth of coverage from ~1,000 sampled windows.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to describe.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Chromosomal region (e.g. chrM, chrY:10000-20000)</td>
-</tr>
-<tr>
-<td><code>table_format</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--format</code></td>
-<td>Also save the per-chromosome table and the QC stats as &lt;input&gt;_chromosomes and &lt;input&gt;_qc .tsv or .parquet (needs pyarrow); implies --detailed. None saves no table. One of: <code>tsv</code>, <code>parquet</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -658,281 +480,7 @@ yourself sends these genotypes to Erasmus MC.</p>
 </tbody>
 </table></div>
 <h2><code>api.bam</code></h2>
-<p><code>bam</code>: convert, identify and unalign BAM/CRAM files.</p>
-<p>Outputs are named after the input (<code>sample.bam</code> gives <code>sample.cram</code>)
-and written to <code>outdir</code>, else beside the input. A CRAM is read with the
-matching reference: <code>ref</code>, else the one the input's header names in the
-reference library.</p>
-<h3><code>api.bam.to_cram(BamToCramParams)</code></h3>
-<p>CLI: <code>wgsextract bam to-cram</code>.
-Certification: Tested. CRAM conversion and reference handling checked on fixtures.</p>
-<p>Convert to CRAM (output role <code>alignment</code>).</p>
-<p><code>BamToCramParams</code>: Convert to an indexed <code>&lt;input&gt;.cram</code>, optionally limited to a region
-or gene.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM file.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads. Default: cpu_threads, else auto.</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Region (chrY:10000-20000), comma-separated regions, or a BED file to limit the output to.</td>
-</tr>
-<tr>
-<td><code>gene</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--gene</code></td>
-<td>A gene name (e.g. BRCA1) to limit the output to, looked up in the reference library's gene map (hg19/hg38 only); the region wins when both are set.</td>
-</tr>
-<tr>
-<td><code>cram_version</code></td>
-<td><code>str</code></td>
-<td><code>'3.0'</code></td>
-<td><code>--cram-version</code></td>
-<td>CRAM version to output (default: 3.0 for better compatibility) One of: <code>2.1</code>, <code>3.0</code>, <code>3.1</code></td>
-</tr>
-<tr>
-<td><code>mimalloc</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>mimalloc</code>)</td>
-<td><code>--mimalloc</code></td>
-<td>Only native Windows CRAM 3.1 encoding with a local reference uses the validated samtools-mimalloc variant; unavailable variants fall back to samtools. The compatibility default CRAM 3.0 is unchanged. One of: <code>auto</code>, <code>off</code></td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.bam.to_bam(BamToBamParams)</code></h3>
-<p>CLI: <code>wgsextract bam to-bam</code>.
-Certification: Tested. BAM conversion checked on fixture alignments.</p>
-<p>Convert to BAM (output role <code>alignment</code>).</p>
-<p><code>BamToBamParams</code>: Convert to an indexed <code>&lt;input&gt;.bam</code>, optionally limited to a region or
-gene.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM file.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads. Default: cpu_threads, else auto.</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Region (chrY:10000-20000), comma-separated regions, or a BED file to limit the output to.</td>
-</tr>
-<tr>
-<td><code>gene</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--gene</code></td>
-<td>A gene name (e.g. BRCA1) to limit the output to, looked up in the reference library's gene map (hg19/hg38 only); the region wins when both are set.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.bam.unalign(BamUnalignParams)</code></h3>
-<p>CLI: <code>wgsextract bam unalign</code>.
-Certification: Tested. FASTQ output checked on fixture alignments.</p>
-<p>Write FASTQs (output roles <code>fastq_r1</code>, <code>fastq_r2</code> and, with <code>se</code>,
-<code>fastq_single</code>; the <code>read_groups</code> metric counts the input's).</p>
-<p><code>BamUnalignParams</code>: Write the reads back to paired FASTQs, name-sorted so mates line up:
-<code>&lt;input&gt;_R1.fastq.gz</code> and <code>_R2</code> unless <code>r1</code>/<code>r2</code> name them.
-Reads without a mate go to <code>se</code> when set. Warns when the input has more
-than one read group, which FASTQ can't keep apart.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM file.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads. Default: cpu_threads, else auto.</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
-</tr>
-<tr>
-<td><code>r1</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--r1</code></td>
-<td>Read 1 FASTQ (default <code>&lt;input&gt;_R1.fastq.gz</code>) to write: a bare name goes in outdir, a path is used as given.</td>
-</tr>
-<tr>
-<td><code>r2</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--r2</code></td>
-<td>Read 2 FASTQ (default <code>&lt;input&gt;_R2.fastq.gz</code>) to write: a bare name goes in outdir, a path is used as given.</td>
-</tr>
-<tr>
-<td><code>se</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--se</code></td>
-<td>FASTQ for reads without a mate to write: a bare name goes in outdir, a path is used as given.</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Region (chrY:10000-20000), comma-separated regions, or a BED file to limit the output to.</td>
-</tr>
-<tr>
-<td><code>gene</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--gene</code></td>
-<td>A gene name (e.g. BRCA1) to limit the output to, looked up in the reference library's gene map (hg19/hg38 only); the region wins when both are set.</td>
-</tr>
-</tbody>
-</table></div>
+<p><code>bam</code>: identify BAM/CRAM reference builds.</p>
 <h3><code>api.bam.identify(BamIdentifyParams)</code></h3>
 <p>CLI: <code>wgsextract bam identify</code>.
 Certification: Tested. Build identification checked on fixture alignments.</p>
@@ -988,112 +536,6 @@ full header is also printed.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.bam.to_ubam(BamToUbamParams)</code></h3>
-<p>CLI: <code>wgsextract bam to-ubam</code>.
-Certification: Tested. Unmapped BAM conversion checked on fixture alignments.</p>
-<p>Write the unaligned BAM (output role <code>unaligned_bam</code>).</p>
-<p><code>BamToUbamParams</code>: A queryname-sorted unaligned BAM, as GATK's pipelines start from
-(<code>&lt;input&gt;_unaligned.bam</code>), from an aligned <code>input</code> (read-describing
-tags kept, alignments dropped) or FASTQ <code>r1</code> and optional <code>r2</code>. Input
-without read groups gets one from <code>sample</code>, <code>library</code> and
-<code>platform</code>, with flowcell and lane parsed from the read names.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>Aligned BAM or CRAM file; set it or r1, not both.</td>
-</tr>
-<tr>
-<td><code>r1</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--r1</code></td>
-<td>Read 1 FASTQ (instead of an aligned --input BAM/CRAM).</td>
-</tr>
-<tr>
-<td><code>r2</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--r2</code></td>
-<td>Read 2 FASTQ for paired-end --r1.</td>
-</tr>
-<tr>
-<td><code>sample</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--sample</code></td>
-<td>Sample name (SM) for FASTQ input, or for a BAM/CRAM without @RG lines (default: the input file name).</td>
-</tr>
-<tr>
-<td><code>library</code></td>
-<td><code>str</code></td>
-<td><code>'lib1'</code></td>
-<td><code>--library</code></td>
-<td>Library name (LB) for a new read group.</td>
-</tr>
-<tr>
-<td><code>platform</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--platform</code></td>
-<td>Sequencing platform (PL) for a new read group (default: detected from the read names). One of: <code>ILLUMINA</code>, <code>DNBSEQ</code>, <code>ELEMENT</code>, <code>ULTIMA</code>, <code>PACBIO</code>, <code>ONT</code>, <code>IONTORRENT</code>, <code>LS454</code>, <code>SOLID</code>, <code>CAPILLARY</code></td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads. Default: cpu_threads, else auto.</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
-</tr>
-</tbody>
-</table></div>
 <h2><code>api.fastq</code></h2>
 <p>Describe a sample's FASTQs by lane, run and mate.</p>
 <h3><code>api.fastq.info(FastqInfoParams)</code></h3>
@@ -1144,6 +586,126 @@ platform. Reads only the start of each file and writes nothing.</p>
 <p><code>fastp</code> trims reads; <code>fastqc</code>, <code>vcf</code> and <code>multiqc</code> report on reads,
 variants and earlier results. Outputs go to <code>outdir</code>, else beside the
 input.</p>
+<h3><code>api.qc.coverage(QcCoverageParams)</code></h3>
+<p>CLI: <code>wgsextract qc coverage</code>.
+Certification: Tested. Exact, sampled (--quick), binned and target depth and enrichment checked on fixture alignments.</p>
+<p>Exact coverage (or with <code>quick=True</code>, a sampled estimate); outputs the
+coverage table (or the depth-bins TSV).</p>
+<p><code>QcCoverageParams</code>: Exact per-chromosome breadth and depth of coverage (<code>samtools coverage</code>),
+or with <code>quick=True</code> an estimate from ~1,000 sampled 1 kb windows.
+<code>status</code> reads nothing: its <code>details</code> say whether the whole-file
+reports <code>with_bins</code> writes are <code>current</code> (both newer than the input).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>BAM or CRAM to describe. Required unless status.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>-r</code>, <code>--region</code></td>
+<td>Chromosomal region (e.g. chrM, chrY:10000-20000); sets assessed scope with --by</td>
+</tr>
+<tr>
+<td><code>quick</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--quick</code></td>
+<td>Fast breadth estimate from ~1,000 sampled 1 kb windows.</td>
+</tr>
+<tr>
+<td><code>bins</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--bins</code></td>
+<td>Report exact per-contig depth 0, 1-3, 4-7 and 8+ breadth.</td>
+</tr>
+<tr>
+<td><code>with_bins</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--with-bins</code></td>
+<td>Include --bins breadth table; reuses current whole-file reports.</td>
+</tr>
+<tr>
+<td><code>by</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--by</code></td>
+<td>Per-target depth and enrichment for this BED (e.g. from 'health panel bed').</td>
+</tr>
+<tr>
+<td><code>wes</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--wes</code></td>
+<td>Like <code>by</code> with the reference library's exome (WES) BED for the input's build, matched to its contig names.</td>
+</tr>
+<tr>
+<td><code>min_depth</code></td>
+<td><code>int</code></td>
+<td><code>30</code></td>
+<td><code>--min-depth</code></td>
+<td>Flag --by/--wes targets below this mean depth (default: 30).</td>
+</tr>
+<tr>
+<td><code>table_format</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--format</code></td>
+<td>Also save the per-chromosome table and the QC stats as &lt;input&gt;_chromosomes and &lt;input&gt;_qc .tsv or .parquet (needs pyarrow); implies --detailed; None saves none. With bins, by or wes, that table's format instead (None: tsv). One of: <code>tsv</code>, <code>parquet</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--status</code></td>
+<td>Only report whether the with_bins reports in outdir are newer than the input; details <code>current</code>, <code>coverage</code>, <code>coverage_bins</code>.</td>
+</tr>
+</tbody>
+</table></div>
 <h3><code>api.qc.fastp(FastpParams)</code></h3>
 <p>CLI: <code>wgsextract qc fastp</code>.
 Certification: Tested. FASTQ processing checked on fixtures.</p>
@@ -2833,7 +2395,7 @@ Catalog selection.</p>
 </tr>
 <tr>
 <td><code>build</code></td>
-<td><code>Literal</code></td>
+<td><code>Literal['GRCh37', 'GRCh38']</code></td>
 <td>required</td>
 <td><code>--build</code></td>
 <td>Input/scoring coordinate build (must match). One of: <code>GRCh37</code>, <code>GRCh38</code></td>
@@ -3242,8 +2804,8 @@ Research use only, not a diagnosis.</p>
 </tbody>
 </table></div>
 <h2><code>api.reads</code></h2>
-<p><code>reads</code>: basecall Nanopore signal, align and realign reads, and sort,
-index, merge, split, subset, repair and archive read files.</p>
+<p><code>reads</code>: basecall Nanopore signal, align and realign reads, and convert,
+sort, index, merge, split, subset, repair and archive read files.</p>
 <h3><code>api.reads.align(ReadsAlignParams)</code></h3>
 <p>CLI: <code>wgsextract reads align</code>.
 Certification: Validated. CPU/CUDA decoded-record parity on 5 million HG002 Illumina read pairs (human). Dog/cat alignment (--species dog|cat) is Tested on fixture FASTQs; the optional bonefish backend is Experimental.</p>
@@ -3792,6 +3354,153 @@ sent to Oxford Nanopore). Without it, use a local model directory.</p>
 <td><code>None</code> (config <code>output_directory</code>)</td>
 <td><code>--outdir</code>, <code>-o</code></td>
 <td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the POD5 file's folder, or the POD5 folder's parent).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.reads.convert(ReadsConvertParams)</code></h3>
+<p>CLI: <code>wgsextract reads convert</code>.
+Certification: Tested. CRAM, BAM, FASTQ and unaligned BAM conversions checked on fixture alignments and FASTQs.</p>
+<p>Convert reads to CRAM, BAM, FASTQ or unaligned BAM (see
+<code>ReadsConvertParams</code>).</p>
+<p><code>ReadsConvertParams</code>: Convert reads to indexed CRAM (<code>to='cram'</code>), indexed BAM (<code>to='bam'</code>),
+name-sorted paired FASTQs (<code>to='fastq'</code>), or a queryname-sorted unaligned
+BAM (<code>to='ubam'</code>) from an aligned BAM/CRAM or FASTQ <code>r1</code>/<code>r2</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>to</code></td>
+<td><code>Literal['cram', 'bam', 'fastq', 'ubam']</code></td>
+<td>required</td>
+<td><code>--to</code></td>
+<td>Target format: cram, bam, fastq (paired), or ubam (unaligned BAM). One of: <code>cram</code>, <code>bam</code>, <code>fastq</code>, <code>ubam</code></td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>BAM or CRAM file (with to='ubam', set input or r1, not both).</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads. Default: cpu_threads, else auto.</td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>memory_limit</code>)</td>
+<td><code>--memory</code>, <code>-m</code></td>
+<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>-r</code>, <code>--region</code></td>
+<td>Region (chrY:10000-20000), comma-separated regions, or a BED file to limit the output to.</td>
+</tr>
+<tr>
+<td><code>gene</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--gene</code></td>
+<td>A gene name (e.g. BRCA1) to limit the output to, looked up in the reference library's gene map (hg19/hg38 only); the region wins when both are set.</td>
+</tr>
+<tr>
+<td><code>cram_version</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--cram-version</code></td>
+<td>CRAM version (default: 3.0; --to cram only). One of: <code>2.1</code>, <code>3.0</code>, <code>3.1</code></td>
+</tr>
+<tr>
+<td><code>mimalloc</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>mimalloc</code>)</td>
+<td><code>--mimalloc</code></td>
+<td>Only native Windows CRAM 3.1 encoding with a local reference uses the validated samtools-mimalloc variant; unavailable variants fall back to samtools. The compatibility default CRAM 3.0 is unchanged. One of: <code>auto</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>r1</code></td>
+<td><code>str | Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--r1</code></td>
+<td>With to='fastq', Read 1 FASTQ to write (a bare name goes in outdir, a path is used as given; default &lt;input&gt;_R1.fastq.gz). With to='ubam', Read 1 input FASTQ file (instead of input).</td>
+</tr>
+<tr>
+<td><code>r2</code></td>
+<td><code>str | Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--r2</code></td>
+<td>With to='fastq', Read 2 FASTQ to write (a bare name goes in outdir, a path is used as given; default &lt;input&gt;_R2.fastq.gz). With to='ubam', Read 2 input FASTQ file for paired-end r1.</td>
+</tr>
+<tr>
+<td><code>se</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--se</code></td>
+<td>FASTQ for reads without a mate (only with to='fastq') to write: a bare name goes in outdir, a path is used as given.</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>Read-group SM for --to ubam (default: input filename).</td>
+</tr>
+<tr>
+<td><code>library</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--library</code></td>
+<td>Read-group LB for --to ubam (default: lib1).</td>
+</tr>
+<tr>
+<td><code>platform</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--platform</code></td>
+<td>Read-group PL for --to ubam (default: detected from reads). One of: <code>ILLUMINA</code>, <code>DNBSEQ</code>, <code>ELEMENT</code>, <code>ULTIMA</code>, <code>PACBIO</code>, <code>ONT</code>, <code>IONTORRENT</code>, <code>LS454</code>, <code>SOLID</code>, <code>CAPILLARY</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -7098,16 +6807,17 @@ index it without modifying the input.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.vcf.gvcf_to_vcf(VcfGvcfToVcfParams)</code></h3>
-<p>CLI: <code>wgsextract vcf gvcf-to-vcf</code>.
+<h3><code>api.vcf.convert(VcfConvertParams)</code></h3>
+<p>CLI: <code>wgsextract vcf convert</code>.
 Certification: Tested. Variant calls of fixture GATK and bcftools gVCFs checked with bcftools.</p>
-<p>Write the gVCF's variant calls as a VCF (role <code>variant_vcf</code>, with its
-<code>records</code>) and its index (<code>variant_vcf_index</code>).</p>
-<p><code>VcfGvcfToVcfParams</code>: A regular VCF of a gVCF's variant calls, with its index: reference
-blocks and no-calls are dropped, the symbolic <code>&lt;NON_REF&gt;</code>/<code>&lt;*&gt;</code>
-alleles trimmed, and <code>END</code> and the gVCF header lines removed. Written
-as <code>&lt;stem&gt;.vcf.gz</code> (<code>sample.g.vcf.gz</code> gives <code>sample.vcf.gz</code>), else
-<code>&lt;stem&gt;_variants.vcf.gz</code>. A VCF that isn't a gVCF is refused.</p>
+<p>Convert a gVCF's variant calls to a regular VCF (role <code>variant_vcf</code>,
+with its <code>records</code>) and its index (<code>variant_vcf_index</code>).</p>
+<p><code>VcfConvertParams</code>: Convert a gVCF's variant calls to a regular VCF (<code>--to vcf</code>), with its
+index: reference blocks and no-calls are dropped, the symbolic
+<code>&lt;NON_REF&gt;</code>/<code>&lt;*&gt;</code> alleles trimmed, and <code>END</code> and the gVCF header lines
+removed. Written as <code>&lt;stem&gt;.vcf.gz</code> (<code>sample.g.vcf.gz</code> gives
+<code>sample.vcf.gz</code>), else <code>&lt;stem&gt;_variants.vcf.gz</code>. A VCF that isn't a
+gVCF is refused.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -7153,6 +6863,13 @@ as <code>&lt;stem&gt;.vcf.gz</code> (<code>sample.g.vcf.gz</code> gives <code>sa
 <td><code>None</code> (config <code>output_directory</code>)</td>
 <td><code>--outdir</code>, <code>-o</code></td>
 <td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the VCF's folder).</td>
+</tr>
+<tr>
+<td><code>to</code></td>
+<td><code>Literal['vcf']</code></td>
+<td><code>'vcf'</code></td>
+<td><code>--to</code></td>
+<td>Target format to write (default: vcf). One of: <code>vcf</code></td>
 </tr>
 <tr>
 <td><code>output</code></td>

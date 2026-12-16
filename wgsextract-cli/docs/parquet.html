@@ -48,9 +48,9 @@
 <tr><td><code>methylation pileup</code></td><td>Every site in modkit's bedMethyl</td><td>Not written: <code>.bedmethyl.gz</code> is the source</td><td><code>&lt;stem&gt;.&lt;context&gt;.bedmethyl.parquet</code>, besides the bedMethyl</td></tr>
 <tr><td><code>methylation regions</code></td><td>RefSeq promoters or UCSC CpG islands</td><td><code>&lt;stem&gt;.&lt;build&gt;.&lt;preset&gt;.methylation.tsv</code></td><td><code>&lt;stem&gt;.&lt;build&gt;.&lt;preset&gt;.methylation.parquet</code></td></tr>
 <tr><td><code>methylation regions --partition-hp</code></td><td>The same regions, by haplotype</td><td><code>&lt;stem&gt;.&lt;build&gt;.&lt;preset&gt;.methylation.hp.tsv</code></td><td><code>&lt;stem&gt;.&lt;build&gt;.&lt;preset&gt;.methylation.hp.parquet</code></td></tr>
-<tr><td><code>info</code> (with <code>--format</code>, which implies <code>--detailed</code>), <code>info calculate-coverage</code>, <code>info coverage-sample</code></td><td>Per-chromosome counts and breadth</td><td>Written only with <code>--format</code></td><td><code>&lt;input&gt;_chromosomes.parquet</code></td></tr>
+<tr><td><code>info</code> (with <code>--format</code>, which implies <code>--detailed</code>), <code>qc coverage</code>, <code>qc coverage --quick</code></td><td>Per-chromosome counts and breadth</td><td>Written only with <code>--format</code></td><td><code>&lt;input&gt;_chromosomes.parquet</code></td></tr>
 <tr><td>The same</td><td>QC stats, one row: the manifest's <code>info</code> metrics</td><td>Written only with <code>--format</code></td><td><code>&lt;input&gt;_qc.parquet</code></td></tr>
-<tr><td><code>info calculate-coverage --bins</code></td><td>Depth bands per contig</td><td><code>&lt;input&gt;_coverage_bins.tsv</code></td><td><code>&lt;input&gt;_coverage_bins.parquet</code></td></tr>
+<tr><td><code>qc coverage --bins</code></td><td>Depth bands per contig</td><td><code>&lt;input&gt;_coverage_bins.tsv</code></td><td><code>&lt;input&gt;_coverage_bins.parquet</code></td></tr>
 <tr><td><code>microarray</code></td><td>Every target's genotype, before liftover and vendor formatting (CHM13 inputs: projected to GRCh37)</td><td>Written only with <code>--format</code></td><td><code>&lt;stem&gt;_genotypes.parquet</code></td></tr>
 </tbody>
 </table></div>

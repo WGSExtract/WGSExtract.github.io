@@ -76,22 +76,6 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-info-calculate-coverage">
-<td><code>info calculate-coverage</code></td>
-<td>core</td>
-<td>Tested</td>
-<td>Target depth and enrichment checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info_targets.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-info-coverage-sample">
-<td><code>info coverage-sample</code></td>
-<td>core</td>
-<td>Tested</td>
-<td>Sampled chromosome breadth checked on fixture alignments with reference gaps. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-info-chip">
 <td><code>info chip</code></td>
 <td>core</td>
@@ -186,6 +170,14 @@
 <td>Validated</td>
 <td>HG002 30× SNP/indel qualification and ONT CUDA parity on tested inputs. The optional bonefish backend is Experimental. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1121#issuecomment-7160085047">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1122#issuecomment-7040247624">2</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">3</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_realign.py">4</a></td>
 <td>Linux, Windows</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-convert">
+<td><code>reads convert</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>CRAM, BAM, FASTQ and unaligned BAM conversions checked on fixture alignments and FASTQs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
+<td>—</td>
 <td>2026-11-25</td>
 </tr>
 <tr id="command-call-small">
@@ -372,8 +364,8 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-vcf-gvcf-to-vcf">
-<td><code>vcf gvcf-to-vcf</code></td>
+<tr id="command-vcf-convert">
+<td><code>vcf convert</code></td>
 <td>core</td>
 <td>Tested</td>
 <td>Variant calls of fixture GATK and bcftools gVCFs checked with bcftools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
@@ -1116,43 +1108,11 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-bam-to-cram">
-<td><code>bam to-cram</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>CRAM conversion and reference handling checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_cram_reference.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-bam-to-bam">
-<td><code>bam to-bam</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>BAM conversion checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-bam-unalign">
-<td><code>bam unalign</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>FASTQ output checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_unalign_paths.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-bam-identify">
 <td><code>bam identify</code></td>
 <td>advanced</td>
 <td>Tested</td>
 <td>Build identification checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-bam-to-ubam">
-<td><code>bam to-ubam</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Unmapped BAM conversion checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_to_ubam.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -1281,6 +1241,14 @@
 <td>advanced</td>
 <td>Experimental</td>
 <td>Capability checks are not a validation of diagnostic completeness. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_panel_expected_counts.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-qc-coverage">
+<td><code>qc coverage</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Exact, sampled (--quick), binned and target depth and enrichment checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info_targets.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
