@@ -89,28 +89,28 @@
 <tr>
 <td><code>microarray</code></td>
 <td>Make 23andMe/AncestryDNA-style raw-data files to upload.</td>
-<td>&lt;input stem&gt;_&lt;format&gt;.zip per format, holding the vendor's .txt or .csv (such as sample_23andMe_V5.zip), and a plain &lt;input stem&gt;_CombinedKit.txt; with --format also &lt;input stem&gt;_genotypes.tsv or .parquet. Each output gets an &lt;output&gt;.inputs.json of the inputs and options that made it; a rerun reuses outputs whose inputs are unchanged.</td>
+<td>&lt;stem&gt;_&lt;format&gt;.zip per format, &lt;stem&gt;_CombinedKit.txt, and with --format &lt;stem&gt;_genotypes.tsv/.parquet; each output gets an .inputs.json so unchanged reruns reuse outputs.</td>
 <td>bcftools, bgzip, samtools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract microarray --input sample.cram --formats 23andme_v5</code></td>
 </tr>
 <tr>
 <td><code>microarray compare</code></td>
 <td>Compare two microarray RAW files.</td>
-<td>Compares two consumer microarray RAW files (plain, .gz or .zip), reconciling XY PAR (always diploid) vs non-PAR X (haploid in males). Writes &lt;stem1&gt;<em>vs</em>&lt;stem2&gt;_mismatches.tsv and (unless --no-html) &lt;stem1&gt;<em>vs</em>&lt;stem2&gt;_compare.html; mismatches appear inline only when fewer than 100.</td>
+<td>Compares two microarray RAW files (plain/.gz/.zip) with build-aware XY PAR ploidy; writes &lt;stem1&gt;<em>vs</em>&lt;stem2&gt;_mismatches.tsv and _compare.html (unless --no-html).</td>
 <td>no external tools; seconds for two raw-data files</td>
 <td><code>wgsextract microarray compare --input file1.csv --input2 file2.zip</code></td>
 </tr>
 <tr>
 <td><code>microarray merge</code></td>
 <td>Merge 2 to 10 microarray RAW files into a superkit.</td>
-<td>Merges 2 to 10 consumer microarray RAW files (plain, .gz or .zip) on the same reference build into a 23andMe-style 4-column superkit (&lt;first_stem&gt;_merged.txt), reconciling XY PAR (diploid) vs male non-PAR X / Y / MT (haploid). Writes &lt;stem&gt;_conflicts.tsv and (unless --no-html) &lt;stem&gt;_merge.html, and with --formats also exports selected vendor template files.</td>
+<td>Merges 2–10 same-build microarray RAW files into &lt;first_stem&gt;_merged.txt, &lt;stem&gt;_conflicts.tsv, _merge.html (unless --no-html), and optional --formats vendor exports.</td>
 <td>no external tools; seconds for 2-10 raw-data files</td>
 <td><code>wgsextract microarray merge ancestry.txt 23andme.zip ftdna.csv</code></td>
 </tr>
 <tr>
 <td><code>microarray liftover</code></td>
 <td>Change a microarray RAW file's reference build.</td>
-<td>Lifts one consumer microarray RAW file (plain, .gz or .zip) to Build 36, 37, 38 or T2T CHM13 v2.0 as &lt;stem&gt;_&lt;build&gt;.txt (or .csv), keeping the vendor's layout. Markers that don't map once to the same chromosome are dropped and counted; calls in inverted regions are complemented. --targets lists the builds the installed chains reach.</td>
+<td>Lifts a microarray RAW file (plain/.gz/.zip) to Build 36/37/38 or T2T as &lt;stem&gt;_&lt;build&gt;.txt/.csv in vendor layout; --targets lists reachable builds.</td>
 <td>no external tools; seconds for one raw-data file</td>
 <td><code>wgsextract microarray liftover --input genome.txt --target 38</code></td>
 </tr>
@@ -292,14 +292,14 @@
 <tr>
 <td><code>vcf compare</code></td>
 <td>Compare normalized small alleles across local callsets.</td>
-<td>compare.summary.json and compare.summary.tsv (or .parquet); optional per-allele table, indexed anchor VCF, and indexed two-callset VCF partitions.</td>
+<td>compare.summary.json/.tsv (or .parquet) and optional per-allele/partition VCFs.</td>
 <td>bcftools; depending on options and inputs, also: samtools, tabix; minutes on a 30x genome</td>
-<td><code>wgsextract vcf compare --callset a=caller-a.vcf.gz --callset b=caller-b.vcf.gz --ref GRCh38.fa</code></td>
+<td><code>wgsextract vcf compare --callset a=a.vcf.gz --callset b=b.vcf.gz --ref GRCh38.fa</code></td>
 </tr>
 <tr>
 <td><code>vcf index</code></td>
 <td>Index a bgzipped VCF (.tbi) or a BCF (.csi) in place.</td>
-<td>&lt;input&gt;.tbi (or .csi for a BCF or contigs over 512 Mb) beside the VCF.</td>
+<td>&lt;input&gt;.tbi/.csi beside VCF (or verifies with --verify).</td>
 <td>bcftools; seconds on a 30x genome</td>
 <td><code>wgsextract vcf index --vcf-input sample.vcf.gz</code></td>
 </tr>
@@ -810,7 +810,7 @@
 <tr>
 <td><code>reads index</code></td>
 <td>Create a random-access index (.bai/.crai) for your file.</td>
-<td>Beside the input: &lt;input&gt;.bai or .crai.</td>
+<td>&lt;input&gt;.bai/.crai beside input (or verifies with --verify).</td>
 <td>samtools; depending on options and inputs, also: bcftools, sambamba; minutes on a 30x genome</td>
 <td><code>wgsextract reads index --input sample.bam</code></td>
 </tr>

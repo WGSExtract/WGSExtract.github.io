@@ -3594,7 +3594,7 @@ this order already.</p>
 <p>CLI: <code>wgsextract reads index</code>.
 Certification: Tested. Index creation checked on fixture alignments.</p>
 <p>Index the input (output role <code>alignment_index</code>).</p>
-<p><code>ReadsIndexParams</code>: Index the input in place (<code>.bai</code> or <code>.crai</code>).</p>
+<p><code>ReadsIndexParams</code>: Index input (<code>.bai</code>/<code>.crai</code>) in place, or verify it.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -3626,6 +3626,20 @@ Certification: Tested. Index creation checked on fixture alignments.</p>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
 <td>BAM or CRAM file.</td>
+</tr>
+<tr>
+<td><code>verify</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--verify</code></td>
+<td>Verify existing index instead of rebuilding.</td>
+</tr>
+<tr>
+<td><code>touch</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--touch</code></td>
+<td>Refresh valid index mtime with --verify.</td>
 </tr>
 </tbody>
 </table></div>
@@ -6438,9 +6452,7 @@ Certification: Experimental. Checks inference only; not a native Windows BAM-to-
 <p>CLI: <code>wgsextract vcf index</code>.
 Certification: Tested. Tabix and CSI indexes of fixture VCFs.</p>
 <p>Index the VCF in place (output role <code>vcf_index</code>).</p>
-<p><code>VcfIndexParams</code>: Index a bgzipped VCF (<code>.tbi</code>, or <code>.csi</code> for contigs over 512 Mb)
-or a BCF (<code>.csi</code>) in place, replacing any index it has. A plain or
-gzip (not BGZF) VCF can't be indexed: <code>vcf compress</code> recompresses it.</p>
+<p><code>VcfIndexParams</code>: Index a bgzipped VCF (<code>.tbi</code>/<code>.csi</code>) or BCF in place, or verify it.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -6486,6 +6498,20 @@ gzip (not BGZF) VCF can't be indexed: <code>vcf compress</code> recompresses it.
 <td><code>None</code> (config <code>output_directory</code>)</td>
 <td><code>--outdir</code>, <code>-o</code></td>
 <td>Output folder (default: output_directory, else WGSEv6/ beside input, or the VCF's folder).</td>
+</tr>
+<tr>
+<td><code>verify</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--verify</code></td>
+<td>Verify existing index instead of rebuilding.</td>
+</tr>
+<tr>
+<td><code>touch</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--touch</code></td>
+<td>Refresh valid index mtime with --verify.</td>
 </tr>
 </tbody>
 </table></div>
@@ -11999,9 +12025,9 @@ reruns resume. Downloads public sources only with <code>--download</code>.</p>
 Certification: Tested. Local resource bundle setup checked on fixtures.</p>
 <p>Install the bootstrap; output role <code>reference_resource</code> for each file.
 Not offered by the server.</p>
-<p><code>RefBootstrapParams</code>: Download reference bootstrap (liftover chains, chip templates, N counts,
-support files); AADR 2M panel is separate (<code>ref aadr --install</code>). Sets
-config.toml <code>reference_library</code> if unset (CLI only, not server).</p>
+<p><code>RefBootstrapParams</code>: Download reference bootstrap (chains, templates, N counts, support);
+AADR 2M is separate (<code>ref aadr --install</code>). Saves <code>reference_library</code>
+only with <code>--save-config</code> (CLI only).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -12033,6 +12059,13 @@ config.toml <code>reference_library</code> if unset (CLI only, not server).</p>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
 <td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>save_config</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--save-config</code></td>
+<td>Save bootstrapped reference library path to config.toml.</td>
 </tr>
 </tbody>
 </table></div>
