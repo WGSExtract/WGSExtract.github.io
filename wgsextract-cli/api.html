@@ -55,9 +55,9 @@ res.outputs, res.metrics, res.warnings
 <p>Operations raise <code>CommandFailed</code> (carrying the failed <code>Result</code>) unless
 called with <code>check=False</code>. They accept a <code>progress</code> callback and a
 <code>CancelToken</code>. Operations that write files or run long run one at a time
-per process; quick read-only ones (<code>info</code>, <code>info chip</code>, <code>lookup</code>, <code>sample show</code>,
-<code>ref status</code>, <code>ref recheck</code>, <code>ref library-list</code>, <code>report-delta</code>,
-<code>example-genome list</code>, <code>deps check</code>)
+per process; quick read-only ones (<code>info</code>, <code>info chip</code>, <code>lookup variant</code>, <code>sample show</code>,
+<code>ref status</code>, <code>ref recheck</code>, <code>ref library-list</code>, <code>report diff</code>,
+<code>example-genome list</code>, <code>tools check</code>)
 may run on several threads at once, each call with its own result, progress,
 cancellation and settings, unless asked to save files (<code>info</code> with
 <code>detailed</code> or <code>table_format</code>, <code>ref library-list</code> with <code>remote_sizes</code>,
@@ -80,8 +80,8 @@ from its Params fields, so the API and <code>--help</code> cannot drift.</p>
 <code>api.vcf</code>, <code>api.lineage</code>, <code>api.methylation</code>,
 <code>api.microarray</code>, <code>api.raw</code>, <code>api.ref</code>, <code>api.report</code>,
 <code>api.lookup</code>, <code>api.sample</code>, <code>api.mygenomes</code>, <code>api.support</code>,
-<code>api.pet</code>, <code>api.analyze</code>, <code>api.sign</code>, <code>api.deps</code>, <code>api.examples</code>,
-<code>api.vep</code>, <code>api.benchmark</code>, <code>api.fastq</code>) follow
+<code>api.workflow</code>, <code>api.sign</code>, <code>api.tools</code>, <code>api.examples</code>,
+<code>api.vep</code>, <code>api.dev</code>, <code>api.fastq</code>) follow
 semantic versioning from the 1.0 release; adding fields with defaults is not
 a breaking change.
 Modules whose names start with <code>_</code> are private and may change at any time.</p>
@@ -114,7 +114,6 @@ next checkpoint. A token belongs to one operation.</p>
 <p>An operation failed; <code>result</code> holds the error, warnings and partial outputs.</p>
 <h2><code>api.info</code></h2>
 <p><code>info</code>: what a BAM/CRAM is (build, sequencer, sex, depth) and its coverage;
-<code>info gene</code>: one gene's transcripts, variants and coverage;
 <code>info chip</code>: which microarray chip a raw-data file came from.</p>
 <h3><code>api.info.info(InfoParams)</code></h3>
 <p>CLI: <code>wgsextract info</code>.
@@ -193,107 +192,6 @@ microarray raw-data file and runs <code>fastq info</code>, <code>vcf info</code>
 <td><code>True</code></td>
 <td><code>--cache</code></td>
 <td>Save the metrics as <code>manifests/&lt;input&gt;.wgse_info.json</code> for later runs; an existing cache is read either way.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.info.gene(InfoGeneParams)</code></h3>
-<p>CLI: <code>wgsextract info gene</code>.
-Certification: Tested. Exon coverage and callability checked on fixture alignments.</p>
-<p>Summarise one gene from local data.</p>
-<p><code>details</code> is the <code>wgsextract.gene/1</code> document: <code>gene</code> (span),
-<code>transcripts</code>, <code>variants</code> (rows with the page <code>filters</code> they pass),
-<code>coverage</code> (gene, bins and exons against <code>threshold</code>) and
-<code>notices</code> naming the command that provides what is missing.</p>
-<p><code>InfoGeneParams</code>: One gene from local data: its span and transcripts, the sample's
-variants in it with their annotations, and read depth over its exons.
-<code>details</code> holds the <code>wgsextract.gene/1</code> document; nothing is fetched.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>gene</code></td>
-<td><code>str</code></td>
-<td>required</td>
-<td><code>--gene</code></td>
-<td>Gene symbol or alias (RefSeq, e.g. BRCA1), from the bundled NCBI RefSeq annotations.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM whose read depth over the gene's exons to report.</td>
-</tr>
-<tr>
-<td><code>vcf_input</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--vcf-input</code></td>
-<td>The sample's VCF (annotated with annotate vep, annotate clinvar, annotate gnomad and health acmg for those columns) whose variants in the gene to list.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--build</code></td>
-<td>Build of the gene annotations when no input gives one (default: hg38). One of: <code>hg38</code>, <code>hg19</code>, <code>t2t</code></td>
-</tr>
-<tr>
-<td><code>sample</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--sample</code></td>
-<td>VCF sample whose genotypes to use (default: the first).</td>
-</tr>
-<tr>
-<td><code>min_depth</code></td>
-<td><code>float | None</code></td>
-<td><code>None</code></td>
-<td><code>--min-depth</code></td>
-<td>Depth an exon base needs to count as callable (default: config confidence_min_depth).</td>
-</tr>
-<tr>
-<td><code>export</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--export</code></td>
-<td>Also write the gene's variant rows, all or one page filter's, as &lt;vcf stem&gt;<em>&lt;gene&gt;</em>&lt;filter&gt;_variants.tsv. One of: <code>all</code>, <code>rare-damaging</code>, <code>clinvar-plp</code>, <code>acmg-plp</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -1197,13 +1095,13 @@ without read groups gets one from <code>sample</code>, <code>library</code> and
 </tbody>
 </table></div>
 <h2><code>api.fastq</code></h2>
-<p>Describe and merge a sample's FASTQs by lane, run and mate.</p>
+<p>Describe a sample's FASTQs by lane, run and mate.</p>
 <h3><code>api.fastq.info(FastqInfoParams)</code></h3>
 <p>CLI: <code>wgsextract fastq info</code>.
 Certification: Tested. Fixture FASTQ sets described: layout, mates, lanes, runs and read counts.</p>
 <p>Describe the sample's FASTQs; <code>details</code> holds one entry per file
 (<code>files</code>) and the sample's totals. Writes nothing.</p>
-<p><code>FastqInfoParams</code>: Describe a sample's FASTQs, found from any one of them (as <code>fastq merge</code> finds them): each file's compression, mate, lane, run (flowcell)
+<p><code>FastqInfoParams</code>: Describe a sample's FASTQs, found from any one of them (as <code>reads merge</code> finds them): each file's compression, mate, lane, run (flowcell)
 and read count, exact for small files and estimated from a bounded sample
 otherwise, with the sampled read length, base quality, sequencer and
 platform. Reads only the start of each file and writes nothing.</p>
@@ -1241,91 +1139,8 @@ platform. Reads only the start of each file and writes nothing.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.fastq.merge(FastqMergeParams)</code></h3>
-<p>CLI: <code>wgsextract fastq merge</code>.
-Certification: Tested. Per-lane and per-run fixture FASTQs merged and interleaved; reads checked.</p>
-<p>Write the merged FASTQs (roles <code>fastq_r1</code>, <code>fastq_r2</code>,
-<code>fastq_interleaved</code> or <code>fastq</code>, each with its <code>reads</code>).</p>
-<p><code>FastqMergeParams</code>: Merge a sample's FASTQs, found from any one of them: the files beside
-it whose names differ only in the read (<code>_R1</code>/<code>_1</code>), lane (<code>_L001</code>)
-and chunk (<code>_001</code>) tokens. Each file's run (flowcell) and lane come from
-its first read, else its name. A lane's chunks are always joined; R1 and
-R2 are joined in the same order, and their read counts must match. The
-output is recompressed as BGZF (<code>&lt;sample&gt;_R1.fastq.gz</code> and <code>_R2</code>,
-<code>&lt;sample&gt;_interleaved.fastq.gz</code>, or <code>&lt;sample&gt;.fastq.gz</code> for
-single-end reads; a run or lane kept apart adds <code>_&lt;flowcell&gt;</code> or
-<code>_L&lt;lane&gt;</code>). The inputs are never changed.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>Any one of the sample's FASTQ files.</td>
-</tr>
-<tr>
-<td><code>merge_lanes</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--merge-lanes</code></td>
-<td>Join the lanes of a run into one file per mate.</td>
-</tr>
-<tr>
-<td><code>merge_runs</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--merge-runs</code></td>
-<td>Join different sequencing runs (flowcells) too; kept apart otherwise.</td>
-</tr>
-<tr>
-<td><code>interleave</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--interleave</code></td>
-<td>Write each pair's R1 and R2 reads alternately into one file.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads. Default: cpu_threads, else auto.</td>
-</tr>
-</tbody>
-</table></div>
 <h2><code>api.qc</code></h2>
-<p><code>qc</code>: quality reports for reads and variants, and fake test data.</p>
+<p><code>qc</code>: quality reports for reads and variants.</p>
 <p><code>fastp</code> trims reads; <code>fastqc</code>, <code>vcf</code> and <code>multiqc</code> report on reads,
 variants and earlier results. Outputs go to <code>outdir</code>, else beside the
 input.</p>
@@ -1757,97 +1572,6 @@ ancestry PCs; recorded as the sample's <code>contamination</code> fact. Optional
 <td><code>None</code></td>
 <td><code>--svd-prefix</code></td>
 <td>Your own VerifyBamID2 resource prefix (<code>&lt;prefix&gt;.UD</code>, <code>.mu</code>, <code>.bed</code>, <code>.V</code>); any build is then accepted. None uses the bundled 1000 Genomes resources for the input's build.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.qc.fake_data(FakeDataParams)</code></h3>
-<p>CLI: <code>wgsextract qc fake-data</code>.
-Certification: Tested. Generated fixture alignments and variants checked with real tools.</p>
-<p>Generate the fake data (output roles <code>reference</code>, <code>alignment</code>,
-<code>variants</code>, <code>fastq_r1</code> and <code>fastq_r2</code>, by type).</p>
-<p><code>FakeDataParams</code>: Generate a small fake genome for tests: reference, reads and calls
-named <code>fake*</code>, reproducible from <code>seed</code>. Uses the build's installed
-reference when there is one.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>coverage</code></td>
-<td><code>float</code></td>
-<td><code>1.0</code></td>
-<td><code>--coverage</code></td>
-<td>Coverage depth (e.g. 30.0)</td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str</code></td>
-<td><code>'hg38'</code></td>
-<td><code>--build</code></td>
-<td>Human genome build naming convention. One of: <code>38</code>, <code>grch38</code>, <code>hg38</code>, <code>hs38</code>, <code>hs38d1</code>, <code>hs38d1v0</code>, <code>hs38dh</code>, <code>GRCh38</code>, <code>hs38DH</code>, <code>37</code>, <code>grch37</code>, <code>hg19</code>, <code>hg37</code>, <code>hs37</code>, <code>hs37d5</code>, <code>GRCh37</code>, <code>chm13</code>, <code>chm13v2</code>, <code>chm13v2.0</code>, <code>t2t</code>, <code>t2tv2</code>, <code>t2tv2.0</code>, <code>t2tv20</code>, <code>T2Tv20</code>, <code>T2Tv2</code>, <code>T2Tv2.0</code>, <code>CHM13</code>, <code>CHM13v2.0</code></td>
-</tr>
-<tr>
-<td><code>types</code></td>
-<td><code>str</code></td>
-<td><code>'cram'</code></td>
-<td><code>--type</code></td>
-<td>Comma-separated list of types to generate (vcf, cram, bam, fastq, all). Default: cram</td>
-</tr>
-<tr>
-<td><code>full_size</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--full-size</code></td>
-<td>Use real human chromosome lengths. The default scaled mode uses shorter chromosomes.</td>
-</tr>
-<tr>
-<td><code>legacy_bam</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--legacy-bam</code></td>
-<td>Use the older scaled fake BAM generator. Slower and unavailable with --full-size, but includes randomized placement and indel CIGARs.</td>
-</tr>
-<tr>
-<td><code>seed</code></td>
-<td><code>int</code></td>
-<td><code>42</code></td>
-<td><code>--seed</code></td>
-<td>Random seed for reproducibility</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the current folder).</td>
 </tr>
 </tbody>
 </table></div>
@@ -3522,9 +3246,13 @@ Research use only, not a diagnosis.</p>
 index, merge, split, subset, repair and archive read files.</p>
 <h3><code>api.reads.align(ReadsAlignParams)</code></h3>
 <p>CLI: <code>wgsextract reads align</code>.
-Certification: Validated. CPU/CUDA decoded-record parity on 5 million HG002 Illumina read pairs. The optional bonefish backend is Experimental.</p>
+Certification: Validated. CPU/CUDA decoded-record parity on 5 million HG002 Illumina read pairs (human). Dog/cat alignment (--species dog|cat) is Tested on fixture FASTQs; the optional bonefish backend is Experimental.</p>
 <p>Align reads to a reference (see <code>ReadsAlignParams</code>).</p>
 <p><code>ReadsAlignParams</code>: Align FASTQ reads (or a BAM/CRAM of long or Ultima reads) to <code>ref</code> as <code>&lt;reads stem&gt;_aligned.bam</code> (or <code>.cram</code>) with its index.
+With <code>species</code> set to <code>dog</code> or <code>cat</code>, aligns FASTQ reads against the
+species reference (a FASTA or a reference library whose <code>genomes</code> folder
+holds the NCBI reference) as <code>&lt;reads stem&gt;_&lt;species&gt;.bam</code> (or <code>.cram</code>)
+and calls variants to <code>&lt;reads stem&gt;_&lt;species&gt;.vcf.gz</code>.
 <code>r1</code> is required; the CLI's <code>--genome</code> may fill it in from a sample
 workspace.</p>
 <div class="table-wrap"><table>
@@ -3565,6 +3293,13 @@ workspace.</p>
 <td><code>None</code></td>
 <td><code>--r2</code></td>
 <td>Read 2 FASTQ, for pairs.</td>
+</tr>
+<tr>
+<td><code>species</code></td>
+<td><code>str</code></td>
+<td><code>'human'</code></td>
+<td><code>--species</code></td>
+<td>Species to align (default: human). dog or cat aligns reads against the species reference and calls variants to a VCF. One of: <code>human</code>, <code>dog</code>, <code>cat</code></td>
 </tr>
 <tr>
 <td><code>preset</code></td>
@@ -4279,18 +4014,29 @@ Certification: Tested. Index removal checked on fixture alignments.</p>
 </table></div>
 <h3><code>api.reads.merge(ReadsMergeParams)</code></h3>
 <p>CLI: <code>wgsextract reads merge</code>.
-Certification: Tested. Merge and publication checked on fixture alignments.</p>
-<p>Merge the inputs (output role <code>merged_alignment</code>; the
-<code>merged_inputs</code> metric counts them).</p>
+Certification: Tested. BAM/CRAM merge and per-lane/per-run FASTQ merge checked on fixtures.</p>
+<p>Merge BAM/CRAM alignments (output role <code>merged_alignment</code>; metric
+<code>merged_inputs</code>) or a sample's FASTQs (roles <code>fastq_r1</code>, <code>fastq_r2</code>,
+<code>fastq_interleaved</code> or <code>fastq</code>, each with its <code>reads</code>).</p>
 <p><code>ReadsMergeParams</code>: Merge coordinate-sorted BAM/CRAM files of one sample aligned to the
-same reference (lanes, or several flow-cell runs) into one indexed file.</p>
-<p>Each run keeps its own read group, all with one sample name (SM) and
-platform (PL): an input without <code>@RG</code> lines gets one named after its
-file. Identical <code>@RG</code> lines in several inputs are one read group;
-conflicting ones get distinct IDs, with a warning. Inputs naming different
-samples or platforms, or repeating each other's reads, are refused.
-Methylation (MM/ML) and other tags are kept. Reports each input's and the
-merged file's autosomal depth.</p>
+same reference (lanes, or several flow-cell runs) into one indexed file,
+or merge a sample's FASTQs across lanes, runs and mates.</p>
+<p>For BAM/CRAM inputs (two or more files), each run keeps its own read group,
+all with one sample name (SM) and platform (PL): an input without <code>@RG</code>
+lines gets one named after its file. Identical <code>@RG</code> lines in several
+inputs are one read group; conflicting ones get distinct IDs, with a
+warning. Inputs naming different samples or platforms, or repeating each
+other's reads, are refused. Methylation (MM/ML) and other tags are kept.
+Reports each input's and the merged file's autosomal depth.</p>
+<p>For FASTQ inputs (given as <code>input</code> or a positional file), sibling FASTQs
+whose names differ only in the read (<code>_R1</code>/<code>_1</code>), lane (<code>_L001</code>) and
+chunk (<code>_001</code>) tokens are found beside it. Each file's run (flowcell) and
+lane come from its first read, else its name. A lane's chunks are always
+joined; R1 and R2 are joined in the same order, and their read counts must
+match. Outputs are recompressed as BGZF (<code>&lt;sample&gt;_R1.fastq.gz</code> and
+<code>_R2</code>, <code>&lt;sample&gt;_interleaved.fastq.gz</code>, or <code>&lt;sample&gt;.fastq.gz</code> for
+single-end reads; a run or lane kept apart adds <code>_&lt;flowcell&gt;</code> or
+<code>_L&lt;lane&gt;</code>). Inputs are never changed.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -4319,37 +4065,44 @@ merged file's autosomal depth.</p>
 <tr>
 <td><code>inputs</code></td>
 <td><code>tuple[Path, ...]</code></td>
-<td>required</td>
+<td><code>[]</code></td>
 <td><code>FILE</code></td>
-<td>Two or more coordinate-sorted BAM/CRAM files aligned to the same reference.</td>
+<td>Two or more coordinate-sorted BAM/CRAM files aligned to the same reference, or a sample's FASTQ file.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Any one of a sample's FASTQ files (alternative to a positional FILE).</td>
 </tr>
 <tr>
 <td><code>output</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--output</code></td>
-<td>Output file name or path; a bare name goes in outdir (default: merged.bam, or merged.cram with cram).</td>
+<td>Output file name or path for BAM/CRAM merging; a bare name goes in outdir (default: merged.bam, or merged.cram with cram).</td>
 </tr>
 <tr>
 <td><code>cram</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--cram</code></td>
-<td>Write CRAM instead of BAM.</td>
+<td>Write CRAM instead of BAM (BAM/CRAM merge).</td>
 </tr>
 <tr>
 <td><code>attach_rg</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--attach-rg</code></td>
-<td>Name every input's read group after its file, even when all have @RG lines (inputs without them always get one).</td>
+<td>Name every BAM/CRAM input's read group after its file, even when all have @RG lines (inputs without them always get one).</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--sample</code></td>
-<td>Sample name (SM) for every read group; needed when the inputs name different samples, e.g. one person's runs labelled differently (default: the inputs' sample name, else the output file name).</td>
+<td>Sample name (SM) for every BAM/CRAM read group; needed when the inputs name different samples, e.g. one person's runs labelled differently (default: the inputs' sample name, else the output file name).</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -4357,6 +4110,27 @@ merged file's autosomal depth.</p>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
 <td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+<tr>
+<td><code>merge_lanes</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--merge-lanes</code></td>
+<td>Join a FASTQ run's lanes into one file per mate.</td>
+</tr>
+<tr>
+<td><code>merge_runs</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--merge-runs</code></td>
+<td>Join different FASTQ sequencing runs (flowcells) too; kept apart otherwise.</td>
+</tr>
+<tr>
+<td><code>interleave</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--interleave</code></td>
+<td>Write each FASTQ pair's R1 and R2 reads alternately into one file.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -4838,103 +4612,6 @@ Certification: Tested. Archive integrity and byte-exact FASTQ restoration on fix
 <td><code>None</code></td>
 <td><code>--output-r2</code></td>
 <td>New plain FASTQ for read 2; required for a paired archive.</td>
-</tr>
-</tbody>
-</table></div>
-<h2><code>api.pet</code></h2>
-<p><code>pet-align</code>: align a dog's or cat's reads and call its variants.</p>
-<p>The reads are aligned with bwa-mem2 or bwa (as <code>align</code> does) to the
-species' reference, then <code>bcftools mpileup | call</code> writes the variants.
-The outputs, <code>&lt;reads stem&gt;_&lt;species&gt;.bam</code> (or <code>.cram</code>) and
-<code>&lt;reads stem&gt;_&lt;species&gt;.vcf.gz</code>, go to <code>outdir</code>, else beside the reads.</p>
-<h3><code>api.pet.align(PetAlignParams)</code></h3>
-<p>CLI: <code>wgsextract pet-align</code>.
-Certification: Tested. Paired-end processing checked on fixture FASTQs.</p>
-<p>Align a pet's reads and call its variants (see <code>PetAlignParams</code>).</p>
-<p><code>PetAlignParams</code>: Align a dog's or cat's FASTQ reads to <code>ref</code> and call its variants.
-<code>ref</code> is the species' FASTA, or a reference library whose <code>genomes</code>
-folder holds the NCBI reference (<code>ref library --install</code>). <code>r1</code> is
-required; the CLI's <code>--genome</code> may fill it in from a sample workspace.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>r1</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--r1</code></td>
-<td>Read 1 FASTQ.</td>
-</tr>
-<tr>
-<td><code>r2</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--r2</code></td>
-<td>Read 2 FASTQ, for pairs.</td>
-</tr>
-<tr>
-<td><code>species</code></td>
-<td><code>str</code></td>
-<td>required</td>
-<td><code>--species</code></td>
-<td>Species for analysis. One of: <code>dog</code>, <code>cat</code></td>
-</tr>
-<tr>
-<td><code>format</code></td>
-<td><code>str</code></td>
-<td><code>'BAM'</code></td>
-<td><code>--format</code></td>
-<td>Output format of the alignment: BAM or CRAM. One of: <code>BAM</code>, <code>CRAM</code></td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the reads' folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads. Default: cpu_threads, else auto.</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (sorts: at most half the RAM in all); None picks a share of RAM (default: config memory_limit, else auto).</td>
 </tr>
 </tbody>
 </table></div>
@@ -9605,17 +9282,17 @@ Certification: Tested. Disclosure thresholds and summaries checked on fixture VC
 </tr>
 </tbody>
 </table></div>
-<h2><code>api.analyze</code></h2>
-<p><code>analyze</code>: whole-sample workflows that chain other commands.</p>
-<p><code>comprehensive</code> runs a BAM/CRAM's info and lineage steps, calls or takes its
+<h2><code>api.workflow</code></h2>
+<p><code>workflow</code>: whole-sample workflows that chain other commands.</p>
+<p><code>run</code> runs a BAM/CRAM's info and lineage steps, calls or takes its
 VCFs, annotates them and keeps the significant variants; a batch file runs
-it for many samples. <code>batch_gen</code> writes such a
+it for many samples. <code>batch</code> writes such a
 batch file from a folder of genomes.</p>
-<h3><code>api.analyze.comprehensive(AnalyzeComprehensiveParams)</code></h3>
-<p>CLI: <code>wgsextract analyze comprehensive</code>.
+<h3><code>api.workflow.run(WorkflowRunParams)</code></h3>
+<p>CLI: <code>wgsextract workflow run</code>.
 Certification: Tested. Fixture workflow checks; external backends are not all qualified.</p>
-<p>Run the full-chain analysis (see <code>AnalyzeComprehensiveParams</code>).</p>
-<p><code>AnalyzeComprehensiveParams</code>: Analyze a sample from end to end into <code>outdir</code>: the BAM/CRAM
+<p>Run the full-chain analysis (see <code>WorkflowRunParams</code>).</p>
+<p><code>WorkflowRunParams</code>: Analyze a sample from end to end into <code>outdir</code>: the BAM/CRAM
 <code>input</code>'s info, mtDNA and Y haplogroups, and its <code>vcf_inputs</code> (else
 SNPs and InDels called from <code>input</code>), each annotated and filtered to
 its significant variants (<code>significant_&lt;type&gt;_&lt;name&gt;.vcf.gz</code>; the
@@ -9742,11 +9419,11 @@ or <code>vcf_input_paths</code> supply them.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.analyze.batch_gen(AnalyzeBatchGenParams)</code></h3>
-<p>CLI: <code>wgsextract analyze batch-gen</code>.
+<h3><code>api.workflow.batch(WorkflowBatchParams)</code></h3>
+<p>CLI: <code>wgsextract workflow batch</code>.
 Certification: Tested. Local batch generation with fixture inputs.</p>
-<p>Write a batch file from a folder (see <code>AnalyzeBatchGenParams</code>).</p>
-<p><code>AnalyzeBatchGenParams</code>: Write a batch file for <code>comprehensive</code> from the BAMs, CRAMs and
+<p>Write a batch file from a folder (see <code>WorkflowBatchParams</code>).</p>
+<p><code>WorkflowBatchParams</code>: Write a batch file for <code>workflow run</code> from the BAMs, CRAMs and
 VCFs under <code>directory</code>, grouping files into samples by name
 (<code>sample1.bam</code> and <code>sample1_sv.vcf.gz</code> are sample <code>sample1</code>).</p>
 <div class="table-wrap"><table>
@@ -11749,59 +11426,6 @@ FASTA's files, or delete them. Needs wgse-bwa 0.11.0 or later on PATH;
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.ref.clair3_onnx(RefClair3OnnxParams)</code></h3>
-<p>CLI: <code>wgsextract ref clair3-onnx</code>.
-Certification: Experimental. Linux x64 export for the pinned Clair3 SUP v400 checkpoints only.</p>
-<p>Export a pinned local Clair3 checkpoint; output role <code>onnx_model</code>.</p>
-<p><code>RefClair3OnnxParams</code>: Export a verified Clair3 ONT checkpoint to ONNX locally (Linux x64).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>stage</code></td>
-<td><code>str</code></td>
-<td>required</td>
-<td><code>--stage</code></td>
-<td>Clair3 stage the tensors and model belong to. One of: <code>pileup</code>, <code>full_alignment</code></td>
-</tr>
-<tr>
-<td><code>checkpoint</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--checkpoint</code></td>
-<td>Local pileup.pt or full_alignment.pt from Clair3 Rerio SUP v400.</td>
-</tr>
-<tr>
-<td><code>output</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--output</code></td>
-<td>Destination ONNX graph.</td>
-</tr>
-</tbody>
-</table></div>
 <h3><code>api.ref.count_ns(RefCountNsParams)</code></h3>
 <p>CLI: <code>wgsextract ref count-ns</code>.
 Certification: Tested. Known N runs counted in fixture FASTAs.</p>
@@ -13253,28 +12877,29 @@ key); with no signature file, only the hashes are checked.</p>
 </tbody>
 </table></div>
 <h2><code>api.report</code></h2>
-<p><code>report</code>: a sample's results as one local HTML, Markdown and JSON report.</p>
-<p>The report summarises what earlier runs left in the sample folder (their
+<p><code>report</code>: build or compare a sample's local HTML, Markdown and JSON report.</p>
+<p><code>make</code> summarises what earlier runs left in the sample folder (their
 result manifests and the sample workspace): overview and QC, lineage,
 pharmacogenomics, ClinVar pathogenic calls in the ACMG SF genes (or another
 gene list), the microarray export and, with <code>pgx_context</code>, CPIC guidance
 for the medications a person lists. It runs no analysis; its only network
 use, only with <code>download</code> permission, is fetching a missing built-in gene
 list or the pinned CPIC database release into the reference library:</p>
-<pre><code class="language-python">res = api.report.build(api.ReportParams(workspace=Path(&quot;HG002&quot;)))
+<pre><code class="language-python">res = api.report.make(api.ReportMakeParams(workspace=Path(&quot;HG002&quot;)))
 report = res.details          # the wgsextract.report/1 document
 </code></pre>
 <p>Every finding has a confidence label, its evidence (file relative to the
 sample folder, plus region) and the &quot;technical result, not diagnosis&quot;
-disclaimer. See docs/personal-report.md.</p>
-<h3><code>api.report.build(ReportParams)</code></h3>
-<p>CLI: <code>wgsextract report</code>.
+disclaimer. See docs/personal-report.md. <code>diff</code> compares two runs' result
+manifests semantically.</p>
+<h3><code>api.report.make(ReportMakeParams)</code></h3>
+<p>CLI: <code>wgsextract report make</code>.
 Certification: Tested. Report findings and limitations checked on fixture VCFs; not clinical validation.</p>
 <p>Write the report. <code>details</code> is the <code>wgsextract.report/1</code> document;
 <code>outputs</code> are the HTML (<code>report_html</code>), Markdown
 (<code>report_markdown</code>), JSON (<code>report_json</code>) and findings table
 (<code>findings_table</code>).</p>
-<p><code>ReportParams</code>: Summarise a sample's results as &lt;sample&gt;_personal_report.html, .md and .json
+<p><code>ReportMakeParams</code>: Summarise a sample's results as &lt;sample&gt;_personal_report.html, .md and .json
 plus a findings table, from the result manifests in its folder.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -13366,15 +12991,15 @@ plus a findings table, from the result manifests in its folder.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.report.delta(ReportDeltaParams)</code></h3>
-<p>CLI: <code>wgsextract report-delta</code>.
+<h3><code>api.report.diff(ReportDiffParams)</code></h3>
+<p>CLI: <code>wgsextract report diff</code>.
 Certification: Tested. Differences checked on paired fixture reports.</p>
 <p>Compare two manifests. <code>details</code> is the <code>wgsextract.delta/1</code>
 document; incompatible runs (other command, sample or build) fail with
 error codes <code>delta_command_mismatch</code>, <code>delta_sample_mismatch</code> or
 <code>delta_build_mismatch</code>, and a document that isn't a result manifest
 with <code>unsupported_schema</code>. Reads only the two files.</p>
-<p><code>ReportDeltaParams</code>: Compare two runs' result manifests semantically: findings added,
+<p><code>ReportDiffParams</code>: Compare two runs' result manifests semantically: findings added,
 removed, reclassified or with changed review evidence, genotype,
 confidence or ambiguity; sections that failed or didn't run; changed
 resource releases and provenance. Timestamps and ordering are ignored.
@@ -13421,22 +13046,22 @@ resource releases and provenance. Timestamps and ordering are ignored.
 </tbody>
 </table></div>
 <h2><code>api.lookup</code></h2>
-<p><code>lookup</code>: one sample's genotype, evidence state and existing results at
-an rsID, a build-qualified locus or a gene.</p>
-<p>Reads only local files: the input VCF (variants-only or gVCF), its reference
-evidence and the sample's personal report. Writes nothing:</p>
-<pre><code class="language-python">res = api.lookup.lookup(api.LookupParams(input=Path(&quot;s.vcf.gz&quot;), rsid=&quot;rs429358&quot;))
+<p><code>lookup</code>: inspect one sample's variants or one gene from local files.</p>
+<p><code>variant</code> reads local files only (the input VCF, its reference evidence and
+the sample's personal report) and writes nothing:</p>
+<pre><code class="language-python">res = api.lookup.variant(api.LookupVariantParams(input=Path(&quot;s.vcf.gz&quot;), rsid=&quot;rs429358&quot;))
 res.details[&quot;site&quot;][&quot;status&quot;]   # confident_call, confident_reference, ...
 </code></pre>
-<p>See docs/lookup.md.</p>
-<h3><code>api.lookup.lookup(LookupParams)</code></h3>
-<p>CLI: <code>wgsextract lookup</code>.
+<p><code>gene</code> summarises one gene's transcripts, annotated variants and exon depth.
+See docs/lookup.md and docs/variants.md.</p>
+<h3><code>api.lookup.variant(LookupVariantParams)</code></h3>
+<p>CLI: <code>wgsextract lookup variant</code>.
 Certification: Tested. Site evidence states checked on fixtures, including real bcftools gVCF output.</p>
 <p><code>details</code> is the <code>wgsextract.lookup/1</code> document: <code>resolution</code>
 (and its <code>candidates</code> when the identifier is ambiguous), <code>site</code> or
 <code>region</code> (genotype, <code>status</code> and evidence state, calls),
 <code>interpretation</code> (report findings, section states) and <code>resources</code>.</p>
-<p><code>LookupParams</code>: Look up one sample's genotype and evidence state at an rsID, a
+<p><code>LookupVariantParams</code>: Look up one sample's genotype and evidence state at an rsID, a
 build-qualified locus or a gene, with what its personal report says
 there. Local files only; writes nothing.</p>
 <div class="table-wrap"><table>
@@ -13554,6 +13179,107 @@ there. Local files only; writes nothing.</p>
 <td><code>None</code></td>
 <td><code>--confidence-gq</code></td>
 <td>(LOW, HIGH): genotype quality below LOW labels a call low confidence, below HIGH moderate (default: config confidence_min_* and confidence_high_*).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.lookup.gene(LookupGeneParams)</code></h3>
+<p>CLI: <code>wgsextract lookup gene</code>.
+Certification: Tested. Exon coverage and callability checked on fixture alignments.</p>
+<p>Summarise one gene from local data.</p>
+<p><code>details</code> is the <code>wgsextract.gene/1</code> document: <code>gene</code> (span),
+<code>transcripts</code>, <code>variants</code> (rows with the page <code>filters</code> they pass),
+<code>coverage</code> (gene, bins and exons against <code>threshold</code>) and
+<code>notices</code> naming the command that provides what is missing.</p>
+<p><code>LookupGeneParams</code>: One gene from local data: its span and transcripts, the sample's
+variants in it with their annotations, and read depth over its exons.
+<code>details</code> holds the <code>wgsextract.gene/1</code> document; nothing is fetched.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>gene</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>--gene</code></td>
+<td>Gene symbol or alias (RefSeq, e.g. BRCA1), from the bundled NCBI RefSeq annotations.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>BAM or CRAM whose read depth over the gene's exons to report.</td>
+</tr>
+<tr>
+<td><code>vcf_input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--vcf-input</code></td>
+<td>The sample's VCF (annotated with annotate vep, annotate clinvar, annotate gnomad and health acmg for those columns) whose variants in the gene to list.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the input's folder).</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--build</code></td>
+<td>Build of the gene annotations when no input gives one (default: hg38). One of: <code>hg38</code>, <code>hg19</code>, <code>t2t</code></td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample whose genotypes to use (default: the first).</td>
+</tr>
+<tr>
+<td><code>min_depth</code></td>
+<td><code>float | None</code></td>
+<td><code>None</code></td>
+<td><code>--min-depth</code></td>
+<td>Depth an exon base needs to count as callable (default: config confidence_min_depth).</td>
+</tr>
+<tr>
+<td><code>export</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--export</code></td>
+<td>Also write the gene's variant rows, all or one page filter's, as &lt;vcf stem&gt;<em>&lt;gene&gt;</em>&lt;filter&gt;_variants.tsv. One of: <code>all</code>, <code>rare-damaging</code>, <code>clinvar-plp</code>, <code>acmg-plp</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -13916,10 +13642,12 @@ with <code>dataclasses.replace</code> and call <code>issue_url</code> for a new 
 <li><code>body</code>: The whole issue as Markdown, as saved in the diagnostics file.</li>
 <li><code>save</code>: Write <code>body</code> to <code>directory/file_name</code> (readable only by the user).</li>
 </ul>
-<h2><code>api.deps</code></h2>
-<p><code>deps check</code> and <code>deps list</code>: which bioinformatics tools this
-installation finds, where, and in what version; <code>deps install</code> and
-<code>deps uninstall</code>: add or remove an optional tool.</p>
+<h2><code>api.tools</code></h2>
+<p><code>tools check</code> and <code>tools list</code>: which bioinformatics tools this
+installation finds, where, and in what version; <code>tools ready</code> and
+<code>tools needs</code>: offline readiness and missing prerequisites for a command
+line; <code>tools install</code> and <code>tools remove</code>: add or remove an optional tool;
+<code>tools model clair3-onnx</code>: export a verified Clair3 checkpoint to ONNX.</p>
 <p><code>check</code> without <code>tool</code> lists every mandatory and optional tool. The
 result's <code>details</code> hold <code>mandatory</code> and <code>optional</code>: one
 <code>{name, path, runtime, version, alt_env}</code> per tool (<code>path</code> is <code>None</code> for
@@ -13956,19 +13684,23 @@ the explicit step that provides it. <code>details[&quot;status&quot;]</code> is 
 kind <code>missing_dependency</code>), with the details still set. It installs,
 pulls and downloads nothing. The server doesn't offer it: the command line
 names host paths its folder checks can't vet.</p>
+<p><code>needs</code> reports the reference genome, annotation data or optional tools a
+command line needs that aren't installed, and the command that installs each.</p>
 <p><code>install</code> downloads and installs the Pixi environment that provides an
-optional tool (<code>pixi install --locked -e &lt;env&gt;</code>); <code>uninstall</code> removes it
+optional tool (<code>pixi install --locked -e &lt;env&gt;</code>); <code>remove</code> removes it
 (<code>pixi clean -e &lt;env&gt;</code>), and with it the other tools in that environment.
 DISCVRSeq installs as one verified JAR, and PLINK 2 on Windows and Dorado from
 their pinned, verified official releases, into the managed tools folder.
 Dorado's licence allows research use only: install refuses (usage error) until
 <code>accept_license</code> is given. Tools that come with the CLI itself, or that you
 install yourself, are refused with how to get them.</p>
-<h3><code>api.deps.check(DepsCheckParams)</code></h3>
-<p>CLI: <code>wgsextract deps check</code>.
+<p><code>model_clair3_onnx</code> exports a verified local Clair3 ONT checkpoint to ONNX
+on Linux x64.</p>
+<h3><code>api.tools.check(ToolsCheckParams)</code></h3>
+<p>CLI: <code>wgsextract tools check</code>.
 Certification: Tested. Local dependency probes checked.</p>
-<p>Check the installed tools (see <code>DepsCheckParams</code>).</p>
-<p><code>DepsCheckParams</code>: Check the installed tools, or one <code>tool</code>.</p>
+<p>Check the installed tools (see <code>ToolsCheckParams</code>).</p>
+<p><code>ToolsCheckParams</code>: Check the installed tools, or one <code>tool</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -14003,11 +13735,11 @@ Certification: Tested. Local dependency probes checked.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.deps.list_tools(DepsListParams)</code></h3>
-<p>CLI: <code>wgsextract deps list</code>.
+<h3><code>api.tools.list(ToolsListParams)</code></h3>
+<p>CLI: <code>wgsextract tools list</code>.
 Certification: Tested. Local dependency inventory checked.</p>
-<p>List every tool and its status (see <code>DepsListParams</code>).</p>
-<p><code>DepsListParams</code>: List every tool, its status and whether it can be installed or removed.</p>
+<p>List every tool and its status (see <code>ToolsListParams</code>).</p>
+<p><code>ToolsListParams</code>: List every tool, its status and whether it can be installed or removed.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -14035,11 +13767,11 @@ Certification: Tested. Local dependency inventory checked.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.deps.ready(DepsReadyParams)</code></h3>
-<p>CLI: <code>wgsextract deps ready</code>.
+<h3><code>api.tools.ready(ToolsReadyParams)</code></h3>
+<p>CLI: <code>wgsextract tools ready</code>.
 Certification: Tested. Local dependency readiness checked.</p>
-<p>Report a command line's offline readiness (see <code>DepsReadyParams</code>).</p>
-<p><code>DepsReadyParams</code>: Report whether a command line can run here without the network.</p>
+<p>Report a command line's offline readiness (see <code>ToolsReadyParams</code>).</p>
+<p><code>ToolsReadyParams</code>: Report whether a command line can run here without the network.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -14074,11 +13806,57 @@ Certification: Tested. Local dependency readiness checked.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.deps.install(DepsInstallParams)</code></h3>
-<p>CLI: <code>wgsextract deps install</code>.
+<h3><code>api.tools.needs(ToolsNeedsParams)</code></h3>
+<p>CLI: <code>wgsextract tools needs</code>.
+Certification: Tested. Offline readiness checked against fixture resource states.</p>
+<p>Report missing reference data and optional tools for a command line (see <code>ToolsNeedsParams</code>).</p>
+<p><code>ToolsNeedsParams</code>: Report the reference data and optional tools a command line needs.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>report_json</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--report-json</code></td>
+<td>Print only {&quot;missing&quot;: [...]} as JSON, for the desktop app.</td>
+</tr>
+<tr>
+<td><code>command_line</code></td>
+<td><code>tuple[str, ...]</code></td>
+<td>required</td>
+<td><code>-- COMMAND ...</code></td>
+<td>The command line to check: its arguments after <code>wgsextract</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.tools.install(ToolsInstallParams)</code></h3>
+<p>CLI: <code>wgsextract tools install</code>.
 Certification: Experimental. External installers are mocked in fixture tests.</p>
-<p>Install an optional tool's Pixi environment (see <code>DepsInstallParams</code>).</p>
-<p><code>DepsInstallParams</code>: Download and install an optional tool.</p>
+<p>Install an optional tool's Pixi environment (see <code>ToolsInstallParams</code>).</p>
+<p><code>ToolsInstallParams</code>: Download and install an optional tool.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -14120,11 +13898,11 @@ Certification: Experimental. External installers are mocked in fixture tests.</p
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.deps.uninstall(DepsUninstallParams)</code></h3>
-<p>CLI: <code>wgsextract deps uninstall</code>.
+<h3><code>api.tools.remove(ToolsRemoveParams)</code></h3>
+<p>CLI: <code>wgsextract tools remove</code>.
 Certification: Experimental. External uninstallers are mocked in fixture tests.</p>
-<p>Remove an optional tool's Pixi environment (see <code>DepsUninstallParams</code>).</p>
-<p><code>DepsUninstallParams</code>: Remove the Pixi environment providing an optional tool.</p>
+<p>Remove an optional tool's Pixi environment (see <code>ToolsRemoveParams</code>).</p>
+<p><code>ToolsRemoveParams</code>: Remove the Pixi environment providing an optional tool.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -14156,6 +13934,59 @@ Certification: Experimental. External uninstallers are mocked in fixture tests.<
 <td>required</td>
 <td><code>TOOL</code></td>
 <td>The optional tool, as list names it (e.g. gatk).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.tools.model_clair3_onnx(ToolsModelClair3OnnxParams)</code></h3>
+<p>CLI: <code>wgsextract tools model clair3-onnx</code>.
+Certification: Experimental. Linux x64 export for the pinned Clair3 SUP v400 checkpoints only.</p>
+<p>Export a pinned local Clair3 checkpoint to ONNX on Linux x64 (see <code>ToolsModelClair3OnnxParams</code>).</p>
+<p><code>ToolsModelClair3OnnxParams</code>: Export a verified Clair3 ONT checkpoint to ONNX locally (Linux x64).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>--stage</code></td>
+<td>Clair3 stage the tensors and model belong to. One of: <code>pileup</code>, <code>full_alignment</code></td>
+</tr>
+<tr>
+<td><code>checkpoint</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--checkpoint</code></td>
+<td>Local pileup.pt or full_alignment.pt from Clair3 Rerio SUP v400.</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--output</code></td>
+<td>Destination ONNX graph.</td>
 </tr>
 </tbody>
 </table></div>
@@ -14560,22 +14391,25 @@ module docstring), with any download of it left in the cache folder.</p>
 </tr>
 </tbody>
 </table></div>
-<h2><code>api.benchmark</code></h2>
-<p><code>benchmark</code>: time WGS Extract's operations on one dataset.</p>
-<p>It generates a fake BAM (or loads a real dataset), then runs the core suite
-(info, reference index, unalign, subsets, SNP calling, microarray) and, for the
-<code>heavy</code> suite, the reference, coverage, extraction, QC and VCF steps, each as
-a CLI child process. Each run gets a timestamped folder under
-<code>&lt;outdir&gt;/runs</code> holding the steps' outputs and logs, <code>benchmark_report.md</code>
-and <code>benchmark_results.json</code>; the result lists the two reports. A failed
-step fails the operation once the report is written; with <code>keep_going</code> the
-other steps run first. A cancelled run's folder is removed; downloaded
-datasets stay cached. Local only: it downloads any dataset URL.</p>
-<h3><code>api.benchmark.benchmark(BenchmarkParams)</code></h3>
-<p>CLI: <code>wgsextract benchmark</code>.
+<h2><code>api.dev</code></h2>
+<p><code>dev</code>: developer-only test data generation and workflow benchmarking.</p>
+<ul>
+<li><code>fake_data</code>: generate small synthetic reference, BAM/CRAM, VCF and FASTQ
+files for tests, reproducible from <code>seed</code>.</li>
+<li><code>benchmark</code>: time WGS Extract's operations on one dataset (generated fake
+BAM or cached real dataset). Each run gets a timestamped folder under
+<code>&lt;outdir&gt;/runs</code> holding the steps' outputs and logs,
+<code>benchmark_report.md</code> and <code>benchmark_results.json</code>; the result lists the
+two reports. A failed step fails the operation once the report is written;
+with <code>keep_going</code> the other steps run first. A cancelled run's folder is
+removed; downloaded datasets stay cached. Local only: it downloads any
+dataset URL.</li>
+</ul>
+<h3><code>api.dev.benchmark(DevBenchmarkParams)</code></h3>
+<p>CLI: <code>wgsextract dev benchmark</code>.
 Certification: Tested. Benchmark orchestration and outputs checked on fixture inputs.</p>
-<p>Run the benchmark (see <code>BenchmarkParams</code>).</p>
-<p><code>BenchmarkParams</code>: Benchmark the operations on generated or real data (see the module
+<p>Run the benchmark (see <code>DevBenchmarkParams</code>).</p>
+<p><code>DevBenchmarkParams</code>: Benchmark the operations on generated or real data (see the module
 docstring). <code>coverage</code>, <code>full_size</code>, <code>region</code> and <code>target_count</code>
 default to the profile's; <code>threads</code> overrides the machine's tuned count
 for every step.</p>
@@ -14722,6 +14556,97 @@ for every step.</p>
 <td><code>None</code></td>
 <td><code>--dataset-cache-dir</code></td>
 <td>Folder for cached real dataset downloads (default: the dev download cache when enabled, else &lt;outdir&gt;/datasets).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.dev.fake_data(DevFakeDataParams)</code></h3>
+<p>CLI: <code>wgsextract dev fake-data</code>.
+Certification: Tested. Generated fixture alignments and variants checked with real tools.</p>
+<p>Generate the fake data (output roles <code>reference</code>, <code>alignment</code>,
+<code>variants</code>, <code>fastq_r1</code> and <code>fastq_r2</code>, by type).</p>
+<p><code>DevFakeDataParams</code>: Generate a small fake genome for tests: reference, reads and calls
+named <code>fake*</code>, reproducible from <code>seed</code>. Uses the build's installed
+reference when there is one.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>coverage</code></td>
+<td><code>float</code></td>
+<td><code>1.0</code></td>
+<td><code>--coverage</code></td>
+<td>Coverage depth (e.g. 30.0)</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>str</code></td>
+<td><code>'hg38'</code></td>
+<td><code>--build</code></td>
+<td>Human genome build naming convention. One of: <code>38</code>, <code>grch38</code>, <code>hg38</code>, <code>hs38</code>, <code>hs38d1</code>, <code>hs38d1v0</code>, <code>hs38dh</code>, <code>GRCh38</code>, <code>hs38DH</code>, <code>37</code>, <code>grch37</code>, <code>hg19</code>, <code>hg37</code>, <code>hs37</code>, <code>hs37d5</code>, <code>GRCh37</code>, <code>chm13</code>, <code>chm13v2</code>, <code>chm13v2.0</code>, <code>t2t</code>, <code>t2tv2</code>, <code>t2tv2.0</code>, <code>t2tv20</code>, <code>T2Tv20</code>, <code>T2Tv2</code>, <code>T2Tv2.0</code>, <code>CHM13</code>, <code>CHM13v2.0</code></td>
+</tr>
+<tr>
+<td><code>types</code></td>
+<td><code>str</code></td>
+<td><code>'cram'</code></td>
+<td><code>--type</code></td>
+<td>Comma-separated list of types to generate (vcf, cram, bam, fastq, all). Default: cram</td>
+</tr>
+<tr>
+<td><code>full_size</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--full-size</code></td>
+<td>Use real human chromosome lengths. The default scaled mode uses shorter chromosomes.</td>
+</tr>
+<tr>
+<td><code>legacy_bam</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--legacy-bam</code></td>
+<td>Use the older scaled fake BAM generator. Slower and unavailable with --full-size, but includes randomized placement and indel CIGARs.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>int</code></td>
+<td><code>42</code></td>
+<td><code>--seed</code></td>
+<td>Random seed for reproducibility</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library. Default: reference_fasta, else infer from the input header.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Outputs (default: config output_directory, else WGSEv6/ beside primary input; otherwise the current folder).</td>
 </tr>
 </tbody>
 </table></div>

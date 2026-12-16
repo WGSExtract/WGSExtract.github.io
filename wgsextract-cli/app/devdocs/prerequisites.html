@@ -67,11 +67,11 @@
 <li><code>id</code> names the item when the app asks for it to be installed.</li>
 <li><code>installArguments</code> are run with <code>command.executable</code> to install the item. They are <code>null</code> when the app can't install it.</li>
 </ul>
-<p>WGSExtract also reports a missing optional tool (<code>&quot;kind&quot;: &quot;tool&quot;</code>, installed with <code>wgsextract deps install &lt;tool&gt;</code>, or <code>null</code> for a tool the user installs).</p>
+<p>WGSExtract also reports a missing optional tool (<code>&quot;kind&quot;: &quot;tool&quot;</code>, installed with <code>wgsextract tools install &lt;tool&gt;</code>, or <code>null</code> for a tool the user installs).</p>
 <p>An empty list means the action can run. So does a check that exits non-zero, prints no such report, or takes longer than a minute. The app logs why on its console and runs the action, which then reports the problem itself.</p>
 <p>To install an item, the app runs the check again on the server and takes the arguments from that report. The page only names the item, so it can't run arbitrary commands. If that report no longer lists the item, it was installed meanwhile, and the install finishes at once with exit code 0. If that check fails, the install fails.</p>
 <p>If another bundle is loaded while a check or install is under way, the held-back action is dropped: it belongs to the old bundle.</p>
-<p>The WGSExtract bundle checks its <code>wgsextract</code> actions with <a href="https://wgsextract.github.io/wgsextract-cli/commands.html" target="_blank" rel="noopener noreferrer"><code>wgsextract ref needs</code></a>. It reports the reference genome that a BAM or CRAM input was aligned to when the command decodes a CRAM's reads or calls variants, and the annotation data that the <code>vcf</code> annotation commands need.</p>
+<p>The WGSExtract bundle checks its <code>wgsextract</code> actions with <a href="https://wgsextract.github.io/wgsextract-cli/commands.html" target="_blank" rel="noopener noreferrer"><code>wgsextract tools needs</code></a>. It reports the reference genome that a BAM or CRAM input was aligned to when the command decodes a CRAM's reads or calls variants, and the annotation data that the <code>vcf</code> annotation commands need.</p>
       </div>
     </main>
     <footer class="footer">

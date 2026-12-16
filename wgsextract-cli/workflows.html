@@ -232,10 +232,10 @@
 </div>
 <div class="code-panel">
 <header class="code-panel-top"><div class="window-controls" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span class="code-panel-title">fake-data.sh</span><button class="copy-button" type="button">Copy</button></header>
-<pre><code><span class="cmd">wgsextract qc fake-data --type bam --coverage 1 --outdir out/fake-fast</span>
-<span class="cmd">wgsextract qc fake-data --type bam,vcf,fastq --coverage 0.1 --outdir out/fake-all</span>
-<span class="cmd">wgsextract qc fake-data --type bam --coverage 0.1 --full-size --outdir out/fake-full</span>
-<span class="cmd">wgsextract qc fake-data --type bam --coverage 1 --legacy-bam --outdir out/fake-legacy</span></code></pre>
+<pre><code><span class="cmd">wgsextract dev fake-data --type bam --coverage 1 --outdir out/fake-fast</span>
+<span class="cmd">wgsextract dev fake-data --type bam,vcf,fastq --coverage 0.1 --outdir out/fake-all</span>
+<span class="cmd">wgsextract dev fake-data --type bam --coverage 0.1 --full-size --outdir out/fake-full</span>
+<span class="cmd">wgsextract dev fake-data --type bam --coverage 1 --legacy-bam --outdir out/fake-legacy</span></code></pre>
 </div>
 </div>
 </section>
@@ -243,13 +243,13 @@
 <div class="wrap split">
 <div>
 <h2>Benchmark a reproducible workflow</h2>
-<p>Start with the smoke profile, then choose a larger profile or release-backed dataset with <code>benchmark --help</code>. The default is synthetic; <code>--dataset real</code> uses the mini-genome, while <code>real-1x</code> and <code>real-30x</code> use public <abbr data-tooltip="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis." aria-label="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> data. Reports record tool versions, machine details, timings and per-step logs. Compare matched inputs, references and resources; a tiny smoke result is not a full-genome speed claim.</p>
+<p>Start with the smoke profile, then choose a larger profile or release-backed dataset with <code>dev benchmark --help</code>. The default is synthetic; <code>--dataset real</code> uses the mini-genome, while <code>real-1x</code> and <code>real-30x</code> use public <abbr data-tooltip="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis." aria-label="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> data. Reports record tool versions, machine details, timings and per-step logs. Compare matched inputs, references and resources; a tiny smoke result is not a full-genome speed claim.</p>
 <p>The <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray-benchmarks.md">microarray benchmarks</a> document vendor concordance and parallel measurements.</p>
 </div>
 <div class="code-panel">
 <header class="code-panel-top"><div class="window-controls" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span class="code-panel-title">benchmark.sh</span><button class="copy-button" type="button">Copy</button></header>
-<pre><code><span class="cmd">wgsextract benchmark --profile smoke --suite core --outdir out/benchmark-smoke</span>
-<span class="cmd">wgsextract benchmark --help</span></code></pre>
+<pre><code><span class="cmd">wgsextract dev benchmark --profile smoke --suite core --outdir out/benchmark-smoke</span>
+<span class="cmd">wgsextract dev benchmark --help</span></code></pre>
 </div>
 </div>
 </section>

@@ -43,11 +43,11 @@
         </div>
       </header>
 
-<section><div class="wrap"><p>Commands are grouped by tier. The core tier is the usual path, in order: check a file, make microarray files or find haplogroups, extract reads, (re)align, call and annotate variants, then summarise them in a report. Outputs go to the output directory (<code>--outdir</code>, the Settings <code>output_directory</code>, or <code>WGSEv6/</code> beside the input) unless noted; a run that registers outputs also writes a <code>.manifest.json</code> beside its main output. Run <code>wgsextract help &lt;command&gt;</code> for its options (<code>--help-all</code> adds the advanced ones). Agents: start with <code>wgsextract help --all --json</code> for a compact index, then <code>wgsextract help &lt;command&gt; --json</code> for options and schemas; <code>wgsextract help --all --json --full</code> dumps everything. <em>Needs</em> lists the external tools a command checks for (<code>wgsextract deps check</code> shows which are installed) and how long it typically takes.</p>
+<section><div class="wrap"><p>Commands are grouped by tier. The core tier is the usual path, in order: check a file, make microarray files or find haplogroups, extract reads, (re)align, call and annotate variants, then summarise them in a report. Outputs go to the output directory (<code>--outdir</code>, the Settings <code>output_directory</code>, or <code>WGSEv6/</code> beside the input) unless noted; a run that registers outputs also writes a <code>.manifest.json</code> beside its main output. Run <code>wgsextract help &lt;command&gt;</code> for its options (<code>--help-all</code> adds the advanced ones). Agents: start with <code>wgsextract help --all --json</code> for a compact index, then <code>wgsextract help &lt;command&gt; --json</code> for options and schemas; <code>wgsextract help --all --json --full</code> dumps everything. <em>Needs</em> lists the external tools a command checks for (<code>wgsextract tools check</code> shows which are installed) and how long it typically takes.</p>
 <h2>Start from what you have</h2>
 <ul>
-<li><strong>Nothing yet (a first run):</strong> <code>deps check</code> (check that the external tools are installed) → <code>ref bootstrap</code> (download the small shared files, e.g. liftover chains) → <code>ref library</code> (download a reference genome) → <code>example-genome download</code> (get a public example genome to practise on)</li>
-<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>info</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>call small</code> (call SNPs into a VCF) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>report</code> (summarise everything in one HTML report)</li>
+<li><strong>Nothing yet (a first run):</strong> <code>tools check</code> (check that the external tools are installed) → <code>ref bootstrap</code> (download the small shared files, e.g. liftover chains) → <code>ref library</code> (download a reference genome) → <code>example-genome download</code> (get a public example genome to practise on)</li>
+<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>info</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>call small</code> (call SNPs into a VCF) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>report make</code> (summarise everything in one HTML report)</li>
 <li><strong>A BAM or CRAM on the wrong build (hg19 when you want hg38, or the reverse):</strong> <code>info</code> (see which build it is) → <code>reads realign</code> (re-map it to the other build) → <code>info</code> (check the new file, then continue as above)</li>
 <li><strong>FASTQ files (raw reads):</strong> <code>info</code> (see the layout, read count, read length and platform) → <code>reads align</code> (map the reads to a reference, making a BAM/CRAM) → <code>info</code> (check the result, then continue as for a BAM/CRAM)</li>
 <li><strong>A VCF (from a provider or another pipeline):</strong> <code>info</code> (see its build, samples and record counts) → <code>vcf repair</code> (fix its compression, sorting, contig names and index) → <code>annotate clinvar</code> (add ClinVar clinical significance) → <code>vcf filter</code> (keep a gene, region or quality range) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>vcf export</code> (one row per variant, for spreadsheets and SQL)</li>
@@ -85,13 +85,6 @@
 <td>&lt;input file name&gt;_samplecvg.json; a whole-file run also updates the info cache.</td>
 <td>samtools; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
 <td><code>wgsextract info coverage-sample --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>info gene</code></td>
-<td>Show local gene models, variants and exon coverage.</td>
-<td>Prints the gene's span, transcripts, variant counts and exon coverage; --json has the full wgsextract.gene/1 document in details. With --export, &lt;vcf stem&gt;<em>&lt;gene&gt;</em>&lt;filter&gt;_variants.tsv.</td>
-<td>samtools; depending on options and inputs, also: bcftools, tabix; seconds for a gene</td>
-<td><code>wgsextract info gene --gene BRCA1 --input sample.cram --vcf-input sample_annotated.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>info chip</code></td>
@@ -166,7 +159,7 @@
 <tr>
 <td><code>reads align</code></td>
 <td>Map raw FASTQ reads to a reference genome.</td>
-<td>&lt;reads stem&gt;_aligned.bam or .cram (+ index).</td>
+<td>&lt;reads stem&gt;<em>aligned.bam or .cram (+ index); with --species dog|cat, &lt;reads stem&gt;</em>&lt;species&gt;.bam/.cram (+ index) and &lt;reads stem&gt;_&lt;species&gt;.vcf.gz (+ .csi).</td>
 <td>samtools; depending on options and inputs, also: bcftools, bonefish, bwa, bwa-mem2, bwa-mem3, gatk, minimap2, pbmm2, rgatk, sambamba, samblaster; hours on a 30x genome</td>
 <td><code>wgsextract reads align --r1 sample_R1.fastq.gz --r2 sample_R2.fastq.gz --ref hs38.fa</code></td>
 </tr>
@@ -353,11 +346,11 @@
 <td><code>wgsextract vcf merge --vcf-input snps.vcf.gz --extra-vcf sv.vcf.gz</code></td>
 </tr>
 <tr>
-<td><code>report</code></td>
-<td>Summarise a sample's results in one local HTML report.</td>
+<td><code>report make</code></td>
+<td>Summarise a sample's results (overview, QC, lineage, pharmacogenomics including HLA, ClinVar pathogenic calls in ACMG SF genes with carrier status, microarray files) as a local HTML, Markdown and JSON report with confidence-labelled findings.</td>
 <td>&lt;sample&gt;_personal_report.html, .md and .json and &lt;sample&gt;_personal_report_findings.tsv (or .parquet with --format parquet) in the sample folder (or --outdir); evidence links are relative to the sample folder.</td>
 <td>no external tools; seconds from existing results</td>
-<td><code>wgsextract report --genome HG002</code></td>
+<td><code>wgsextract report make --genome HG002</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -465,13 +458,6 @@
 <td><code>wgsextract ref index --ref hs38.fa</code></td>
 </tr>
 <tr>
-<td><code>ref clair3-onnx</code></td>
-<td>Export a pinned local Clair3 checkpoint to ONNX on Linux x64.</td>
-<td>The verified ONNX graph at --output. Does not download weights.</td>
-<td>no external tools; minutes</td>
-<td><code>wgsextract ref clair3-onnx --stage pileup --checkpoint r1041_e82_400bps_sup_v400/pileup.pt --output pileup.onnx</code></td>
-</tr>
-<tr>
 <td><code>ref dense-sa</code></td>
 <td>Build wgse-bwa's optional dense suffix-array file for a FASTA (0.8 GB for hs38; align reads it with --dense-suffix-array), list or delete it.</td>
 <td>Beside the FASTA: &lt;FASTA&gt;.wgse-sa16, wgse-bwa's optional dense suffix-array file (0.8 GB for hs38); --list prints the FASTA's files, --delete removes them.</td>
@@ -521,16 +507,9 @@
 <td><code>wgsextract ref test-genome --install</code></td>
 </tr>
 <tr>
-<td><code>ref needs</code></td>
-<td>Report the reference genome, annotation data or optional tools a command line needs that aren't installed, and how to install them.</td>
-<td>Prints the missing reference genome, annotation data or optional tool and the command that installs each; writes no files. With --json, the result's details.missing lists them.</td>
-<td>no external tools; depending on options and inputs, also: bcftools, tabix; seconds</td>
-<td><code>wgsextract ref needs -- info --input sample.cram</code></td>
-</tr>
-<tr>
 <td><code>ref gene-map</code></td>
 <td>Download or delete hg19/hg38 gene maps.</td>
-<td>Into the reference library (reflib): the hg19 and hg38 gene maps and their indexed RefSeq transcript and exon models, transcripts_&lt;build&gt;.bed.gz, for the genome viewer and info gene (--delete removes them).</td>
+<td>Into the reference library (reflib): the hg19 and hg38 gene maps and their indexed RefSeq transcript and exon models, transcripts_&lt;build&gt;.bed.gz, for the genome viewer and lookup gene (--delete removes them).</td>
 <td>no external tools; depending on options and inputs, also: bgzip, tabix; depends on download speed</td>
 <td><code>wgsextract ref gene-map</code></td>
 </tr>
@@ -647,39 +626,53 @@
 <td><code>wgsextract ref microarray-targets</code></td>
 </tr>
 <tr>
-<td><code>deps check</code></td>
+<td><code>tools check</code></td>
 <td>Verify that all required bioinformatics tools (samtools, bcftools, etc.) are installed and accessible in your system path.</td>
 <td>Prints each tool's status; writes no files.</td>
 <td>no external tools; seconds</td>
-<td><code>wgsextract deps check</code></td>
+<td><code>wgsextract tools check</code></td>
 </tr>
 <tr>
-<td><code>deps list</code></td>
-<td>List every mandatory and optional tool with its status, and whether 'deps install' or 'deps uninstall' can act on it.</td>
+<td><code>tools list</code></td>
+<td>List every mandatory and optional tool with its status, and whether 'tools install' or 'tools remove' can act on it.</td>
 <td>Prints each tool's status and what can be done about it; writes no files.</td>
 <td>no external tools; seconds</td>
-<td><code>wgsextract deps list</code></td>
+<td><code>wgsextract tools list</code></td>
 </tr>
 <tr>
-<td><code>deps ready</code></td>
+<td><code>tools ready</code></td>
 <td>Report whether a command line can run on this computer without the network: its tools, images, GPUs, model weights, input, reference genome and indexes, checked offline without installing or downloading anything.</td>
 <td>Prints each prerequisite of the command line, its status and the explicit step that provides a missing one; writes no files. With --json, the result's details list every item and its evidence.</td>
 <td>no external tools; seconds</td>
-<td><code>wgsextract deps ready -- call small --input sample.bam</code></td>
+<td><code>wgsextract tools ready -- call small --input sample.bam</code></td>
 </tr>
 <tr>
-<td><code>deps install</code></td>
+<td><code>tools needs</code></td>
+<td>Report the reference genome, annotation data or optional tools a command line needs that aren't installed, and how to install them.</td>
+<td>Prints the missing reference genome, annotation data or optional tool and the command that installs each; writes no files. With --json, the result's details.missing lists them.</td>
+<td>no external tools; depending on options and inputs, also: bcftools, tabix; seconds</td>
+<td><code>wgsextract tools needs -- info --input sample.cram</code></td>
+</tr>
+<tr>
+<td><code>tools install</code></td>
 <td>Download and install the Pixi environment that provides an optional tool (e.g. gatk).</td>
 <td>Installs the tool's Pixi environment or pinned release.</td>
 <td>no external tools; depending on options and inputs, also: java, java17; depends on download speed</td>
-<td><code>wgsextract deps install gatk</code></td>
+<td><code>wgsextract tools install gatk</code></td>
 </tr>
 <tr>
-<td><code>deps uninstall</code></td>
+<td><code>tools remove</code></td>
 <td>Remove the Pixi environment that provides an optional tool, and the other tools in it.</td>
 <td>Removes the tool's Pixi environment (and its other tools) or release.</td>
 <td>no external tools; seconds</td>
-<td><code>wgsextract deps uninstall gatk</code></td>
+<td><code>wgsextract tools remove gatk</code></td>
+</tr>
+<tr>
+<td><code>tools model clair3-onnx</code></td>
+<td>Export a pinned local Clair3 checkpoint to ONNX on Linux x64.</td>
+<td>The verified ONNX graph at --output. Does not download weights.</td>
+<td>no external tools; minutes</td>
+<td><code>wgsextract tools model clair3-onnx --stage pileup --checkpoint r1041_e82_400bps_sup_v400/pileup.pt --output pileup.onnx</code></td>
 </tr>
 <tr>
 <td><code>example-genome list</code></td>
@@ -858,9 +851,9 @@
 </tr>
 <tr>
 <td><code>reads merge</code></td>
-<td>Merge several coordinate-sorted BAM/CRAM files (e.g. per-lane files) aligned to the same reference into one indexed file.</td>
-<td>merged.bam or merged.cram (+ index), or the --output path; each run keeps its own read group under one sample name (SM).</td>
-<td>samtools; depending on options and inputs, also: bcftools; hours on a 30x genome</td>
+<td>Merge coordinate-sorted BAM/CRAM files of one sample, or merge a sample's FASTQs across lanes, runs and mates.</td>
+<td>BAM/CRAM: merged.bam or merged.cram (+ index), or --output, keeping each run's read group under one sample name (SM). FASTQ: &lt;sample&gt;_R1/_R2.fastq.gz (or _interleaved, or single-end .fastq.gz), BGZF, without changing inputs.</td>
+<td>no external tools; depending on options and inputs, also: bcftools, bgzip, samtools; hours on a 30x genome</td>
 <td><code>wgsextract reads merge lane1.bam lane2.bam --output sample.bam</code></td>
 </tr>
 <tr>
@@ -1009,6 +1002,13 @@
 <td>Float32 Clair3 probabilities in NPY format at --output; no VCF.</td>
 <td>no external tools; minutes per tensor file</td>
 <td><code>wgsextract vcf clair3-onnx --stage pileup --model pileup.onnx --tensors pileup.npy --output pileup.prediction</code></td>
+</tr>
+<tr>
+<td><code>report diff</code></td>
+<td>Compare two runs' result manifests: findings added, removed or reclassified, changed releases, failed sections.</td>
+<td>Prints what changed between the runs; writes no files. With --json, the result's details are the wgsextract.delta/1 document.</td>
+<td>no external tools; instant</td>
+<td><code>wgsextract report diff --before old/HG002/HG002_personal_report.manifest.json --after HG002/HG002_personal_report.manifest.json</code></td>
 </tr>
 <tr>
 <td><code>bam to-cram</code></td>
@@ -1200,25 +1200,11 @@
 <td><code>wgsextract qc contamination --input sample.cram</code></td>
 </tr>
 <tr>
-<td><code>qc fake-data</code></td>
-<td>Generate fake BAM, CRAM, VCF, and FASTQ files for testing.</td>
-<td>fake.cram, fake.bam, fake.vcf or fake_R1/_R2.fastq.gz, and the fake reference.</td>
-<td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: sambamba; seconds for small inputs</td>
-<td><code>wgsextract qc fake-data --outdir out/fake --type bam,vcf --seed 1</code></td>
-</tr>
-<tr>
 <td><code>fastq info</code></td>
 <td>Describe a sample's FASTQs: layout, runs, reads, length, platform.</td>
 <td>Nothing; prints each FASTQ and the totals (large files' reads estimated).</td>
 <td>no external tools; seconds for a sample's FASTQs</td>
 <td><code>wgsextract fastq info --input sample_R1.fastq.gz</code></td>
-</tr>
-<tr>
-<td><code>fastq merge</code></td>
-<td>Merge FASTQs across lanes or runs.</td>
-<td>&lt;sample&gt;_R1.fastq.gz and _R2 (or _interleaved, or .fastq.gz single-end), BGZF, in the output folder; a run or lane kept apart adds _&lt;flowcell&gt; or _L&lt;lane&gt;. Source files are not modified.</td>
-<td>bgzip; hours on a 30x genome</td>
-<td><code>wgsextract fastq merge --input sample_S1_L001_R1_001.fastq.gz --merge-lanes</code></td>
 </tr>
 <tr>
 <td><code>raw info</code></td>
@@ -1263,18 +1249,18 @@
 <td><code>wgsextract cohort export-burden cohort.json --masks masks.json --private-handoff --outdir burden</code></td>
 </tr>
 <tr>
-<td><code>analyze comprehensive</code></td>
+<td><code>workflow run</code></td>
 <td>Run a full-chain analysis: QC, lineage, variant calling, annotation, and significant variant filtering.</td>
 <td>The QC, lineage, variant and annotation outputs of each step, and a summary; analyze.steps.json records the completed steps.</td>
 <td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip; hours on a 30x genome</td>
-<td><code>wgsextract analyze comprehensive --input sample.cram</code></td>
+<td><code>wgsextract workflow run --input sample.cram</code></td>
 </tr>
 <tr>
-<td><code>analyze batch-gen</code></td>
+<td><code>workflow batch</code></td>
 <td>Generate a batch configuration file from a directory of genomes.</td>
-<td>A batch CSV/TSV for 'analyze comprehensive --batch' (--output).</td>
+<td>A batch CSV/TSV for 'workflow run --batch' (--output).</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract analyze batch-gen --directory genomes/ --output batch.tsv</code></td>
+<td><code>wgsextract workflow batch --directory genomes/ --output batch.tsv</code></td>
 </tr>
 <tr>
 <td><code>methylation pileup</code></td>
@@ -1291,13 +1277,6 @@
 <td><code>wgsextract methylation regions -i ont.cpg.bedmethyl.gz --ref hg38.fa --build hg38 --preset promoters</code></td>
 </tr>
 <tr>
-<td><code>pet-align</code></td>
-<td>Align and call variants for a cat or dog genome.</td>
-<td>&lt;reads stem&gt;<em>&lt;species&gt;.bam or .cram (+ index) and &lt;reads stem&gt;</em>&lt;species&gt;.vcf.gz (+ .tbi).</td>
-<td>bcftools, bwa, samtools; depending on options and inputs, also: bwa-mem2, sambamba, samblaster; hours on a 30x genome</td>
-<td><code>wgsextract pet-align --r1 dog_R1.fastq.gz --r2 dog_R2.fastq.gz --species dog</code></td>
-</tr>
-<tr>
 <td><code>sign create</code></td>
 <td>Hash files or directories into a sha256sum-compatible SHA256SUMS manifest, signed with ssh-keygen when a key is given.</td>
 <td>SHA256SUMS in the inputs' folder (or --output); SHA256SUMS.sig with --key.</td>
@@ -1312,25 +1291,32 @@
 <td><code>wgsextract sign verify results/SHA256SUMS --public-key key.pub</code></td>
 </tr>
 <tr>
-<td><code>lookup</code></td>
-<td>Genotype and evidence at an rsID, locus or gene.</td>
+<td><code>lookup variant</code></td>
+<td>Genotype and evidence at an rsID, locus or gene, with report findings.</td>
 <td>Prints the genotype, evidence state and report findings; writes no files (--json: the wgsextract.lookup/1 document in details).</td>
 <td>no external tools; depending on options and inputs, also: bcftools; seconds from existing results</td>
-<td><code>wgsextract lookup --input sample.vcf.gz --rsid rs429358</code></td>
+<td><code>wgsextract lookup variant --input sample.vcf.gz --rsid rs429358</code></td>
 </tr>
 <tr>
-<td><code>report-delta</code></td>
-<td>What changed between two reports: findings, releases.</td>
-<td>Prints what changed between the runs; writes no files. With --json, the result's details are the wgsextract.delta/1 document.</td>
-<td>no external tools; instant</td>
-<td><code>wgsextract report-delta --before old/HG002/HG002_personal_report.manifest.json --after HG002/HG002_personal_report.manifest.json</code></td>
+<td><code>lookup gene</code></td>
+<td>Show local gene models, variants and exon coverage.</td>
+<td>Prints the gene's span, transcripts, variant counts and exon coverage; --json has the full wgsextract.gene/1 document in details. With --export, &lt;vcf stem&gt;<em>&lt;gene&gt;</em>&lt;filter&gt;_variants.tsv.</td>
+<td>samtools; depending on options and inputs, also: bcftools, tabix; seconds for a gene</td>
+<td><code>wgsextract lookup gene --gene BRCA1 --input sample.cram --vcf-input sample_annotated.vcf.gz</code></td>
 </tr>
 <tr>
-<td><code>benchmark</code></td>
-<td>Time the main workflows on test data.</td>
+<td><code>dev fake-data</code></td>
+<td>Generate fake BAM, CRAM, VCF, and FASTQ files for testing.</td>
+<td>fake.cram, fake.bam, fake.vcf or fake_R1/_R2.fastq.gz, and the fake reference.</td>
+<td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: sambamba; seconds for small inputs</td>
+<td><code>wgsextract dev fake-data --outdir out/fake --type bam,vcf --seed 1</code></td>
+</tr>
+<tr>
+<td><code>dev benchmark</code></td>
+<td>Benchmark the main CLI workflows using a deterministic generated BAM foundation.</td>
 <td>runs/&lt;timestamp&gt;/ under --outdir (default out/benchmark): benchmark_report.md and benchmark_results.json (timings, tool versions) and per-step logs.</td>
 <td>no external tools; depending on options and inputs, also: bcftools, bgzip, samtools, tabix; hours for the full suite</td>
-<td><code>wgsextract benchmark --profile smoke</code></td>
+<td><code>wgsextract dev benchmark --profile smoke</code></td>
 </tr>
 <tr>
 <td><code>serve</code></td>

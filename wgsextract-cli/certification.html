@@ -92,14 +92,6 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-info-gene">
-<td><code>info gene</code></td>
-<td>core</td>
-<td>Tested</td>
-<td>Exon coverage and callability checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_exon_callability.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-info-chip">
 <td><code>info chip</code></td>
 <td>core</td>
@@ -184,9 +176,9 @@
 <td><code>reads align</code></td>
 <td>core</td>
 <td>Validated</td>
-<td>CPU/CUDA decoded-record parity on 5 million HG002 Illumina read pairs. The optional bonefish backend is Experimental. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/windows.md#wgse-bwa-and-optional-nvidia-cuda">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_alignment_commands.py">2</a></td>
+<td>CPU/CUDA decoded-record parity on 5 million HG002 Illumina read pairs (human). Dog/cat alignment (--species dog</td>
+<td>cat) is Tested on fixture FASTQs; the optional bonefish backend is Experimental. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/windows.md#wgse-bwa-and-optional-nvidia-cuda">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_alignment_commands.py">2</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_pet_align.py">3</a></td>
 <td>Windows</td>
-<td>2026-11-25</td>
 </tr>
 <tr id="command-reads-realign">
 <td><code>reads realign</code></td>
@@ -396,8 +388,8 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-report">
-<td><code>report</code></td>
+<tr id="command-report-make">
+<td><code>report make</code></td>
 <td>core</td>
 <td>Tested</td>
 <td>Report findings and limitations checked on fixture VCFs; not clinical validation. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_personal_report.py">1</a></td>
@@ -508,14 +500,6 @@
 <td>Windows</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-ref-clair3-onnx">
-<td><code>ref clair3-onnx</code></td>
-<td>setup</td>
-<td>Experimental</td>
-<td>Linux x64 export for the pinned Clair3 SUP v400 checkpoints only. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1120">1</a></td>
-<td>—</td>
-<td>2026-12-01</td>
-</tr>
 <tr id="command-ref-dense-sa">
 <td><code>ref dense-sa</code></td>
 <td>setup</td>
@@ -569,14 +553,6 @@
 <td>setup</td>
 <td>Tested</td>
 <td>Build identification checked on fixture references and alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_test_genome.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-needs">
-<td><code>ref needs</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Offline readiness checked against fixture resource states. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_needs.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -716,45 +692,61 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-deps-check">
-<td><code>deps check</code></td>
+<tr id="command-tools-check">
+<td><code>tools check</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Local dependency probes checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_dependency_probes.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-deps-list">
-<td><code>deps list</code></td>
+<tr id="command-tools-list">
+<td><code>tools list</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Local dependency inventory checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deps_manage.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-deps-ready">
-<td><code>deps ready</code></td>
+<tr id="command-tools-ready">
+<td><code>tools ready</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Local dependency readiness checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deps_ready.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-deps-install">
-<td><code>deps install</code></td>
+<tr id="command-tools-needs">
+<td><code>tools needs</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Offline readiness checked against fixture resource states. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_needs.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-tools-install">
+<td><code>tools install</code></td>
 <td>setup</td>
 <td>Experimental</td>
 <td>External installers are mocked in fixture tests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deps_manage.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-deps-uninstall">
-<td><code>deps uninstall</code></td>
+<tr id="command-tools-remove">
+<td><code>tools remove</code></td>
 <td>setup</td>
 <td>Experimental</td>
 <td>External uninstallers are mocked in fixture tests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deps_manage.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
+</tr>
+<tr id="command-tools-model-clair3-onnx">
+<td><code>tools model clair3-onnx</code></td>
+<td>setup</td>
+<td>Experimental</td>
+<td>Linux x64 export for the pinned Clair3 SUP v400 checkpoints only. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1120">1</a></td>
+<td>—</td>
+<td>2026-12-01</td>
 </tr>
 <tr id="command-example-genome-list">
 <td><code>example-genome list</code></td>
@@ -944,9 +936,9 @@
 <td><code>reads merge</code></td>
 <td>advanced</td>
 <td>Tested</td>
-<td>Merge and publication checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_merge_runs.py">1</a></td>
+<td>BAM/CRAM merge and per-lane/per-run FASTQ merge checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_merge_runs.py">1</a></td>
 <td>—</td>
-<td>2026-11-25</td>
+<td>2026-11-29</td>
 </tr>
 <tr id="command-reads-split">
 <td><code>reads split</code></td>
@@ -1115,6 +1107,14 @@
 <td>Checks inference only; not a native Windows BAM-to-VCF pipeline. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1120">1</a></td>
 <td>—</td>
 <td>2026-12-01</td>
+</tr>
+<tr id="command-report-diff">
+<td><code>report diff</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Differences checked on paired fixture reports. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_release_recheck_delta.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
 </tr>
 <tr id="command-bam-to-cram">
 <td><code>bam to-cram</code></td>
@@ -1332,14 +1332,6 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-qc-fake-data">
-<td><code>qc fake-data</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Generated fixture alignments and variants checked with real tools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fake_data_generation.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-fastq-info">
 <td><code>fastq info</code></td>
 <td>advanced</td>
@@ -1347,14 +1339,6 @@
 <td>Fixture FASTQ sets described: layout, mates, lanes, runs and read counts. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fastq_info.py">1</a></td>
 <td>—</td>
 <td>2026-12-01</td>
-</tr>
-<tr id="command-fastq-merge">
-<td><code>fastq merge</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Per-lane and per-run fixture FASTQs merged and interleaved; reads checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fastq_sets.py">1</a></td>
-<td>—</td>
-<td>2026-11-29</td>
 </tr>
 <tr id="command-raw-info">
 <td><code>raw info</code></td>
@@ -1404,16 +1388,16 @@
 <td>—</td>
 <td>2026-12-01</td>
 </tr>
-<tr id="command-analyze-comprehensive">
-<td><code>analyze comprehensive</code></td>
+<tr id="command-workflow-run">
+<td><code>workflow run</code></td>
 <td>advanced</td>
 <td>Tested</td>
 <td>Fixture workflow checks; external backends are not all qualified. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_analyze_comprehensive.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-analyze-batch-gen">
-<td><code>analyze batch-gen</code></td>
+<tr id="command-workflow-batch">
+<td><code>workflow batch</code></td>
 <td>advanced</td>
 <td>Tested</td>
 <td>Local batch generation with fixture inputs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_analyze_batch.py">1</a></td>
@@ -1436,14 +1420,6 @@
 <td>macOS</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-pet-align">
-<td><code>pet-align</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Paired-end processing checked on fixture FASTQs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_pet_align.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-sign-create">
 <td><code>sign create</code></td>
 <td>advanced</td>
@@ -1460,24 +1436,32 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-lookup">
-<td><code>lookup</code></td>
+<tr id="command-lookup-variant">
+<td><code>lookup variant</code></td>
 <td>advanced</td>
 <td>Tested</td>
 <td>Site evidence states checked on fixtures, including real bcftools gVCF output. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_lookup.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-report-delta">
-<td><code>report-delta</code></td>
+<tr id="command-lookup-gene">
+<td><code>lookup gene</code></td>
 <td>advanced</td>
 <td>Tested</td>
-<td>Differences checked on paired fixture reports. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_release_recheck_delta.py">1</a></td>
+<td>Exon coverage and callability checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_exon_callability.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-benchmark">
-<td><code>benchmark</code></td>
+<tr id="command-dev-fake-data">
+<td><code>dev fake-data</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Generated fixture alignments and variants checked with real tools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fake_data_generation.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-dev-benchmark">
+<td><code>dev benchmark</code></td>
 <td>advanced</td>
 <td>Tested</td>
 <td>Benchmark orchestration and outputs checked on fixture inputs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_benchmark.py">1</a></td>

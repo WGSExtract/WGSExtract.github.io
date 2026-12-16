@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Recorded resource releases, ref recheck and report-delta | WGS Extract CLI</title>
+    <title>Recorded resource releases, ref recheck and report diff | WGS Extract CLI</title>
     <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/recheck-and-delta.html" />
     <link rel="stylesheet" href="../assets/site.css" />
     <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
@@ -36,8 +36,8 @@
     </nav>
     <main class="doc-article">
       <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Recorded resource releases, ref recheck and report-delta</span></nav>
-<h1 id="recorded-resource-releases-ref-recheck-and-report-delta">Recorded resource releases, <code>ref recheck</code> and <code>report-delta</code></h1>
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Recorded resource releases, ref recheck and report diff</span></nav>
+<h1 id="recorded-resource-releases-ref-recheck-and-report-diff">Recorded resource releases, <code>ref recheck</code> and <code>report diff</code></h1>
 <p>A finding rests on the public data it was annotated with. ClinVar reclassifies variants every week, so the same calls can give a different report a month later. WGS Extract records which release of each resource a run used, says when newer releases exist and shows what changed between two runs.</p>
 <h2 id="recorded-releases">Recorded releases<a class="heading-anchor" href="#recorded-releases" aria-label="Link to section">#</a></h2>
 <p>Every <a href="result-manifest.html">result manifest</a> has a <code>resources</code> list: the public resources the run used, each with:</p>
@@ -83,9 +83,9 @@ wgsextract ref recheck HG002/HG002_personal_report.manifest.json --online --save
   ]
 }</code></pre>
 <p>Omit <code>build</code> or use <code>null</code> for an answer that applies to any build without a build-specific answer. Omit <code>latest</code> or use <code>null</code> when the latest release is unknown. A file of another schema is refused with error code <code>unsupported_schema</code>.</p>
-<h2 id="report-delta-what-changed-between-two-runs"><code>report-delta</code>: what changed between two runs<a class="heading-anchor" href="#report-delta-what-changed-between-two-runs" aria-label="Link to section">#</a></h2>
-<pre><code class="language-sh">wgsextract report-delta --before old/HG002/HG002_personal_report.manifest.json \
-                        --after HG002/HG002_personal_report.manifest.json</code></pre>
+<h2 id="report-diff-what-changed-between-two-runs"><code>report diff</code>: what changed between two runs<a class="heading-anchor" href="#report-diff-what-changed-between-two-runs" aria-label="Link to section">#</a></h2>
+<pre><code class="language-sh">wgsextract report diff --before old/HG002/HG002_personal_report.manifest.json \
+                       --after HG002/HG002_personal_report.manifest.json</code></pre>
 <p>It compares two result manifests of the same command and sample (a report's sample, else the sample the run recorded selecting, else the input's file name), by meaning rather than bytes. Timestamps, ordering, file paths and regenerated documents are ignored, and no network request is made. Two report manifests are compared section by section; any other pair of manifests (two <code>annotate clinvar</code> runs, say) is compared by status, warnings, metrics, outputs and provenance.</p>
 <p>Report findings are matched by section and variant (<code>chrom:pos:ref:alt</code>), or by section and label for structural variants (their type, span and size) and non-variant findings. Each changed finding lists its <code>changes</code>:</p>
 <div class="table-wrap"><table>
@@ -104,7 +104,7 @@ wgsextract ref recheck HG002/HG002_personal_report.manifest.json --online --save
 <p>Unchanged findings are counted per section. A section that failed or did not run in either report is not compared (<code>compared: false</code>, with a note): its findings are not reported as removed. Within a section that has several runs (pharmacogenomics, lineage), a run that failed or did not run in either report is listed in <code>not_compared</code>, with a note, and its own findings are not reported as added or removed. <code>changes</code> lists each source run's status change (area <code>status</code>, key <code>section command</code>), even if the section has no findings, and each change in a gene's interpretation (area <code>gene</code>: a ClinVar gene's status and phase, such as <code>biallelic</code> to <code>possible_biallelic</code>). <code>releases</code> lists each recorded resource as <code>same</code>, <code>changed</code>, <code>content_changed</code> (same release name, different file), <code>added</code>, <code>removed</code> or <code>unknown</code> (release unrecorded and the file differs). A changed finding names the releases its section rests on that changed (<code>release_changes</code>), and <code>summary.resource_only</code> is true when releases changed but no finding, section, run status, gene interpretation, metric or output did.</p>
 <p>Each changed finding keeps its confidence label and disclaimer as the report gave them, and the document carries the report's disclaimer and its <code>limitations</code>: release changes are an association, not a proven cause; a ClinVar finding added after an update may be a reclassified call or a new call, because a report lists only P/LP calls; sections not compared are not removals. These are technical results, not diagnosis.</p>
 <p>The command refuses runs it can't compare, with error codes <code>delta_command_mismatch</code> (different commands), <code>delta_sample_mismatch</code> (different samples), <code>delta_build_mismatch</code> (hg19 against hg38, or a run whose sections, reference or resources name different builds: positions differ) and <code>unsupported_schema</code> (not a <code>wgsextract.result/1</code> manifest, or a report of another schema). Its <code>details</code> follow <code>wgsextract.delta/1</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/src/wgsextract_cli/assets/schemas/wgsextract.delta.1.schema.json" target="_blank" rel="noopener noreferrer">schema</a>).</p>
-<p>Both commands are also typed API operations (<code>api.ref.recheck</code>, <code>api.report.delta</code>) and server operations; a read-only server session can't set <code>online</code>.</p>
+<p>Both commands are also typed API operations (<code>api.ref.recheck</code>, <code>api.report.diff</code>) and server operations; a read-only server session can't set <code>online</code>.</p>
       </div>
     </main>
     <footer class="footer">

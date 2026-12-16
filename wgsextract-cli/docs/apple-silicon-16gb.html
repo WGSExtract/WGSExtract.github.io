@@ -58,7 +58,7 @@
 <h2 id="every-command-on-small-data">Every command on small data<a class="heading-anchor" href="#every-command-on-small-data" aria-label="Link to section">#</a></h2>
 <p>Two passes ran every command family:</p>
 <ul>
-<li><strong>Fake genomes</strong> from the test fixtures: 53 commands, each within 30 s except <code>deps check</code>, and at most 4.1 GiB (<code>reads realign</code>). <code>deps check</code> took 74 s on its first, cold run; it now takes about 10 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/552" target="_blank" rel="noopener noreferrer">#552</a>). 44 passed. Of the 9 that exited non-zero, 7 stopped for the right reason, with a clear message: The other two were faults:
+<li><strong>Fake genomes</strong> from the test fixtures: 53 commands, each within 30 s except <code>tools check</code>, and at most 4.1 GiB (<code>reads realign</code>). <code>tools check</code> took 74 s on its first, cold run; it now takes about 10 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/552" target="_blank" rel="noopener noreferrer">#552</a>). 44 passed. Of the 9 that exited non-zero, 7 stopped for the right reason, with a clear message: The other two were faults:
 <ul>
 <li><code>call small --caller deepvariant</code> needs Docker;</li>
 <li><code>lineage y</code> and <code>lineage y-str</code> find no usable chrY markers in the fake genome;</li>
@@ -67,7 +67,7 @@
 </ul>
 <ul>
 <li><code>bam unalign</code> was run without its required <code>--r1</code>/<code>--r2</code> (a test-script error); given them it passes in 4 s;</li>
-<li><code>analyze comprehensive</code> stopped at the Y haplogroup step instead of going on to call variants. That is fixed in <a href="https://github.com/WGSExtract/wgsextract-cli/pull/577" target="_blank" rel="noopener noreferrer">#577</a>.</li>
+<li><code>workflow run</code> stopped at the Y haplogroup step instead of going on to call variants. That is fixed in <a href="https://github.com/WGSExtract/wgsextract-cli/pull/577" target="_blank" rel="noopener noreferrer">#577</a>.</li>
 </ul></li>
 <li><strong>5 million real HG002 read pairs</strong> (about 0.5x) aligned to hs38. Everything passed except Y haplogroup and Y-STR, which need more than the 1.9x of chrY these reads gave.</li>
 </ul>
@@ -96,7 +96,7 @@
 <ul>
 <li><strong>An earlier optimization retained Metal despite low RAM.</strong> It allowed a GPU plan within the CPU aligner's own estimate and lowered sort memory to 512M (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/563" target="_blank" rel="noopener noreferrer">#563, earlier GPU selection</a>). It improved the old benchmark from about 11k to 41k reads/s, but the subsequent whole run exposed excessive swap traffic. The oversized CPU estimate no longer overrides the RAM budget (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/747" target="_blank" rel="noopener noreferrer">#747, low-memory realignment</a>).</li>
 <li><strong><code>call small</code> and <code>call small --variants indel</code> used one core.</strong> They now call contigs in parallel when <code>--threads</code> is above 1, with identical records: 849 s became 211 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/560" target="_blank" rel="noopener noreferrer">#560</a>).</li>
-<li><strong><code>deps check</code> took 32 s warm (74 s cold)</strong>, mostly asking Pixi to size the checkout. It now takes 9.8 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/552" target="_blank" rel="noopener noreferrer">#552</a>).</li>
+<li><strong><code>tools check</code> took 32 s warm (74 s cold)</strong>, mostly asking Pixi to size the checkout. It now takes 9.8 s (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/552" target="_blank" rel="noopener noreferrer">#552</a>).</li>
 <li><strong><code>reads realign</code>'s FASTQ extraction showed 0% for 23 minutes.</strong> It now reports how much of the input it has read, then how many reads it has written (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/564" target="_blank" rel="noopener noreferrer">#564</a>).</li>
 <li><strong><code>reads realign</code>'s disk pre-flight was a warning</strong> even when the disk had room. It is now information (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/556" target="_blank" rel="noopener noreferrer">#556</a>).</li>
 </ul>

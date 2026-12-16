@@ -38,13 +38,13 @@
       <div class="wrap">
         <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Resuming long workflows</span></nav>
 <h1 id="resuming-long-workflows">Resuming long workflows</h1>
-<p>A whole-genome <code>reads realign</code>, <code>call small --caller deepvariant</code> or <code>analyze comprehensive</code> runs for hours as a series of steps. Each records its completion, so a run stopped by a crash, Ctrl-C, an out-of-memory kill or a reboot resumes when you rerun the same command. Steps that finished are skipped, and the run restarts at the first step that didn't.</p>
+<p>A whole-genome <code>reads realign</code>, <code>call small --caller deepvariant</code> or <code>workflow run</code> runs for hours as a series of steps. Each records its completion, so a run stopped by a crash, Ctrl-C, an out-of-memory kill or a reboot resumes when you rerun the same command. Steps that finished are skipped, and the run restarts at the first step that didn't.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Command</th><th>Steps</th><th>Journal</th></tr></thead>
 <tbody>
 <tr><td><code>reads realign</code></td><td><code>extract</code> (BAM/CRAM to FASTQ), <code>align</code> (map, mark duplicates, sort), <code>index</code></td><td><code>&lt;output&gt;.steps.json</code>, e.g. <code>sample_aligned.bam.steps.json</code></td></tr>
 <tr><td><code>call small --caller deepvariant</code></td><td><code>stage_reads</code> (compatibility mode only), <code>make_examples</code>, <code>call_variants</code>, <code>postprocess_variants</code></td><td><code>deepvariant.vcf.gz.steps.json</code></td></tr>
-<tr><td><code>analyze comprehensive</code></td><td><code>info</code>, <code>mt-haplogroup</code>, <code>y-haplogroup</code>, <code>snp</code>, <code>indel</code>, then <code>annotate:&lt;vcf&gt;</code> and <code>discovery:&lt;vcf&gt;</code> for each VCF</td><td><code>analyze.steps.json</code> in the output folder (each batch sample's own folder)</td></tr>
+<tr><td><code>workflow run</code></td><td><code>info</code>, <code>mt-haplogroup</code>, <code>y-haplogroup</code>, <code>snp</code>, <code>indel</code>, then <code>annotate:&lt;vcf&gt;</code> and <code>discovery:&lt;vcf&gt;</code> for each VCF</td><td><code>analyze.steps.json</code> in the output folder (each batch sample's own folder)</td></tr>
 <tr><td><code>annotate chain</code></td><td>Optional <code>select</code>, each annotation in order (e.g. <code>clinvar:1</code>), and <code>trim</code> if needed</td><td><code>chain_annotate.steps.json</code> in the output folder</td></tr>
 </tbody>
 </table></div>
@@ -94,7 +94,7 @@ Skipping step index: complete (2026-11-05T03:02:11+00:00; checked 1 sha256 full,
 <h2 id="directory-outputs">Directory outputs<a class="heading-anchor" href="#directory-outputs" aria-label="Link to section">#</a></h2>
 <p>A step whose output is a folder records the files in it. By default every file in the folder is required: adding, deleting, replacing or truncating one reruns the step, with a reason such as <code>report&#x27;s contents changed (12 files, 4096 bytes when written; now 11 files, 3900 bytes)</code>. Like <a href="#directory-inputs">directory inputs</a>, this uses each file's path, size and modification time, without reading it. Lock files and the hidden <code>.partial</code> files of unfinished writes are left out.</p>
 <p>A step can instead declare the folder's required members (<code>members=</code> when it reports the output). Each member then gets the <a href="#integrity-checks">file checks</a> above, and a missing or changed one reruns the step (<code>report/table.tsv, a required member, is missing</code>). Anything else in the folder is disposable, such as a cache, and adding or removing it reruns nothing. A step that declares a member it didn't write fails rather than being recorded complete.</p>
-<p>Today the only folders recorded as step outputs are those a command run by <code>analyze comprehensive</code> reports writing (an Ensembl VEP cache it installed), which use the default, every file required.</p>
+<p>Today the only folders recorded as step outputs are those a command run by <code>workflow run</code> reports writing (an Ensembl VEP cache it installed), which use the default, every file required.</p>
 <h2 id="directory-inputs">Directory inputs<a class="heading-anchor" href="#directory-inputs" aria-label="Link to section">#</a></h2>
 <p>Some steps read a folder rather than a file: VEP's cache for <code>annotate</code>, or a folder a child command reports reading. The journal records such an input's identity from the path, size and modification time (to the nanosecond) of every file under it, following symbolic links and noting where each points. The rerun runs the step again when a file in the folder is added, removed, renamed, resized or rewritten, or a link in it is repointed, including when the whole folder is replaced by a new release at the same path. A folder that can't be listed is recorded as unreadable, so it reruns the step once it can be read again. Lock files (<code>*.lock</code>, <code>*.guard</code>) and the hidden <code>.partial</code> files of an unfinished download are left out, so another run using the same library doesn't force a rerun.</p>
 <p>No file is read, so checking a cache of tens of thousands of files costs one <code>stat</code> per file, not a pass over its gigabytes. The trade-off: an edit that keeps a file's size and also restores its modification time (<code>touch -r</code>, or a copy with <code>rsync -t</code> of a file the same size) isn't seen. Use <code>--force-step</code> after such a change. Copying a folder without keeping times (<code>cp -r</code>) changes every time, so it reruns the steps that read the folder.</p>
@@ -109,7 +109,7 @@ Skipping step index: complete (2026-11-05T03:02:11+00:00; checked 1 sha256 full,
 <thead><tr><th>Option</th><th>Effect</th></tr></thead>
 <tbody>
 <tr><td><code>--force</code> (alias <code>--no-resume</code>)</td><td>Rerun every step, ignoring the journal.</td></tr>
-<tr><td><code>--force-step STEP</code></td><td>Rerun <code>STEP</code> and the steps that use its outputs. Repeatable. For <code>analyze comprehensive</code>, <code>annotate</code> and <code>discovery</code> force the step for every VCF.</td></tr>
+<tr><td><code>--force-step STEP</code></td><td>Rerun <code>STEP</code> and the steps that use its outputs. Repeatable. For <code>workflow run</code>, <code>annotate</code> and <code>discovery</code> force the step for every VCF.</td></tr>
 <tr><td><code>--dry-run</code></td><td>Print each step, whether it would run or be skipped, and why. Realign also estimates disk space by stage and filesystem.</td></tr>
 </tbody>
 </table></div>
@@ -130,8 +130,8 @@ realign plan (sample_hg19_aligned.bam.steps.json):
 <h2 id="one-run-at-a-time">One run at a time<a class="heading-anchor" href="#one-run-at-a-time" aria-label="Link to section">#</a></h2>
 <p>A run holds a lock on its journal (<code>.&lt;journal&gt;.lock</code>) until it ends. A second run into the same output fails at once and names the lock, instead of both writing one file. The operating system releases the lock when a run dies, even from SIGKILL.</p>
 <p>Tools run in their own process groups, so a SIGKILL or OOM kill of <code>wgsextract</code> alone can leave them running, still writing the step's files. Each step tags the processes it starts (<code>WGSEXTRACT_STEP_RUN</code> in their environment, a marker, not a setting) and its containers (a <code>wgsextract.step</code> label). A rerun lists the killed run's tools and containers that are still alive, then stops before running anything:</p>
-<pre><code class="language-console">$ wgsextract analyze comprehensive --input sample.bam --outdir out
-A killed analyze comprehensive run&#x27;s tools are still writing out: bcftools (pid 4242), ...</code></pre>
+<pre><code class="language-console">$ wgsextract workflow run --input sample.bam --outdir out
+A killed workflow run&#x27;s tools are still writing out: bcftools (pid 4242), ...</code></pre>
 <p>Wait for them to exit, or stop them (<code>kill PID</code>, <code>docker stop NAME</code>), then rerun.</p>
 <p>On Linux and macOS, CLI shutdown also looks for tools that started a new session and outlived their launcher. This check depends on the tool retaining an inherited ownership marker and the OS letting the CLI read its environment. It cannot catch tools that re-exec with a clean environment or run under another account whose environment is not readable. Interrupt the CLI if a detached tool keeps an output pipe open and prevents it from reaching normal shutdown. On Windows, the CLI uses job objects, which do not depend on the tool's environment.</p>
 <h2 id="limits">Limits<a class="heading-anchor" href="#limits" aria-label="Link to section">#</a></h2>

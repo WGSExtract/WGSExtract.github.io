@@ -87,7 +87,7 @@
 <span class="cmd">wgsextract ref library --install hs38</span>
 
 <span class="comment"># Verify the environment (exits 1 if a mandatory tool is missing)</span>
-<span class="cmd">wgsextract deps check</span>
+<span class="cmd">wgsextract tools check</span>
 
 <span class="comment"># Uninstall the app if needed. Interactive runs ask whether to remove Pixi too.</span>
 <span class="cmd">./wgsextract-cli/uninstall.sh</span></code></pre>
@@ -108,7 +108,7 @@
 </article>
 <article class="card">
 <h3>What it does</h3>
-<p><code>install_windows.bat</code> installs <a class="term-link" href="https://pixi.sh/">Pixi</a> if needed, then the default and <a class="term-link" href="https://gatk.broadinstitute.org/" data-tooltip="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows." aria-label="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows.">GATK</a> environments: <a class="term-link" href="https://www.python.org/">Python</a>, the <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr>, and native Windows tools, including <a class="term-link" href="https://www.htslib.org/">samtools</a>, <a class="term-link" href="https://samtools.github.io/bcftools/">bcftools</a>, BWA, bwa-mem2, <a class="term-link" href="https://github.com/lh3/minimap2">minimap2</a>, <a class="term-link" href="https://github.com/OpenGene/fastp">fastp</a>, samblaster and <abbr data-tooltip="GKL: Genomics Kernel Library: native numerical kernels used to accelerate GATK." aria-label="GKL: Genomics Kernel Library: native numerical kernels used to accelerate GATK.">GKL</abbr> acceleration for <a class="term-link" href="https://gatk.broadinstitute.org/" data-tooltip="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows." aria-label="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows.">GATK</a>. It finishes with <code>wgsextract deps check</code>.</p>
+<p><code>install_windows.bat</code> installs <a class="term-link" href="https://pixi.sh/">Pixi</a> if needed, then the default and <a class="term-link" href="https://gatk.broadinstitute.org/" data-tooltip="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows." aria-label="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows.">GATK</a> environments: <a class="term-link" href="https://www.python.org/">Python</a>, the <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr>, and native Windows tools, including <a class="term-link" href="https://www.htslib.org/">samtools</a>, <a class="term-link" href="https://samtools.github.io/bcftools/">bcftools</a>, BWA, bwa-mem2, <a class="term-link" href="https://github.com/lh3/minimap2">minimap2</a>, <a class="term-link" href="https://github.com/OpenGene/fastp">fastp</a>, samblaster and <abbr data-tooltip="GKL: Genomics Kernel Library: native numerical kernels used to accelerate GATK." aria-label="GKL: Genomics Kernel Library: native numerical kernels used to accelerate GATK.">GKL</abbr> acceleration for <a class="term-link" href="https://gatk.broadinstitute.org/" data-tooltip="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows." aria-label="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows.">GATK</a>. It finishes with <code>wgsextract tools check</code>.</p>
 </article>
 </div>
 </div>
@@ -124,7 +124,7 @@
 
 <span class="comment"># If Pixi was just installed, reopen PowerShell first.</span>
 <span class="comment"># Verify the tools.</span>
-<span class="cmd">pixi run wgsextract deps check</span>
+<span class="cmd">pixi run wgsextract tools check</span>
 
 <span class="comment"># Uninstall the app-local environment and config defaults.</span>
 <span class="cmd">.\uninstall_windows.bat</span>
@@ -311,7 +311,7 @@
 </div>
 <div class="code-panel">
 <header class="code-panel-top"><div class="window-controls" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span class="code-panel-title">verification-recipes.sh</span><button class="copy-button" type="button">Copy</button></header>
-<pre><code><span class="cmd">wgsextract deps check</span>
+<pre><code><span class="cmd">wgsextract tools check</span>
 <span class="cmd">wgsextract --input /data/sample.cram info --detailed</span>
 <span class="cmd">wgsextract --input /data/sample.cram call mt</span>
 <span class="cmd">wgsextract --input /data/sample.cram call small --region chrM</span>

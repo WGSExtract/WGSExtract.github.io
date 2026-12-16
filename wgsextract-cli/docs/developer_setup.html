@@ -53,11 +53,11 @@ powershell -ExecutionPolicy Bypass -File scripts\dev_setup.ps1</code></pre>
 <li>Installs the <code>default</code> and <code>dev</code> Pixi environments exactly as locked in <code>pixi.lock</code>. The first run downloads a few GB.</li>
 <li>Installs <a href="https://just.systems" target="_blank" rel="noopener noreferrer">just</a> with <code>pixi global install just</code> if it's missing.</li>
 <li>Installs the pre-commit checks (ruff, shellcheck, gitleaks, whitespace) and the commit-message hook. In an existing checkout, rerun <code>pixi run pre-commit install</code> to install both stages.</li>
-<li>Runs <code>wgsextract --version</code>, <code>wgsextract deps check</code> and the quick smoke tests.</li>
+<li>Runs <code>wgsextract --version</code>, <code>wgsextract tools check</code> and the quick smoke tests.</li>
 <li>Lists anything else worth having: a git identity, the GitHub CLI (<code>gh</code>), and an AI coding agent.</li>
 </ol>
 <p>Pixi <strong>0.82.0 or newer</strong> is required (declared in <code>pixi.toml</code>, kept in agreement with CI). Setup checks existing installations before loading the manifest; it never updates them automatically. If yours is older, run <code>pixi self-update</code> and rerun setup.</p>
-<p><code>deps check</code> marks tools in optional Pixi environments (GATK, VEP, DeepVariant, ...) as missing. That's expected: install one when you need it with the <code>pixi install</code> command <code>deps check</code> prints. When the script installs Pixi or <code>just</code>, open a new terminal before using them (or add <code>~/.pixi/bin</code>, <code>%USERPROFILE%\.pixi\bin</code> on Windows, to <code>PATH</code>). Rerun the script at any time; <code>just setup</code> does the same once <code>just</code> is installed. <code>--skip-tests</code> (<code>-SkipTests</code> on Windows) skips the smoke tests.</p>
+<p><code>tools check</code> marks tools in optional Pixi environments (GATK, VEP, DeepVariant, ...) as missing. That's expected: install one when you need it with the <code>pixi install</code> command <code>tools check</code> prints. When the script installs Pixi or <code>just</code>, open a new terminal before using them (or add <code>~/.pixi/bin</code>, <code>%USERPROFILE%\.pixi\bin</code> on Windows, to <code>PATH</code>). Rerun the script at any time; <code>just setup</code> does the same once <code>just</code> is installed. <code>--skip-tests</code> (<code>-SkipTests</code> on Windows) skips the smoke tests.</p>
 <p>On agent hosts only, opt in to the main-checkout reminder from the primary checkout:</p>
 <pre><code class="language-sh">git config --local wgsextract.mainCheckoutGuard true
 pixi run pre-commit install --hook-type post-checkout --allow-missing-config</code></pre>
@@ -149,7 +149,7 @@ gh pr create --fill</code></pre>
 <pre><code class="language-bash">pixi run pytest tests/test_smoke_real_basics.py \
   --real-input /data/HG002.cram --real-ref /data/reference/hs38.fa --real-region chr20</code></pre>
 <p>Options include <code>--real-input</code>, <code>--real-ref</code>, <code>--real-vcf</code>, <code>--real-region</code>, <code>--real-targets</code>, <code>--real-fastq-r1</code>/<code>--real-fastq-r2</code>, <code>--fake-data</code> and <code>--full-data</code> (see <code>tests/conftest.py</code>). Or set <code>real_genome_test_path</code> and <code>real_genome_tests_enabled = true</code> in <code>[dev]</code> at the end of config.toml. <code>download_cache = true</code> caches downloads under <code>$XDG_CACHE_HOME/wgsextract/downloads</code> (default <code>~/.cache/wgsextract/downloads</code>), pruned after <code>download_cache_ttl_seconds</code> (default one week). Former top-level settings, including <code>dev_download_cache</code> and <code>dev_download_cache_ttl_seconds</code>, now fail with their <code>[dev]</code> replacement.</p>
-<p><code>wgsextract qc fake-data</code> generates BAM/CRAM/VCF/FASTQ for tests and reports; see <a href="https://wgsextract.github.io/wgsextract-cli/workflows.html#testing" target="_blank" rel="noopener noreferrer">testing workflows</a>.</p>
+<p><code>wgsextract dev fake-data</code> generates BAM/CRAM/VCF/FASTQ for tests and reports; see <a href="https://wgsextract.github.io/wgsextract-cli/workflows.html#testing" target="_blank" rel="noopener noreferrer">testing workflows</a>.</p>
 <h3 id="filesystem-paths">Filesystem paths<a class="heading-anchor" href="#filesystem-paths" aria-label="Link to section">#</a></h3>
 <p>Use <code>pathlib.Path</code>. Shared helpers accept strings/<code>os.PathLike[str]</code> (<code>core.paths.PathInput</code>); keep Paths during manipulation, converting at string-based CLI/config/tool-wrapper/public-return boundaries. Use <code>input_stem</code>/<code>fasta_prefix</code> for compound genomic extensions and <code>append_suffix</code> for <code>.vcf.gz.tbi</code>/<code>.cram.crai</code> sidecars. <code>absolute_path</code> normalizes <code>..</code> without following symlinks; <code>Path.resolve()</code> compares real targets. Wrapper commands and samtools <code>out##idx##index</code> arguments stay strings; do not convert native Windows paths to POSIX spelling.</p>
 <h3 id="the-desktop-app">The desktop app<a class="heading-anchor" href="#the-desktop-app" aria-label="Link to section">#</a></h3>
@@ -331,6 +331,67 @@ else:
 print(json.dumps({&quot;metrics&quot;: {key: metrics.get(key) for key in keys}, &quot;notes&quot;: notes}))
 PY</code></pre>
 <p>Use the same <code>start</code> and exclusive <code>end</code> as the usage collections. The polling collector reads retained local tool execution events and clips completed spans to the interval. Keep the checkout and any repository aliases configured on each host. Save each host's result separately and sum the observed tool-hours (they can overlap); report missing traces as missing. For the per-100-merge rates, multiply the polling hours and the superseded hosted-run count by 100 and divide each by the all-repository merge count from <code>summarize</code> (leave the rates unavailable if no PRs merged). Review percentiles include merged PRs with no Copilot review.</p>
+<h2 id="live-dev-server-browser-annotations">Live dev server &amp; browser annotations<a class="heading-anchor" href="#live-dev-server-browser-annotations" aria-label="Link to section">#</a></h2>
+<p><code>scripts/dev_annotate_proxy.py</code> runs a local HTTP reverse proxy in front of the Web UI development server. It injects <code>scripts/dev_annotate_ui.js</code> into <code>200 OK</code> HTML pages so you can click any element in the browser (<code>Annotate</code> in the dev build bar, or <code>Alt+A</code>), write a note, and either deliver the structured prompt to a local coding agent or save it in <code>out/dev-annotations/queue.jsonl</code>.</p>
+<p>The proxy uses only the Python 3.13 standard library, binds loopback (<code>127.0.0.1:8781</code>) by default, validates incoming <code>Host</code>/<code>Origin</code> headers, and rejects non-loopback <code>--listen</code> addresses unless <code>--allow-non-loopback</code> is passed explicitly on the CLI.</p>
+<h3 id="start-the-dev-server-and-proxy">Start the dev server and proxy<a class="heading-anchor" href="#start-the-dev-server-and-proxy" aria-label="Link to section">#</a></h3>
+<ol>
+<li>Start the Web UI development server with <code>WGSE_DEV_BUILD=1</code> so the dev build bar is rendered. <code>just gui-run</code> serves the Web UI on <code>http://127.0.0.1:8787</code> by default (or set <code>PORT=8780</code> to use <code>8780</code>):</li>
+</ol>
+<pre><code class="language-bash">   WGSE_DEV_BUILD=1 just gui-run</code></pre>
+<p>The Web UI server is the HTML upstream for the annotation proxy. If you also run the CLI HTTP/JSON API server directly, it uses <code>--listen</code> (for example <code>pixi run wgsextract serve --listen 127.0.0.1:8780</code> or <code>wgsextractd --listen 127.0.0.1:8780</code>).</p>
+<ol>
+<li>Start the annotation proxy in a second terminal, pointing <code>--upstream</code> at the Web UI server (<code>http://127.0.0.1:8787</code>, or <code>http://127.0.0.1:8780</code> if you started it with <code>PORT=8780</code>):</li>
+</ol>
+<pre><code class="language-bash">   pixi run python scripts/dev_annotate_proxy.py serve \
+     --upstream http://127.0.0.1:8787 \
+     --listen 127.0.0.1:8781</code></pre>
+<ol>
+<li>Open <code>http://127.0.0.1:8781</code>, click <strong>Annotate</strong> (or press <code>Alt+A</code>), pick an element, and choose <strong>Send &amp; execute</strong> (<code>Cmd/Ctrl+Enter</code>) or <strong>Save TODO</strong>. Click <strong>Queue</strong> to inspect, resend, mark done, or delete saved annotations.</li>
+</ol>
+<p>Persistent local overrides can live in an untracked TOML file passed via <code>--config</code> (for example <code>--config out/dev-annotations/proxy.toml</code>; <code>allow_non_loopback</code> is intentionally CLI-only):</p>
+<pre><code class="language-toml">[dev_annotate]
+listen = &quot;127.0.0.1:8781&quot;
+upstream = &quot;http://127.0.0.1:8787&quot;
+sink = &quot;auto&quot;</code></pre>
+<h3 id="private-remote-access-over-tailscale-serve">Private remote access over Tailscale Serve<a class="heading-anchor" href="#private-remote-access-over-tailscale-serve" aria-label="Link to section">#</a></h3>
+<p>To inspect and annotate the local dev server from another device on your private tailnet without binding the proxy to a public interface, keep the proxy on <code>127.0.0.1:8781</code>, pass the HTTPS Serve origin via <code>--allowed-origin</code> (or <code>allowed_origins</code> in TOML), and expose it through Tailscale Serve:</p>
+<pre><code class="language-bash">pixi run python scripts/dev_annotate_proxy.py serve \
+  --upstream http://127.0.0.1:8787 \
+  --listen 127.0.0.1:8781 \
+  --allowed-origin &quot;https://&lt;tailnet-host&gt;:8443&quot;
+
+tailscale serve --https=8443 http://127.0.0.1:8781</code></pre>
+<p>Stop the listener when finished with <code>tailscale serve --https=8443 off</code>.</p>
+<h3 id="agent-delivery-recipes">Agent delivery recipes<a class="heading-anchor" href="#agent-delivery-recipes" aria-label="Link to section">#</a></h3>
+<p>The default <code>--sink auto</code> checks <code>pi-intercom</code>, then <code>claude-tmux</code>, and falls back to <code>queue</code> if no live session matches <code>--repo</code>.</p>
+<p><strong>Pi (<code>pi-intercom</code>)</strong></p>
+<p>Discovers <code>pi-intercom</code> on <code>PATH</code> or under <code>~/.pi/agent/npm/node_modules/pi-intercom/cli.mjs</code> (override with <code>--pi-intercom-cli</code>) and sends to the live non-worker Pi session matching <code>--repo</code>:</p>
+<pre><code class="language-bash">pixi run python scripts/dev_annotate_proxy.py serve \
+  --upstream http://127.0.0.1:8787 \
+  --sink pi-intercom</code></pre>
+<p><strong>Claude Code (<code>claude-tmux</code>, <code>claude-print</code>, or <code>queue</code> CLI)</strong></p>
+<p>Deliver into an interactive Claude Code <code>tmux</code> pane whose working directory matches <code>--repo</code> (or specify <code>--tmux-target session:0.0</code>; the proxy verifies the pane's foreground command is <code>claude</code> immediately before pasting):</p>
+<pre><code class="language-bash">pixi run python scripts/dev_annotate_proxy.py serve \
+  --upstream http://127.0.0.1:8787 \
+  --sink claude-tmux</code></pre>
+<p>Launch supervised <code>claude -p &lt;prompt&gt;</code> children asynchronously in the background when no interactive pane is attached (bounded by <code>--claude-max-concurrent</code> and <code>--claude-timeout</code>):</p>
+<pre><code class="language-bash">pixi run python scripts/dev_annotate_proxy.py serve \
+  --upstream http://127.0.0.1:8787 \
+  --sink claude-print \
+  --claude-timeout 300 \
+  --claude-max-concurrent 2 \
+  --claude-flags &quot;--permission-mode acceptEdits&quot;</code></pre>
+<p>Or keep the proxy in queue mode (<code>--sink queue</code>) and let Claude Code, a shell loop, or a hook drain <code>queue.jsonl</code> with the <code>queue</code> subcommands:</p>
+<pre><code class="language-bash">pixi run python scripts/dev_annotate_proxy.py queue list --status queued
+pixi run python scripts/dev_annotate_proxy.py queue next --prompt
+pixi run python scripts/dev_annotate_proxy.py queue done ann-1234abcd</code></pre>
+<p><strong>Codex or custom agents (<code>command</code>)</strong></p>
+<p><code>--sink command</code> splits <code>--sink-command</code> with <code>shlex.split</code> (without a shell) and writes a JSON object (<code>{&quot;item&quot;: ..., &quot;prompt&quot;: ..., &quot;repo&quot;: ..., &quot;queue&quot;: ...}</code>) to the command's standard input with a 30-second handoff timeout. For long-running coding agents such as Codex, spawn the job asynchronously and exit 0 to acknowledge handoff:</p>
+<pre><code class="language-bash">pixi run python scripts/dev_annotate_proxy.py serve \
+  --upstream http://127.0.0.1:8787 \
+  --sink command \
+  --sink-command &quot;python3 -c &#x27;import json, subprocess, sys; d = json.load(sys.stdin); subprocess.Popen([\&quot;codex\&quot;, \&quot;exec\&quot;, d[\&quot;prompt\&quot;]], cwd=d[\&quot;repo\&quot;], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)&#x27;&quot;</code></pre>
 <h2 id="retire-stale-agent-worktrees">Retire stale agent worktrees<a class="heading-anchor" href="#retire-stale-agent-worktrees" aria-label="Link to section">#</a></h2>
 <p>The Linux <code>cleanup-worktrees</code> command, optional activity inspector and schedule live in <a href="https://github.com/theontho/skill-dump/tree/main/tools/worktree-cleanup" target="_blank" rel="noopener noreferrer">skill-dump's workstation tooling</a>. Run <code>skill-dump update</code> and follow that guide to configure the primary checkout, GitHub repository (<code>WGSExtract/wgsextract-cli</code>) and maintainer account locally. Keep <code>scratch</code> as the worktree directory to audit the same scope as before. Sibling worktrees remain out of scope. If <code>origin</code> still uses the former GitHub URL, add <code>origin_aliases = [&quot;theontho/wgsextract-cli&quot;]</code> to the local config or update <code>origin</code> to the canonical URL.</p>
 <p>Run <code>cleanup-worktrees</code> from the primary checkout on <code>main</code> for an offline dry run. <code>--github</code> checks PR eligibility using <code>gh</code>; only <code>--apply</code> with <code>--github</code> permits removal. See <code>out/worktree-cleanup/</code> for the private report. Disable any former schedule before migrating and verify the installed inspector with a dry run before approving a replacement schedule.</p>
