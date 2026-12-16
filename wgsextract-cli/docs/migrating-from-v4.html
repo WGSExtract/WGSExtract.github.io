@@ -56,7 +56,7 @@
 <ul>
 <li><strong>Keep your v4 installation, its settings and your original files.</strong> The current app does not change them; keep them until you have checked the new outputs.</li>
 <li><strong>Write new outputs to a separate folder.</strong> By default each command writes to a <code>WGSEv6/</code> folder beside its input; set another with <code>--outdir</code> (or the Advanced-mode Output Directory). Don't point it at v4's output folder: file names differ and you would mix results from two programs.</li>
-<li><strong>Don't reuse v4's <code>reference/</code> folder as the reference library.</strong> Its layout, the all-diploid <code>microarray/ploidy.txt</code>, the chains and the chip templates differ from what the CLI expects. Set up the current library with <code>wgsextract ref bootstrap</code> (an explicit download) and the Reference Genomes page, then check genomes with <code>wgsextract ref verify</code>. A reference genome FASTA you already have can be reused; verify it first.</li>
+<li><strong>Don't reuse v4's <code>reference/</code> folder as the reference library.</strong> Its layout, the all-diploid <code>microarray/ploidy.txt</code>, the chains and the chip templates differ from what the CLI expects. Set up the current library with <code>wgsextract ref bootstrap</code> (an explicit download) and the Reference Genomes page, then check genomes with <code>wgsextract ref check</code>. A reference genome FASTA you already have can be reused; verify it first.</li>
 <li><strong>Settings are not imported.</strong> v4 kept a few values in <code>~/.wgsextract</code> (JSON). Copy the ones you want into <code>config.toml</code> (see <a href="https://wgsextract.github.io/wgsextract-cli/configuration.html" target="_blank" rel="noopener noreferrer">Configuration</a>) or the Settings page:</li>
 </ul>
 <div class="table-wrap"><table>
@@ -78,9 +78,9 @@
 <div class="table-wrap"><table>
 <thead><tr><th>v44.2 action</th><th>Desktop page</th><th>CLI command</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>Select BAM, Stats</td><td>BAM / CRAM: Analyze &amp; Report: Detailed Info</td><td><code>info --detailed</code></td><td>Placed-unmapped reads are no longer counted as mapped</td></tr>
+<tr><td>Select BAM, Stats</td><td>BAM / CRAM: Analyze &amp; Report: Detailed Info</td><td><code>inspect --detailed</code></td><td>Placed-unmapped reads are no longer counted as mapped</td></tr>
 <tr><td>Stats: WGS/WES/Poz coverage bins</td><td>BAM / CRAM: Analyze &amp; Report: Detailed Coverage; Detailed WES Coverage</td><td><code>qc coverage</code>, <code>--wes</code>, <code>--by BED</code></td><td>Bins and denominators differ; WES reports depth per exome target</td></tr>
-<tr><td>Header (view, save)</td><td>BAM / CRAM: Analyze &amp; Report: Header</td><td><code>bam identify --header</code></td><td>Save the printed header from the CLI</td></tr>
+<tr><td>Header (view, save)</td><td>BAM / CRAM: Analyze &amp; Report: Header</td><td><code>inspect build --header</code></td><td>Save the printed header from the CLI</td></tr>
 <tr><td>Index, Sort, To BAM/CRAM</td><td>BAM / CRAM: Extract &amp; Transform: BAM / CRAM Management</td><td><code>reads index</code>, <code>reads sort</code>, <code>reads convert --to cram</code>, <code>reads convert --to bam</code></td><td></td></tr>
 <tr><td>Realign</td><td>BAM / CRAM: Extract &amp; Transform: Realign BAM/CRAM</td><td><code>reads realign</code></td><td></td></tr>
 <tr><td>Extract WES (TruSeq/xGen BED)</td><td>BAM / CRAM: Extract &amp; Transform: BAM Subset with WES Regions</td><td><code>reads subset --wes</code></td><td>The library's TruSeq (GRCh37) or xGen (GRCh38) BED, matched to the BAM's chromosome names</td></tr>
@@ -109,7 +109,7 @@
 <h2 id="working-examples">Working examples<a class="heading-anchor" href="#working-examples" aria-label="Link to section">#</a></h2>
 <p>Each line is checked against the CLI's parser by <code>tests/test_v4_differential.py</code>.</p>
 <pre><code class="language-sh"># Stats and coverage
-wgsextract info --input sample.cram --detailed
+wgsextract inspect --input sample.cram --detailed
 wgsextract qc coverage --input sample.cram --by exome_targets.bed
 wgsextract qc coverage --input sample.cram --wes
 
@@ -139,7 +139,7 @@ wgsextract call small --variants indel --input sample.cram --outdir new_outputs<
 <ul>
 <li><strong><code>--formats all</code> is the CombinedKit only</strong>, not every vendor format and not v4's Recommended set. Name the formats you want; the CombinedKit is always written alongside them.</li>
 <li><strong>Quality gates.</strong> Microarray calls ignore reads below MAPQ 10 and no-call sites below depth 10 or GQ 20 (configurable; see <a href="microarray.html">Microarray</a> and <a href="genotype-qc.html">Genotype QC</a>). v4 had no such gates, so a low-coverage sample gets many more no-calls. A no-call is not a failed run: add <code>--call-reasons</code> to see each marker's reason (<code>low_dp</code>, <code>low_mapq</code>, <code>no_reads</code>, ...). Lowering one threshold does not reproduce v4: its calling prior, ploidy and liftover also differ.</li>
-<li><strong>Sex-aware ploidy.</strong> v4's v8 <code>ploidy.txt</code> made every contig diploid for everyone. The CLI calls male non-PAR X and Y haploid and treats a female's Y as no-call, from the sample's sex (<code>sample set --sex</code> overrides it).</li>
+<li><strong>Sex-aware ploidy.</strong> v4's v8 <code>ploidy.txt</code> made every contig diploid for everyone. The CLI calls male non-PAR X and Y haploid and treats a female's Y as no-call, from the sample's sex (<code>library facts set --sex</code> overrides it).</li>
 <li><strong>Haploid output formatting.</strong> Haploid calls are written as one letter where the vendor does (23andMe MT), so files can differ from v4's doubled letters.</li>
 <li><strong>Liftover.</strong> hg38 positions are converted to pyliftover's zero-based API and back, reverse-strand placements are complemented, and ambiguous placements are dropped as no-calls. v4 passed one-based positions directly, ignored strand and kept the first hit. Most markers are unaffected: the two origin errors cancel inside forward chain blocks.</li>
 <li><strong>mtDNA stays rCRS.</strong> MT markers keep their rCRS positions instead of being projected onto hg19's Yoruba chrM.</li>
@@ -151,7 +151,7 @@ wgsextract call small --variants indel --input sample.cram --outdir new_outputs<
 <tbody>
 <tr><td>Y and Y+MT BAMs keep <code>chrY_KI270740v1_random</code> reads on GRCh38</td><td>Not kept; #1184 (reference-aware Y-associated contigs)</td></tr>
 <tr><td>Poz coverage bins</td><td>Supply the BED to <code>qc coverage --by</code>; <code>--poz</code> exists for Y extraction</td></tr>
-<tr><td>Header text export from the app, Save Window image, Finnish translation</td><td>Not available; <code>bam identify --header &gt; header.sam</code> saves the header</td></tr>
+<tr><td>Header text export from the app, Save Window image, Finnish translation</td><td>Not available; <code>inspect build --header &gt; header.sam</code> saves the header</td></tr>
 <tr><td>Haplogrep 2.4.0 / v4's Yleaf payload</td><td>Haplogrep 3 and a Yleaf 4.1.6-derived engine: haplogroups can differ, especially on older trees</td></tr>
 </tbody>
 </table></div>

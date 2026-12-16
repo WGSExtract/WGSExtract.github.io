@@ -44,7 +44,7 @@
 <p>The <strong>Reference Genome Library</strong> path at the top of the page shows where FASTA files and indexes are stored. Reference genomes and aligner indexes take several gigabytes each, so you can place this library on a secondary or external drive.</p>
 <p>Changing the folder opens the same <strong>Move / Change Setting Only / Cancel</strong> dialog used across the app, in both Basic and Advanced mode.</p>
 <h2 id="catalog-columns-and-statuses">Catalog columns and statuses<a class="heading-anchor" href="#catalog-columns-and-statuses" aria-label="Link to section">#</a></h2>
-<p>Opening the page runs <code>wgsextract ref library --list</code> locally using bundled catalog metadata and cached sizes — it does <strong>not</strong> contact remote servers on page load.</p>
+<p>Opening the page runs <code>wgsextract ref list</code> locally using bundled catalog metadata and cached sizes — it does <strong>not</strong> contact remote servers on page load.</p>
 <p>Each row displays:</p>
 <ul>
 <li><strong>Name:</strong> Human-readable genome description, with a <strong>Recommended</strong> badge on preferred builds.</li>
@@ -68,11 +68,11 @@
 <h2 id="row-actions">Row actions<a class="heading-anchor" href="#row-actions" aria-label="Link to section">#</a></h2>
 <p>The icon buttons on each row adapt to that genome's status:</p>
 <ul>
-<li><strong>Download / Install</strong> (missing rows): Downloads and installs the genome (<code>wgsextract ref library --install &lt;code&gt;</code>).</li>
+<li><strong>Download / Install</strong> (missing rows): Downloads and installs the genome (<code>wgsextract ref get &lt;code&gt;</code>).</li>
 <li><strong>Resume</strong> (incomplete rows): Resumes an interrupted download.</li>
 <li><strong>Index</strong> (unindexed rows): Builds FASTA/aligner indexes locally (<code>wgsextract ref index</code>).</li>
-<li><strong>Verify</strong> (installed or unindexed rows): Verifies sequence dictionary checksums and index integrity (<code>wgsextract ref verify</code>).</li>
-<li><strong>Count Ns</strong> (installed or unindexed rows): Counts unknown (<code>N</code>) bases per chromosome (<code>wgsextract ref count-ns</code>).</li>
+<li><strong>Verify</strong> (installed or unindexed rows): Verifies sequence dictionary checksums and index integrity (<code>wgsextract ref check</code>).</li>
+<li><strong>Count Ns</strong> (installed or unindexed rows): Counts unknown (<code>N</code>) bases per chromosome (<code>wgsextract ref check --count-ns</code>).</li>
 <li><strong>Delete</strong> (installed, unindexed, or incomplete rows): Asks for confirmation and removes the genome and its indexes to reclaim disk space.</li>
 </ul>
 <blockquote>

@@ -68,11 +68,19 @@
 </tr>
 </thead>
 <tbody>
-<tr id="command-info">
-<td><code>info</code></td>
+<tr id="command-inspect">
+<td><code>inspect</code></td>
 <td>core</td>
 <td>Tested</td>
-<td>Alignment statistics checked against fixture records. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info.py">1</a></td>
+<td>BAM/CRAM, FASTQ, VCF/gVCF/BCF and dFASTA inspection checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-inspect-build">
+<td><code>inspect build</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Build identification checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -324,14 +332,6 @@
 <td>Linux</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-vcf-info">
-<td><code>vcf info</code></td>
-<td>core</td>
-<td>Tested</td>
-<td>VCF statistics and build checks on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-vcf-index">
 <td><code>vcf index</code></td>
 <td>core</td>
@@ -476,11 +476,27 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-ref-download">
-<td><code>ref download</code></td>
+<tr id="command-ref-list">
+<td><code>ref list</code></td>
 <td>setup</td>
 <td>Tested</td>
-<td>The shared downloader's checksum verification and local publication are tested against a local HTTP server. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">1</a></td>
+<td>Local reference inventory and resource state checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-get">
+<td><code>ref get</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Catalog genome downloads and direct URL downloads checked against a local HTTP server. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-remove">
+<td><code>ref remove</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Catalog reference genome removal checked in fixture libraries. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -488,39 +504,15 @@
 <td><code>ref index</code></td>
 <td>setup</td>
 <td>Validated</td>
-<td>Canonical hs38 BWA index used in the HG002 30× Windows qualification; other indexes were not part of that run. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">2</a></td>
+<td>Canonical hs38 BWA index used in the HG002 30× Windows qualification; other indexes and --dense-sa were not part of that run. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">2</a></td>
 <td>Windows</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-ref-dense-sa">
-<td><code>ref dense-sa</code></td>
+<tr id="command-ref-check">
+<td><code>ref check</code></td>
 <td>setup</td>
 <td>Tested</td>
-<td>Dense suffix array artifacts checked on fixture FASTAs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_dense_suffix_array.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-count-ns">
-<td><code>ref count-ns</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Known N runs counted in fixture FASTAs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-verify">
-<td><code>ref verify</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Reference checks exercised with real faidx and fixture FASTAs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-library">
-<td><code>ref library</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Local reference inventory and resource state checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
+<td>Reference checks and N-run counts exercised with real faidx and fixture FASTAs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -537,14 +529,6 @@
 <td>setup</td>
 <td>Experimental</td>
 <td>Release comparison fixtures do not establish real-data correctness. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_release_recheck_delta.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-test-genome">
-<td><code>ref test-genome</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Build identification checked on fixture references and alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_test_genome.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -740,117 +724,109 @@
 <td>—</td>
 <td>2026-12-01</td>
 </tr>
-<tr id="command-example-genome-list">
-<td><code>example-genome list</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Local example catalog entries and tag selection checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_logic.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-example-genome-download">
-<td><code>example-genome download</code></td>
-<td>setup</td>
-<td>Experimental</td>
-<td>Resume and publication are exercised against a local HTTP server, but public sources and all transports are not qualified. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-mygenomes-list">
-<td><code>mygenomes list</code></td>
+<tr id="command-library-list">
+<td><code>library list</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Library listing checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
 <td>—</td>
 <td>2026-12-03</td>
 </tr>
-<tr id="command-mygenomes-show">
-<td><code>mygenomes show</code></td>
+<tr id="command-library-show">
+<td><code>library show</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Entry file listing checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
 <td>—</td>
 <td>2026-12-03</td>
 </tr>
-<tr id="command-mygenomes-scan">
-<td><code>mygenomes scan</code></td>
+<tr id="command-library-scan">
+<td><code>library scan</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Grouping of lab folders checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
 <td>—</td>
 <td>2026-12-03</td>
 </tr>
-<tr id="command-mygenomes-import">
-<td><code>mygenomes import</code></td>
+<tr id="command-library-import">
+<td><code>library import</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Applying edited plans checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
 <td>—</td>
 <td>2026-12-03</td>
 </tr>
-<tr id="command-mygenomes-add">
-<td><code>mygenomes add</code></td>
+<tr id="command-library-add">
+<td><code>library add</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Adding files and entries checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
 <td>—</td>
 <td>2026-12-03</td>
 </tr>
-<tr id="command-mygenomes-remove">
-<td><code>mygenomes remove</code></td>
+<tr id="command-library-remove">
+<td><code>library remove</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Removing files and entries checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
 <td>—</td>
 <td>2026-12-03</td>
 </tr>
-<tr id="command-mygenomes-set">
-<td><code>mygenomes set</code></td>
+<tr id="command-library-set">
+<td><code>library set</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Entry changes checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
 <td>—</td>
 <td>2026-12-03</td>
 </tr>
-<tr id="command-mygenomes-migrate">
-<td><code>mygenomes migrate</code></td>
+<tr id="command-library-migrate">
+<td><code>library migrate</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>One-time manifest and job-record migration checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
 <td>—</td>
 <td>2026-12-03</td>
 </tr>
-<tr id="command-sample-show">
-<td><code>sample show</code></td>
+<tr id="command-library-facts">
+<td><code>library facts</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Local sample metadata lookup checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_workspace.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-sample-set">
-<td><code>sample set</code></td>
+<tr id="command-library-facts-set">
+<td><code>library facts set</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Local sample metadata updates checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_workspace.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-sample-unset">
-<td><code>sample unset</code></td>
+<tr id="command-library-facts-unset">
+<td><code>library facts unset</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Local sample metadata removal checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_workspace.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-sample-detect-sex">
-<td><code>sample detect-sex</code></td>
+<tr id="command-library-facts-detect-sex">
+<td><code>library facts detect-sex</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Fast local sex detection across BAM/CRAM, VCF, microarray raw and dFASTA checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_detect_sex.py">1</a></td>
 <td>—</td>
 <td>2026-12-16</td>
+</tr>
+<tr id="command-library-examples">
+<td><code>library examples</code></td>
+<td>setup</td>
+<td>Experimental</td>
+<td>Catalog listing, test-genome install/removal and local HTTP download resume are exercised locally, but public example sources and all transports are not qualified. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
 </tr>
 <tr id="command-config">
 <td><code>config</code></td>
@@ -1108,14 +1084,6 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-bam-identify">
-<td><code>bam identify</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Build identification checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-ancestry-admixture">
 <td><code>ancestry admixture</code></td>
 <td>advanced</td>
@@ -1272,15 +1240,7 @@
 <td><code>qc multiqc</code></td>
 <td>advanced</td>
 <td>Tested</td>
-<td>MultiQC reports checked on fixtures when installed. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-qc-multiqc-metrics">
-<td><code>qc multiqc-metrics</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Custom content checked against fixture manifests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_multiqc_metrics.py">1</a></td>
+<td>MultiQC reports checked on fixtures when installed; --metrics-only custom content checked against fixture manifests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_multiqc_metrics.py">2</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -1299,22 +1259,6 @@
 <td>Fixture contamination workflow and report checks. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_contamination.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
-</tr>
-<tr id="command-fastq-info">
-<td><code>fastq info</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Fixture FASTQ sets described: layout, mates, lanes, runs and read counts. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fastq_info.py">1</a></td>
-<td>—</td>
-<td>2026-12-01</td>
-</tr>
-<tr id="command-raw-info">
-<td><code>raw info</code></td>
-<td>advanced</td>
-<td>Tested</td>
-<td>Fast header/index summary and detailed per-contig composition, sex inference, integrity checks, and M5 verification checked on synthetic .dfna and .dfna.gz files. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_dfasta_info.py">1</a></td>
-<td>—</td>
-<td>2026-12-07</td>
 </tr>
 <tr id="command-raw-compare">
 <td><code>raw compare</code></td>

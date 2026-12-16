@@ -40,7 +40,7 @@
 <h1 id="low-coverage-and-imputed-inputs">Low-coverage and imputed inputs</h1>
 <p>Genotype outputs are only as good as the reads behind them. A consumer "low-pass" genome (often 0.5–5x) cannot see both alleles at most heterozygous sites, and the provider usually fills the gaps by imputing genotypes from a population panel. Such files convert without errors, but their microarray exports and haplogroups can be wrong, and some analysis services reject them. WGS Extract warns about this; it never changes, blocks or deletes outputs.</p>
 <h2 id="before-mean-depth">Before: mean depth<a class="heading-anchor" href="#before-mean-depth" aria-label="Link to section">#</a></h2>
-<p>Regional <code>qc coverage</code> and <code>qc coverage --quick</code> runs use the alignment index directly, without gathering whole-file counts or sex. They report only the region's breadth, leave the global info cache unchanged, and with <code>--format</code> export <code>&lt;input&gt;_&lt;region&gt;_breadth.tsv</code> (or <code>.parquet</code>). Exports use numeric <code>breadth_pct</code> values; Parquet's <code>breadth</code> metadata distinguishes exact coverage from a sampled estimate. <code>info --csv</code> retains pure CSV output for regional requests. Run <code>info --detailed</code> separately for global metrics.</p>
+<p>Regional <code>qc coverage</code> and <code>qc coverage --quick</code> runs use the alignment index directly, without gathering whole-file counts or sex. They report only the region's breadth, leave the global info cache unchanged, and with <code>--format</code> export <code>&lt;input&gt;_&lt;region&gt;_breadth.tsv</code> (or <code>.parquet</code>). Exports use numeric <code>breadth_pct</code> values; Parquet's <code>breadth</code> metadata distinguishes exact coverage from a sampled estimate. <code>info --csv</code> retains pure CSV output for regional requests. Run <code>inspect --detailed</code> separately for global metrics.</p>
 <p><code>lineage y</code> likewise extracts evidence only on chrY. Its sex guard uses an existing sample fact or current info cache; without one, sex remains unknown rather than triggering a whole-CRAM scan. Its <code>Total_reads</code> field says <code>not assessed (regional Y query)</code>, not a fabricated whole-genome read count.</p>
 <p>Before <code>microarray</code>, the <code>vcf</code> callers (<code>snp</code>, <code>indel</code>, <code>freebayes</code>, <code>gatk</code>, <code>deepvariant</code>, <code>sv</code>, <code>cnv</code>) and the haplogroup commands (<code>lineage y</code>, <code>lineage mt</code>), a BAM/CRAM input's mean depth is checked for the targets the command uses: the autosomes for whole-genome runs, or chrX, chrY or mtDNA when <code>--region</code> names them, chrY for <code>lineage y</code> and mtDNA for <code>lineage mt</code>.</p>
 <div class="table-wrap"><table>
@@ -53,7 +53,7 @@
 <p>mtDNA has hundreds of copies per cell, so even a 1x genome usually has more than enough mtDNA depth for <code>lineage mt</code>; chrY in a low-pass genome usually does not.</p>
 <p>The check reads nothing new when it can avoid it, using in order:</p>
 <ol>
-<li>the metrics cached by <code>wgsextract info --detailed</code> for this very file;</li>
+<li>the metrics cached by <code>wgsextract inspect --detailed</code> for this very file;</li>
 <li>a CRAM's container headers, which record the bases in each container (about 10 seconds for a 30x CRAM on an SSD; no decoding is needed). Contigs that htslib packs together into multi-reference containers are attributed from the <code>.crai</code> index, or left unknown without one. These totals also include unmapped mates placed beside their mapped partners (0.2% of the reads in a public HG002 NovaSeq genome), so the depth can be slightly high;</li>
 <li>a BAM's index (<code>samtools idxstats</code>), with the read length from a 20,000-read sample.</li>
 </ol>
@@ -92,7 +92,7 @@ qc_max_contamination = 0.03        # FREEMIX; 0 disables</code></pre>
 <p><code>--qc-min-depth DEPTH</code> overrides both depth thresholds for one run of a command above; <code>--qc-min-depth 0</code> turns the depth check off.</p>
 <h2 id="what-to-do-about-a-warning">What to do about a warning<a class="heading-anchor" href="#what-to-do-about-a-warning" aria-label="Link to section">#</a></h2>
 <ul>
-<li>Run <code>wgsextract info --detailed</code> for per-chromosome depth and breadth.</li>
+<li>Run <code>wgsextract inspect --detailed</code> for per-chromosome depth and breadth.</li>
 <li>For a low-pass file, use the provider's imputed VCF knowingly: imputed genotypes are population guesses, so rare variants and close-relative matching are unreliable, and uploads may be rejected.</li>
 <li>Results on chrY or mtDNA at low depth may still be correct to an upstream branch; treat terminal subclades as unconfirmed.</li>
 </ul>

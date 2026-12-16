@@ -58,13 +58,13 @@
 <h3 id="reference_mismatch"><code>reference_mismatch</code><a class="heading-anchor" href="#reference_mismatch" aria-label="Link to section">#</a></h3>
 <p>The reference doesn't match the input's sequences. Select the FASTA used to align the reads or call the variants, including the same contigs. See <a href="calling-reference.html">calling reference</a>.</p>
 <h3 id="reference_missing"><code>reference_missing</code><a class="heading-anchor" href="#reference_missing" aria-label="Link to section">#</a></h3>
-<p>Variant calling could not find a local reference FASTA. Select the FASTA that matches the input or check the installed references with <code>ref library --list</code>.</p>
+<p>Variant calling could not find a local reference FASTA. Select the FASTA that matches the input or check the installed references with <code>ref list</code>.</p>
 <h3 id="public_data_missing"><code>public_data_missing</code><a class="heading-anchor" href="#public_data_missing" aria-label="Link to section">#</a></h3>
 <p>An analysis needs public support data that is not installed. The message names the missing resource. Install it locally or review the operation's download option before trying again. In an analysis batch, jobs still queued for that batch are cancelled with the same code and reason.</p>
 <h3 id="sample_mismatch"><code>sample_mismatch</code><a class="heading-anchor" href="#sample_mismatch" aria-label="Link to section">#</a></h3>
 <p>The VCF was called from a different sample's reads. Select the VCF made from this BAM or CRAM, or select the corresponding alignment.</p>
 <h3 id="no_y_chromosome"><code>no_y_chromosome</code><a class="heading-anchor" href="#no_y_chromosome" aria-label="Link to section">#</a></h3>
-<p>The sample is declared female or has enough sex-chromosome evidence for a female call. Use mtDNA for maternal lineage. If you have evidence of a Y chromosome, <code>--force</code> allows an exceptional run without changing the saved sample fact. Use <code>wgsextract sample set --input FILE --sex VALUE</code> to correct a sample declaration.</p>
+<p>The sample is declared female or has enough sex-chromosome evidence for a female call. Use mtDNA for maternal lineage. If you have evidence of a Y chromosome, <code>--force</code> allows an exceptional run without changing the saved sample fact. Use <code>wgsextract library facts set --input FILE --sex VALUE</code> to correct a sample declaration.</p>
 <h3 id="vep_cache_missing"><code>vep_cache_missing</code><a class="heading-anchor" href="#vep_cache_missing" aria-label="Link to section">#</a></h3>
 <p>VEP can't find a complete local annotation cache for the selected engine, species, build and release. Correct the cache path if it is already installed. Otherwise use the <code>vep download</code> command named in the error or install the matching cache in <a href="../app/docs/reference-data.html">Reference Data</a>. See <a href="vep-engines.html">VEP engines and caches</a>.</p>
 <h2 id="conversion-verification">Conversion verification<a class="heading-anchor" href="#conversion-verification" aria-label="Link to section">#</a></h2>

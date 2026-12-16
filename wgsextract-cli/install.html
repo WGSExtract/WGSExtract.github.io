@@ -83,8 +83,8 @@
 
 <span class="comment"># Initialize reference library data</span>
 <span class="cmd">wgsextract ref bootstrap</span>
-<span class="cmd">wgsextract ref library --list</span>
-<span class="cmd">wgsextract ref library --install hs38</span>
+<span class="cmd">wgsextract ref list</span>
+<span class="cmd">wgsextract ref get hs38</span>
 
 <span class="comment"># Verify the environment (exits 1 if a mandatory tool is missing)</span>
 <span class="cmd">wgsextract tools check</span>
@@ -237,17 +237,17 @@
 <h3>Bootstrap data</h3>
 <p><code>ref bootstrap</code> initializes the library scaffolding and common metadata. Its archive is checked against a SHA-256 pinned in the program. A finished install leaves a <code>.bootstrap-&lt;version&gt;</code> marker in the library. If a run is interrupted, the archive stays in the library and the next run re-extracts it. Then use the library commands to list and install supported builds such as hs38.</p>
 <pre><code><span class="cmd">wgsextract ref bootstrap</span>
-<span class="cmd">wgsextract ref library --list</span>
-<span class="cmd">wgsextract ref library --install hs38</span></code></pre>
+<span class="cmd">wgsextract ref list</span>
+<span class="cmd">wgsextract ref get hs38</span></code></pre>
 <p>Annotation data comes from <code>ref clinvar</code>, <code>ref gnomad</code>, <code>ref revel</code>, <code>ref phylop</code>, <code>ref gerp</code>, <code>ref spliceai</code>, <code>ref alphamissense</code>, <code>ref pharmgkb</code>, and <code>ref gene-map</code>. <code>ref phylop</code> and <code>ref gerp</code> download one build's per-base scores (about 10 GB each; <code>--build hg19</code> for hg19). <code>ref spliceai</code> downloads Ensembl's open hg38 scores (28.9 GB); hg19 scores need an Illumina BaseSpace login, so it explains where to put a manually downloaded file.</p>
 </article>
 <article class="card">
 <h3>Index and verify</h3>
 <p><abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> references need indexes and dictionaries before alignment and variant callers can use them efficiently.</p>
 <pre><code><span class="cmd">wgsextract ref index --ref /path/to/hs38.fa</span>
-<span class="cmd">wgsextract ref verify --ref /path/to/hs38.fa</span>
+<span class="cmd">wgsextract ref check --ref /path/to/hs38.fa</span>
 <span class="cmd">wgsextract ref status</span></code></pre>
-<p><code>ref verify</code> checks gzip integrity, the <abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> index, and, for catalog genomes, the sequence-dictionary signature; it fails on a mismatch.</p>
+<p><code>ref check</code> checks gzip integrity, the <abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> index, and, for catalog genomes, the sequence-dictionary signature; it fails on a mismatch.</p>
 <p>Since v0.6.6, the catalog also recognizes and resolves hs38d1c (GRCh38 with additional viral decoys) and hs38d1t (hs38d1s plus the synthetic bacterial decoy Un_MT169739v1_decoy, NCBI MT169739.1). Install the exact model matching the alignment header, not just another hg38 <abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr>.</p>
 </article>
 </div>
@@ -262,7 +262,7 @@
 <h2>Download verification</h2>
 <p>Reference bundles are <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> release assets, versioned separately from app releases so routine releases do not re-upload multi-gigabyte files.</p>
 </div>
-<p>When <code>ref library --install</code> or <code>ref download</code> fetches a <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> release asset, <abbr data-tooltip="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis." aria-label="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract asks the <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> Releases API for that asset's <code>sha256:&lt;digest&gt;</code> metadata and verifies the file before extracting or processing it. No neighboring <code>.sha256</code> files are needed. The native Windows tool packages are pinned by SHA-256 in <code>pixi.toml</code>, which <a class="term-link" href="https://pixi.sh/">Pixi</a> checks.</p>
+<p>When <code>ref get</code> fetches a <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> release asset, <abbr data-tooltip="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis." aria-label="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract asks the <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> Releases API for that asset's <code>sha256:&lt;digest&gt;</code> metadata and verifies the file before extracting or processing it. No neighboring <code>.sha256</code> files are needed. The native Windows tool packages are pinned by SHA-256 in <code>pixi.toml</code>, which <a class="term-link" href="https://pixi.sh/">Pixi</a> checks.</p>
 <ul>
 <li>If the digest lookup is unavailable (for example, the API is unreachable or rate-limited), <abbr data-tooltip="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis." aria-label="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract logs a warning and continues. Set <code>GITHUB_TOKEN</code> to authenticate the lookup in automation.</li>
 <li>If <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> metadata is fetched but has no valid SHA-256 digest, or the downloaded file does not match it, the download fails.</li>
@@ -312,7 +312,7 @@
 <div class="code-panel">
 <header class="code-panel-top"><div class="window-controls" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span class="code-panel-title">verification-recipes.sh</span><button class="copy-button" type="button">Copy</button></header>
 <pre><code><span class="cmd">wgsextract tools check</span>
-<span class="cmd">wgsextract --input /data/sample.cram info --detailed</span>
+<span class="cmd">wgsextract --input /data/sample.cram inspect --detailed</span>
 <span class="cmd">wgsextract --input /data/sample.cram call mt</span>
 <span class="cmd">wgsextract --input /data/sample.cram call small --region chrM</span>
 <span class="cmd">wgsextract --input /data/sample.cram microarray --formats 23andme_v5 --region chrM</span></code></pre>

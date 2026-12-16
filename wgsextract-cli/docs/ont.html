@@ -389,7 +389,7 @@ wgsextract qc coverage --input run.bam --by panel_pharmacogenes_hla_hg38_pad100k
 <div class="table-wrap"><table>
 <thead><tr><th>Command</th><th>Result on HG002</th><th>Wall time</th><th>Peak RSS</th></tr></thead>
 <tbody>
-<tr><td><code>info --detailed</code></td><td>Oxford Nanopore, male, hg38, 18,778 bp mean read length</td><td>95 s</td><td>0.5 GB</td></tr>
+<tr><td><code>inspect --detailed</code></td><td>Oxford Nanopore, male, hg38, 18,778 bp mean read length</td><td>95 s</td><td>0.5 GB</td></tr>
 <tr><td><code>lineage y</code></td><td>J-ZS2721, inside J1-M267 and two levels below YFull's J-ZS2729 for HG002</td><td>3.5 min</td><td>0.8 GB</td></tr>
 <tr><td><code>lineage mt</code></td><td>H5a7 (Haplogrep quality 0.95)</td><td>12 s</td><td>0.2 GB</td></tr>
 <tr><td><code>microarray --formats 23andme_v5</code>, 2 threads</td><td>638,466 markers, 0.17% no-calls; 99.82% genotype concordance with v4.2.1 at 2.26 M benchmark sites (99.53% where the truth has a variant)</td><td>31 min</td><td>1.7 GB</td></tr>
@@ -397,7 +397,7 @@ wgsextract qc coverage --input run.bam --by panel_pharmacogenes_hla_hg38_pad100k
 <tr><td><code>methylation --region chr20</code></td><td>65.5% of 746,117 CpGs methylated (&gt;= 5 calls)</td><td>43 s</td><td>1.7 GB</td></tr>
 </tbody>
 </table></div>
-<p><code>info --detailed</code> estimates short-read depth as mapped records x mean read length. For long reads it instead samples 1 kb windows with <code>samtools depth</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/427" target="_blank" rel="noopener noreferrer">#427</a>). Index record counts include secondary and supplementary alignments, and an ONT supplementary record carries the whole read. So on a chr20+chrY slice of that CRAM the record estimate gave 85x for chr20 and 185x for chrY, while sampling gives 56x and 28x. <code>samtools coverage</code> gives 53x over chr20's non-N bases. chrY's typical depth is about 26x outside 1 Mb of satellite at up to 8,000x. Unplaced, alt and decoy contigs under 1 Mb share one pooled sample, which sets the Other row. Sampling needs the BAM/CRAM index: without one, <code>info</code> warns, falls back to the record estimate and caches it until an index appears. Unaligned reads have no depth to sample, so it is cached as zero.</p>
+<p><code>inspect --detailed</code> estimates short-read depth as mapped records x mean read length. For long reads it instead samples 1 kb windows with <code>samtools depth</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/427" target="_blank" rel="noopener noreferrer">#427</a>). Index record counts include secondary and supplementary alignments, and an ONT supplementary record carries the whole read. So on a chr20+chrY slice of that CRAM the record estimate gave 85x for chr20 and 185x for chrY, while sampling gives 56x and 28x. <code>samtools coverage</code> gives 53x over chr20's non-N bases. chrY's typical depth is about 26x outside 1 Mb of satellite at up to 8,000x. Unplaced, alt and decoy contigs under 1 Mb share one pooled sample, which sets the Other row. Sampling needs the BAM/CRAM index: without one, <code>info</code> warns, falls back to the record estimate and caches it until an index appears. Unaligned reads have no depth to sample, so it is cached as zero.</p>
 <h3 id="whole-genome-ont-requirements">Whole-genome ONT requirements<a class="heading-anchor" href="#whole-genome-ont-requirements" aria-label="Link to section">#</a></h3>
 <p>The whole of <code>PAO83395.pass.cram</code> (103.7 GB CRAM 3.1, 7.93 M primary reads, about 51x) was realigned to hs38 and called with both callers (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/431" target="_blank" rel="noopener noreferrer">#431</a>). Plan a whole-genome ONT run from these numbers:</p>
 <div class="table-wrap"><table>
@@ -433,7 +433,7 @@ wgsextract qc coverage --input run.bam --by panel_pharmacogenes_hla_hg38_pad100k
 </ul>
 <p><code>info</code> warns (<code>short_read_n50</code>) when the N50 is under 3 kb, below the roughly 4 kb peak of buccal-swab ONT runs, and (<code>low_mapped_read_fraction</code>) when under 95% of reads map. Both are recorded in the result manifest, and the <code>&lt;input&gt;_qc</code> table gains <code>read_n50</code> and <code>mapped_read_pct</code> columns. The older <code>reads_mapped_pct</code> counts records, so it overstates long reads' mapping.</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Input</th><th>Read N50</th><th>Mapped reads (<code>info --detailed</code>)</th><th>Truth (full pass)</th></tr></thead>
+<thead><tr><th>Input</th><th>Read N50</th><th>Mapped reads (<code>inspect --detailed</code>)</th><th>Truth (full pass)</th></tr></thead>
 <tbody>
 <tr><td>ONT chr20 + chrY slice, 5.4 GB BAM, 500,591 records</td><td>31,740 (estimate)</td><td>100.0%, sampled (19 s)</td><td>N50 31,874; 100.0%</td></tr>
 <tr><td>The slice's chr20:10-12M and chrY:2.8-7M reads, mapped to chr20 only</td><td>32,412 (estimate)</td><td>90.77%, exact; warns (14 s)</td><td>N50 32,114; 90.77% (98.3% of records)</td></tr>

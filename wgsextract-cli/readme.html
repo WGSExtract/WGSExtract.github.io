@@ -71,14 +71,14 @@
 <p>Use your own BAM/CRAM in place of <code>sample.cram</code>. Install the exact reference it was aligned to: <code>hs38</code> below is an example, not interchangeable with every GRCh38 reference.</p>
 <pre><code class="language-bash"># Explicit downloads: library metadata, then a matching reference genome
 wgsextract ref bootstrap
-wgsextract ref library --list
-wgsextract ref library --install hs38
+wgsextract ref list
+wgsextract ref get hs38
 
 # Validate installed tools (exit 3 if a mandatory tool is missing)
 wgsextract tools check
 
 # Inspect the alignment and its reference build
-wgsextract info --input sample.cram --detailed
+wgsextract inspect --input sample.cram --detailed
 
 # Simulate a 23andMe v5 raw-data file
 wgsextract microarray --input sample.cram --formats 23andme_v5

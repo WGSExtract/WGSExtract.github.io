@@ -62,7 +62,7 @@
 <p><strong><code>kindLabels</code></strong> maps each item <code>kind</code> to a string-table key. The dialog lists an item with that text, in which <code>%{name}</code> is the item's name, for example "%{name} reference genome". An item of another kind is listed by its name.</p>
 <h2 id="the-check">The check<a class="heading-anchor" href="#the-check" aria-label="Link to section">#</a></h2>
 <p>The app runs <code>command</code> with the command line appended, in the bundle workspace. Its last line on stdout must be a JSON object:</p>
-<pre><code class="language-json">{&quot;missing&quot;: [{&quot;id&quot;: &quot;hs37d5&quot;, &quot;kind&quot;: &quot;genome&quot;, &quot;name&quot;: &quot;hs37d5&quot;, &quot;installArguments&quot;: [&quot;ref&quot;, &quot;library&quot;, &quot;--install&quot;, &quot;hs37d5&quot;]}]}</code></pre>
+<pre><code class="language-json">{&quot;missing&quot;: [{&quot;id&quot;: &quot;hs37d5&quot;, &quot;kind&quot;: &quot;genome&quot;, &quot;name&quot;: &quot;hs37d5&quot;, &quot;installArguments&quot;: [&quot;ref&quot;, &quot;get&quot;, &quot;hs37d5&quot;]}]}</code></pre>
 <ul>
 <li><code>id</code> names the item when the app asks for it to be installed.</li>
 <li><code>installArguments</code> are run with <code>command.executable</code> to install the item. They are <code>null</code> when the app can't install it.</li>

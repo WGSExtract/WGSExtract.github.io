@@ -59,7 +59,7 @@ wgsextract report make --workspace HG002 --results ~/wgs-out/HG002</code></pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Section</th><th>Source runs</th><th>Findings</th></tr></thead>
 <tbody>
-<tr><td>Sample overview</td><td>workspace facts (sex, platform, build, coverage, depth by target, read length, each with its method and confidence); <code>info --detailed</code> (QC metrics, plus sex, coverage and read length with confidence "not recorded" when the folder has no workspace)</td><td>none: facts and QC tables</td></tr>
+<tr><td>Sample overview</td><td>workspace facts (sex, platform, build, coverage, depth by target, read length, each with its method and confidence); <code>inspect --detailed</code> (QC metrics, plus sex, coverage and read length with confidence "not recorded" when the folder has no workspace)</td><td>none: facts and QC tables</td></tr>
 <tr><td>Lineage</td><td><code>lineage y</code>, <code>lineage mt</code></td><td>the Y and mtDNA haplogroups, with tree/frequency links (YFull, HRAS, FTDNA). Y-DNA is not asked for when the recorded sex is Female.</td></tr>
 <tr><td>Ancestral Roots (an admixture calculator)</td><td><code>ancestry admixture</code></td><td>the K=7 and K=12 reference mixture shares with their 95% intervals and the reference populations that carry each component most, worded as reference mixture shares, not ethnicities (<a href="ancestry.html">ancestry.md</a>)</td></tr>
 <tr><td>Pharmacogenomics</td><td><code>health pgx</code>, <code>health cyp2d6</code> (Cyrius), <code>health hla</code> (T1K)</td><td>one per PharmCAT gene (diplotype and phenotype); the CYP2D6 diplotype; the HLA-A and HLA-B alleles</td></tr>

@@ -46,12 +46,12 @@
 <section><div class="wrap"><p>Commands are grouped by tier. The core tier is the usual path, in order: check a file, make microarray files or find haplogroups, extract reads, (re)align, call and annotate variants, then summarise them in a report. Outputs go to the output directory (<code>--outdir</code>, the Settings <code>output_directory</code>, or <code>WGSEv6/</code> beside the input) unless noted; a run that registers outputs also writes a <code>.manifest.json</code> beside its main output. Run <code>wgsextract help &lt;command&gt;</code> for its options (<code>--help-all</code> adds the advanced ones). Agents: start with <code>wgsextract help --all --json</code> for a compact index, then <code>wgsextract help &lt;command&gt; --json</code> for options and schemas; <code>wgsextract help --all --json --full</code> dumps everything. <em>Needs</em> lists the external tools a command checks for (<code>wgsextract tools check</code> shows which are installed) and how long it typically takes.</p>
 <h2>Start from what you have</h2>
 <ul>
-<li><strong>Nothing yet (a first run):</strong> <code>tools check</code> (check that the external tools are installed) → <code>ref bootstrap</code> (download the small shared files, e.g. liftover chains) → <code>ref library</code> (download a reference genome) → <code>example-genome download</code> (get a public example genome to practise on)</li>
-<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>info</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>call small</code> (call SNPs into a VCF) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>report make</code> (summarise everything in one HTML report)</li>
-<li><strong>A BAM or CRAM on the wrong build (hg19 when you want hg38, or the reverse):</strong> <code>info</code> (see which build it is) → <code>reads realign</code> (re-map it to the other build) → <code>info</code> (check the new file, then continue as above)</li>
-<li><strong>FASTQ files (raw reads):</strong> <code>info</code> (see the layout, read count, read length and platform) → <code>reads align</code> (map the reads to a reference, making a BAM/CRAM) → <code>info</code> (check the result, then continue as for a BAM/CRAM)</li>
-<li><strong>A VCF (from a provider or another pipeline):</strong> <code>info</code> (see its build, samples and record counts) → <code>vcf repair</code> (fix its compression, sorting, contig names and index) → <code>annotate clinvar</code> (add ClinVar clinical significance) → <code>vcf filter</code> (keep a gene, region or quality range) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>vcf export</code> (one row per variant, for spreadsheets and SQL)</li>
-<li><strong>A consumer raw-data file (23andMe, AncestryDNA, ...):</strong> <code>info</code> (identify the vendor, chip and revision)</li>
+<li><strong>Nothing yet (a first run):</strong> <code>tools check</code> (check that the external tools are installed) → <code>ref bootstrap</code> (download the small shared files, e.g. liftover chains) → <code>ref get</code> (download a reference genome) → <code>library examples</code> (list or download a public example genome to practise on)</li>
+<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>inspect</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>call small</code> (call SNPs into a VCF) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>report make</code> (summarise everything in one HTML report)</li>
+<li><strong>A BAM or CRAM on the wrong build (hg19 when you want hg38, or the reverse):</strong> <code>inspect</code> (see which build it is) → <code>reads realign</code> (re-map it to the other build) → <code>inspect</code> (check the new file, then continue as above)</li>
+<li><strong>FASTQ files (raw reads):</strong> <code>inspect</code> (see the layout, read count, read length and platform) → <code>reads align</code> (map the reads to a reference, making a BAM/CRAM) → <code>inspect</code> (check the result, then continue as for a BAM/CRAM)</li>
+<li><strong>A VCF (from a provider or another pipeline):</strong> <code>inspect</code> (see its build, samples and record counts) → <code>vcf repair</code> (fix its compression, sorting, contig names and index) → <code>annotate clinvar</code> (add ClinVar clinical significance) → <code>vcf filter</code> (keep a gene, region or quality range) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>vcf export</code> (one row per variant, for spreadsheets and SQL)</li>
+<li><strong>A consumer raw-data file (23andMe, AncestryDNA, ...):</strong> <code>info chip</code> (identify the vendor, chip and revision)</li>
 </ul>
 <h2>Start here, in this order</h2>
 <div class="table-wrap"><table>
@@ -66,11 +66,18 @@
 </thead>
 <tbody>
 <tr>
-<td><code>info</code></td>
-<td>Describe a BAM/CRAM, FASTQ, VCF or raw-data file.</td>
-<td>Prints a summary and caches it as manifests/&lt;input file name&gt;.wgse_info.json; with --format also &lt;input file name&gt;_chromosomes and _qc (QC stats) as .tsv or .parquet.</td>
-<td>samtools; depending on options and inputs, also: bcftools; seconds on a 30x genome</td>
-<td><code>wgsextract info --input sample.cram</code></td>
+<td><code>inspect</code></td>
+<td>Inspect a BAM/CRAM, FASTQ, VCF/BCF or dFASTA (.dfna) file.</td>
+<td>Prints a summary for BAM/CRAM (caches manifests/&lt;input&gt;.wgse_info.json; --format saves tables), FASTQ, VCF/gVCF/BCF, or dFASTA (--detailed saves HTML).</td>
+<td>no external tools; depending on options and inputs, also: bcftools, htsfile, samtools, tabix; seconds on a 30x genome</td>
+<td><code>wgsextract inspect --input sample.cram --detailed</code></td>
+</tr>
+<tr>
+<td><code>inspect build</code></td>
+<td>Identify the reference genome a BAM/CRAM was aligned to from its header (reads only the header; --header prints the full SAM header).</td>
+<td>Prints the reference the BAM/CRAM was aligned to; writes no files.</td>
+<td>samtools; depending on options and inputs, also: bcftools; seconds</td>
+<td><code>wgsextract inspect build --input sample.bam</code></td>
 </tr>
 <tr>
 <td><code>info chip</code></td>
@@ -290,13 +297,6 @@
 <td><code>wgsextract vcf compare --callset a=caller-a.vcf.gz --callset b=caller-b.vcf.gz --ref GRCh38.fa</code></td>
 </tr>
 <tr>
-<td><code>vcf info</code></td>
-<td>Summarize a VCF, gVCF or BCF: build, samples, format and record counts.</td>
-<td>Prints a VCF summary (reference model/build, samples, format, record counts); writes no files unless --card is set.</td>
-<td>bcftools; depending on options and inputs, also: htsfile, samtools, tabix; seconds on a 30x genome</td>
-<td><code>wgsextract vcf info --vcf-input sample.vcf.gz</code></td>
-</tr>
-<tr>
 <td><code>vcf index</code></td>
 <td>Index a bgzipped VCF (.tbi) or a BCF (.csi) in place.</td>
 <td>&lt;input&gt;.tbi (or .csi for a BCF or contigs over 512 Mb) beside the VCF.</td>
@@ -437,46 +437,39 @@
 <td><code>wgsextract ref imputation --install --chromosomes chr20</code></td>
 </tr>
 <tr>
-<td><code>ref download</code></td>
-<td>Download a reference FASTA from a URL (--url) to a path (--out).</td>
-<td>The FASTA at --out.</td>
-<td>no external tools; depends on download speed</td>
-<td><code>wgsextract ref download --url https://example.org/genome.fa.gz --out genome.fa.gz</code></td>
+<td><code>ref list</code></td>
+<td>List catalog reference genomes and their local library status.</td>
+<td>Prints catalog genomes with their local status; writes no files unless --remote-sizes refreshes the cached size table.</td>
+<td>no external tools; seconds</td>
+<td><code>wgsextract ref list</code></td>
+</tr>
+<tr>
+<td><code>ref get</code></td>
+<td>Download a catalog reference genome, or a FASTA from --url to --out.</td>
+<td>Into the reference library (reflib): the chosen catalog reference genome and its indexes, or the FASTA at --out when --url is given.</td>
+<td>bcftools, bgzip, htsfile, samtools, tabix; depends on download speed</td>
+<td><code>wgsextract ref get hs38</code></td>
+</tr>
+<tr>
+<td><code>ref remove</code></td>
+<td>Delete a catalog reference genome and its indexes from the library.</td>
+<td>Deletes the catalog reference genome and its indexes from Into the reference library (reflib).</td>
+<td>no external tools; seconds</td>
+<td><code>wgsextract ref remove hs38</code></td>
 </tr>
 <tr>
 <td><code>ref index</code></td>
-<td>Prepare a FASTA file for use by indexing it.</td>
-<td>Beside the FASTA: .fai, .dict and the aligner's index files.</td>
+<td>Index a FASTA (.fai, .dict, aligner index), or manage --dense-sa files.</td>
+<td>Beside the FASTA: .fai, .dict and the aligner's index files; with --dense-sa, builds, lists (--list) or deletes (--delete) wgse-bwa's optional &lt;FASTA&gt;.wgse-sa&lt;N&gt; dense suffix-array file.</td>
 <td>samtools; depending on options and inputs, also: bwa, bwa-mem2; hours, once per reference</td>
 <td><code>wgsextract ref index --ref hs38.fa</code></td>
 </tr>
 <tr>
-<td><code>ref dense-sa</code></td>
-<td>Build wgse-bwa's optional dense suffix-array file for a FASTA (0.8 GB for hs38; align reads it with --dense-suffix-array), list or delete it.</td>
-<td>Beside the FASTA: &lt;FASTA&gt;.wgse-sa16, wgse-bwa's optional dense suffix-array file (0.8 GB for hs38); --list prints the FASTA's files, --delete removes them.</td>
-<td>no external tools; minutes, once per reference</td>
-<td><code>wgsextract ref dense-sa --ref hs38.fa</code></td>
-</tr>
-<tr>
-<td><code>ref count-ns</code></td>
-<td>Calculate the percentage of 'N' (unknown) bases in a genome.</td>
-<td>&lt;reference stem&gt;_ncnt.csv and &lt;reference stem&gt;_nbin.csv.</td>
-<td>no external tools; minutes, once per reference</td>
-<td><code>wgsextract ref count-ns --ref hs38.fa</code></td>
-</tr>
-<tr>
-<td><code>ref verify</code></td>
-<td>Ensure your reference genome file isn't corrupted and has all the necessary companion files (indexes, dicts).</td>
-<td>Prints what is missing or damaged; creates a missing .fai (and .gzi for a compressed FASTA) beside the FASTA.</td>
+<td><code>ref check</code></td>
+<td>Verify a reference FASTA and indexes, or count N bases (--count-ns).</td>
+<td>Prints what is missing or damaged and creates a missing .fai/.gzi beside the FASTA; with --count-ns, writes &lt;stem&gt;_ncnt.csv and &lt;stem&gt;_nbin.csv.</td>
 <td>samtools; minutes, once per reference</td>
-<td><code>wgsextract ref verify --ref hs38.fa</code></td>
-</tr>
-<tr>
-<td><code>ref library</code></td>
-<td>Manage catalog reference genomes.</td>
-<td>Into the reference library (reflib): the chosen reference genome and its indexes.</td>
-<td>bcftools, bgzip, htsfile, samtools, tabix; depends on download speed</td>
-<td><code>wgsextract ref library --list</code></td>
+<td><code>wgsextract ref check --ref hs38.fa</code></td>
 </tr>
 <tr>
 <td><code>ref status</code></td>
@@ -491,13 +484,6 @@
 <td>Prints each recorded resource release, the newest and its status; writes no files except the --save-answers file. With --json, the result's details are the wgsextract.recheck/1 document.</td>
 <td>no external tools; seconds</td>
 <td><code>wgsextract ref recheck HG002/HG002_personal_report.manifest.json --answers answers.json</code></td>
-</tr>
-<tr>
-<td><code>ref test-genome</code></td>
-<td>Report, install (--install) or delete (--delete) the small hg19 test genome in the dataset library.</td>
-<td>In the dataset library: wgsextract-benchmark-hg19-mini/ with its genome-config.toml, and the verified zip in .downloads (--delete removes both). Without --install or --delete, prints its status.</td>
-<td>no external tools; depends on download speed</td>
-<td><code>wgsextract ref test-genome --install</code></td>
 </tr>
 <tr>
 <td><code>ref gene-map</code></td>
@@ -644,7 +630,7 @@
 <td>Report the reference genome, annotation data or optional tools a command line needs that aren't installed, and how to install them.</td>
 <td>Prints the missing reference genome, annotation data or optional tool and the command that installs each; writes no files. With --json, the result's details.missing lists them.</td>
 <td>no external tools; depending on options and inputs, also: bcftools, tabix; seconds</td>
-<td><code>wgsextract tools needs -- info --input sample.cram</code></td>
+<td><code>wgsextract tools needs -- inspect --input sample.cram</code></td>
 </tr>
 <tr>
 <td><code>tools install</code></td>
@@ -668,102 +654,95 @@
 <td><code>wgsextract tools model clair3-onnx --stage pileup --checkpoint r1041_e82_400bps_sup_v400/pileup.pt --output pileup.onnx</code></td>
 </tr>
 <tr>
-<td><code>example-genome list</code></td>
-<td>List curated 1000 Genomes examples.</td>
-<td>Prints the curated examples; writes no files.</td>
-<td>no external tools; instant</td>
-<td><code>wgsextract example-genome list</code></td>
-</tr>
-<tr>
-<td><code>example-genome download</code></td>
-<td>Download curated 1000 Genomes examples into the dataset library.</td>
-<td>Into &lt;mygenomes_library&gt;/test-1000genomes/&lt;example id&gt;/, with a genome config file.</td>
-<td>no external tools; depends on download speed</td>
-<td><code>wgsextract example-genome download na12878-lowcov-bam</code></td>
-</tr>
-<tr>
-<td><code>mygenomes list</code></td>
+<td><code>library list</code></td>
 <td>List entries with their files, size and result kinds.</td>
-<td>Prints one row per entry; writes no files.</td>
+<td>Prints the library's entries and Microarray Singlets; writes no files.</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract mygenomes list --json</code></td>
+<td><code>wgsextract library list --json</code></td>
 </tr>
 <tr>
-<td><code>mygenomes show</code></td>
+<td><code>library show</code></td>
 <td>Show an entry's files.</td>
-<td>Prints the entry's files; writes no files.</td>
+<td>Prints an entry's files; writes no files.</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract mygenomes show &quot;Joe Bloggs&quot;</code></td>
+<td><code>wgsextract library show &quot;Joe Bloggs&quot;</code></td>
 </tr>
 <tr>
-<td><code>mygenomes scan</code></td>
+<td><code>library scan</code></td>
 <td>Propose entries for lab result folders.</td>
-<td>Prints a plan for 'mygenomes import'; writes no files.</td>
+<td>Prints a plan for 'library import'; writes no files.</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract mygenomes scan ~/DNA --json</code></td>
+<td><code>wgsextract library scan ~/DNA --json</code></td>
 </tr>
 <tr>
-<td><code>mygenomes import</code></td>
+<td><code>library import</code></td>
 <td>Add what a scan plan proposes.</td>
-<td>Entry folders and catalogs in the library.</td>
+<td>Creates or updates genome-config.toml in each added entry's folder.</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract mygenomes import plan.json</code></td>
+<td><code>wgsextract library import plan.json</code></td>
 </tr>
 <tr>
-<td><code>mygenomes add</code></td>
+<td><code>library add</code></td>
 <td>Add results or an empty entry.</td>
-<td>Entry folders and catalogs in the library.</td>
+<td>Creates or updates genome-config.toml in each added entry's folder.</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract mygenomes add ~/DNA/Joe</code></td>
+<td><code>wgsextract library add ~/DNA/Joe</code></td>
 </tr>
 <tr>
-<td><code>mygenomes remove</code></td>
+<td><code>library remove</code></td>
 <td>Remove an entry or some of its files.</td>
-<td>Updates or deletes the entry's catalog; lab files are kept.</td>
+<td>Updates or deletes the entry's catalog; lab files are never deleted.</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract mygenomes remove &quot;Joe Bloggs&quot; --file extra.vcf.gz</code></td>
+<td><code>wgsextract library remove &quot;Joe Bloggs&quot; --file extra.vcf.gz</code></td>
 </tr>
 <tr>
-<td><code>mygenomes set</code></td>
+<td><code>library set</code></td>
 <td>Change an entry's details.</td>
-<td>The entry's catalog and wgsextract.sample.toml.</td>
+<td>Updates genome-config.toml (and wgsextract.sample.toml for --sex).</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract mygenomes set &quot;Joe Bloggs&quot; --sex Male --first-tested 2021</code></td>
+<td><code>wgsextract library set &quot;Joe Bloggs&quot; --sex Male --first-tested 2021</code></td>
 </tr>
 <tr>
-<td><code>mygenomes migrate</code></td>
+<td><code>library migrate</code></td>
 <td>Migrate retired command names in manifests and job records.</td>
-<td>Rewrites retired command names in manifests and job records.</td>
+<td>Rewrites retired command names in manifests and job records in place.</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract mygenomes migrate</code></td>
+<td><code>wgsextract library migrate</code></td>
 </tr>
 <tr>
-<td><code>sample show</code></td>
-<td>Show the sample's overrides, the facts commands detected from each of its files (with method, confidence and date) and its recorded results.</td>
-<td>Prints the sample's overrides, recorded facts and results; writes no files.</td>
+<td><code>library facts</code></td>
+<td>Show recorded sample facts (sex, sequencing platform, build, depth) and overrides in wgsextract.sample.toml.</td>
+<td>Prints overrides, detected facts and indexed results; writes no files.</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract sample show --genome HG002</code></td>
+<td><code>wgsextract library facts --genome HG002</code></td>
 </tr>
 <tr>
-<td><code>sample set</code></td>
+<td><code>library facts set</code></td>
 <td>Set an override (--sex, --platform) that commands use instead of what they detect: a sex for the whole genome folder, else for --input alone.</td>
-<td>wgsextract.sample.toml in the sample folder (the --genome folder, --workspace or the input's folder).</td>
+<td>wgsextract.sample.toml in the sample folder (the --genome folder, else --workspace, else --input's folder).</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract sample set --genome HG002 --sex Female</code></td>
+<td><code>wgsextract library facts set --genome HG002 --sex Female</code></td>
 </tr>
 <tr>
-<td><code>sample unset</code></td>
+<td><code>library facts unset</code></td>
 <td>Remove an override so commands detect that fact again: the folder-wide one and, with --input, that file's own.</td>
 <td>wgsextract.sample.toml in the sample folder.</td>
 <td>no external tools; instant</td>
-<td><code>wgsextract sample unset --genome HG002 --sex</code></td>
+<td><code>wgsextract library facts unset --genome HG002 --sex</code></td>
 </tr>
 <tr>
-<td><code>sample detect-sex</code></td>
+<td><code>library facts detect-sex</code></td>
 <td>Detect sample sex quickly from an indexed BAM/CRAM, indexed single-sample VCF, microarray raw file or diploid FASTA without building indexes or overriding declarations.</td>
-<td>Read-only screening; emits structured sex evidence without writing to input or sample folders.</td>
+<td>Prints detected sex and prints JSON with --json; writes no files to input or sample folders.</td>
 <td>no external tools; depending on options and inputs, also: samtools, bcftools; seconds on an indexed file</td>
-<td><code>wgsextract sample detect-sex --input sample.cram</code></td>
+<td><code>wgsextract library facts detect-sex --input sample.cram</code></td>
+</tr>
+<tr>
+<td><code>library examples</code></td>
+<td>List or download curated 1000 Genomes example datasets, or manage the small hg19 benchmark test genome.</td>
+<td>Lists curated examples, downloads them into &lt;mygenomes_library&gt;/test-1000genomes/ (--download), or manages wgsextract-benchmark-hg19-mini/ (--test-genome).</td>
+<td>no external tools; depends on download speed</td>
+<td><code>wgsextract library examples</code></td>
 </tr>
 <tr>
 <td><code>config</code></td>
@@ -1004,13 +983,6 @@
 <td><code>wgsextract report diff --before old/HG002/HG002_personal_report.manifest.json --after HG002/HG002_personal_report.manifest.json</code></td>
 </tr>
 <tr>
-<td><code>bam identify</code></td>
-<td>Analyze your BAM header to determine exactly which reference genome was used for the original alignment.</td>
-<td>Prints the reference the file was aligned to; writes no files.</td>
-<td>samtools; depending on options and inputs, also: bcftools; seconds</td>
-<td><code>wgsextract bam identify --input sample.bam</code></td>
-</tr>
-<tr>
 <td><code>ancestry admixture</code></td>
 <td>Estimate Ancestral Roots (Admixture, HGDP+1KG) from BAM/CRAM, VCF or microarray.</td>
 <td>&lt;stem&gt;.ancestry.tsv: K=7 and K=12 mixture shares with confidence intervals.</td>
@@ -1125,7 +1097,7 @@
 <tr>
 <td><code>qc coverage</code></td>
 <td>Calculate per-chromosome breadth and depth of coverage (exact with samtools coverage, or sampled estimate with --quick).</td>
-<td>&lt;input file name&gt;_coverage.tsv (or &lt;input file name&gt;_samplecvg.json with --quick), or with --bins &lt;input file name&gt;<em>coverage_bins.tsv (depth bands, or .parquet with --format parquet) instead; with --with-bins both .tsv files. With --by, &lt;input&gt;</em>&lt;bed&gt;<em>target_coverage.tsv (depth per target) and &lt;input&gt;</em>&lt;bed&gt;_target_summary.txt (on- and off-target depth, enrichment and targets below --min-depth). --status writes nothing.</td>
+<td>&lt;input&gt;_coverage.tsv (--quick: _samplecvg.json; --bins/--with-bins: _coverage_bins.tsv; --by/--wes: target coverage and summary; --status: none).</td>
 <td>samtools; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
 <td><code>wgsextract qc coverage --input sample.cram</code></td>
 </tr>
@@ -1145,17 +1117,10 @@
 </tr>
 <tr>
 <td><code>qc multiqc</code></td>
-<td>Combine existing FastQC reports, bcftools stats and WGS Extract result manifests into one local HTML report.</td>
-<td>multiqc_report.html, in --outdir, else in the --input directory (or beside an --input file).</td>
-<td>multiqc; depending on options and inputs, also: bcftools, fastqc; seconds</td>
+<td>Combine existing FastQC reports, bcftools stats and WGS Extract result manifests into one local HTML report, or write only custom-content files with --metrics-only.</td>
+<td>multiqc_report.html (or wgsextract_*_mqc.json with --metrics-only), in --outdir, else in the --input directory (or beside an --input file).</td>
+<td>no external tools; depending on options and inputs, also: bcftools, fastqc, multiqc; seconds</td>
 <td><code>wgsextract qc multiqc --input fastqc_reports/</code></td>
-</tr>
-<tr>
-<td><code>qc multiqc-metrics</code></td>
-<td>Write MultiQC custom-content files (wgsextract_*_mqc.json) from result manifests; MultiQC isn't needed.</td>
-<td>wgsextract_*_mqc.json MultiQC custom-content files, in --outdir, else in the --input directory (or beside an --input file).</td>
-<td>no external tools; seconds</td>
-<td><code>wgsextract qc multiqc-metrics --input results/</code></td>
 </tr>
 <tr>
 <td><code>qc vcf</code></td>
@@ -1170,20 +1135,6 @@
 <td>&lt;stem&gt;.contamination.selfSM (FREEMIX) and &lt;stem&gt;.contamination.Ancestry.</td>
 <td>samtools, verifybamid2; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
 <td><code>wgsextract qc contamination --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>fastq info</code></td>
-<td>Describe a sample's FASTQs: layout, runs, reads, length, platform.</td>
-<td>Nothing; prints each FASTQ and the totals (large files' reads estimated).</td>
-<td>no external tools; seconds for a sample's FASTQs</td>
-<td><code>wgsextract fastq info --input sample_R1.fastq.gz</code></td>
-</tr>
-<tr>
-<td><code>raw info</code></td>
-<td>Inspect a diploid consensus FASTA (.dfna) file.</td>
-<td>Header provenance, build, and index summary (fast); with --detailed, per-contig callability, heterozygosity, indels, sex inference, integrity checks, and &lt;stem&gt;_dfasta_info.html.</td>
-<td>no external tools; seconds (minutes with --detailed on whole genomes)</td>
-<td><code>wgsextract raw info --input sample.dfna.gz</code></td>
 </tr>
 <tr>
 <td><code>raw compare</code></td>

@@ -116,7 +116,7 @@ with LongRun(root, name=&quot;bench-123&quot;, target=&quot;wgsextract-cli&quot;
 <h2 id="make-a-change">Make a change<a class="heading-anchor" href="#make-a-change" aria-label="Link to section">#</a></h2>
 <pre><code class="language-bash">git switch -c my-change
 # edit code
-just run info --input sample.bam   # try the CLI from this checkout
+just run inspect --input sample.bam   # try the CLI from this checkout
 just check                         # format, lint, typecheck, test
 just ci                            # what CI runs; do this before opening a PR
 git commit -am &quot;Describe the change&quot;
