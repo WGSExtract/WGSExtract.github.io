@@ -8942,14 +8942,21 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>haplogrep_tree</code>)</td>
 <td><code>--tree</code></td>
-<td>Haplogrep 3 tree(s), comma-separated (default: config haplogrep_tree, else phylotree-fu-rcrs, PhyloTree 17 Forensic Update). Choices: phylotree-fu-rcrs, phylotree-rcrs, mitotree-rcrs, yfull-mtree-rcrs. mitotree-rcrs is FamilyTreeDNA Mitotree (non-commercial use only). yfull-mtree-rcrs (YFull) always runs.</td>
+<td>Haplogrep 3 tree(s) (default: phylotree-fu-rcrs; phylotree-fu-rcrs, phylotree-rcrs, mitotree-rcrs, yfull-mtree-rcrs, or [mt_trees.&lt;id&gt;]). mitotree-rcrs: non-commercial; yfull-mtree-rcrs always runs.</td>
+</tr>
+<tr>
+<td><code>tree_file</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--tree-file</code></td>
+<td>Haplogrep 3 tree.yaml or folder (overrides --tree).</td>
 </tr>
 <tr>
 <td><code>contamination</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--contamination</code></td>
-<td>Also check for mtDNA contamination with haplocheck; a BAM/CRAM also keeps mutserve's heteroplasmy calls for <code>report</code>. VCF input needs heteroplasmy levels (FORMAT/AF).</td>
+<td>Check mtDNA contamination with haplocheck; keeps BAM/CRAM heteroplasmy calls for <code>report</code> (VCF needs FORMAT/AF).</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
