@@ -55,7 +55,7 @@ res.outputs, res.metrics, res.warnings
 <p>Operations raise <code>CommandFailed</code> (carrying the failed <code>Result</code>) unless
 called with <code>check=False</code>. They accept a <code>progress</code> callback and a
 <code>CancelToken</code>. Operations that write files or run long run one at a time
-per process; quick read-only ones (<code>inspect</code>, <code>info chip</code>, <code>lookup variant</code>,
+per process; quick read-only ones (<code>inspect</code>, <code>microarray identify</code>, <code>lookup variant</code>,
 <code>library facts</code>, <code>library list</code>, <code>library show</code>, <code>library scan</code>,
 <code>library examples</code>, <code>ref status</code>, <code>ref recheck</code>, <code>ref list</code>,
 <code>report diff</code>, <code>tools check</code>, <code>tools list</code>)
@@ -76,8 +76,8 @@ for the process (from anywhere, a <code>scoped_config</code> block included), an
 the block, on that thread and the worker threads they start.</p>
 <p>The CLI is built on this layer: each migrated command's options are generated
 from its Params fields, so the API and <code>--help</code> cannot drift.</p>
-<p>Stability: the names exported here and the group modules (<code>api.info</code>,
-<code>api.inspect</code>, <code>api.qc</code>, <code>api.ancestry</code>, <code>api.health</code>,
+<p>Stability: the names exported here and the group modules (<code>api.inspect</code>,
+<code>api.qc</code>, <code>api.ancestry</code>, <code>api.health</code>,
 <code>api.reads</code>, <code>api.call</code>, <code>api.consensus</code>, <code>api.annotate</code>,
 <code>api.vcf</code>, <code>api.lineage</code>, <code>api.methylation</code>,
 <code>api.microarray</code>, <code>api.ref</code>, <code>api.report</code>,
@@ -275,89 +275,6 @@ lengths. With <code>header</code> the full header is also printed.</p>
 <td><code>False</code></td>
 <td><code>--header</code></td>
 <td>Also print the full header (samtools view -H): its @HD, @SQ, @RG, @PG and @CO lines.</td>
-</tr>
-</tbody>
-</table></div>
-<h2><code>api.info</code></h2>
-<p><code>info</code>: microarray chip identification.</p>
-<h3><code>api.info.chip(ChipParams)</code></h3>
-<p>CLI: <code>wgsextract info chip</code>.
-Certification: Tested. Chip revision identification and listing checked on fixture microarray files.</p>
-<p>Identify a raw-data file's chip or (with <code>detailed=True</code>) compute its
-full per-chromosome, reference-comparison, ploidy, and allele summary.
-<code>details</code> holds the candidates (and summary tables in detailed mode) and
-<code>metrics</code> the headline counts and rates.</p>
-<p><code>ChipParams</code>: Identify the vendor, chip and revision of a consumer microarray
-raw-data file, compute a detailed per-chromosome/allele/reference summary
-with <code>--detailed</code> (saved as <code>&lt;stem&gt;_raw_info.html</code> unless html is off),
-and/or list the catalogued revisions (saved as <code>known_chips.html</code> unless
-html is off).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>Microarray raw-data file; required unless list_revisions without detailed.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Output folder (default: output_directory, else WGSEv6/ beside input, or WGSEv6/ beside input (for --detailed) or config.toml's folder (for --list)).</td>
-</tr>
-<tr>
-<td><code>detailed</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--detailed</code></td>
-<td>Compute a detailed RAW file summary (per-chromosome calls, zygosity, reference/half-variant/variant rates, ploidy, and allele table) and write an HTML report alongside the result card.</td>
-</tr>
-<tr>
-<td><code>list_revisions</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--list</code></td>
-<td>List the catalogued chip revisions and their matching templates.</td>
-</tr>
-<tr>
-<td><code>html</code></td>
-<td><code>bool</code></td>
-<td><code>True</code></td>
-<td><code>--html</code></td>
-<td>Save the HTML report (<code>known_chips.html</code> for list_revisions or <code>&lt;stem&gt;_raw_info.html</code> for detailed) in the output folder.</td>
 </tr>
 </tbody>
 </table></div>
@@ -9711,13 +9628,13 @@ Certification: Validated. HG002 promoter/island BGZF–Parquet parity and chr21 
 </tbody>
 </table></div>
 <h2><code>api.microarray</code></h2>
-<p><code>microarray</code>: consumer microarray (23andMe, AncestryDNA, ...) and AADR
-files generated from a BAM/CRAM or VCF.</p>
-<h3><code>api.microarray.generate(MicroarrayParams)</code></h3>
-<p>CLI: <code>wgsextract microarray</code>.
+<p><code>microarray</code>: make, identify, compare, merge and liftover consumer
+microarray (23andMe, AncestryDNA, ...) and AADR files.</p>
+<h3><code>api.microarray.make(MicroarrayMakeParams)</code></h3>
+<p>CLI: <code>wgsextract microarray make</code>.
 Certification: Validated. HG00096 GRCh38 and CHM13 vendor exports compared with independent chip truth in sampled windows, not at every chip site.</p>
 <p>Generate the microarray files; each output carries its marker tallies in <code>metrics</code>.</p>
-<p><code>MicroarrayParams</code>: Generate a CombinedKit file and the selected vendor or AADR
+<p><code>MicroarrayMakeParams</code>: Generate a CombinedKit file and the selected vendor or AADR
 formats from a BAM, CRAM, VCF/gVCF, or diploid consensus FASTA (.dfna).</p>
 <p>Fields left at <code>None</code> fall back to config.toml (<code>microarray_*</code>
 settings) and then to the documented default. liftOver chains come from
@@ -9780,7 +9697,7 @@ the reference bootstrap; nothing is downloaded.</p>
 <td><code>str</code></td>
 <td><code>'all'</code></td>
 <td><code>--formats</code></td>
-<td>Comma-separated formats to generate, e.g. &quot;23andme_v5,ancestry_v2&quot; (default: &quot;all&quot;, CombinedKit only); see <code>wgsextract microarray --help</code> for the list.</td>
+<td>Comma-separated formats to generate, e.g. &quot;23andme_v5,ancestry_v2&quot; (default: &quot;all&quot;, CombinedKit only); see <code>wgsextract microarray make --help</code> for the list.</td>
 </tr>
 <tr>
 <td><code>table_format</code></td>
@@ -9907,6 +9824,85 @@ the reference bootstrap; nothing is downloaded.</p>
 <td><code>None</code></td>
 <td><code>--qc-min-depth</code></td>
 <td>Warn below mean depth (0 disables; default: config qc_min_*_depth).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.microarray.identify(MicroarrayIdentifyParams)</code></h3>
+<p>CLI: <code>wgsextract microarray identify</code>.
+Certification: Tested. Chip revision identification and listing checked on fixture microarray files.</p>
+<p>Identify a raw-data file's chip or (with <code>detailed=True</code>) compute its
+full per-chromosome, reference-comparison, ploidy, and allele summary.
+<code>details</code> holds the candidates (and summary tables in detailed mode) and
+<code>metrics</code> the headline counts and rates.</p>
+<p><code>MicroarrayIdentifyParams</code>: Identify a microarray raw-data file's vendor, chip and revision, compute
+a <code>--detailed</code> summary (<code>&lt;stem&gt;_raw_info.html</code>), or list catalogued
+revisions (<code>known_chips.html</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Microarray raw-data file; required unless list_revisions without detailed.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Output folder (default: output_directory, else WGSEv6/ beside input, or WGSEv6/ beside input (for --detailed) or config.toml's folder (for --list)).</td>
+</tr>
+<tr>
+<td><code>detailed</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--detailed</code></td>
+<td>Compute a detailed RAW file summary (per-chromosome calls, zygosity, reference/half-variant/variant rates, ploidy, and allele table) and write an HTML report alongside the result card.</td>
+</tr>
+<tr>
+<td><code>list_revisions</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--list</code></td>
+<td>List the catalogued chip revisions and their matching templates.</td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--html</code></td>
+<td>Save the HTML report (<code>known_chips.html</code> for list_revisions or <code>&lt;stem&gt;_raw_info.html</code> for detailed) in the output folder.</td>
 </tr>
 </tbody>
 </table></div>

@@ -38,7 +38,7 @@
       <div class="wrap">
         <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>AADR research-panel export</span></nav>
 <h1 id="aadr-research-panel-export">AADR research-panel export</h1>
-<pre><code class="language-sh">wgsextract microarray --input sample.bam --ref reference \
+<pre><code class="language-sh">wgsextract microarray make --input sample.bam --ref reference \
   --formats aadr_1240k,aadr_ho,aadr_1240k+ho \
   --aadr-sample-id sample01 --aadr-sex U --region chr20 --outdir out/aadr</code></pre>
 <p>Each selected panel writes <strong>both</strong> PLINK <code>.bed/.bim/.fam</code> and EIGENSTRAT <code>.geno/.snp/.ind</code> files. PLINK's SNP-major binary format is the standard compact interchange form accepted by PLINK and ADMIXTOOLS <code>convertf</code>; unlike <code>.ped</code>, it does not expand a single sample's million markers into a huge text row. No PLINK/ADMIXTOOLS installation is required to write these files.</p>
@@ -46,7 +46,7 @@
 <h2 id="installing-the-aadr-panels-v66p1-ho-1240k-2m">Installing the AADR panels (v66.p1: HO, 1240K, 2M)<a class="heading-anchor" href="#installing-the-aadr-panels-v66p1-ho-1240k-2m" aria-label="Link to section">#</a></h2>
 <p>Install the unified CC0 AADR marker package <strong>explicitly</strong>, then select any AADR panel:</p>
 <pre><code class="language-sh">wgsextract ref aadr --install --ref reference
-wgsextract microarray --input sample.bam --ref reference \
+wgsextract microarray make --input sample.bam --ref reference \
   --formats aadr_1240k,aadr_ho,aadr_2m --aadr-sample-id sample01 --outdir out/aadr</code></pre>
 <p><code>ref aadr --install</code> downloads and verifies the pinned <code>wgsextract-aadr-v66.p1.tar.gz</code> archive (~38 MB) and installs both <code>reference/aadr/v66.p1.tsv.gz</code> (HO and 1240K) and <code>reference/aadr/v66.p1_2M.aadr.patch.PUB.snp.gz</code> (2M). The library can also be selected through the existing <code>reference_library</code> setting in <code>config.toml</code>. Pass the same library to the extraction (a FASTA under its <code>genomes/</code> directory is also supported). None of the AADR marker panels are bundled in the CLI package. <code>microarray</code> checks that the required panel file is present and hash-correct before calling; it never automatically fetches or repairs it. For GRCh38 input, the library also needs <code>GRCh37_to_GRCh38.chain.gz</code>, which reference bootstrap v1 installs (<code>wgsextract ref bootstrap</code>). T2T remains unsupported for <code>aadr_2m</code> (HO and 1240K use the prebuilt CHM13 site map).</p>
 <p>The 2M panel contains <strong>2,142,271</strong> GRCh37 SNPs, including every current v66.p1 1240K and HO SNP with the same ID, physical coordinate and reference/variant alleles. It is <strong>not</strong> the separate 1,243,531-site <code>2M_compatibility</code> panel. It is excluded from <code>--formats all</code>; legacy panel choices and defaults are unchanged. Selecting <code>aadr_2m,aadr_1240k,aadr_ho</code> writes each panel separately. Absent sites in variant-only VCFs are no-calls by default. With the unsafe <code>--assume-hom-ref --min-dp 0 --min-gq 0</code> opt-in, reference-fill eligibility is evaluated against the original legacy target set: a 2M-only hit cannot turn a previously missing legacy chromosome into homozygous reference. Sparse VCFs can therefore have different absent-site calls in the two panels under that opt-in policy.</p>

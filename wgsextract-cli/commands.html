@@ -47,11 +47,11 @@
 <h2>Start from what you have</h2>
 <ul>
 <li><strong>Nothing yet (a first run):</strong> <code>tools check</code> (check that the external tools are installed) → <code>ref bootstrap</code> (download the small shared files, e.g. liftover chains) → <code>ref get</code> (download a reference genome) → <code>library examples</code> (list or download a public example genome to practise on)</li>
-<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>inspect</code> (check the reference build, file health and coverage) → <code>microarray</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>call small</code> (call SNPs into a VCF) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>report make</code> (summarise everything in one HTML report)</li>
+<li><strong>A BAM or CRAM from a sequencing service (Nebula, Dante Labs, Sequencing.com, ...):</strong> <code>inspect</code> (check the reference build, file health and coverage) → <code>microarray make</code> (make 23andMe/AncestryDNA-style files to upload) → <code>lineage y</code> (find the paternal haplogroup) → <code>lineage mt</code> (find the maternal haplogroup) → <code>call small</code> (call SNPs into a VCF) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>report make</code> (summarise everything in one HTML report)</li>
 <li><strong>A BAM or CRAM on the wrong build (hg19 when you want hg38, or the reverse):</strong> <code>inspect</code> (see which build it is) → <code>reads realign</code> (re-map it to the other build) → <code>inspect</code> (check the new file, then continue as above)</li>
 <li><strong>FASTQ files (raw reads):</strong> <code>inspect</code> (see the layout, read count, read length and platform) → <code>reads align</code> (map the reads to a reference, making a BAM/CRAM) → <code>inspect</code> (check the result, then continue as for a BAM/CRAM)</li>
 <li><strong>A VCF (from a provider or another pipeline):</strong> <code>inspect</code> (see its build, samples and record counts) → <code>vcf repair</code> (fix its compression, sorting, contig names and index) → <code>annotate clinvar</code> (add ClinVar clinical significance) → <code>vcf filter</code> (keep a gene, region or quality range) → <code>annotate vep</code> (predict each variant's effect on genes) → <code>vcf export</code> (one row per variant, for spreadsheets and SQL)</li>
-<li><strong>A consumer raw-data file (23andMe, AncestryDNA, ...):</strong> <code>info chip</code> (identify the vendor, chip and revision)</li>
+<li><strong>A consumer raw-data file (23andMe, AncestryDNA, ...):</strong> <code>microarray identify</code> (identify the vendor, chip and revision)</li>
 </ul>
 <h2>Start here, in this order</h2>
 <div class="table-wrap"><table>
@@ -80,18 +80,18 @@
 <td><code>wgsextract inspect build --input sample.bam</code></td>
 </tr>
 <tr>
-<td><code>info chip</code></td>
-<td>Identify a microarray file's vendor, chip and revision.</td>
-<td>Prints the vendor, chip and matching --formats template; --detailed adds per-chromosome calls, zygosity, reference/variant rates, ploidy and allele breakdown and saves &lt;stem&gt;_raw_info.html; --list also saves known_chips.html (default: config output_directory, else config.toml's folder).</td>
-<td>no external tools; depending on options and inputs, also: samtools; seconds for a raw-data file</td>
-<td><code>wgsextract info chip --input genome_raw_data.txt</code></td>
-</tr>
-<tr>
-<td><code>microarray</code></td>
-<td>Make 23andMe/AncestryDNA-style raw-data files to upload.</td>
+<td><code>microarray make</code></td>
+<td>Simulate a consumer microarray (23andMe, AncestryDNA, ...) from WGS data.</td>
 <td>&lt;stem&gt;_&lt;format&gt;.zip per format, &lt;stem&gt;_CombinedKit.txt, and with --format &lt;stem&gt;_genotypes.tsv/.parquet; each output gets an .inputs.json so unchanged reruns reuse outputs.</td>
 <td>bcftools, bgzip, samtools, tabix; minutes on a 30x genome</td>
-<td><code>wgsextract microarray --input sample.cram --formats 23andme_v5</code></td>
+<td><code>wgsextract microarray make --input sample.cram --formats 23andme_v5</code></td>
+</tr>
+<tr>
+<td><code>microarray identify</code></td>
+<td>Identify a microarray file's vendor, chip and revision with confidence and matching --formats template.</td>
+<td>Prints vendor, chip and matching --formats template; --detailed adds per-chromosome/allele/reference stats (&lt;stem&gt;_raw_info.html); --list also writes known_chips.html.</td>
+<td>no external tools; depending on options and inputs, also: samtools; seconds for a raw-data file</td>
+<td><code>wgsextract microarray identify --input genome_raw_data.txt</code></td>
 </tr>
 <tr>
 <td><code>microarray compare</code></td>

@@ -84,7 +84,7 @@
 <tr><td>Index, Sort, To BAM/CRAM</td><td>BAM / CRAM: Extract &amp; Transform: BAM / CRAM Management</td><td><code>reads index</code>, <code>reads sort</code>, <code>reads convert --to cram</code>, <code>reads convert --to bam</code></td><td></td></tr>
 <tr><td>Realign</td><td>BAM / CRAM: Extract &amp; Transform: Realign BAM/CRAM</td><td><code>reads realign</code></td><td></td></tr>
 <tr><td>Extract WES (TruSeq/xGen BED)</td><td>BAM / CRAM: Extract &amp; Transform: BAM Subset with WES Regions</td><td><code>reads subset --wes</code></td><td>The library's TruSeq (GRCh37) or xGen (GRCh38) BED, matched to the BAM's chromosome names</td></tr>
-<tr><td>Microarray: formats, Recommended, Generate</td><td>BAM / CRAM: Extract &amp; Transform: Generate</td><td><code>microarray --formats ...</code></td><td><code>all</code> means CombinedKit only (below)</td></tr>
+<tr><td>Microarray: formats, Recommended, Generate</td><td>BAM / CRAM: Extract &amp; Transform: Generate</td><td><code>microarray make --formats ...</code></td><td><code>all</code> means CombinedKit only (below)</td></tr>
 <tr><td>MT FASTA / BAM / VCF</td><td>BAM / CRAM: Extract &amp; Transform: MT-only</td><td><code>consensus mt</code>, <code>reads extract --region mt</code>, <code>call mt</code></td><td></td></tr>
 <tr><td>Y BAM; Y+MT BAM</td><td>BAM / CRAM: Extract &amp; Transform: Y-only; Y and MT</td><td><code>reads extract --region y</code>, <code>reads extract --region ymt</code></td><td>No <code>chrY_KI270740v1_random</code> reads (#1184)</td></tr>
 <tr><td>Y+MT BAM for yFull</td><td>Tasks: yFull</td><td><code>reads extract --region ymt --t2t</code></td><td>New: on T2T CHM13 v2.0, realigned from other builds</td></tr>
@@ -101,7 +101,7 @@
 <tr><td>Annotate / Filter / VariantQC ("Coming Soon" in v4)</td><td>VCF / gVCF: Analyze &amp; Report</td><td><code>annotate custom</code>, <code>vcf filter</code>, <code>qc vcf</code></td><td>New in practice: v4's buttons were stubs</td></tr>
 <tr><td>CNV / SV (hidden in v4)</td><td>BAM / CRAM: Extract &amp; Transform (Advanced)</td><td><code>call cnv</code>, <code>call sv</code></td><td>New</td></tr>
 <tr><td>DEBUG: subset</td><td>BAM / CRAM: Extract &amp; Transform: BAM Subset</td><td><code>reads subset --fraction 0.1</code></td><td>Combines with <code>--wes</code></td></tr>
-<tr><td>DEBUG: parallel CombinedKit</td><td>BAM / CRAM: Extract &amp; Transform: Generate</td><td><code>microarray</code> (parallel with <code>--threads</code> above 1)</td><td>v4 kept its parallel path off; its comments report about 1% wrong values</td></tr>
+<tr><td>DEBUG: parallel CombinedKit</td><td>BAM / CRAM: Extract &amp; Transform: Generate</td><td><code>microarray make</code> (parallel with <code>--threads</code> above 1)</td><td>v4 kept its parallel path off; its comments report about 1% wrong values</td></tr>
 <tr><td>DEBUG: memory/threads</td><td>Settings</td><td><code>cpu_threads</code>, <code>memory_limit</code>, <code>--threads</code></td><td></td></tr>
 <tr><td>Language, fonts, Save Window (JPEG)</td><td>Settings</td><td>none</td><td>No Finnish locale or screenshot save yet</td></tr>
 </tbody>
@@ -114,10 +114,10 @@ wgsextract qc coverage --input sample.cram --by exome_targets.bed
 wgsextract qc coverage --input sample.cram --wes
 
 # v4&#x27;s &quot;Recommended&quot; microarray set: CombinedKit plus 23andMe V3, V5 and V35
-wgsextract microarray --input sample.cram --formats 23andme_v3,23andme_v5,23andme_v35 --outdir new_outputs
+wgsextract microarray make --input sample.cram --formats 23andme_v3,23andme_v5,23andme_v35 --outdir new_outputs
 
 # A low-coverage sample: see why each marker is a no-call
-wgsextract microarray --input sample.cram --formats 23andme_v3 --call-reasons --outdir new_outputs
+wgsextract microarray make --input sample.cram --formats 23andme_v3 --call-reasons --outdir new_outputs
 
 # mtDNA and Y-DNA
 wgsextract call mt --input sample.cram --outdir new_outputs

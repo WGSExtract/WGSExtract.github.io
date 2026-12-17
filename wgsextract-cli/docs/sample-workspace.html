@@ -57,7 +57,7 @@ vcf_sample = &quot;HG002&quot;  # optional exact column name for multi-sample VC
 fastq_r1 = &quot;raw-fastqs/sample_R1.fastq.gz&quot;
 fastq_r2 = &quot;raw-fastqs/sample_R2.fastq.gz&quot;</code></pre>
 <pre><code class="language-bash">wgsextract inspect --genome joe
-wgsextract microarray --genome &quot;ken mcdonald&quot; --formats 23andme_v5
+wgsextract microarray make --genome &quot;ken mcdonald&quot; --formats 23andme_v5
 wgsextract vcf filter --genome joe --expr &#x27;QUAL&gt;30&#x27;</code></pre>
 <p>For commands that accept <code>--vcf-input</code> and <code>--input</code> for the same VCF, <code>--vcf-input</code> wins over <code>--input</code>. Either explicit option skips VCF selection from the genome folder, even when it has multiple VCFs. <code>call phase</code> and <code>vcf trio</code> have separate input roles.</p>
 <h2 id="example-genomes">Example genomes<a class="heading-anchor" href="#example-genomes" aria-label="Link to section">#</a></h2>

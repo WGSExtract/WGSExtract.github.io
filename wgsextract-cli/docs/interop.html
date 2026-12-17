@@ -87,9 +87,9 @@ nextflow run nf-core/sarek -r &lt;VERSION&gt; -profile docker \
 <div class="table-wrap"><table>
 <thead><tr><th>Sarek output</th><th>Bring back with</th></tr></thead>
 <tbody>
-<tr><td><code>variant_calling/&lt;tool&gt;/&lt;sample&gt;/&lt;sample&gt;.&lt;tool&gt;.vcf.gz</code></td><td><code>microarray --input ...</code>, <code>lineage ...</code>, <code>annotate custom</code>/<code>annotate clinvar</code>, <code>consensus apply</code></td></tr>
-<tr><td><code>variant_calling/deepvariant/&lt;sample&gt;/&lt;sample&gt;.deepvariant.g.vcf.gz</code>, <code>.../haplotypecaller/&lt;sample&gt;/&lt;sample&gt;.haplotypecaller.g.vcf.gz</code> (gVCF)</td><td><code>microarray --input ...</code> (see <a href="#bringing-vcfs-back">Bringing VCFs back</a>)</td></tr>
-<tr><td><code>variant_calling/haplotypecaller/joint_variant_calling/joint_germline.vcf.gz</code> (multi-sample)</td><td><code>microarray --input ... --sample P1_N</code>, <code>consensus apply --sample P1_N</code></td></tr>
+<tr><td><code>variant_calling/&lt;tool&gt;/&lt;sample&gt;/&lt;sample&gt;.&lt;tool&gt;.vcf.gz</code></td><td><code>microarray make --input ...</code>, <code>lineage ...</code>, <code>annotate custom</code>/<code>annotate clinvar</code>, <code>consensus apply</code></td></tr>
+<tr><td><code>variant_calling/deepvariant/&lt;sample&gt;/&lt;sample&gt;.deepvariant.g.vcf.gz</code>, <code>.../haplotypecaller/&lt;sample&gt;/&lt;sample&gt;.haplotypecaller.g.vcf.gz</code> (gVCF)</td><td><code>microarray make --input ...</code> (see <a href="#bringing-vcfs-back">Bringing VCFs back</a>)</td></tr>
+<tr><td><code>variant_calling/haplotypecaller/joint_variant_calling/joint_germline.vcf.gz</code> (multi-sample)</td><td><code>microarray make --input ... --sample P1_N</code>, <code>consensus apply --sample P1_N</code></td></tr>
 <tr><td><code>preprocessing/recalibrated/&lt;sample&gt;/&lt;sample&gt;.recal.cram</code></td><td>Any BAM/CRAM command, such as <code>lineage</code>, <code>microarray</code>, <code>extract</code>, <code>health</code> and <code>info</code>. Use sarek's reference (<code>--ref</code>).</td></tr>
 <tr><td><code>multiqc/multiqc_data/</code> and the report</td><td>Combine with ours; see <a href="#multiqc">MultiQC</a> below.</td></tr>
 </tbody>

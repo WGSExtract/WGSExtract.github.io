@@ -40,7 +40,7 @@
 <h1 id="sequence-defined-microarray-insertiondeletion-probes">Sequence-defined microarray insertion/deletion probes</h1>
 <p>CHM13 alignments use a separate, complete-flank-evidenced native caller; see <a href="microarray-chm13.html">microarray-chm13.md</a>. Its default SNP route and native VCF inputs remain exclusion-only for known I/D/non-SNV probes. Unverified manifest contexts always remain no-calls. The GRCh37/38 implementation below is unchanged.</p>
 <p>Indel calling is <strong>opt-in</strong>. Supply the actual manufacturer manifest applicable to each selected chip/export layout, rather than inferring DNA alleles from a person's <code>II</code>, <code>DD</code> or <code>DI</code> call:</p>
-<pre><code class="language-sh">wgsextract microarray --input sample.bam --ref reference \
+<pre><code class="language-sh">wgsextract microarray make --input sample.bam --ref reference \
   --formats 23andme_v5,ancestry_v2cd \
   --indel-manifest 23andme_v5=exact-chip-build37.csv \
   --indel-manifest ancestry_v2cd=another-exact-chip-build37.csv.zip \
