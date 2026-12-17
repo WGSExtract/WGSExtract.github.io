@@ -76,11 +76,11 @@ for the process (from anywhere, a <code>scoped_config</code> block included), an
 the block, on that thread and the worker threads they start.</p>
 <p>The CLI is built on this layer: each migrated command's options are generated
 from its Params fields, so the API and <code>--help</code> cannot drift.</p>
-<p>Stability: the names exported here and the group modules (<code>api.extract</code>,
-<code>api.info</code>, <code>api.inspect</code>, <code>api.qc</code>, <code>api.ancestry</code>, <code>api.health</code>,
+<p>Stability: the names exported here and the group modules (<code>api.info</code>,
+<code>api.inspect</code>, <code>api.qc</code>, <code>api.ancestry</code>, <code>api.health</code>,
 <code>api.reads</code>, <code>api.call</code>, <code>api.consensus</code>, <code>api.annotate</code>,
 <code>api.vcf</code>, <code>api.lineage</code>, <code>api.methylation</code>,
-<code>api.microarray</code>, <code>api.raw</code>, <code>api.ref</code>, <code>api.report</code>,
+<code>api.microarray</code>, <code>api.ref</code>, <code>api.report</code>,
 <code>api.lookup</code>, <code>api.library</code>, <code>api.support</code>,
 <code>api.workflow</code>, <code>api.sign</code>, <code>api.tools</code>,
 <code>api.vep</code>, <code>api.dev</code>, <code>api.fastq</code>) follow
@@ -358,209 +358,6 @@ html is off).</p>
 <td><code>True</code></td>
 <td><code>--html</code></td>
 <td>Save the HTML report (<code>known_chips.html</code> for list_revisions or <code>&lt;stem&gt;_raw_info.html</code> for detailed) in the output folder.</td>
-</tr>
-</tbody>
-</table></div>
-<h2><code>api.extract</code></h2>
-<p><code>extract</code>: pull chromosomes, regions or unmapped reads out of a BAM/CRAM
-into smaller BAM, VCF or FASTA files.</p>
-<p>Outputs are named after the input (<code>sample.bam</code> gives <code>sample_Y.bam</code>) and
-written to <code>outdir</code>, else beside the input. Calling and consensus commands
-(<code>region</code> with a VCF or FASTA) need the matching reference; the others use it only to decode a CRAM.</p>
-<h3><code>api.extract.region(ExtractRegionParams)</code></h3>
-<p>CLI: <code>wgsextract extract region</code>.
-Certification: Tested. Regional BAM and CRAM outputs checked on fixture alignments.</p>
-<p>Extract one region in each chosen format (output roles <code>&lt;t&gt;_bam</code>,
-<code>&lt;t&gt;_vcf</code> and <code>&lt;t&gt;_fasta</code>, <code>&lt;t&gt;</code> being <code>mt</code>, <code>y</code>, <code>y_mt</code> or
-<code>autox</code>; the <code>variants</code> metric counts the VCF's calls).</p>
-<p><code>ExtractRegionParams</code>: One region of the genome in each chosen format: <code>target</code> is <code>mt</code>
-(chrM), <code>y</code> (chrY), <code>ymt</code> (chrY and chrM) or <code>autox</code> (chromosomes
-1-22 and X); <code>formats</code> lists one or more of <code>fasta</code>, <code>bam</code> and <code>vcf</code>
-(comma-separated).</p>
-<p>The BAM is <code>&lt;input&gt;_mtDNA.bam</code>, <code>&lt;input&gt;_Y.bam</code> (<code>&lt;input&gt;_Y_poz.bam</code>
-with <code>poz</code>), <code>&lt;input&gt;_Y_MT.bam</code> or <code>&lt;input&gt;_autosomes_X.bam</code>; the VCF
-and FASTA are <code>&lt;input&gt;_&lt;MT|Y|Y_MT|autosomes_X&gt;.vcf.gz</code> and <code>.fasta</code>.
-With <code>y_scope=&quot;associated&quot;</code> the y and ymt targets also cover the
-reference's Y-associated contigs, named <code>&lt;input&gt;_Y_associated.*</code> and
-<code>&lt;input&gt;_Y_MT_associated.*</code>.
-chrM and chrY are called haploid with bcftools, indels included; autosomes
-and X are SNPs called contig by contig with the sex-aware ploidy of
-<code>call small</code>. The FASTA is the region's reference with those calls applied,
-a heterozygous SNP as its IUPAC code. VCF and FASTA need the matching
-reference. Warns when a Y target's sample appears female, whose chrY reads
-are mismapped.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>BAM or CRAM to extract from.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Output folder (default: output_directory, else WGSEv6/ beside input, or the input's folder).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads (default: cpu_threads or auto).</td>
-</tr>
-<tr>
-<td><code>memory</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>memory_limit</code>)</td>
-<td><code>--memory</code>, <code>-m</code></td>
-<td>Memory per thread, e.g. '2G' (default: memory_limit or auto).</td>
-</tr>
-<tr>
-<td><code>target</code></td>
-<td><code>str</code></td>
-<td>required</td>
-<td><code>--target</code></td>
-<td>Region to extract: mt (chrM), y (chrY), ymt (chrY and chrM) or autox (autosomes and chrX). One of: <code>mt</code>, <code>y</code>, <code>ymt</code>, <code>autox</code></td>
-</tr>
-<tr>
-<td><code>formats</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--formats</code></td>
-<td>Comma-separated formats to write: fasta (consensus sequence), bam (reads) and vcf (variant calls), e.g. bam,vcf.</td>
-</tr>
-<tr>
-<td><code>poz</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--poz</code></td>
-<td>With --target y and the bam format: restrict the BAM's Y reads to the bundled CombBED/McDonald/Poznik union (GRCh37, GRCh38 or T2T).</td>
-</tr>
-<tr>
-<td><code>y_scope</code></td>
-<td><code>str</code></td>
-<td><code>'primary'</code></td>
-<td><code>--y-scope</code></td>
-<td>Y contigs: primary (chrY only) or associated (also Y-associated contigs). One of: <code>primary</code>, <code>associated</code></td>
-</tr>
-<tr>
-<td><code>ybrowse</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--ybrowse</code></td>
-<td>With --target y and the vcf format: call installed, allele-annotated yBrowse SNP targets (GRCh38, or GRCh37 after ref ybrowse --grch37; no downloads) into &lt;input&gt;_Y_ybrowse.vcf.gz instead.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.extract.hirisplex_s(HirisPlexParams)</code></h3>
-<p>CLI: <code>wgsextract extract hirisplex-s</code>.
-Certification: Tested. HIrisPlex-S allele counts and no-calls checked on synthetic inputs.</p>
-<p>Write a local calculator input CSV (output role <code>hirisplex_s_csv</code>).</p>
-<p>Result details report missing/low-coverage markers and explain what a
-manual upload would share with Erasmus MC. Nothing is sent by this call.</p>
-<p><code>HirisPlexParams</code>: Export a CSV for Erasmus MC's third-party HIrisPlex-S calculator.
-WGS Extract makes no prediction and sends nothing. Uploading the CSV
-yourself sends these genotypes to Erasmus MC.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>Local BAM, CRAM, VCF/BCF, .dfna or microarray file.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Output folder (default: output_directory, else WGSEv6/ beside input, or the input's folder).</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--build</code></td>
-<td>Input assembly: GRCh37, GRCh38 or T2T CHM13 v2.0 (default: detect).</td>
-</tr>
-<tr>
-<td><code>sample</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--sample</code></td>
-<td>Select one sample from a multi-sample VCF/BCF.</td>
-</tr>
-<tr>
-<td><code>min_dp</code></td>
-<td><code>int</code></td>
-<td><code>10</code></td>
-<td><code>--min-dp</code></td>
-<td>Mark sites with known depth below this as NA (0 disables the cut).</td>
 </tr>
 </tbody>
 </table></div>
@@ -4017,6 +3814,125 @@ BAM with each read once. The unmapped preset can also export FASTQ.</p>
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.reads.region(ExtractRegionParams)</code></h3>
+<p>CLI: <code>wgsextract reads region</code>.
+Certification: Tested. Regional BAM and CRAM outputs checked on fixture alignments.</p>
+<p>Extract one region in each chosen format (output roles <code>&lt;t&gt;_bam</code>,
+<code>&lt;t&gt;_vcf</code> and <code>&lt;t&gt;_fasta</code>, <code>&lt;t&gt;</code> being <code>mt</code>, <code>y</code>, <code>y_mt</code> or
+<code>autox</code>; the <code>variants</code> metric counts the VCF's calls).</p>
+<p><code>ExtractRegionParams</code>: One region of the genome in each chosen format: <code>target</code> is <code>mt</code>
+(chrM), <code>y</code> (chrY), <code>ymt</code> (chrY and chrM) or <code>autox</code> (chromosomes
+1-22 and X); <code>formats</code> lists one or more of <code>fasta</code>, <code>bam</code> and <code>vcf</code>
+(comma-separated).</p>
+<p>The BAM is <code>&lt;input&gt;_mtDNA.bam</code>, <code>&lt;input&gt;_Y.bam</code> (<code>&lt;input&gt;_Y_poz.bam</code>
+with <code>poz</code>), <code>&lt;input&gt;_Y_MT.bam</code> or <code>&lt;input&gt;_autosomes_X.bam</code>; the VCF
+and FASTA are <code>&lt;input&gt;_&lt;MT|Y|Y_MT|autosomes_X&gt;.vcf.gz</code> and <code>.fasta</code>.
+With <code>y_scope=&quot;associated&quot;</code> the y and ymt targets also cover the
+reference's Y-associated contigs, named <code>&lt;input&gt;_Y_associated.*</code> and
+<code>&lt;input&gt;_Y_MT_associated.*</code>.
+chrM and chrY are called haploid with bcftools, indels included; autosomes
+and X are SNPs called contig by contig with the sex-aware ploidy of
+<code>call small</code>. The FASTA is the region's reference with those calls applied,
+a heterozygous SNP as its IUPAC code. VCF and FASTA need the matching
+reference. Warns when a Y target's sample appears female, whose chrY reads
+are mismapped.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>BAM or CRAM to extract from.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Output folder (default: output_directory, else WGSEv6/ beside input, or the input's folder).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads (default: cpu_threads or auto).</td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>memory_limit</code>)</td>
+<td><code>--memory</code>, <code>-m</code></td>
+<td>Memory per thread, e.g. '2G' (default: memory_limit or auto).</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>--target</code></td>
+<td>Region to extract: mt (chrM), y (chrY), ymt (chrY and chrM) or autox (autosomes and chrX). One of: <code>mt</code>, <code>y</code>, <code>ymt</code>, <code>autox</code></td>
+</tr>
+<tr>
+<td><code>formats</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--formats</code></td>
+<td>Comma-separated formats to write: fasta (consensus sequence), bam (reads) and vcf (variant calls), e.g. bam,vcf.</td>
+</tr>
+<tr>
+<td><code>poz</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--poz</code></td>
+<td>With --target y and the bam format: restrict the BAM's Y reads to the bundled CombBED/McDonald/Poznik union (GRCh37, GRCh38 or T2T).</td>
+</tr>
+<tr>
+<td><code>y_scope</code></td>
+<td><code>str</code></td>
+<td><code>'primary'</code></td>
+<td><code>--y-scope</code></td>
+<td>Y contigs: primary (chrY only) or associated (also Y-associated contigs). One of: <code>primary</code>, <code>associated</code></td>
+</tr>
+<tr>
+<td><code>ybrowse</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--ybrowse</code></td>
+<td>With --target y and the vcf format: call installed, allele-annotated yBrowse SNP targets (GRCh38, or GRCh37 after ref ybrowse --grch37; no downloads) into &lt;input&gt;_Y_ybrowse.vcf.gz instead.</td>
+</tr>
+</tbody>
+</table></div>
 <h3><code>api.reads.subset(ReadsSubsetParams)</code></h3>
 <p>CLI: <code>wgsextract reads subset</code>.
 Certification: Tested. Read fraction and output checked on fixture BAMs.</p>
@@ -5278,8 +5194,75 @@ the output doesn't depend on how many.</p>
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.call.clair3_onnx(CallClair3OnnxParams)</code></h3>
+<p>CLI: <code>wgsextract call clair3-onnx</code>.
+Certification: Experimental. Checks inference only; not a native Windows BAM-to-VCF pipeline.</p>
+<p>Score prepared tensors; output role <code>clair3_probabilities</code>.</p>
+<p><code>CallClair3OnnxParams</code>: Predict Clair3 probabilities from precomputed tensors, using ONNX Runtime CPU.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>--stage</code></td>
+<td>Clair3 stage the tensors and model belong to. One of: <code>pileup</code>, <code>full_alignment</code></td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--model</code></td>
+<td>Verified, locally exported ONNX graph.</td>
+</tr>
+<tr>
+<td><code>tensors</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--tensors</code></td>
+<td>Clair3 2.0.5 ONT tensors in NPY format.</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--output</code></td>
+<td>Destination probability array (NPY).</td>
+</tr>
+<tr>
+<td><code>cpu_threads</code></td>
+<td><code>int</code></td>
+<td><code>1</code></td>
+<td><code>--cpu-threads</code></td>
+<td>Threads per ONNX Runtime CPU session.</td>
+</tr>
+</tbody>
+</table></div>
 <h2><code>api.consensus</code></h2>
-<p><code>consensus</code>: produce consensus sequences or reconstruct a gVCF.</p>
+<p><code>consensus</code>: produce, compare, phase or reconstruct diploid consensus sequences.</p>
 <h3><code>api.consensus.mt(ConsensusMtParams)</code></h3>
 <p>CLI: <code>wgsextract consensus mt</code>.
 Certification: Tested. Mitochondrial consensus checked against a planted SNP.</p>
@@ -5710,6 +5693,185 @@ into a standard bgzipped and tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</co
 <td><code>True</code></td>
 <td><code>--verify-md5</code></td>
 <td>Verify each contig's [M5=...] header tag against --ref (default: on).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.consensus.compare(ConsensusCompareParams)</code></h3>
+<p>CLI: <code>wgsextract consensus compare</code>.
+Certification: Tested. Pairwise dFASTA-vs-dFASTA (SNVs, deletions, insertion contigs, regions) and dFASTA-vs-microarray concordance and mismatch reporting checked on synthetic fixtures.</p>
+<p>Compare two <code>.dfna</code> files, or a <code>.dfna</code> and a microarray RAW file.</p>
+<p><code>ConsensusCompareParams</code>: Compare two diploid consensus FASTA files (<code>.dfna</code> / <code>.dfna.gz</code>) or
+compare a <code>.dfna</code> file against a consumer microarray RAW file.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>First file (.dfna/.dfna.gz, or microarray RAW when --input2 is .dfna).</td>
+</tr>
+<tr>
+<td><code>input2</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input2</code></td>
+<td>Second file (.dfna/.dfna.gz or microarray RAW).</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>-r</code>, <code>--region</code></td>
+<td>Chromosomal region (e.g. chrM, chrY:10000-20000)</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>max_mismatches</code></td>
+<td><code>int</code></td>
+<td><code>100000</code></td>
+<td><code>--max-mismatches</code></td>
+<td>Maximum discordant rows in the mismatches TSV (default: 100000).</td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--html</code></td>
+<td>Write a standalone HTML report (default: on).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Output folder (default: output_directory, else WGSEv6/ beside input, or WGSEv6/ beside --input).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.consensus.phase(ConsensusPhaseParams)</code></h3>
+<p>CLI: <code>wgsextract consensus phase</code>.
+Certification: Tested. Mendelian trio and duo phasing of child .dfna into maternal and paternal .hfna.gz across autosomes, deletions, insertion contigs, chrM, chrY, and male chrX.</p>
+<p>Phase a child <code>.dfna</code> into maternal and paternal haploid FASTAs.</p>
+<p><code>ConsensusPhaseParams</code>: Phase a child's diploid consensus FASTA (<code>.dfna</code> / <code>.dfna.gz</code>) into
+maternal and paternal haploid FASTAs (<code>.hfna.gz</code>) using one or both parent
+<code>.dfna</code> files via Mendelian transmission.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Child dFASTA (.dfna or .dfna.gz).</td>
+</tr>
+<tr>
+<td><code>mother</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--mother</code></td>
+<td>Maternal dFASTA (.dfna or .dfna.gz).</td>
+</tr>
+<tr>
+<td><code>father</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--father</code></td>
+<td>Paternal dFASTA (.dfna or .dfna.gz).</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>-r</code>, <code>--region</code></td>
+<td>Chromosomal region (e.g. chrM, chrY:10000-20000)</td>
+</tr>
+<tr>
+<td><code>unphased</code></td>
+<td><code>str</code></td>
+<td><code>'iupac'</code></td>
+<td><code>--unphased</code></td>
+<td>Unphaseable heterozygous sites: iupac (keep code, default) or n (mask as N). One of: <code>iupac</code>, <code>n</code></td>
+</tr>
+<tr>
+<td><code>compress</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--compress</code></td>
+<td>BGZF-compress as .hfna.gz with .fai/.gzi (default: on).</td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--html</code></td>
+<td>Write a standalone HTML summary report (default: on).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads (default: cpu_threads or auto).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Output folder (default: output_directory, else WGSEv6/ beside input, or WGSEv6/ beside --input).</td>
 </tr>
 </tbody>
 </table></div>
@@ -6381,73 +6543,6 @@ or jointly call a family from BAM/CRAMs.</p>
 </table></div>
 <h3><code>api.vcf.call_types(value: str) -&gt; list[str]</code></h3>
 <p><code>--types</code>' variant types, each once, in <code>CALL_TYPES</code> order.</p>
-<h3><code>api.vcf.clair3_onnx(VcfClair3OnnxParams)</code></h3>
-<p>CLI: <code>wgsextract vcf clair3-onnx</code>.
-Certification: Experimental. Checks inference only; not a native Windows BAM-to-VCF pipeline.</p>
-<p>Score prepared tensors; output role <code>clair3_probabilities</code>.</p>
-<p><code>VcfClair3OnnxParams</code>: Predict Clair3 probabilities from precomputed tensors, using ONNX Runtime CPU.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>stage</code></td>
-<td><code>str</code></td>
-<td>required</td>
-<td><code>--stage</code></td>
-<td>Clair3 stage the tensors and model belong to. One of: <code>pileup</code>, <code>full_alignment</code></td>
-</tr>
-<tr>
-<td><code>model</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--model</code></td>
-<td>Verified, locally exported ONNX graph.</td>
-</tr>
-<tr>
-<td><code>tensors</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--tensors</code></td>
-<td>Clair3 2.0.5 ONT tensors in NPY format.</td>
-</tr>
-<tr>
-<td><code>output</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--output</code></td>
-<td>Destination probability array (NPY).</td>
-</tr>
-<tr>
-<td><code>cpu_threads</code></td>
-<td><code>int</code></td>
-<td><code>1</code></td>
-<td><code>--cpu-threads</code></td>
-<td>Threads per ONNX Runtime CPU session.</td>
-</tr>
-</tbody>
-</table></div>
 <h3><code>api.vcf.index(VcfIndexParams)</code></h3>
 <p>CLI: <code>wgsextract vcf index</code>.
 Certification: Tested. Tabix and CSI indexes of fixture VCFs.</p>
@@ -8322,187 +8417,6 @@ Set <code>continue_on_error</code> to warn and skip missing or failed tracks.</p
 <td><code>None</code></td>
 <td><code>--table-format</code></td>
 <td>Format with --to-table (default: tsv). One of: <code>tsv</code>, <code>parquet</code></td>
-</tr>
-</tbody>
-</table></div>
-<h2><code>api.raw</code></h2>
-<p><code>raw</code>: coordinate-preserving diploid consensus FASTA (<code>.dfna</code>) transforms.</p>
-<h3><code>api.raw.compare(RawCompareParams)</code></h3>
-<p>CLI: <code>wgsextract raw compare</code>.
-Certification: Tested. Pairwise dFASTA-vs-dFASTA (SNVs, deletions, insertion contigs, regions) and dFASTA-vs-microarray concordance and mismatch reporting checked on synthetic fixtures.</p>
-<p>Compare two <code>.dfna</code> files, or a <code>.dfna</code> and a microarray RAW file.</p>
-<p><code>RawCompareParams</code>: Compare two diploid consensus FASTA files (<code>.dfna</code> / <code>.dfna.gz</code>) or
-compare a <code>.dfna</code> file against a consumer microarray RAW file.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>First file to compare (.dfna/.dfna.gz, or microarray RAW when --input2 is .dfna).</td>
-</tr>
-<tr>
-<td><code>input2</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input2</code></td>
-<td>Second file to compare (.dfna/.dfna.gz or consumer microarray RAW).</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Chromosomal region (e.g. chrM, chrY:10000-20000)</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>max_mismatches</code></td>
-<td><code>int</code></td>
-<td><code>100000</code></td>
-<td><code>--max-mismatches</code></td>
-<td>Maximum discordant rows to write to the mismatches TSV (default: 100000).</td>
-</tr>
-<tr>
-<td><code>html</code></td>
-<td><code>bool</code></td>
-<td><code>True</code></td>
-<td><code>--html</code></td>
-<td>Write a standalone HTML comparison report (default: on).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Output folder (default: output_directory, else WGSEv6/ beside input, or WGSEv6/ beside --input).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.raw.phase(RawPhaseParams)</code></h3>
-<p>CLI: <code>wgsextract raw phase</code>.
-Certification: Tested. Mendelian trio and duo phasing of child .dfna into maternal and paternal .hfna.gz across autosomes, deletions, insertion contigs, chrM, chrY, and male chrX.</p>
-<p>Phase a child <code>.dfna</code> into maternal and paternal haploid FASTAs.</p>
-<p><code>RawPhaseParams</code>: Phase a child's diploid consensus FASTA (<code>.dfna</code> / <code>.dfna.gz</code>) into
-maternal and paternal haploid FASTAs (<code>.hfna.gz</code>) using one or both parent
-<code>.dfna</code> files via Mendelian transmission.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>input</code></td>
-<td><code>Path</code></td>
-<td>required</td>
-<td><code>--input</code>, <code>-i</code></td>
-<td>Child (proband) diploid consensus FASTA (.dfna or .dfna.gz).</td>
-</tr>
-<tr>
-<td><code>mother</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--mother</code></td>
-<td>Maternal diploid consensus FASTA (.dfna or .dfna.gz).</td>
-</tr>
-<tr>
-<td><code>father</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--father</code></td>
-<td>Paternal diploid consensus FASTA (.dfna or .dfna.gz).</td>
-</tr>
-<tr>
-<td><code>region</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>-r</code>, <code>--region</code></td>
-<td>Chromosomal region (e.g. chrM, chrY:10000-20000)</td>
-</tr>
-<tr>
-<td><code>unphased</code></td>
-<td><code>str</code></td>
-<td><code>'iupac'</code></td>
-<td><code>--unphased</code></td>
-<td>How to write unphaseable heterozygous sites: iupac (keep code, default) or n (mask as N). One of: <code>iupac</code>, <code>n</code></td>
-</tr>
-<tr>
-<td><code>compress</code></td>
-<td><code>bool</code></td>
-<td><code>True</code></td>
-<td><code>--compress</code></td>
-<td>BGZF-compress outputs as .hfna.gz with .fai/.gzi (default: on).</td>
-</tr>
-<tr>
-<td><code>html</code></td>
-<td><code>bool</code></td>
-<td><code>True</code></td>
-<td><code>--html</code></td>
-<td>Write a standalone HTML phasing summary report (default: on).</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads (default: cpu_threads or auto).</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>output_directory</code>)</td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Output folder (default: output_directory, else WGSEv6/ beside input, or WGSEv6/ beside --input).</td>
 </tr>
 </tbody>
 </table></div>
@@ -12438,6 +12352,84 @@ resource releases and provenance. Timestamps and ordering are ignored.
 <td>required</td>
 <td><code>--after</code></td>
 <td>The later run's result manifest, of the same command and sample.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.report.hirisplex_s(HirisPlexParams)</code></h3>
+<p>CLI: <code>wgsextract report hirisplex-s</code>.
+Certification: Tested. HIrisPlex-S allele counts and no-calls checked on synthetic inputs.</p>
+<p>Write a local calculator input CSV (output role <code>hirisplex_s_csv</code>).</p>
+<p>Result details report missing/low-coverage markers and explain what a
+manual upload would share with Erasmus MC. Nothing is sent by this call.</p>
+<p><code>HirisPlexParams</code>: Export a CSV for Erasmus MC's third-party HIrisPlex-S calculator.
+WGS Extract makes no prediction and sends nothing. Uploading the CSV
+yourself sends these genotypes to Erasmus MC.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Local BAM, CRAM, VCF/BCF, .dfna or microarray file.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Output folder (default: output_directory, else WGSEv6/ beside input, or the input's folder).</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--build</code></td>
+<td>Input assembly: GRCh37, GRCh38 or T2T CHM13 v2.0 (default: detect).</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>Select one sample from a multi-sample VCF/BCF.</td>
+</tr>
+<tr>
+<td><code>min_dp</code></td>
+<td><code>int</code></td>
+<td><code>10</code></td>
+<td><code>--min-dp</code></td>
+<td>Mark sites with known depth below this as NA (0 disables the cut).</td>
 </tr>
 </tbody>
 </table></div>

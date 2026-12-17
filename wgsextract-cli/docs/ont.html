@@ -186,7 +186,7 @@ wgsextract tools model clair3-onnx --stage full_alignment \
   --output full_alignment.onnx</code></pre>
 <p>The exporter checks the SHA-256 of both the input checkpoint and the generated graph. It runs offline and leaves the previous output intact if a checksum doesn't match.</p>
 <p>On native Windows x64 or Linux x64, install <code>onnx</code> explicitly and score an array saved by a Clair3 feature pipeline:</p>
-<pre><code class="language-text">wgsextract vcf clair3-onnx --stage pileup --model pileup.onnx --tensors pileup.npy --output pileup.prediction</code></pre>
+<pre><code class="language-text">wgsextract call clair3-onnx --stage pileup --model pileup.onnx --tensors pileup.npy --output pileup.prediction</code></pre>
 <p>The input is an uncompressed NumPy <code>.npy</code> array from the model's inference boundary: pileup is <code>int32</code> <code>(N, 33, 18)</code> after Clair3's high-depth scaling; full alignment is <code>int8</code> <code>(N, 89, 33, 8)</code> without move-table features. Keep the candidate positions and alternate allele information in the same row order on the machine that created the tensors; neither is in the array. The output is a NumPy <code>float32</code> array with one row per candidate (24 columns for pileup, 90 for full alignment), not a VCF.</p>
 <p>This is a stage for pipelines that already produce these tensors. It does not add a BAM-to-tensor command, decode VCF records, or phase variants on Windows. For a complete native Clair3 run, use Linux; on Windows, use WSL or Docker. No GPU execution provider is supported by this stage.</p>
 <h4 id="clair3-accuracy-on-public-hg002">Clair3 accuracy on public HG002<a class="heading-anchor" href="#clair3-accuracy-on-public-hg002" aria-label="Link to section">#</a></h4>

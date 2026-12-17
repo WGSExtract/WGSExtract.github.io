@@ -141,8 +141,7 @@
 <li><code>info</code>: Coverage reports and microarray chip identification.</li>
 <li><code>microarray</code>: Make 23andMe/AncestryDNA-style raw-data files to upload.</li>
 <li><code>lineage</code>: Find your paternal (<abbr data-tooltip="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy." aria-label="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy.">Y-DNA</abbr>) and maternal (<abbr data-tooltip="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria." aria-label="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria.">mtDNA</abbr>) haplogroups.</li>
-<li><code>extract</code>: Copy Y, <abbr data-tooltip="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria." aria-label="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria.">mtDNA</abbr>, unmapped or one region's reads to a file.</li>
-<li><code>reads</code>: Align, realign, basecall, sort, index and archive reads.</li>
+<li><code>reads</code>: Align, realign, extract, convert, sort and archive reads.</li>
 <li><code>call</code>: Call variants, phase calls or impute genotypes.</li>
 <li><code>consensus</code>: Make consensus sequences or reconstruct a gVCF.</li>
 <li><code>annotate</code>: Add evidence to variant calls.</li>
@@ -168,7 +167,6 @@
 <li><code>ancestry</code>: Admixture, relatedness and runs of homozygosity.</li>
 <li><code>health</code>: Research-only clinical, PGx, gene and panel analyses.</li>
 <li><code>qc</code>: Read and <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> quality reports.</li>
-<li><code>raw</code>: Compare and phase diploid <abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> (.dfna) files.</li>
 <li><code>cohort</code>: Summarize variants across a local cohort.</li>
 <li><code>workflow</code>: Run several analyses in one go, for one or many genomes.</li>
 <li><code>methylation</code>: 5mC/5hmC methylation from Nanopore and PacBio reads.</li>
@@ -176,7 +174,7 @@
 <li><code>lookup</code>: Genotype, evidence and local summary at a variant or gene.</li>
 <li><code>serve</code>: Local HTTP/JSON and MCP server for apps and AI agents.</li>
 </ul>
-<p>Advanced subcommands of core groups: <code>annotate alphamissense</code>, <code>annotate cadd</code>, <code>annotate chain</code>, <code>annotate gerp</code>, <code>annotate phylop</code>, <code>annotate spliceai</code>, <code>call cnv</code>, <code>call impute</code>, <code>call phase</code>, <code>call sv</code>, <code>consensus apply</code>, <code>consensus dfasta</code>, <code>consensus to-gvcf</code>, <code>lineage y-private</code>, <code>reads archive</code>, <code>reads basecall</code>, <code>reads extract</code>, <code>reads index</code>, <code>reads merge</code>, <code>reads repair</code>, <code>reads restore</code>, <code>reads sort</code>, <code>reads split</code>, <code>reads subset</code>, <code>reads unindex</code>, <code>reads unsort</code>, <code>report diff</code>, <code>vcf clair3-onnx</code>, <code>vcf trio</code>.</p>
+<p>Advanced subcommands of core groups: <code>annotate alphamissense</code>, <code>annotate cadd</code>, <code>annotate chain</code>, <code>annotate gerp</code>, <code>annotate phylop</code>, <code>annotate spliceai</code>, <code>call clair3-onnx</code>, <code>call cnv</code>, <code>call impute</code>, <code>call phase</code>, <code>call sv</code>, <code>consensus apply</code>, <code>consensus compare</code>, <code>consensus dfasta</code>, <code>consensus phase</code>, <code>consensus to-gvcf</code>, <code>lineage y-private</code>, <code>reads archive</code>, <code>reads basecall</code>, <code>reads extract</code>, <code>reads index</code>, <code>reads merge</code>, <code>reads repair</code>, <code>reads restore</code>, <code>reads sort</code>, <code>reads split</code>, <code>reads subset</code>, <code>reads unindex</code>, <code>reads unsort</code>, <code>report diff</code>, <code>vcf trio</code>.</p>
 </article>
 </div>
 </div>

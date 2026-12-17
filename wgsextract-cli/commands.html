@@ -136,20 +136,6 @@
 <td><code>wgsextract lineage mt --input sample.cram</code></td>
 </tr>
 <tr>
-<td><code>extract region</code></td>
-<td>Export mtDNA, chrY, both, or autosomes plus chrX as BAM, VCF or consensus FASTA.</td>
-<td>Per chosen format: &lt;input stem&gt;_mtDNA|Y|Y_MT|autosomes_X.bam (+ .bai), &lt;input stem&gt;_MT|Y|Y_MT|autosomes_X.vcf.gz (+ .tbi) and .fasta.</td>
-<td>samtools; depending on options and inputs, also: bcftools, bgzip, tabix; hours on a 30x genome</td>
-<td><code>wgsextract extract region --input sample.cram --target ymt --formats bam,vcf</code></td>
-</tr>
-<tr>
-<td><code>extract hirisplex-s</code></td>
-<td>Export eye, hair and skin colour SNPs for HIrisPlex-S.</td>
-<td>{name}_hirisplex-s.csv (41 allele counts; no sample name or path).</td>
-<td>no external tools; depending on options and inputs, also: bcftools, bgzip, samtools, tabix; seconds on a 30x genome</td>
-<td><code>wgsextract extract hirisplex-s --input sample.vcf.gz</code></td>
-</tr>
-<tr>
 <td><code>reads align</code></td>
 <td>Map raw FASTQ reads to a reference genome.</td>
 <td>&lt;reads stem&gt;<em>aligned.bam or .cram (+ index); with --species dog|cat, &lt;reads stem&gt;</em>&lt;species&gt;.bam/.cram (+ index) and &lt;reads stem&gt;_&lt;species&gt;.vcf.gz (+ .csi).</td>
@@ -169,6 +155,13 @@
 <td>With --to cram: &lt;input stem&gt;.cram (+ .crai); with --to bam: &lt;input stem&gt;.bam (+ .bai); with --to fastq: &lt;input stem&gt;_R1.fastq.gz and _R2.fastq.gz (or --r1/--r2 and --se); with --to ubam: &lt;input stem&gt;_unaligned.bam.</td>
 <td>samtools; depending on options and inputs, also: bcftools, sambamba; hours on a 30x genome</td>
 <td><code>wgsextract reads convert --to cram --input sample.bam --ref hs38.fa</code></td>
+</tr>
+<tr>
+<td><code>reads region</code></td>
+<td>Export mtDNA, chrY, both, or autosomes plus chrX as BAM, VCF or consensus FASTA.</td>
+<td>Per chosen format: &lt;input stem&gt;_mtDNA|Y|Y_MT|autosomes_X.bam (+ .bai), &lt;input stem&gt;_MT|Y|Y_MT|autosomes_X.vcf.gz (+ .tbi) and .fasta.</td>
+<td>samtools; depending on options and inputs, also: bcftools, bgzip, tabix; hours on a 30x genome</td>
+<td><code>wgsextract reads region --input sample.cram --target ymt --formats bam,vcf</code></td>
 </tr>
 <tr>
 <td><code>call small</code></td>
@@ -344,6 +337,13 @@
 <td>&lt;sample&gt;_personal_report.html, .md and .json and &lt;sample&gt;_personal_report_findings.tsv (or .parquet with --format parquet) in the sample folder (or --outdir); evidence links are relative to the sample folder.</td>
 <td>no external tools; seconds from existing results</td>
 <td><code>wgsextract report make --genome HG002</code></td>
+</tr>
+<tr>
+<td><code>report hirisplex-s</code></td>
+<td>Export eye, hair and skin colour SNPs for HIrisPlex-S.</td>
+<td>{name}_hirisplex-s.csv (41 allele counts; no sample name or path).</td>
+<td>no external tools; depending on options and inputs, also: bcftools, bgzip, samtools, tabix; seconds on a 30x genome</td>
+<td><code>wgsextract report hirisplex-s --input sample.vcf.gz</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -885,6 +885,13 @@
 <td><code>wgsextract call sv --input sample.cram</code></td>
 </tr>
 <tr>
+<td><code>call clair3-onnx</code></td>
+<td>Predict Clair3 probabilities from precomputed tensors with ONNX Runtime CPU.</td>
+<td>Float32 Clair3 probabilities in NPY format at --output; no VCF.</td>
+<td>no external tools; minutes per tensor file</td>
+<td><code>wgsextract call clair3-onnx --stage pileup --model pileup.onnx --tensors pileup.npy --output pileup.prediction</code></td>
+</tr>
+<tr>
 <td><code>call phase</code></td>
 <td>Phase heterozygous calls with sequencing reads.</td>
 <td>phased.vcf.gz (+ .tbi) and phased.blocks.tsv; with --haplotag, haplotagged.bam or .cram (+ index).</td>
@@ -918,6 +925,20 @@
 <td>&lt;stem&gt;.g.vcf.gz (+ .tbi) reconstructed from a .dfna file.</td>
 <td>bgzip, samtools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract consensus to-gvcf --input sample.dfna.gz --ref hs38.fa.gz</code></td>
+</tr>
+<tr>
+<td><code>consensus compare</code></td>
+<td>Compare two .dfna files, or a .dfna against a microarray RAW file.</td>
+<td>Concordance report (.tsv + .html) for two .dfna files or .dfna vs microarray RAW.</td>
+<td>no external tools; seconds (minutes for two whole-genome .dfna files)</td>
+<td><code>wgsextract consensus compare --input a.dfna.gz --input2 b.dfna.gz</code></td>
+</tr>
+<tr>
+<td><code>consensus phase</code></td>
+<td>Phase a child .dfna into maternal and paternal haploid FASTAs.</td>
+<td>Maternal &amp; paternal haploid FASTAs (.hfna.gz) from child + parent .dfna.</td>
+<td>bgzip, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract consensus phase --input child.dfna.gz --mother mom.dfna.gz --father dad.dfna.gz</code></td>
 </tr>
 <tr>
 <td><code>annotate phylop</code></td>
@@ -967,13 +988,6 @@
 <td>trio_&lt;mode&gt;.vcf.gz, trio.manifest.json. VCF denovo/comphet: trio_&lt;mode&gt;_inconclusive.vcf.gz. BAM/CRAM: trio_joint.vcf.gz and trio_denovo_isolated.vcf.gz (denovo).</td>
 <td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip; minutes on a 30x genome</td>
 <td><code>wgsextract vcf trio --proband child.vcf.gz --mother mother.vcf.gz --father father.vcf.gz --mode denovo</code></td>
-</tr>
-<tr>
-<td><code>vcf clair3-onnx</code></td>
-<td>Predict Clair3 probabilities from precomputed tensors with ONNX Runtime CPU.</td>
-<td>Float32 Clair3 probabilities in NPY format at --output; no VCF.</td>
-<td>no external tools; minutes per tensor file</td>
-<td><code>wgsextract vcf clair3-onnx --stage pileup --model pileup.onnx --tensors pileup.npy --output pileup.prediction</code></td>
 </tr>
 <tr>
 <td><code>report diff</code></td>
@@ -1135,20 +1149,6 @@
 <td>&lt;stem&gt;.contamination.selfSM (FREEMIX) and &lt;stem&gt;.contamination.Ancestry.</td>
 <td>samtools, verifybamid2; depending on options and inputs, also: bcftools; minutes on a 30x genome</td>
 <td><code>wgsextract qc contamination --input sample.cram</code></td>
-</tr>
-<tr>
-<td><code>raw compare</code></td>
-<td>Compare two .dfna files, or a .dfna against a microarray RAW file.</td>
-<td>Concordance report (.tsv + .html) for two .dfna files or .dfna vs microarray RAW.</td>
-<td>no external tools; seconds (minutes for two whole-genome .dfna files)</td>
-<td><code>wgsextract raw compare --input a.dfna.gz --input2 b.dfna.gz</code></td>
-</tr>
-<tr>
-<td><code>raw phase</code></td>
-<td>Phase a child .dfna into maternal and paternal haploid FASTAs.</td>
-<td>Maternal &amp; paternal haploid FASTAs (.hfna.gz) from child + parent .dfna.</td>
-<td>bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract raw phase --input child.dfna.gz --mother mom.dfna.gz --father dad.dfna.gz</code></td>
 </tr>
 <tr>
 <td><code>cohort summarize</code></td>
