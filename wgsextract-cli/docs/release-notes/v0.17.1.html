@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WGS Extract 0.17.1 | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/release-notes/v0.17.1.html" />
+    <link rel="stylesheet" href="../../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../../index.html">Home</a><a href="../../install.html">Install CLI</a><a href="../../gui.html">GUI</a><a href="../../cli.html">CLI</a><a href="../../workflows.html">Workflows</a><a href="../../wgs-guide.html">WGS guide</a><a href="../../reference.html">Reference</a><a class="active" href="../index.html">Docs</a><a href="../../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../../index.html">WGS Extract CLI</a> / <a href="../index.html">CLI Docs</a> / <span>WGS Extract 0.17.1</span></nav>
+<h1 id="wgs-extract-0171">WGS Extract 0.17.1</h1>
+<p>WGS Extract 0.17.1 is a patch release on top of 0.17.0 that restores the Windows desktop installer lifecycle hooks, fixes HTTP/1.1 chunked stream completion in <code>wgsextractd</code>, packages <code>wgsextractd</code> as a signed Tauri sidecar for macOS Apple notarization, fixes a macOS warm preflight worker handshake race, and adds custom Haplogrep 3 mtDNA trees and TheYtree Y/mtDNA tree conversion and opt-in links.</p>
+<h2 id="new">New<a class="heading-anchor" href="#new" aria-label="Link to section">#</a></h2>
+<ul>
+<li><code>lineage mt</code> now supports custom Haplogrep 3 trees via <code>[mt_trees.&lt;id&gt;]</code> tables in <code>config.toml</code> and <code>--tree-file</code> pointing to a <code>tree.yaml</code> file or folder (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2772" target="_blank" rel="noopener noreferrer">#2772, TheYtree Y-DNA and mtDNA support</a>).</li>
+<li>Added <code>scripts/build_theytree_tree.py</code> to convert local TheYtree Y-DNA and mtDNA snapshots into native Yleaf and rCRS-rooted Haplogrep 3 tree folders, plus opt-in outbound <code>--tree-links</code> support for <code>www.theytree.com</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2772" target="_blank" rel="noopener noreferrer">#2772, TheYtree Y-DNA and mtDNA support</a>).</li>
+<li>Added built-in <code>--tree theytree</code> Y-DNA support for <code>wgsextract lineage y</code>, backed by TheYtree's CC BY 4.0 <code>v0.0.26</code> release (Zenodo DOI <code>10.5281/zenodo.23127326</code>) packaged as separate SHA-256-pinned <code>tree</code> and <code>positions</code> data modules across <code>hg19</code>, <code>hg38</code>, and <code>t2t</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2772" target="_blank" rel="noopener noreferrer">#2772, TheYtree Y-DNA and mtDNA support</a>).</li>
+</ul>
+<h2 id="fixes">Fixes<a class="heading-anchor" href="#fixes" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Restored desktop installer lifecycle hooks in <code>wgsextractd</code> and the Next UI (<code>WGSEXTRACT_GUI_AUTO_RUN_SETUP</code>, <code>WGSEXTRACT_GUI_SETUP_EVENTS_LOG</code>, Windows scheduled-task elevation, and bounded offline-aware stale-runtime detection), and fixed <code>eventStreamWriter.Close()</code> so HTTP/1.1 chunked NDJSON responses flush their final terminator cleanly (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2800" target="_blank" rel="noopener noreferrer">#2800, Tauri installer lifecycle and notarization fixes</a>).</li>
+<li>Packaged <code>wgsextractd</code> as a Tauri v2 <code>externalBin</code> sidecar so macOS release builds sign it with the hardened runtime and a secure timestamp for Apple notarization (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2800" target="_blank" rel="noopener noreferrer">#2800</a>).</li>
+<li>Fixed a warm preflight worker handshake race in <code>wgsextractd</code> that could return <code>503 preflight_unavailable</code> or <code>504 preflight_timeout</code> under concurrent macOS load (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2797" target="_blank" rel="noopener noreferrer">#2797, warm preflight worker handshake race</a>).</li>
+<li>Fixed a race between simultaneous saves that could incorrectly tell you to delete lock files after another save had already released them (<a href="https://github.com/WGSExtract/wgsextract-cli/pull/2807" target="_blank" rel="noopener noreferrer">#2807, release checks</a>).</li>
+</ul>
+<h2 id="desktop-app">Desktop app<a class="heading-anchor" href="#desktop-app" aria-label="Link to section">#</a></h2>
+<h3 id="fixed">Fixed<a class="heading-anchor" href="#fixed" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Adding an allowed folder in <strong>Settings → Folders WGS Extract may read</strong> now succeeds in the Tauri desktop app instead of failing after the native folder picker closes (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2810" target="_blank" rel="noopener noreferrer">#2810</a>).</li>
+<li>Restored desktop installer lifecycle hooks in <code>wgsextractd</code> and the Next UI (<code>WGSEXTRACT_GUI_AUTO_RUN_SETUP</code>, <code>WGSEXTRACT_GUI_SETUP_EVENTS_LOG</code>, Windows scheduled-task admin elevation, and outdated-runtime detection on upgrades) so automated Windows installer lifecycle checks and upgrades run setup and uninstall cleanly.</li>
+<li>Fixed <code>eventStreamWriter.Close()</code> in <code>wgsextractd</code> so HTTP/1.1 chunked NDJSON responses flush their final terminator cleanly and preserve keep-alive connections.</li>
+<li>Packaged <code>wgsextractd</code> as a Tauri v2 <code>externalBin</code> sidecar instead of an unsigned bundle resource so macOS builds sign <code>wgsextractd</code> with the hardened runtime and a secure timestamp for Apple notarization.</li>
+<li>Fixed a warm preflight worker handshake race in <code>wgsextractd</code> that could return <code>503 preflight_unavailable</code> or <code>504 preflight_timeout</code> under concurrent macOS load (<code>#2797</code>).</li>
+</ul>
+<p><strong>Full changelog:</strong> <a href="https://github.com/WGSExtract/wgsextract-cli/compare/v0.17.0...v0.17.1" target="_blank" rel="noopener noreferrer">https://github.com/WGSExtract/wgsextract-cli/compare/v0.17.0...v0.17.1</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/release-notes/v0.17.1.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/v0.17.1.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
