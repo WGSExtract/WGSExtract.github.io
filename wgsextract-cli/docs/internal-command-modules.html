@@ -47,12 +47,13 @@
 <tr><td>Workflow</td><td><code>commands/workflow/run.py</code>, <code>_results.py</code>, <code>_sample.py</code>, <code>_types.py</code>, <code>_workflows.py</code></td></tr>
 <tr><td>Tools</td><td><code>commands/tools/manage.py</code>, <code>_status.py</code></td></tr>
 <tr><td>Library</td><td><code>commands/library/manage.py</code>, <code>facts.py</code>, <code>examples.py</code></td></tr>
+<tr><td>Dev benchmarks</td><td><code>commands/dev/benchmark/</code> (runner, datasets, execution, reports and supporting benchmark mechanics)</td></tr>
 <tr><td>Consensus</td><td><code>commands/consensus/compare.py</code>, <code>phase.py</code></td></tr>
 <tr><td>Inspect format readers</td><td><code>commands/info/dfasta.py</code>, <code>fastq.py</code> (beside the existing inspect runner)</td></tr>
 <tr><td>Reads parameter implementation</td><td><code>api/_specs/reads/_alignment.py</code> (shared alignment fields; no public BAM API module)</td></tr>
 </tbody>
 </table></div>
-<p>Imports, lazy registration targets, generator inputs, test monkeypatch targets, and platform-selection paths use these destinations. The public <code>api.reads</code>, <code>api.workflow</code>, <code>api.tools</code>, <code>api.library</code>, <code>api.consensus</code> and <code>api.inspect</code> facades retain their names and parameter exports.</p>
+<p>Imports, lazy registration targets, generator inputs, test monkeypatch targets, and platform-selection paths use these destinations. The public <code>api.reads</code>, <code>api.workflow</code>, <code>api.tools</code>, <code>api.library</code>, <code>api.consensus</code> and <code>api.inspect</code> facades retain their names and parameter exports. The <code>api.dev.benchmark</code> facade and <code>dev benchmark</code> CLI retain their parameters and dispatch to <code>commands/dev/benchmark/runner.py</code>. Benchmark subprocess setup retains its package-directory lookup and loaded execution-module overrides.</p>
 <h2 id="split-mixed-domain-implementations">Split mixed-domain implementations<a class="heading-anchor" href="#split-mixed-domain-implementations" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Boundary</th><th>Implementation modules</th></tr></thead>
@@ -74,7 +75,6 @@
 <tr><td><code>commands/info/</code>, <code>commands/inspect.py</code></td><td>Separate coverage QC from inspection, then consolidate the inspect implementation under its task name.</td></tr>
 <tr><td><code>commands/vcf/callers.py</code> and remaining mixed VCF helpers</td><td>Inventory and separate calling, annotation and VCF file handling without duplicating shared machinery.</td></tr>
 <tr><td><code>commands/ref/</code> dataset implementations, <code>_vep_resources.py</code>, <code>_vep_rs_cache.py</code></td><td>Separate reference genomes from data resources; retain shared dataset support.</td></tr>
-<tr><td><code>commands/benchmark/</code></td><td>Move under the dev task.</td></tr>
 <tr><td><code>api/_specs/extract.py</code></td><td>Split reads extraction, mitochondrial consensus and mitochondrial/Y calling declarations.</td></tr>
 <tr><td><code>api/vcf_specs/</code></td><td>Split calling, annotation, consensus and VCF declarations along the existing public facade boundaries.</td></tr>
 <tr><td><code>api/_clair3_onnx.py</code></td><td>Separate calling parameters from tools-model parameters.</td></tr>
