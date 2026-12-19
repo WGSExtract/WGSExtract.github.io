@@ -41,12 +41,13 @@
 <p><code>wgsextract call impute</code> fills in a GRCh38 sample's genotypes at the sites of the 1000 Genomes 30x reference panel (3,202 people, NYGC, phased):</p>
 <ul>
 <li><strong>Low-coverage reads</strong> (a BAM or CRAM at about 0.5–8x) with <a href="https://github.com/odelaneau/GLIMPSE" target="_blank" rel="noopener noreferrer">GLIMPSE2</a> (Rubinacci et al. 2023, <em>Nature Genetics</em>; MIT). GLIMPSE2 reads the reads at every panel site and combines what little they show with the haplotypes of the panel.</li>
-<li><strong>Genotype-only VCFs</strong>, such as microarray calls, with <a href="https://faculty.washington.edu/browning/beagle/beagle.html" target="_blank" rel="noopener noreferrer">Beagle 5</a> (Browning et al. 2021; GPL-3, run as a separate program).</li>
+<li><strong>Genotype-only VCFs</strong> (<code>--vcf-input</code>) or <strong>consumer microarray raw-data files</strong> (<code>--raw-input</code>, e.g. 23andMe, AncestryDNA, FTDNA, MyHeritage) with <a href="https://faculty.washington.edu/browning/beagle/beagle.html" target="_blank" rel="noopener noreferrer">Beagle 5</a> (Browning et al. 2021; GPL-3, run as a separate program). For <code>--raw-input</code>, WGS Extract detects the file's build (or uses <code>--build</code>), drops no-calls and indel codes (<code>I</code>/<code>D</code>), corrects known vendor reverse-strand quirks, lifts over to GRCh38 using the reference library's chain files, conforms alleles to the panel (dropping strand-ambiguous A/T and C/G sites), and reports how many sites were kept, flipped, or dropped by reason.</li>
 </ul>
 <pre><code class="language-sh">pixi install -e imputation                                    # once: GLIMPSE2, Beagle, Java
 wgsextract data get imputation --chromosomes chr20      # once per chromosome
 wgsextract call impute --input lowpass.cram --chromosomes chr20
-wgsextract call impute --vcf-input chip.vcf.gz</code></pre>
+wgsextract call impute --vcf-input chip.vcf.gz
+wgsextract call impute --raw-input 23andme_raw.txt --chromosomes chr20</code></pre>
 <p>Above about 8x, call the reads directly (<code>call small</code>, <code>call small --caller deepvariant</code>): imputation adds little there and can only find variants the panel holds. <code>call impute</code> warns (<code>high_depth_imputation</code>) when the reads are deeper.</p>
 <h2 id="low-pass-autosomal-workflow">Low-pass autosomal workflow<a class="heading-anchor" href="#low-pass-autosomal-workflow" aria-label="Link to section">#</a></h2>
 <p>Start with your GRCh38 BAM or CRAM. Try <code>chr20</code> using the commands above, then use <code>--chromosomes chr1-22</code> in both commands for all autosomes. <code>data get imputation</code> downloads public panel data; your reads stay local.</p>

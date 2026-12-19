@@ -42,6 +42,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Command</th><th>Steps</th><th>Journal</th></tr></thead>
 <tbody>
+<tr><td><code>reads align</code></td><td><code>align</code> (map, mark duplicates, sort), <code>index</code></td><td><code>&lt;output&gt;.steps.json</code>, e.g. <code>sample_aligned.bam.steps.json</code></td></tr>
 <tr><td><code>reads realign</code></td><td><code>extract</code> (BAM/CRAM to FASTQ), <code>align</code> (map, mark duplicates, sort), <code>index</code></td><td><code>&lt;output&gt;.steps.json</code>, e.g. <code>sample_aligned.bam.steps.json</code></td></tr>
 <tr><td><code>call small --caller deepvariant</code></td><td><code>stage_reads</code> (compatibility mode only), <code>make_examples</code>, <code>call_variants</code>, <code>postprocess_variants</code></td><td><code>deepvariant.vcf.gz.steps.json</code></td></tr>
 <tr><td><code>workflow run</code></td><td><code>info</code>, <code>mt-haplogroup</code>, <code>y-haplogroup</code>, <code>snp</code>, <code>indel</code>, then <code>annotate:&lt;vcf&gt;</code> and <code>discovery:&lt;vcf&gt;</code> for each VCF</td><td><code>analyze.steps.json</code> in the output folder (each batch sample's own folder)</td></tr>

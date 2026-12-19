@@ -39,7 +39,7 @@
         <div class="wrap">
           <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Setup guide</p>
           <h1>Install once, then run repeatable genome workflows.</h1>
-          <p class="lede"><abbr data-tooltip="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis." aria-label="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> v0.17.2 uses <a class="term-link" href="https://pixi.sh/">Pixi</a> to manage <a class="term-link" href="https://www.python.org/">Python</a>, the app itself, and many external bioinformatics tools. macOS and Linux use the standalone terminal installer; Windows uses <code>install_windows.bat</code> from <a class="term-link" href="https://learn.microsoft.com/powershell/">PowerShell</a>, which installs native Windows builds of the tools through <a class="term-link" href="https://pixi.sh/">Pixi</a>. Linux x86_64 and native Linux <abbr data-tooltip="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers." aria-label="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr> both use the terminal installer.</p>
+          <p class="lede"><abbr data-tooltip="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis." aria-label="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> v0.17.2 uses <a class="term-link" href="https://pixi.sh/">Pixi</a> to manage <a class="term-link" href="https://www.python.org/">Python</a>, the app itself, and many external bioinformatics tools. macOS and Linux use the standalone terminal installer; Windows uses <code>install_windows.bat</code> from <a class="term-link" href="https://learn.microsoft.com/powershell/">PowerShell</a>, which installs native Windows builds of the tools through <a class="term-link" href="https://pixi.sh/">Pixi</a>. Run v0.17.2 user-scope installs with <code>pixi run wgsextract</code> from the install folder; the current source installer adds a <code>wgsextract.cmd</code> launcher as an unreleased feature. Linux x86_64 and native Linux <abbr data-tooltip="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers." aria-label="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr> both use the terminal installer.</p>
           <div class="toc"><a href="#quickstart">macOS/Linux</a><a href="#running">Running the CLI</a><a href="#windows">Windows</a><a href="#developer">Developer Pixi setup</a><a href="#platforms">Platforms</a><a href="#references">References</a><a href="#checksums">Download checks</a><a href="#config">Configuration</a><a href="#verify">Verify</a></div>
         </div>
       </header>
@@ -86,7 +86,7 @@
 <span class="cmd">wgsextract ref list</span>
 <span class="cmd">wgsextract ref get hs38</span>
 
-<span class="comment"># Verify the environment (exits 1 if a mandatory tool is missing)</span>
+<span class="comment"># Verify the environment (exits 3 if a mandatory tool is missing)</span>
 <span class="cmd">wgsextract tools check</span>
 
 <span class="comment"># Uninstall the app if needed. Interactive runs ask whether to remove Pixi too.</span>
@@ -104,7 +104,7 @@
 <div class="grid two" style="margin-top: 22px">
 <article class="card">
 <h3>Run the BAT installer</h3>
-<p>No Git needed: download <code>wgsextract-cli-source.zip</code> from the <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/releases/latest">latest release</a> and unzip it, then open <a class="term-link" href="https://learn.microsoft.com/powershell/">PowerShell</a> in that folder and run <code>install_windows.bat</code>. If <a class="term-link" href="https://pixi.sh/">Pixi</a> is missing, the installer installs it first.</p>
+<p>No Git needed: download <code>wgsextract-cli-source.zip</code> from the <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/releases/latest">latest release</a> and unzip it, then open <a class="term-link" href="https://learn.microsoft.com/powershell/">PowerShell</a> in that folder and run <code>install_windows.bat</code>. If <a class="term-link" href="https://pixi.sh/">Pixi</a> is missing, the installer installs it first. For v0.17.2 user-scope installs, run the <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> with <code>pixi run wgsextract</code> from that folder. The current <a class="inline-link" href="https://raw.githubusercontent.com/WGSExtract/wgsextract-cli/main/install_windows.bat">source installer</a> adds a user-scope <code>wgsextract.cmd</code> launcher (unreleased); it still installs the latest published <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> release by default.</p>
 </article>
 <article class="card">
 <h3>What it does</h3>
@@ -114,19 +114,21 @@
 </div>
 <div class="code-panel">
 <header class="code-panel-top"><div class="window-controls" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span class="code-panel-title">install_windows.bat</span><button class="copy-button" type="button">Copy</button></header>
-<pre><code><span class="comment"># Download wgsextract-cli-source.zip from the latest release</span>
-<span class="comment"># and unzip it (no Git needed), or clone it with Git:</span>
+<pre><code><span class="comment"># Download the current install_windows.bat from main into an empty local folder</span>
+<span class="comment"># (it downloads and verifies the latest release), or unzip wgsextract-cli-source.zip,</span>
+<span class="comment"># or clone with Git:</span>
 <span class="comment">#   git clone https://github.com/WGSExtract/wgsextract-cli.git</span>
-<span class="comment"># Then open PowerShell in the unzipped (or cloned) folder.</span>
+<span class="comment"># Then open PowerShell in that folder.</span>
 
 <span class="comment"># Recommended Windows install path: run the BAT installer.</span>
 <span class="cmd">.\install_windows.bat</span>
 
 <span class="comment"># If Pixi was just installed, reopen PowerShell first.</span>
-<span class="comment"># Verify the tools.</span>
+<span class="comment"># Verify from the install folder (works with the v0.17.2 installer too).</span>
 <span class="cmd">pixi run wgsextract tools check</span>
+<span class="comment"># With the current source installer, you can also use .\wgsextract.cmd tools check.</span>
 
-<span class="comment"># Uninstall the app-local environment and config defaults.</span>
+<span class="comment"># Uninstall the app-local environment, launcher and config defaults.</span>
 <span class="cmd">.\uninstall_windows.bat</span>
 
 <span class="comment"># Also remove the Pixi the installer set up.</span>
@@ -150,7 +152,10 @@
 <thead><tr><th>Install type</th><th>How to run</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td>Standalone installer (macOS/Linux)</td><td><code>./wgsextract-cli/wgsextract</code>, or <code>wgsextract</code> after adding <code>wgsextract-cli/</code> to <code>PATH</code></td><td>Relative paths resolve against your current directory.</td></tr>
-<tr><td>Windows installer or source checkout</td><td><code>pixi run wgsextract</code>, from the project folder</td><td></td></tr>
+<tr><td>Published v0.17.2 Windows installer (user scope)</td><td><code>pixi run wgsextract</code>, from the install folder</td><td>No user-scope <code>wgsextract.cmd</code> launcher.</td></tr>
+<tr><td>Current source Windows installer (user scope; unreleased)</td><td><code>.\wgsextract.cmd</code>, or <code>wgsextract</code> after adding the install folder to <code>PATH</code></td><td>Written beside <code>install_windows.bat</code>.</td></tr>
+<tr><td>Windows installer (<code>--scope machine</code>)</td><td><code>wgsextract</code></td><td>Added to every user's <code>PATH</code> automatically.</td></tr>
+<tr><td>Source checkout</td><td><code>pixi run wgsextract</code>, from the project folder</td><td></td></tr>
 <tr><td>Specialized <a class="term-link" href="https://pixi.sh/">Pixi</a> environments</td><td><code>pixi run -e pacbio wgsextract ...</code> (also <code>vep</code>), from the app or project folder</td><td>See <a class="inline-link" href="cli.html#environments">Pixi environments</a>.</td></tr>
 </tbody>
 </table>
@@ -315,7 +320,7 @@
 <span class="cmd">wgsextract --input /data/sample.cram inspect --detailed</span>
 <span class="cmd">wgsextract --input /data/sample.cram call mt</span>
 <span class="cmd">wgsextract --input /data/sample.cram call small --region chrM</span>
-<span class="cmd">wgsextract --input /data/sample.cram microarray --formats 23andme_v5 --region chrM</span></code></pre>
+<span class="cmd">wgsextract --input /data/sample.cram microarray make --formats 23andme_v5 --region chrM</span></code></pre>
 </div>
 </div>
 </section>

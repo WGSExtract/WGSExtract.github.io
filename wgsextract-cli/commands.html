@@ -67,7 +67,7 @@
 <tbody>
 <tr>
 <td><code>inspect</code></td>
-<td>Inspect a BAM/CRAM, FASTQ, VCF/BCF or dFASTA (.dfna) file.</td>
+<td>Inspect BAM/CRAM, FASTQ, VCF/BCF, dFASTA or hFASTA files.</td>
 <td>Prints a summary for BAM/CRAM (caches manifests/&lt;input&gt;.wgse_info.json; --format saves tables), FASTQ, VCF/gVCF/BCF, or dFASTA (--detailed saves HTML).</td>
 <td>no external tools; depending on options and inputs, also: bcftools, htsfile, samtools, tabix; seconds on a 30x genome</td>
 <td><code>wgsextract inspect --input sample.cram --detailed</code></td>
@@ -757,6 +757,13 @@
 <td>&lt;stem&gt;.dfna.gz (+ .fai/.gzi) or plain .dfna with --no-compress.</td>
 <td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: delly; minutes from a gVCF (hours from a BAM/CRAM)</td>
 <td><code>wgsextract consensus dfasta --input sample.g.vcf.gz --ref hs38.fa.gz</code></td>
+</tr>
+<tr>
+<td><code>consensus hfasta</code></td>
+<td>Build guaranteed-haploid consensus FASTA (.hfna.gz) for chrM or chrY.</td>
+<td>&lt;stem&gt;_chrM.hfna.gz or _chrY.hfna.gz (+ .fai/.gzi) guaranteed-haploid FASTA.</td>
+<td>bcftools, bgzip, samtools, tabix; minutes for chrM or chrY</td>
+<td><code>wgsextract consensus hfasta --input sample.cram --target mt</code></td>
 </tr>
 <tr>
 <td><code>consensus to-gvcf</code></td>

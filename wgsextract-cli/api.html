@@ -125,20 +125,9 @@ Certification: Tested. BAM/CRAM, FASTQ, VCF/gVCF/BCF and dFASTA inspection check
 (<code>.dfna</code> / <code>.dfna.gz</code>) file.</p>
 <p>Auto-detects the format and returns the matching summary in <code>details</code>
 and <code>metrics</code>.</p>
-<p><code>InspectParams</code>: Inspect a BAM/CRAM alignment, FASTQ read set, VCF/gVCF/BCF, or diploid
-consensus FASTA (<code>.dfna</code> / <code>.dfna.gz</code>).</p>
-<p>Auto-detects the input format and reports the matching summary:</p>
-<ul>
-<li><strong>BAM/CRAM</strong>: reference build, file integrity, sequencer/origin, and
-sequencing metrics (cached in <code>manifests/&lt;input&gt;.wgse_info.json</code>).</li>
-<li><strong>FASTQ</strong>: sibling files by lane, run and mate, exact or sampled read
-counts, read lengths, base quality, sequencer and platform. Writes nothing.</li>
-<li><strong>VCF/gVCF/BCF</strong>: reference build/model, samples, record counts, caller,
-index status and container format. Writes nothing.</li>
-<li><strong>dFASTA (<code>.dfna</code>)</strong>: header provenance, build, index readiness, and
-(with <code>detailed</code>) per-contig callability, heterozygosity, indels, sex
-inference, integrity checks and HTML report.</li>
-</ul>
+<p><code>InspectParams</code>: Inspect a BAM/CRAM, FASTQ, VCF/gVCF/BCF, dFASTA (<code>.dfna</code>), or hFASTA
+(<code>.hfna</code>) file; auto-detects the format and reports build, provenance,
+index readiness, and optional detailed metrics/HTML report.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -169,7 +158,7 @@ inference, integrity checks and HTML report.</li>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM/CRAM, FASTQ, VCF/gVCF/BCF, or diploid consensus FASTA (.dfna) file to inspect.</td>
+<td>BAM/CRAM, FASTQ, VCF/BCF, .dfna, or .hfna file to inspect.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -190,14 +179,14 @@ inference, integrity checks and HTML report.</li>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--detailed</code></td>
-<td>Full BAM/CRAM coverage metrics, or full dFASTA stats and HTML report.</td>
+<td>Full BAM/CRAM coverage or dFASTA/hFASTA stats and HTML report.</td>
 </tr>
 <tr>
 <td><code>table_format</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--format</code></td>
-<td>Also save BAM/CRAM chromosome and QC tables as tsv or parquet (implies --detailed). (None: no table). One of: <code>tsv</code>, <code>parquet</code></td>
+<td>Save BAM/CRAM chromosome and QC tables as tsv or parquet (implies --detailed). (None: no table). One of: <code>tsv</code>, <code>parquet</code></td>
 </tr>
 <tr>
 <td><code>cache</code></td>
@@ -211,14 +200,14 @@ inference, integrity checks and HTML report.</li>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--verify-md5</code></td>
-<td>Verify each dFASTA contig's [M5=...] header tag against --ref (implies --detailed; dFASTA only).</td>
+<td>Verify dFASTA/hFASTA [M5=...] tags against --ref (implies --detailed).</td>
 </tr>
 <tr>
 <td><code>html</code></td>
 <td><code>bool | None</code></td>
 <td><code>None</code></td>
 <td><code>--html</code></td>
-<td>Write a standalone HTML report in dFASTA --detailed mode (default: on for dFASTA).</td>
+<td>Write HTML report in dFASTA/hFASTA --detailed mode (default: on).</td>
 </tr>
 </tbody>
 </table></div>
@@ -2472,13 +2461,7 @@ sort, index, merge, split, subset, repair and archive read files.</p>
 <p>CLI: <code>wgsextract reads align</code>.
 Certification: Validated. CPU/CUDA decoded-record parity on 5 million HG002 Illumina read pairs (human). Dog/cat alignment (--species dog|cat) is Tested on fixture FASTQs; the optional bonefish backend is Experimental.</p>
 <p>Align reads to a reference (see <code>ReadsAlignParams</code>).</p>
-<p><code>ReadsAlignParams</code>: Align FASTQ reads (or a BAM/CRAM of long or Ultima reads) to <code>ref</code> as <code>&lt;reads stem&gt;_aligned.bam</code> (or <code>.cram</code>) with its index.
-With <code>species</code> set to <code>dog</code> or <code>cat</code>, aligns FASTQ reads against the
-species reference (a FASTA or a reference library whose <code>genomes</code> folder
-holds the NCBI reference) as <code>&lt;reads stem&gt;_&lt;species&gt;.bam</code> (or <code>.cram</code>)
-and calls variants to <code>&lt;reads stem&gt;_&lt;species&gt;.vcf.gz</code>.
-<code>r1</code> is required; the CLI's <code>--genome</code> may fill it in from a sample
-workspace.</p>
+<p><code>ReadsAlignParams</code>: Align FASTQ reads (or long/Ultima BAM/CRAM) to <code>ref</code> as <code>&lt;stem&gt;_aligned.bam</code> (or <code>.cram</code>) with index; <code>species</code> dog|cat also calls variants.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2509,7 +2492,7 @@ workspace.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--r1</code></td>
-<td>Read 1 FASTQ (or FASTA of long reads), or a BAM/CRAM of long reads (PacBio is detected) or of Ultima reads. Short reads in a BAM/CRAM go through reads realign.</td>
+<td>Read 1 FASTQ/FASTA, or long/Ultima BAM/CRAM.</td>
 </tr>
 <tr>
 <td><code>r2</code></td>
@@ -2523,14 +2506,14 @@ workspace.</p>
 <td><code>str</code></td>
 <td><code>'human'</code></td>
 <td><code>--species</code></td>
-<td>Species to align (default: human). dog or cat aligns reads against the species reference and calls variants to a VCF. One of: <code>human</code>, <code>dog</code>, <code>cat</code></td>
+<td>Species: human (default), dog, or cat (aligns and calls variants). One of: <code>human</code>, <code>dog</code>, <code>cat</code></td>
 </tr>
 <tr>
 <td><code>preset</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--preset</code></td>
-<td>minimap2 preset for non-BWA alignment. Defaults to map-hifi for PacBio and map-ont for ONT. One of: <code>sr</code>, <code>map-pb</code>, <code>map-hifi</code>, <code>map-ont</code>, <code>ccs</code>, <code>subread</code></td>
+<td>minimap2 preset (default: map-hifi for PacBio, map-ont for ONT). One of: <code>sr</code>, <code>map-pb</code>, <code>map-hifi</code>, <code>map-ont</code>, <code>ccs</code>, <code>subread</code></td>
 </tr>
 <tr>
 <td><code>platform</code></td>
@@ -2544,14 +2527,14 @@ workspace.</p>
 <td><code>str</code></td>
 <td><code>'auto'</code></td>
 <td><code>--aligner</code></td>
-<td>Aligner: auto (bwa-mem2/bwa short, pbmm2/minimap2 long), bwa, bwa-mem2, bwa-mem3, minimap2, pbmm2, or bonefish. One of: <code>auto</code>, <code>bwa</code>, <code>bwa-mem2</code>, <code>bwa-mem3</code>, <code>minimap2</code>, <code>pbmm2</code>, <code>bonefish</code></td>
+<td>Aligner (default: auto). One of: <code>auto</code>, <code>bwa</code>, <code>bwa-mem2</code>, <code>bwa-mem3</code>, <code>minimap2</code>, <code>pbmm2</code>, <code>bonefish</code></td>
 </tr>
 <tr>
 <td><code>fast</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--fast</code></td>
-<td>Use bwa-mem3 --fast (~2x faster, implies --aligner bwa-mem3; warns bwa_mem3_fast as records differ from BWA).</td>
+<td>bwa-mem3 --fast (~2x faster, implies --aligner bwa-mem3; records differ from BWA).</td>
 </tr>
 <tr>
 <td><code>native_aligners</code></td>
@@ -2579,7 +2562,7 @@ workspace.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--gpu</code></td>
-<td>NVIDIA/Parabricks (Linux/Docker: BWA-MEM short reads, minimap2 HiFi; docs/hardware.md). ONT needs CPU for MM/ML tags.</td>
+<td>NVIDIA/Parabricks GPU (Linux/Docker; docs/hardware.md). ONT needs CPU for MM/ML.</td>
 </tr>
 <tr>
 <td><code>no_gpu_memory_check</code></td>
@@ -2600,7 +2583,7 @@ workspace.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--long-read</code></td>
-<td>Treat the reads as long reads (PacBio/ONT) and align them with pbmm2, minimap2, or an explicitly selected bonefish.</td>
+<td>Treat reads as long reads (PacBio/ONT).</td>
 </tr>
 <tr>
 <td><code>format</code></td>
@@ -2614,14 +2597,14 @@ workspace.</p>
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>output_profile</code>)</td>
 <td><code>--output-profile</code></td>
-<td>Lossless CRAM profile (default keeps --format). See docs/ont.md. One of: <code>default</code>, <code>archive</code>, <code>calling</code>, <code>fast</code></td>
+<td>CRAM profile (archive: ~3.7x decode CPU, ~10% less disk; docs/ont.md). One of: <code>default</code>, <code>archive</code>, <code>calling</code>, <code>fast</code></td>
 </tr>
 <tr>
 <td><code>input</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>An aligned BAM/CRAM of the same sample whose header picks the reference from the library when ref is unset.</td>
+<td>Aligned BAM/CRAM of the same sample for library reference detection.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -2635,7 +2618,7 @@ workspace.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--input-ref</code></td>
-<td>Reference FASTA a CRAM --r1 was encoded with (default: --ref when its sequence names, lengths and MD5s match the CRAM).</td>
+<td>Decoding FASTA for CRAM --r1 (default: --ref if matching).</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -2658,22 +2641,37 @@ workspace.</p>
 <td><code>--memory</code>, <code>-m</code></td>
 <td>Memory per thread, e.g. '2G' (default: memory_limit or auto).</td>
 </tr>
+<tr>
+<td><code>restart</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--force</code>, <code>--no-resume</code></td>
+<td>Rerun all steps, ignoring prior completions.</td>
+</tr>
+<tr>
+<td><code>force_steps</code></td>
+<td><code>tuple[str, ...] | None</code></td>
+<td><code>None</code></td>
+<td><code>--force-step</code></td>
+<td>Steps to rerun with dependents (steps: align, index). One of: <code>align</code>, <code>index</code></td>
+</tr>
+<tr>
+<td><code>dry_run</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--dry-run</code></td>
+<td>Print planned/skipped steps and exit.</td>
+</tr>
 </tbody>
 </table></div>
 <h3><code>api.reads.realign(ReadsRealignParams)</code></h3>
 <p>CLI: <code>wgsextract reads realign</code>.
 Certification: Validated. HG002 30× SNP/indel qualification and ONT CUDA parity on tested inputs. The optional bonefish backend is Experimental.</p>
 <p>Re-align a BAM/CRAM to a reference (see <code>ReadsRealignParams</code>).</p>
-<p><code>ReadsRealignParams</code>: Re-align a BAM/CRAM to <code>ref</code> (possibly a different build) as
-<code>&lt;input stem&gt;_aligned.bam</code> (or <code>.cram</code>) with its index.</p>
-<p>The reads are extracted to FASTQ first, or streamed into the aligner when
-the machine has the memory; FASTQs from an earlier extraction (beside the
-input or in <code>outdir</code>) or given as <code>r1</code>/<code>r2</code> are reused. Single-end
-ONT and PacBio reads (detected, or <code>platform</code>) stream each read's primary
-record with its MM/ML tags into minimap2 or experimental bonefish. Free disk
-space is checked first. Completed steps (extract, align, index) are
-recorded in <code>&lt;output&gt;.steps.json</code> and skipped on a rerun whose inputs,
-settings and tools are unchanged.</p>
+<p><code>ReadsRealignParams</code>: Re-align a BAM/CRAM to <code>ref</code> as <code>&lt;stem&gt;_aligned.bam</code> (or <code>.cram</code>)
+with index. Reuses or streams FASTQs when possible, checks free disk space,
+and records completed steps (extract, align, index) in
+<code>&lt;output&gt;.steps.json</code> for resume.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2725,7 +2723,7 @@ settings and tools are unchanged.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--fast</code></td>
-<td>Use bwa-mem3 --fast (~2x faster, implies --aligner bwa-mem3; warns bwa_mem3_fast as records differ from BWA).</td>
+<td>bwa-mem3 --fast (~2x faster, implies --aligner bwa-mem3; records differ from BWA).</td>
 </tr>
 <tr>
 <td><code>native_aligners</code></td>
@@ -2753,7 +2751,7 @@ settings and tools are unchanged.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--gpu</code></td>
-<td>NVIDIA/Parabricks (Linux/Docker: BWA-MEM short reads, minimap2 HiFi; docs/hardware.md). ONT needs CPU for MM/ML tags.</td>
+<td>NVIDIA/Parabricks GPU (Linux/Docker; docs/hardware.md). ONT needs CPU for MM/ML.</td>
 </tr>
 <tr>
 <td><code>no_gpu_memory_check</code></td>
@@ -2767,7 +2765,7 @@ settings and tools are unchanged.</p>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--platform</code></td>
-<td>Sequencing platform (default: detected from read groups or read names, else illumina). One of: <code>illumina</code>, <code>dnbseq</code>, <code>ultima</code>, <code>pacbio</code>, <code>hifi</code>, <code>clr</code>, <code>ont</code>, <code>nanopore</code></td>
+<td>Sequencing platform (default: auto-detected, else illumina). One of: <code>illumina</code>, <code>dnbseq</code>, <code>ultima</code>, <code>pacbio</code>, <code>hifi</code>, <code>clr</code>, <code>ont</code>, <code>nanopore</code></td>
 </tr>
 <tr>
 <td><code>preset</code></td>
@@ -2809,7 +2807,7 @@ settings and tools are unchanged.</p>
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>output_profile</code>)</td>
 <td><code>--output-profile</code></td>
-<td>Lossless CRAM profile (default keeps --format). See docs/ont.md. One of: <code>default</code>, <code>archive</code>, <code>calling</code>, <code>fast</code></td>
+<td>CRAM profile (archive: ~3.7x decode CPU, ~10% less disk; docs/ont.md). One of: <code>default</code>, <code>archive</code>, <code>calling</code>, <code>fast</code></td>
 </tr>
 <tr>
 <td><code>keep_fastq</code></td>
@@ -2865,7 +2863,7 @@ settings and tools are unchanged.</p>
 <td><code>Path | str</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>The aligned BAM or CRAM to realign. ONT and PacBio reads may also be an http(s) URL of one (command line and Python only), streamed without a local copy; its index is downloaded beside the output.</td>
+<td>BAM/CRAM to realign (or http(s) URL for ONT/PacBio reads).</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -4549,6 +4547,13 @@ SNPs or indels; other callers write both types.</p>
 <td>Apple Silicon: use wgse-mimalloc if installed (auto) or skip it (off). One of: <code>auto</code>, <code>off</code></td>
 </tr>
 <tr>
+<td><code>dry_run</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--dry-run</code></td>
+<td>Print planned/skipped steps and exit.</td>
+</tr>
+<tr>
 <td><code>scatter</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
@@ -4652,13 +4657,6 @@ SNPs or indels; other callers write both types.</p>
 <td><code>None</code></td>
 <td><code>--force-step</code></td>
 <td>Steps to rerun with dependents (steps: stage_reads, make_examples, call_variants, postprocess_variants). One of: <code>stage_reads</code>, <code>make_examples</code>, <code>call_variants</code>, <code>postprocess_variants</code></td>
-</tr>
-<tr>
-<td><code>dry_run</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--dry-run</code></td>
-<td>Print planned/skipped steps and exit.</td>
 </tr>
 <tr>
 <td><code>model</code></td>
@@ -5003,9 +5001,10 @@ HP/PS tags to <code>haplotagged.bam</code> (or <code>.cram</code>).</p>
 <p>CLI: <code>wgsextract call impute</code>.
 Certification: Validated. HG002 ~1× GLIMPSE2 chr21/22 pilot cross-checked against GIAB; not all depths, ancestries or imputation engines.</p>
 <p>Impute a sample's genotypes; output role <code>imputed_variants</code>.</p>
-<p><code>CallImputeParams</code>: Impute one GRCh38 sample's genotypes from the 1000 Genomes 30x panel
-into <code>imputed.vcf.gz</code>: low-coverage reads (<code>input</code>) with GLIMPSE2, or
-a genotype-only VCF such as microarray calls (<code>vcf_input</code>) with Beagle 5.</p>
+<p><code>CallImputeParams</code>: Impute a GRCh38 sample from the 1000 Genomes 30x panel into
+<code>imputed.vcf.gz</code>: low-coverage reads (<code>input</code>, GLIMPSE2), genotype-only
+VCF (<code>vcf_input</code>, Beagle 5), or microarray raw-data file (<code>raw_input</code>,
+lifted to GRCh38, Beagle 5).</p>
 <p>Every imputed record carries INFO/IMP, the header a
 <code>##wgsextract_imputation</code> line, and records whose most likely genotype
 has GP below <code>min_gp</code> (GLIMPSE2: 0.9, Beagle: 0.95) are FILTERed
@@ -5053,6 +5052,20 @@ the output doesn't depend on how many.</p>
 <td><code>None</code></td>
 <td><code>--vcf-input</code></td>
 <td>Genotype-only VCF (e.g. chip calls) to impute with Beagle instead.</td>
+</tr>
+<tr>
+<td><code>raw_input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--raw-input</code></td>
+<td>Microarray raw-data file (23andMe, AncestryDNA, FTDNA) to lift to GRCh38 and impute.</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--build</code></td>
+<td>Build of --raw-input (default: auto-detected). One of: <code>hg18</code>, <code>hg19</code>, <code>hg38</code>, <code>t2t</code></td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -5371,20 +5384,14 @@ Certification: Tested. Consensus sequence checked on fixture variants and refere
 <p>CLI: <code>wgsextract consensus dfasta</code>.
 Certification: Tested. gVCF-to-.dfna conversion covering IUPAC het SNVs, BDHV het deletions, homozygous deletions, insertion contigs, ref-N vs unread '.', and header M5/LN checked on synthetic and multi-contig fake genomes.</p>
 <p>Convert a gVCF or VCF into a diploid consensus FASTA (<code>.dfna.gz</code>).</p>
-<p><code>ConsensusDfastaParams</code>: Build a coordinate-preserving diploid consensus multi-FASTA
-(<code>&lt;stem&gt;.dfna.gz</code> + <code>.fai</code>/<code>.gzi</code>, or <code>&lt;stem&gt;.dfna</code> with
-<code>--no-compress</code>) from a gVCF or VCF and its matching reference FASTA.</p>
-<p>Encodes heterozygous SNVs with standard IUPAC codes (<code>RYSWKM</code>),
-heterozygous deletions with overloaded tertiary codes (<code>BDHV</code> =
-<code>-A/-C/-G/-T</code>), homozygous deletions with <code>-</code>, unread / undetermined
-sites with <code>N</code>, and insertions via lowercase anchor bases paired with
-trailing <code>&lt;chrom&gt;_&lt;pos&gt;</code> insertion contigs so every reference chromosome
-keeps exact 1:1 coordinate concordance. Alphabetic case changes only when
-an insertion occurs immediately after the base.</p>
-<p>From a BAM/CRAM it first reuses or creates the sample's SNP, InDel and CNV
-gVCF in the output folder (<code>&lt;stem&gt;_snp.indel.cnv.g.vcf.gz</code>, as
-<code>call all --types snp,indel,cnv --reference-evidence gvcf --merge</code> writes
-it), then converts that.</p>
+<p><code>ConsensusDfastaParams</code>: Build a coordinate-preserving diploid consensus FASTA (<code>&lt;stem&gt;.dfna.gz</code></p>
+<ul>
+<li><code>.fai</code>/<code>.gzi</code>, or <code>.dfna</code> with <code>--no-compress</code>) from a gVCF/VCF or
+BAM/CRAM and matching reference FASTA.</li>
+</ul>
+<p>Encodes het SNVs as IUPAC (<code>RYSWKM</code>), het deletions as <code>BDHV</code>, hom
+deletions as <code>-</code>, unread sites as <code>N</code>, and insertions via lowercase
+anchor bases with trailing <code>&lt;chrom&gt;_&lt;pos&gt;</code> contigs.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -5415,7 +5422,7 @@ it), then converts that.</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Input gVCF or VCF file (.g.vcf.gz, .vcf.gz, .bcf, or .vcf), or a BAM/CRAM to call the gVCF from first.</td>
+<td>Input gVCF/VCF/BCF or BAM/CRAM alignment.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -5436,14 +5443,14 @@ it), then converts that.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--output</code></td>
-<td>Explicit output path ending in .dfna.gz or .dfna (default: &lt;outdir&gt;/&lt;stem&gt;.dfna.gz, or .dfna with --no-compress).</td>
+<td>Explicit .dfna.gz or .dfna output path.</td>
 </tr>
 <tr>
 <td><code>compress</code></td>
 <td><code>bool</code></td>
 <td><code>True</code></td>
 <td><code>--compress</code></td>
-<td>BGZF-compress the output as .dfna.gz and build .fai/.gzi indexes (default: on; use --no-compress for plain .dfna + .fai).</td>
+<td>BGZF-compress as .dfna.gz with .fai/.gzi (default: on).</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
@@ -5457,7 +5464,7 @@ it), then converts that.</p>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--sample</code></td>
-<td>Sample to use from a multi-sample gVCF/VCF.</td>
+<td>Sample from a multi-sample gVCF/VCF.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -5471,28 +5478,28 @@ it), then converts that.</p>
 <td><code>str</code></td>
 <td><code>'n'</code></td>
 <td><code>--uncalled</code></td>
-<td>What to write where the input has no passing call: n ('N', default — unread or undetermined sites are never assumed to match the reference), ref (fill uncalled sites with the reference base), or auto (n for a gVCF, ref for a variant-only VCF). One of: <code>n</code>, <code>ref</code>, <code>auto</code></td>
+<td>Uncalled sites: n ('N', default), ref (reference base), or auto. One of: <code>n</code>, <code>ref</code>, <code>auto</code></td>
 </tr>
 <tr>
 <td><code>min_dp</code></td>
 <td><code>int</code></td>
 <td><code>0</code></td>
 <td><code>--min-dp</code></td>
-<td>Minimum sample DP (or reference-block MIN_DP); lower depth becomes unread (default: 0, disabled).</td>
+<td>Minimum DP/MIN_DP; lower becomes unread (default: 0).</td>
 </tr>
 <tr>
 <td><code>min_gq</code></td>
 <td><code>int</code></td>
 <td><code>0</code></td>
 <td><code>--min-gq</code></td>
-<td>Minimum sample GQ; lower GQ becomes unread (default: 0, disabled).</td>
+<td>Minimum GQ; lower becomes unread (default: 0).</td>
 </tr>
 <tr>
 <td><code>include_filtered</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--include-filtered</code></td>
-<td>Include records whose FILTER is not PASS or '.'.</td>
+<td>Include non-PASS records.</td>
 </tr>
 <tr>
 <td><code>mask</code></td>
@@ -5506,17 +5513,17 @@ it), then converts that.</p>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--reference-code</code></td>
-<td>Reference code to record in the first sequence's [reference=...] header tag (default: inferred from --ref).</td>
+<td>Header [reference=...] tag override (default: from --ref).</td>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.consensus.to_gvcf(ConsensusToGvcfParams)</code></h3>
-<p>CLI: <code>wgsextract consensus to-gvcf</code>.
-Certification: Tested. Diploid .dfna-to-gVCF reconstruction, M5/LN verification, haploid contig support, and full round-trip fidelity checked on synthetic and multi-contig fake genomes.</p>
-<p>Convert a diploid consensus FASTA (<code>.dfna</code>/<code>.dfna.gz</code>) back into a gVCF.</p>
-<p><code>ConsensusToGvcfParams</code>: Convert a diploid consensus multi-FASTA (<code>.dfna</code> or <code>.dfna.gz</code>) back
-into a standard bgzipped and tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</code> +
-<code>.tbi</code>) using the matching reference genome FASTA.</p>
+<h3><code>api.consensus.hfasta(ConsensusHfastaParams)</code></h3>
+<p>CLI: <code>wgsextract consensus hfasta</code>.
+Certification: Tested. Guaranteed-haploid single-contig .hfna/.hfna.gz generation for chrM and chrY from BAM, gVCF/VCF, and dFASTA covering SNVs, deletions, anchored insertions, female chrY safeguards, and inspect metadata.</p>
+<p>Build a guaranteed-haploid consensus FASTA (<code>.hfna.gz</code>) for chrM or chrY.</p>
+<p><code>ConsensusHfastaParams</code>: Build a single-contig haploid consensus FASTA (<code>.hfna.gz</code> +
+<code>.fai</code>/<code>.gzi</code>) for chrM (<code>mt</code>) or chrY (<code>y</code>) from a BAM/CRAM,
+gVCF/VCF/BCF, or <code>.dfna</code> file, preserving indels without IUPAC ambiguity.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -5547,7 +5554,14 @@ into a standard bgzipped and tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</co
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Input diploid consensus FASTA file (.dfna, .dfna.gz, .fa, or .fa.gz).</td>
+<td>Input BAM/CRAM, gVCF/VCF/BCF, or .dfna file.</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>--target</code></td>
+<td>Haploid target: mt (chrM) or y (chrY). One of: <code>mt</code>, <code>y</code></td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -5568,7 +5582,14 @@ into a standard bgzipped and tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</co
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--output</code></td>
-<td>Explicit output gVCF path ending in .g.vcf.gz or .vcf.gz (default: &lt;outdir&gt;/&lt;stem&gt;.g.vcf.gz).</td>
+<td>Output .hfna.gz or .hfna path.</td>
+</tr>
+<tr>
+<td><code>compress</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--compress</code></td>
+<td>BGZF-compress as .hfna.gz with .fai/.gzi (default: on).</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
@@ -5582,7 +5603,131 @@ into a standard bgzipped and tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</co
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--sample</code></td>
-<td>Sample name for the VCF genotype column (default: [name=...] from the .dfna header, else the input file stem).</td>
+<td>Sample from a multi-sample VCF.</td>
+</tr>
+<tr>
+<td><code>uncalled</code></td>
+<td><code>str</code></td>
+<td><code>'n'</code></td>
+<td><code>--uncalled</code></td>
+<td>Uncalled sites: n (default), ref, or auto. One of: <code>n</code>, <code>ref</code>, <code>auto</code></td>
+</tr>
+<tr>
+<td><code>het_policy</code></td>
+<td><code>str</code></td>
+<td><code>'n'</code></td>
+<td><code>--het-policy</code></td>
+<td>Diploid het calls on haploid target: n (mask, default) or alt. One of: <code>n</code>, <code>alt</code></td>
+</tr>
+<tr>
+<td><code>min_dp</code></td>
+<td><code>int</code></td>
+<td><code>0</code></td>
+<td><code>--min-dp</code></td>
+<td>Minimum DP; lower becomes N (default: 0).</td>
+</tr>
+<tr>
+<td><code>min_gq</code></td>
+<td><code>int</code></td>
+<td><code>0</code></td>
+<td><code>--min-gq</code></td>
+<td>Minimum GQ; lower becomes N (default: 0).</td>
+</tr>
+<tr>
+<td><code>include_filtered</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--include-filtered</code></td>
+<td>Include non-PASS records.</td>
+</tr>
+<tr>
+<td><code>mask</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--mask</code></td>
+<td>BED regions to mask as N.</td>
+</tr>
+<tr>
+<td><code>reference_code</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--reference-code</code></td>
+<td>Header [reference=...] tag override.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.consensus.to_gvcf(ConsensusToGvcfParams)</code></h3>
+<p>CLI: <code>wgsextract consensus to-gvcf</code>.
+Certification: Tested. Diploid .dfna-to-gVCF reconstruction, M5/LN verification, haploid contig support, and full round-trip fidelity checked on synthetic and multi-contig fake genomes.</p>
+<p>Convert a diploid consensus FASTA (<code>.dfna</code>/<code>.dfna.gz</code>) back into a gVCF.</p>
+<p><code>ConsensusToGvcfParams</code>: Convert a <code>.dfna</code> / <code>.hfna</code> consensus FASTA back into a bgzipped,
+tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</code> + <code>.tbi</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Input consensus FASTA (.dfna, .hfna, or .fa, optionally .gz).</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Output folder (default: output_directory, else WGSEv6/ beside input, or WGSEv6/ beside --input).</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--output</code></td>
+<td>Explicit .g.vcf.gz or .vcf.gz output path.</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads (default: cpu_threads or auto).</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>VCF sample name (default: header [name=...] or input stem).</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -5596,21 +5741,21 @@ into a standard bgzipped and tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</co
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--haploid-contigs</code></td>
-<td>Comma-separated contig names to emit with haploid genotypes (0/1/.), e.g. 'chrY,chrM'.</td>
+<td>Comma-separated haploid contigs, e.g. 'chrY,chrM'.</td>
 </tr>
 <tr>
 <td><code>emit_nocall_blocks</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--emit-nocall-blocks</code></td>
-<td>Emit explicit ./. gVCF blocks for unread ('N') stretches instead of leaving coverage gaps.</td>
+<td>Emit ./. gVCF blocks for unread ('N') stretches.</td>
 </tr>
 <tr>
 <td><code>verify_md5</code></td>
 <td><code>bool</code></td>
 <td><code>True</code></td>
 <td><code>--verify-md5</code></td>
-<td>Verify each contig's [M5=...] header tag against --ref (default: on).</td>
+<td>Verify [M5=...] tags against --ref (default: on).</td>
 </tr>
 </tbody>
 </table></div>
@@ -9087,7 +9232,7 @@ or VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder.</p>
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>y_tree</code>)</td>
 <td><code>--tree</code></td>
-<td>Haplogroup tree or comma-separated trees, called in one run: yfull (the pinned YFull YTree release), ftdna, isogg, or a config.toml [y_trees.&lt;id&gt;] tree (default: config y_tree, else yfull).</td>
+<td>Y tree(s): yfull (default/config), ftdna, isogg (frozen 2020), or [y_trees.&lt;id&gt;].</td>
 </tr>
 <tr>
 <td><code>tree_file</code></td>
@@ -13056,6 +13201,13 @@ Certification: Tested. Offline readiness checked against fixture resource states
 <td><code>False</code></td>
 <td><code>--report-json</code></td>
 <td>Print only {&quot;missing&quot;: [...]} as JSON, for the desktop app.</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--check</code></td>
+<td>Exit 3 if any prerequisite is missing.</td>
 </tr>
 <tr>
 <td><code>command_line</code></td>

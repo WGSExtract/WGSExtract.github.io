@@ -41,7 +41,7 @@
 <p><code>wgsextract ancestry relate</code> answers three questions with <a href="https://github.com/brentp/somalier" target="_blank" rel="noopener noreferrer">somalier</a> (Pedersen et al. 2020, <em>Genome Medicine</em>):</p>
 <ul>
 <li><strong>Is this file really mine?</strong> It infers the sex from chrX and chrY and checks it against the sex already recorded for the file.</li>
-<li><strong>Are these samples from relatives?</strong> It estimates the relatedness of every pair of inputs: about 1 for the same person, 0.5 for parent and child or full siblings, 0.25 for second-degree relatives and about 0 for unrelated people.</li>
+<li><strong>Are these samples from relatives?</strong> It estimates the relatedness of every pair of inputs: about 1 for the same person, 0.5 for parent and child or full siblings, 0.25 for second-degree relatives, ~0.125 for third-degree relatives (such as first cousins), and about 0 for unrelated people. somalier's ~17,800-SNP kinship estimate is reliable out to about <strong>third-degree</strong> relatives; detecting fourth-degree and more distant relationships requires an IBD-segment method beside somalier.</li>
 <li><strong>Which continental group?</strong> It predicts one of the five 1000 Genomes superpopulations (AFR, AMR, EAS, EUR, SAS). This is a coarse continental estimate, not an ancestry breakdown.</li>
 </ul>
 <pre><code class="language-sh">pixi install -e somalier                 # once: the optional somalier tool
@@ -77,7 +77,7 @@ wgsextract ancestry relate me.cram somalier/cousin.somalier</code></pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
 <tbody>
-<tr><td><code>sex_mismatch</code></td><td>somalier's sex disagrees with the sex recorded for the file: your override, a sex detected earlier, or for a BAM its chrX/chrY read counts (a CRAM is compared only once <code>info</code> or another command has recorded its sex)</td></tr>
+<tr><td><code>sex_mismatch</code></td><td>somalier's sex disagrees with the sex recorded for the file: your override, a sex detected earlier, or for a BAM its chrX/chrY read counts (a CRAM is compared only once <code>inspect</code> or another command has recorded its sex)</td></tr>
 <tr><td><code>vcf_called_sites_only</code></td><td>A VCF sample isn't a whole-genome variant call set: its pairs are <code>uncertain</code></td></tr>
 <tr><td><code>same_person</code></td><td>Two inputs are the same person</td></tr>
 <tr><td><code>relationship_mismatch</code></td><td>With <code>--ped</code>: a pair is more than 0.1 away from the relatedness the pedigree implies, for example a swapped file</td></tr>

@@ -48,7 +48,8 @@
 <div class="wrap split">
 <div>
 <h2>Global options</h2>
-<p class="lede">Shared options can go before or after the subcommand. <code>--threads</code> and <code>--memory</code> accept <code>auto</code> (the default). Every command exits non-zero on failure (1 failure, 2 usage error, 3 missing tool), so commands can be chained safely in scripts. <code>--json</code> prints a machine-readable result manifest on stdout instead of human text; commands that write files also save it as <code>&lt;output&gt;.manifest.json</code>. Examples write plain <code>wgsextract</code>; see <a class="inline-link" href="install.html#running" data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">Running the CLI</a> for the launcher that matches your install.</p>
+<p class="lede">Shared options can go before or after the subcommand. <code>--threads</code> and <code>--memory</code> accept <code>auto</code> (the default). Every command exits non-zero on failure (1 general failure, 2 usage error, 3 recognized missing prerequisite), so commands can be chained safely in scripts. <code>--json</code> prints a machine-readable result manifest on stdout instead of human text; commands that write files also save it as <code>&lt;output&gt;.manifest.json</code>. Examples write plain <code>wgsextract</code>; see <a class="inline-link" href="install.html#running" data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">Running the CLI</a> for the launcher that matches your install.</p>
+<p>Exit <code>3</code> covers missing tools and environments, download-required errors, and the structured <code>reference_missing</code>, <code>public_data_missing</code>, and <code>vep_cache_missing</code> errors. It does not cover every missing-data path: missing <a class="term-link" href="https://gnomad.broadinstitute.org/">gnomAD</a> <abbr data-tooltip="SV: Structural Variant: a larger genomic change such as a deletion, duplication, inversion, or rearrangement." aria-label="SV: Structural Variant: a larger genomic change such as a deletion, duplication, inversion, or rearrangement.">SV</abbr> tables and a missing vep-rs cache reported by <code>data check vep</code> still exit <code>1</code>. Do not rely on exit <code>3</code> alone to detect all missing public data.</p>
 <p>For long jobs, <code>--log-file out/run.log</code> records diagnostics and provenance, <code>--tmp-dir /data/work</code> selects a writable staging volume, and opt-in <code>--keep-awake</code> requests sleep inhibition. <code>--atomic-output</code> protects existing results for supported writers. Memory/disk preflight is advisory; it does not replace existing safety guards.</p>
 </div>
 <div class="code-panel">
@@ -137,7 +138,7 @@
 <article class="card">
 <h3>Start here, in this order</h3>
 <ul>
-<li><code>inspect</code>: Inspect a <abbr data-tooltip="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome." aria-label="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr data-tooltip="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome." aria-label="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr>, <abbr data-tooltip="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores." aria-label="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr>, <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr>/<abbr data-tooltip="BCF: Binary Call Format: a compact binary version of VCF used for efficient variant storage and processing." aria-label="BCF: Binary Call Format: a compact binary version of VCF used for efficient variant storage and processing.">BCF</abbr> or dFASTA (.dfna) file.</li>
+<li><code>inspect</code>: Inspect <abbr data-tooltip="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome." aria-label="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr data-tooltip="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome." aria-label="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr>, <abbr data-tooltip="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores." aria-label="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr>, <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr>/<abbr data-tooltip="BCF: Binary Call Format: a compact binary version of VCF used for efficient variant storage and processing." aria-label="BCF: Binary Call Format: a compact binary version of VCF used for efficient variant storage and processing.">BCF</abbr>, dFASTA or hFASTA files.</li>
 <li><code>microarray</code>: Make, identify, compare, merge and lift microarray files.</li>
 <li><code>lineage</code>: Find your paternal (<abbr data-tooltip="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy." aria-label="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy.">Y-DNA</abbr>) and maternal (<abbr data-tooltip="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria." aria-label="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria.">mtDNA</abbr>) haplogroups.</li>
 <li><code>reads</code>: Align, realign, extract, convert, sort and archive reads.</li>
@@ -173,7 +174,7 @@
 <li><code>lookup</code>: Genotype, evidence and local summary at a variant or gene.</li>
 <li><code>serve</code>: Local HTTP/JSON and MCP server for apps and AI agents.</li>
 </ul>
-<p>Advanced subcommands of core groups: <code>annotate alphamissense</code>, <code>annotate cadd</code>, <code>annotate chain</code>, <code>annotate gerp</code>, <code>annotate phylop</code>, <code>annotate spliceai</code>, <code>call clair3-onnx</code>, <code>call cnv</code>, <code>call impute</code>, <code>call phase</code>, <code>call sv</code>, <code>consensus apply</code>, <code>consensus compare</code>, <code>consensus dfasta</code>, <code>consensus phase</code>, <code>consensus to-gvcf</code>, <code>lineage y-private</code>, <code>reads archive</code>, <code>reads basecall</code>, <code>reads extract</code>, <code>reads index</code>, <code>reads merge</code>, <code>reads repair</code>, <code>reads restore</code>, <code>reads sort</code>, <code>reads split</code>, <code>reads subset</code>, <code>reads unindex</code>, <code>reads unsort</code>, <code>report diff</code>, <code>vcf trio</code>.</p>
+<p>Advanced subcommands of core groups: <code>annotate alphamissense</code>, <code>annotate cadd</code>, <code>annotate chain</code>, <code>annotate gerp</code>, <code>annotate phylop</code>, <code>annotate spliceai</code>, <code>call clair3-onnx</code>, <code>call cnv</code>, <code>call impute</code>, <code>call phase</code>, <code>call sv</code>, <code>consensus apply</code>, <code>consensus compare</code>, <code>consensus dfasta</code>, <code>consensus hfasta</code>, <code>consensus phase</code>, <code>consensus to-gvcf</code>, <code>lineage y-private</code>, <code>reads archive</code>, <code>reads basecall</code>, <code>reads extract</code>, <code>reads index</code>, <code>reads merge</code>, <code>reads repair</code>, <code>reads restore</code>, <code>reads sort</code>, <code>reads split</code>, <code>reads subset</code>, <code>reads unindex</code>, <code>reads unsort</code>, <code>report diff</code>, <code>vcf trio</code>.</p>
 </article>
 </div>
 </div>
@@ -186,8 +187,23 @@
 </div>
 <div class="code-panel">
 <header class="code-panel-top"><div class="window-controls" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span class="code-panel-title">recipes.sh</span><button class="copy-button" type="button">Copy</button></header>
-<pre><code><span class="comment"># Identify a BAM/CRAM and inspect metadata</span>
+<pre><code><span class="comment"># Identify a BAM/CRAM, inspect metadata, and check prerequisites before running</span>
 <span class="cmd">wgsextract --input sample.cram inspect --detailed</span>
+<span class="cmd">wgsextract tools needs -- microarray make --input sample.cram --formats 23andme_v5</span>
+<span class="cmd">wgsextract tools ready -- call small --input sample.cram</span>
+
+<span class="comment"># Try the public example genome or manage your saved genome library</span>
+<span class="cmd">wgsextract library examples --test-genome --install</span>
+<span class="cmd">wgsextract library list</span>
+
+<span class="comment"># Run an end-to-end analysis workflow and build a personal report</span>
+<span class="cmd">wgsextract workflow run --input sample.cram --outdir out/sample</span>
+<span class="cmd">wgsextract report make --input sample.cram --outdir out/sample</span>
+
+<span class="comment"># Ancestral Roots (Admixture), relatedness, and genotype imputation</span>
+<span class="cmd">wgsextract ancestry admixture --input sample.cram --download</span>
+<span class="cmd">wgsextract ancestry relate sample.cram relative.cram</span>
+<span class="cmd">wgsextract call impute --raw-input 23andme_raw.txt --chromosomes chr20</span>
 
 <span class="comment"># Sort and index an alignment (sample.bam -&gt; out/sample/sample_sorted.bam)</span>
 <span class="cmd">wgsextract --input sample.bam --outdir out/sample reads sort</span>
@@ -197,13 +213,14 @@
 <span class="cmd">wgsextract --input sample.bam --ref /refs/hs38.fa reads convert --to cram</span>
 
 <span class="comment"># Generate consumer microarray-style outputs</span>
-<span class="cmd">wgsextract --input sample.bam microarray --formats 23andme_v5,ancestry_v2</span>
+<span class="cmd">wgsextract --input sample.bam microarray make --formats 23andme_v5,ancestry_v2</span>
 
 <span class="comment"># Extract mitochondrial variants and Y-DNA reads</span>
 <span class="cmd">wgsextract --input sample.bam call mt</span>
 <span class="cmd">wgsextract --input sample.bam reads extract --region y</span>
 
-<span class="comment"># Call and filter variants</span>
+<span class="comment"># Call and filter variants (preview first with --dry-run)</span>
+<span class="cmd">wgsextract --input sample.bam --ref /refs/hs38.fa call small --dry-run</span>
 <span class="cmd">wgsextract --input sample.bam --ref /refs/hs38.fa call small</span>
 <span class="cmd">wgsextract vcf filter --vcf-input calls.vcf.gz --expr &#x27;QUAL&gt;30&#x27;</span>
 
@@ -230,9 +247,13 @@
 <pre><code><span class="cmd">pixi run -e pacbio wgsextract call sv --pacbio</span></code></pre>
 </article>
 <article class="card">
-<h3>vep</h3>
-<p>Ensembl <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> for <code>annotate vep</code>, <code>data get vep</code>, and <code>data check vep</code>. Not available on native Windows.</p>
-<pre><code><span class="cmd">pixi run -e vep wgsextract annotate vep</span></code></pre>
+<h3>vep-rs and vep</h3>
+<p>The default <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> engine (<code>vep-rs</code>) runs natively on Linux, macOS, and Windows, but requires its separate <code>vep-rs</code> <a class="term-link" href="https://pixi.sh/">Pixi</a> environment and its own cache. From the app folder or a source checkout, install the environment and explicitly download/build the cache for your assembly before annotation. The <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> routes tools through the installed environment; it does not install it for you.</p>
+<pre><code><span class="cmd">pixi install --locked -e vep-rs</span>
+<span class="cmd">pixi run wgsextract data get vep --assembly GRCh38</span>
+<span class="cmd">pixi run wgsextract annotate vep --input calls.vcf.gz --assembly GRCh38</span></code></pre>
+<p>Optional Ensembl <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> (<code>--engine ensembl</code>) uses the separate <code>vep</code> environment and Ensembl cache: install with <code>pixi install --locked -e vep</code>, then prepare the cache with <code>pixi run wgsextract data get vep --engine ensembl --assembly GRCh38</code>. This Perl engine is unavailable on native Windows. See <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/vep-engines.md" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP engines</a> for cache requirements and assembly selection.</p>
+<pre><code><span class="cmd">pixi run -e vep wgsextract annotate vep --input calls.vcf.gz --engine ensembl --assembly GRCh38</span></code></pre>
 </article>
 <article class="card">
 <h3>gatk and <a class="term-link" href="https://github.com/freebayes/freebayes">freebayes</a></h3>
