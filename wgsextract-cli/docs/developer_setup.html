@@ -118,8 +118,8 @@ with LongRun(root, name=&quot;bench-123&quot;, target=&quot;wgsextract-cli&quot;
 # edit code
 just run inspect --input sample.bam   # try the CLI from this checkout
 just test -n auto --dist loadgroup tests/test_my_area.py  # focused parallel tests
-just check                            # format, lint, typecheck, parallel tests (-n auto)
-just ci                               # read-only CI checks + parallel tests (-n auto) + fake e2e
+just check                            # format, lint, typecheck, diff-selected tests (-n logical)
+just ci                               # read-only CI checks + parallel tests (-n logical) + fake e2e
 git commit -am &quot;Describe the change&quot;
 gh pr create --fill</code></pre>
 <p><code>just</code> lists every recipe. Each wraps a <code>pixi run</code> task, so <code>pixi run test -n auto --dist loadgroup</code> and <code>pixi run test-ci</code> work without <code>just</code>. Avoid running the full suite serially with plain <code>pixi run test</code>; pass <code>-n auto --dist loadgroup</code> (or select only diff-affected files with <code>python scripts/ci_changes.py --base origin/main --head HEAD --print-tests</code>).</p>
@@ -130,21 +130,23 @@ gh pr create --fill</code></pre>
 <thead><tr><th>Task</th><th>What it runs</th></tr></thead>
 <tbody>
 <tr><td><code>pixi run test</code></td><td>Unit/integration tests, excluding end-to-end suites (pass <code>-n auto --dist loadgroup</code> for full runs)</td></tr>
-<tr><td><code>pixi run test-ci</code></td><td>Parallel tests (<code>-n auto --dist loadgroup</code>), timings/JUnit and scratch under <code>out/</code></td></tr>
+<tr><td><code>pixi run test-ci</code></td><td>Parallel tests (<code>-n logical --dist loadgroup</code>), timings/JUnit and scratch under <code>out/</code></td></tr>
 <tr><td><code>pixi run smoke-test</code></td><td>CLI smoke; <code>smoke-test-full</code> adds full-genome/pet tests</td></tr>
 <tr><td><code>pixi run test-e2e</code></td><td>Real-data end-to-end suites</td></tr>
 <tr><td><code>pixi run test-e2e-fake</code></td><td>Generated-data end-to-end (<code>pytest --fake-data</code>), also CI on Linux/macOS/Windows</td></tr>
 <tr><td><code>pixi run test-remote</code></td><td>Weekly live download availability, SpliceAI format and HG00096 kit/Omni concordance</td></tr>
 <tr><td><code>pixi run lint</code></td><td>Ruff, site-source and GitHub Actions validation</td></tr>
 <tr><td><code>pixi run format</code></td><td><code>ruff format .</code></td></tr>
-<tr><td><code>pixi run typecheck</code></td><td>Strict mypy on <code>src/wgsextract_cli</code> and <code>scripts</code>, checked for each supported platform</td></tr>
+<tr><td><code>pixi run typecheck</code></td><td>Strict mypy on <code>src/wgsextract_cli</code>, <code>scripts</code> and the staged shared-fake list, checked for each supported platform</td></tr>
 <tr><td><code>pixi run site-build</code></td><td>Rebuild <a href="site_generation.html">site</a></td></tr>
 <tr><td><code>pixi run benchmark-dataset</code></td><td>Rebuild release-backed mini-genome</td></tr>
 <tr><td><code>pixi run stats</code></td><td>Statistics; install <a href="https://github.com/AlDanial/cloc" target="_blank" rel="noopener noreferrer">cloc</a> separately</td></tr>
 </tbody>
 </table></div>
-<p>With <a href="https://github.com/casey/just" target="_blank" rel="noopener noreferrer">just</a>, <code>just run &lt;args&gt;</code> runs the CLI. <code>just test</code>, <code>lint</code>, <code>fmt</code> and <code>typecheck</code> are aliases; <code>just check</code> runs formatting, lint, typecheck and parallel tests (<code>-n auto --dist loadgroup</code>); <code>just ci</code> runs lint/type checks, parallel tests (<code>-n auto --dist loadgroup</code>) and generated small/full-genome integration without formatting, keeping pytest scratch under <code>out/</code>.</p>
-<p>PR/main CI is bounded and cancels superseded runs. A separate lint-only environment runs Ruff, workflows and strict mypy without reference downloads; genomic jobs cache public hs38. A CI policy test keeps the mypy exemption baseline for <code>wgsextract_cli.core</code> empty: don't add overrides that match it or relax the global strict configuration in <code>pyproject.toml</code>. Action updates retain full commit SHAs and version comments from allow-listed sources, not a duplicate validator SHA table. See <a href="ci_routing.html">CI routing</a>.</p>
+<p>With <a href="https://github.com/casey/just" target="_blank" rel="noopener noreferrer">just</a>, <code>just run &lt;args&gt;</code> runs the CLI. <code>just test</code>, <code>lint</code>, <code>fmt</code> and <code>typecheck</code> are aliases; <code>just check</code> runs formatting, lint, typecheck and diff-selected tests (<code>-n logical --dist loadgroup</code>); <code>just ci</code> runs lint/type checks, parallel tests (<code>-n logical --dist loadgroup</code>) and generated small/full-genome integration without formatting, keeping pytest scratch under <code>out/</code>. <code>just check</code> uses the normal affected-test selector against the merge base with <code>origin/main</code>, including staged, unstaged and untracked files. Unknown inputs retain the full-suite fallback; an empty selection does not launch pytest. <code>test-ci</code> uses one worker per logical CPU and <code>loadgroup</code> scheduling for both local selections and hosted runs.</p>
+<p>PR/main CI is bounded and cancels superseded runs. A separate lint-only environment runs Ruff, workflows and strict mypy without reference downloads; genomic jobs cache public hs38. A CI policy test keeps the mypy exemption baseline for <code>wgsextract_cli.core</code> empty: don't add overrides that match it or relax the global strict configuration in <code>pyproject.toml</code>. Shared-fake typing starts with ten leaf/helper modules explicitly listed in <code>[tool.mypy].files</code>; their imported helpers are checked too. The remaining orchestration fakes currently expose 31 errors across nine test/helper modules when all of <code>tests/fakes</code> is included (platform-only APIs, implicit re-exports, and older pysam stubs). Extend the list as those helpers are corrected, without relaxing strict mode or skipping imported modules.</p>
+<p>Ruff infers its Python target from <code>project.requires-python</code>. The initial modernization pass exposed 131 diagnostics across the repository. Import sorting was corrected; exact-file exemptions stage the remaining 111 modernization findings without changing runtime code. <code>scripts/ruff_modernization_baseline.json</code> and the tooling policy test require diagnostic counts to match, so new findings fail and fixes must remove stale counts/exemptions. Do not increase the baseline.</p>
+<p>Action updates retain full commit SHAs and version comments from allow-listed sources, not a duplicate validator SHA table. See <a href="ci_routing.html">CI routing</a>.</p>
 <p>The weekly <strong>Pixi refresh</strong> resolves within manifest pins, restores declared archive digests and validates the lock candidate with a read-only token. It force-pushes validated changes to fixed <code>automation/pixi-refresh</code> and opens/updates one PR; no change opens none and closes a superseded PR. CI waits for maintainer approval (“Approve workflows to run” or the PR-body command), then runs normal checks. It never auto-merges dependencies. Numerical-tool updates still need public small/full-genome byte-parity checks.</p>
 <p>Real-data tests use pytest options or config:</p>
 <pre><code class="language-bash">pixi run pytest tests/test_smoke_real_basics.py \

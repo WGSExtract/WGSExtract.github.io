@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Native response model generation | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/development/go-response-models.html" />
+    <link rel="stylesheet" href="../../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../../index.html">Home</a><a href="../../install.html">Install CLI</a><a href="../../gui.html">GUI</a><a href="../../cli.html">CLI</a><a href="../../workflows.html">Workflows</a><a href="../../wgs-guide.html">WGS guide</a><a href="../../reference.html">Reference</a><a class="active" href="../index.html">Docs</a><a href="../../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../../index.html">WGS Extract CLI</a> / <a href="../index.html">CLI Docs</a> / <span>Native response model generation</span></nav>
+<h1 id="native-response-model-generation">Native response model generation</h1>
+<p><code>scripts/gen_go_responses.py</code> reads <code>src/wgsextract_cli/assets/schemas/wgsextract.server.responses.1.schema.json</code>. The schema is produced from Python's transport records by <code>scripts/gen_server_contracts.py</code>. Run <code>pixi run python scripts/regen.py</code> to regenerate in dependency order, or add <code>--check</code> to either individual generator to check its outputs without writing. Generation uses only Python's standard library, not a Go schema tool or runtime validator.</p>
+<p><code>tests/test_go_response_models.py</code> checks freshness, repeat generation, stale output detection and schema drift. The existing Go response contract fixtures in <code>daemon/internal/server/response_schema_contract_test.go</code> still validate full and minimal JSON values against the schema. Generated files include a digest of their selected definitions so constraint-only changes also require regeneration.</p>
+<h2 id="generated-inventory">Generated inventory<a class="heading-anchor" href="#generated-inventory" aria-label="Link to section">#</a></h2>
+<p><code>daemon/internal/jobs/responses_generated.go</code> owns these schema definitions (Go names match unless shown):</p>
+<ul>
+<li><code>OnlineOnlyDisclosure</code>, <code>WorkingCopyUsage</code>, <code>JobProgress</code>, <code>RepairHint</code></li>
+<li><code>JobError</code>, <code>FailureAdvice</code>, <code>JobInvocation</code>, <code>JobOrigin</code>, <code>JobQueue</code>, <code>JobInputs</code></li>
+<li><code>ReferenceDownload</code>, <code>JobEvent</code>, <code>JobSummary</code>, <code>JobDetail</code>, <code>JobHistoryUsage</code></li>
+<li><code>Job</code> → <code>JobView</code>, <code>OperationSummary</code></li>
+<li><code>CoverageChromosome</code>, <code>CoverageSummary</code>, <code>LibrarySex</code> → <code>SexEvidence</code></li>
+</ul>
+<p><code>daemon/internal/server/responses_generated.go</code> owns <code>Health</code>, used directly by <code>/v1/health</code>. Existing job handlers use the generated job types without adapters. Methods remain in their original source files. <code>Kind</code> and <code>Status</code> stay hand-written because they have domain constants and lifecycle methods. The private ordering fields in <code>JobSummary</code> and <code>JobDetail</code> are generator-owned Go metadata, not public schema properties.</p>
+<p>Go representation choices in the generator preserve the previous field names, integer widths, pointer semantics and <code>omitempty</code> tags. Optional numeric values and selected optional booleans retain explicit zero/false through pointers; optional string and flag fields keep their existing zero-value omission. Schema string literals use Go strings (or existing named types), not runtime enum validation. <code>RepairHint.params</code> retains <code>map[string]any</code> for string/boolean values because Go has no union scalar.</p>
+<h2 id="exclusions-and-remaining-work">Exclusions and remaining work<a class="heading-anchor" href="#exclusions-and-remaining-work" aria-label="Link to section">#</a></h2>
+<p>This is the first model family for #2839 (Go response generation), not completion of every response family:</p>
+<ul>
+<li>Library, browse, disk and mutation response structs remain hand-written in <code>daemon/internal/library</code>; library scan/import models and remaining response envelopes also await migration. This includes the library package's separate coverage and sex structs. The existing fixture/schema checks still cover them.</li>
+<li>Other definitions (capabilities, estimates, operations descriptions, rerun, working-copy lists and variant pages) remain in their existing writers.</li>
+<li>Request definitions included in the shared schema are not response models: <code>LibraryPersonCreate</code>, <code>LibraryPersonUpdate</code>, <code>LibraryConfirmation</code>, <code>LibraryPersonRemove</code>, <code>LibraryVisibility</code>, <code>LibraryBatchVisibility</code>, <code>LibraryPrimaryUpdate</code>, <code>LibraryFileOriginUpdate</code>, <code>LibraryOriginUpdate</code>, <code>LibraryFileMove</code>, <code>LibraryScanRequest</code>, <code>LibraryImportRequest</code> and <code>LibraryImportDecision</code>.</li>
+<li><code>jobs.JobRecord</code> is the durable on-disk job format, not a response schema definition. It deliberately remains hand-written, including its nullable timestamps, ordering metadata and non-serialized sidecar fields. Its nested response values now use generated types. The response schema has <code>Job</code>, <code>JobDetail</code> and <code>JobSummary</code>, not <code>JobRecord</code>; no persistence fields are added to those HTTP definitions. Any separate job-record schema correction must preserve that distinction.</li>
+<li>Internal worker protocol, receipts, caches, preflight requests and operation specifications are not HTTP response DTOs and are not generated here.</li>
+</ul>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/development/go-response-models.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/development/go-response-models.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

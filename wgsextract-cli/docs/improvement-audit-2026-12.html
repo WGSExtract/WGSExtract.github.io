@@ -258,7 +258,7 @@
 <li><code>server/plan_helper.py</code> (1,829 lines) has clean cuts at rerun (871-1112), public download (1113-1375), coverage (553-718) and analysis batch (752-870).</li>
 <li><code>server/reference_checksum_paths.py</code> (1,504 lines) is one <code>if cmd ==</code> chain from line 1230.</li>
 <li>Action names are string literals in <code>plan_helper.py:1501</code>, in Go's requests and in <code>daemon/internal/jobs/preflight_pool.go:39</code>. An action missing from the Go list silently loses its retry.</li>
-<li>Test files named after review rounds (<code>review_p3s1_server_test.go</code> and ten others) are hard to find by behaviour.</li>
+<li>Review-round test filenames were replaced by behaviour/source names in #2840 (for example, <code>remote_library_roots_etag_test.go</code>).</li>
 </ul>
 <h2 id="desktop-app-gui">Desktop app (<code>gui/</code>)<a class="heading-anchor" href="#desktop-app-gui" aria-label="Link to section">#</a></h2>
 <p><code>gui/next</code> is the Svelte New UI. <code>gui/app</code> holds the Classic client, shared TypeScript and the Tauri shell. Both are served by the Go daemon; the Node backend that some docs describe no longer exists. Both UIs still take about equal churn.</p>
