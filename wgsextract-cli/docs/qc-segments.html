@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shared autosomal segments | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/qc-segments.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Shared autosomal segments</span></nav>
+<h1 id="shared-autosomal-segments">Shared autosomal segments</h1>
+<p><code>wgsextract qc segments</code> compares two single-sample VCFs at a <strong>named local SNP panel</strong>, without network access. It independently implements the documented comparison method of <a href="https://github.com/hprovyn/chromato" target="_blank" rel="noopener noreferrer">Chromato</a>, by Hunter Provyn / YSEQ. No Chromato source, comments, constants tables or data files are copied or bundled. See <code>NOTICE</code> for method credit.</p>
+<pre><code class="language-sh">wgsextract qc segments --input a.vcf.gz --input2 b.vcf.gz --sites panel.vcf.gz</code></pre>
+<p>Both inputs and the panel must declare chr1 of a known build, and panel contig names and lengths at panel sites must agree with both inputs. Unused header contigs do not need to agree. Different or unconfirmed builds are refused; there is no automatic conversion. The panel is an ordinary VCF with unique biallelic autosomal SNPs, contig lengths, and preferably INFO/AF allele frequencies. Panel REF must be the reference base, not the major allele. A present input record whose REF disagrees with the panel makes that site unknown for both people; <code>panel_ref_disagreement_sites</code> reports the count. This does not check REF against a reference genome at sites absent in both inputs. Provide the same panel for reproducible comparisons; the union of variants in the two people is not a fixed panel.</p>
+<h2 id="calls-and-segments">Calls and segments<a class="heading-anchor" href="#calls-and-segments" aria-label="Link to section">#</a></h2>
+<p>Called diploid SNP alleles are compared irrespective of phase or allele order. Full matches share both alleles; half matches share one; mismatches share none (opposite homozygotes on a biallelic panel). Missing, filtered, non-diploid and unresolved calls stay unknown. Unknown sites contribute to neither matches nor mismatches, and never supply a hard anchor or binomial evidence.</p>
+<p>VCF preparation reuses <code>ancestry relate</code>'s whole-genome checks unchanged. Absent records may be inferred homozygous reference only in a variants-only whole-genome call set passing allele-frequency, autosomal coverage and record density checks. A variants-only input that does not pass those checks is refused: absent sites cannot be treated as reference. Use an all-sites VCF or a variants-only VCF with an AF panel; AF alone is not enough to pass the whole-genome checks. All-sites inputs may use a panel without AF, and their absent records stay unknown. Explicit no-calls are never inferred reference.</p>
+<p>gVCFs are not supported: reference and no-call blocks need separate qualification. This first version accepts VCF only, not microarray RAW, dFASTA, BAM or CRAM. It makes no relationship estimate or cM claim. Genetic maps are follow-up work in #2162. Original Chromato data and source-dependent parity tests are left out while their attribution question (#2172) is open. Real genome-versus-microarray qualification has not been completed.</p>
+<p>Sites are grouped into physical blocks aligned to chromosome base 1. A hard unshared block takes precedence over a hard shared block. Soft blocks between hard anchors are assigned by the binomial likelihood of their opposite homozygote counts, allowing one transition between anchors. At the chromosome edges the outside state is unshared; without anchors all evidence stays unshared. Equal likelihoods choose the earliest transition deterministically. Unknown-only blocks stay unknown even when between anchors. Physical gaps between jointly called sites longer than the maximum split the analysis before anchor assignment. <code>--max-gap</code> must be at least <code>--block-size</code> so gap splits cannot reuse a called block. Runs of shared blocks form half-identical segments (full matches count too), with block-aligned, 1-based inclusive endpoints clipped to the chromosome length. Segment SNP counts include all jointly called SNPs, including tolerated mismatches. Unknown blocks may lie inside a segment, but cannot extend its endpoints or bypass the maximum called-site gap.</p>
+<h2 id="thresholds">Thresholds<a class="heading-anchor" href="#thresholds" aria-label="Link to section">#</a></h2>
+<p>These are explicit first-version physical thresholds, not a calibrated cM conversion. Tuning options are listed by <code>qc segments --help-all</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Default</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td><code>--min-snps</code></td><td>100</td><td>Chromato's described default; require jointly called SNPs as well as length.</td></tr>
+<tr><td><code>--min-mb</code></td><td>6</td><td>Added here as a physical minimum; does not mean Chromato's 6 cM.</td></tr>
+<tr><td><code>--block-size</code></td><td>100000 bases</td><td>Chromato's described default comparison scale.</td></tr>
+<tr><td><code>--max-gap</code></td><td>500000 bases</td><td>Added here to avoid joining long uncalled stretches.</td></tr>
+<tr><td><code>--hard-match-snps</code></td><td>100</td><td>Chromato's described default matching evidence for an anchor.</td></tr>
+<tr><td><code>--hard-mismatch-snps</code></td><td>2</td><td>Added here so a single opposite homozygote cannot make a hard unshared block.</td></tr>
+<tr><td><code>--hard-mismatch-rate</code></td><td>0.03</td><td>Chromato's described default hard-block mismatch fraction.</td></tr>
+<tr><td><code>--shared-mismatch-rate</code></td><td>0.01</td><td>Chromato's described default shared-state binomial expectation.</td></tr>
+<tr><td><code>--unshared-mismatch-rate</code></td><td>0.12</td><td>Chromato's described default unshared-state binomial expectation.</td></tr>
+</tbody>
+</table></div>
+<p>Source: <a href="https://github.com/hprovyn/chromato#readme" target="_blank" rel="noopener noreferrer">Chromato's method description</a>. These describe the method, not copied constants or a claim of output parity.</p>
+<p>The defaults need at least 100 matching SNPs in a 100 kb block to form a shared anchor (roughly one site per kb). A microarray-density panel with about 20 sites per block cannot produce segments with those defaults. For a sparser panel, lower <code>--hard-match-snps</code> or increase <code>--block-size</code> (and keep <code>--max-gap</code> at least that large). <code>--min-snps</code> and <code>--min-mb</code> separately filter finished segments. Changed settings need qualification on known pairs; they are not calibrated microarray defaults.</p>
+<h2 id="outputs-and-totals">Outputs and totals<a class="heading-anchor" href="#outputs-and-totals" aria-label="Link to section">#</a></h2>
+<p>Results go to a separate <code>segments_*</code> run folder inside the chosen output folder, or <code>WGSEv6/</code> beside the first input. Reruns do not overwrite lab inputs or earlier comparisons. Standard <code>--json</code> and <code>--result-card</code> options apply.</p>
+<ul>
+<li><code>segments.tsv</code>: chromosome, start, end, length_mb, full, half, mismatch.</li>
+<li><code>blocks.tsv.gz</code>: block coordinates, full/half/mismatch/unknown counts, first/last jointly called site and assigned state. Empty panel blocks are not emitted. Unknown-only blocks remain visible.</li>
+<li><code>summary.json</code>: the exact sum of segment rows in <code>segment_total_mb</code>, call totals over the panel, each input's <code>filled</code>, <code>variants_only</code> and <code>ratio</code>, panel REF disagreement count, threshold settings and a separately labelled figure.</li>
+<li>The standard result manifest and optional Result Card are separate from <code>summary.json</code>.</li>
+</ul>
+<p>The headline is always the segment-row total. The separate <code>chromato_style</code> figure is labelled <strong>physical-length analogue (not cM; not Chromato output)</strong>. For each chromosome it multiplies the declared chromosome length in Mb by retained matching classified block span divided by all classified block span. Unknown-only blocks are excluded from both spans. A chromosome with no classified evidence has no analogue (<code>null</code>), not a zero match. This applies the documented display normalization to physical lengths: it is not Chromato's cM output and need not equal the segment sum. Partial panel coverage can inflate this figure; it must not be used as a relationship estimate or a parity result.</p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/qc-segments.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/qc-segments.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

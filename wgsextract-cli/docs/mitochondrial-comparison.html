@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mtDNA comparison foundation | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/mitochondrial-comparison.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>mtDNA comparison foundation</span></nav>
+<h1 id="mtdna-comparison-foundation">mtDNA comparison foundation</h1>
+<p>Closest-published-mitogenome ranking is not implemented. The owner-approved first step for #2167 is shared indel normalization, not a SNP-only comparison. These internal helpers do not change <code>lineage mt</code> or its HaploGrep result.</p>
+<h2 id="indel-representation">Indel representation<a class="heading-anchor" href="#indel-representation" aria-label="Link to section">#</a></h2>
+<p><code>core.mt_variant_normalization.normalize_variant(position, ref, alt)</code> accepts an explicit biallelic VCF-style allele against the bundled, checksum-verified rCRS. It trims redundant sequence and left-aligns indels in repeat tracts by extending both alleles with the preceding reference base. It retains a VCF anchor, including a right anchor for a deletion at position 1. It does not wrap around the linear reference origin or shift across rCRS's unknown base at 3107. Edits whose changed REF footprint is only that placeholder (including <code>3107del</code>, <code>3106 CN C</code> and <code>3107 N C</code>) are not comparable on either side. They raise <code>MtPlaceholderVariantError</code>, a subclass of <code>ValueError</code>, so callers can skip the event rather than fail the sample. Other edits changing real bases across the placeholder remain invalid. An unchanged N anchor is allowed: <code>3108del</code>, <code>3109del</code> and <code>3107 NT N</code> all become the same right-anchored event, <code>(3108, TT, T)</code>, without moving across 3107.</p>
+<p><code>normalize_notation(tokens)</code> accepts SAM2/HaploGrep-style rCRS difference notation: substitutions, deletions, deletion ranges and indexed insertions. It joins adjacent deletion positions and contiguous insertion indexes before normalizing. Unknown and mixed alleles, symbolic VCF alleles, reference calls, REF mismatches and unsupported annotations are rejected, not treated as reference evidence.</p>
+<p>The <a href="https://doi.org/10.1093/nargab/lqaf079" target="_blank" rel="noopener noreferrer">mitoLEAF paper</a> gives <code>5747del</code> and <code>5752del</code> as alternative placements. Both become <code>(5746, GA, G)</code> against rCRS. Tests also cover the separate C runs on either side of 310 and 16189, multi-base deletions and the 514–523 dinucleotide repeat. A regression compares real <code>bcftools norm -f</code> output against these helpers and checks that the original and normalized alleles reconstruct the same sequence.</p>
+<p>This is <strong>single-allele normalization</strong>, not whole-haplotype alignment. Neighboring substitutions can alter repeat tracts. Independently normalized alleles can overlap; <code>normalize_notation</code> rejects duplicate or overlapping normalized reference spans with a "requires haplotype alignment" error rather than collapsing events. Different decompositions of a complex haplotype are not guaranteed to converge. Whole-haplotype reconstruction, joint normalization and callable-mask transport must be qualified before ranking.</p>
+<h2 id="marshall-2020-positional-mask">Marshall 2020 positional mask<a class="heading-anchor" href="#marshall-2020-positional-mask" aria-label="Link to section">#</a></h2>
+<p><code>core.mt_comparison_filters.MARSHALL_2020_POSITIONS</code> is the complete union of 92 unique rCRS coding-region positions in <strong>both columns of Table 1</strong> of <a href="https://doi.org/10.3390/genes11101140" target="_blank" rel="noopener noreferrer">Marshall et al. (2020), Genes 11:1140</a>. It is not the smaller set observed in mitoLEAF's collection. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7599696/#genes-11-01140-t001" target="_blank" rel="noopener noreferrer">primary table</a> is independently transcribed in the regression test. Supplement Table S1, <a href="https://mdpi-res.com/d_attachment/genes/genes-11-01140/article_deploy/genes-11-01140-s001.xlsx" target="_blank" rel="noopener noreferrer"><code>genes-11-01140-s001.xlsx</code></a>, corroborates the positional union. Both positions of the 9205–9206 deletion and all five changed positions of the 3902–3908 inversion are included. Multiple alternate alleles at a position collapse into one exclusion.</p>
+<p><code>comparison_positions(sample_callable, published_callable)</code> intersects two explicit rCRS callable masks and removes <code>MT_COMPARISON_EXCLUDED_POSITIONS</code>: the Marshall positions plus the 3107 placeholder, which HaploGrep and EMPOP do not report. The filter is allele-independent and applies to both sides. It neither infers callability from a variants-only file nor chooses a coverage threshold. Additional verified exclusions can be passed as a union with <code>MT_COMPARISON_EXCLUDED_POSITIONS</code>; HaploGrep hotspot exclusions have not yet been verified here.</p>
+<p>The 92-position list is complete as published, but <strong>is not yet a transported indel-event mask</strong>. Supplement S1 explicitly notes MitoMap's 5′ versus EMPOP's 3′ indel placement, including <code>3271del</code> versus <code>3273del</code>. A future comparison must keep the excluded evidence excluded when moving indels, including insertions at 5537 and 7471 and the 9205–9206 deletion. Removing positions only after left-normalization could restore an excluded event under another coordinate. No clinical classification or new lineage filtering is enabled by this helper.</p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/mitochondrial-comparison.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/mitochondrial-comparison.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

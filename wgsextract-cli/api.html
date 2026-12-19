@@ -788,6 +788,131 @@ ancestry PCs; recorded as the sample's <code>contamination</code> fact. Optional
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.qc.segments(QcSegmentsParams)</code></h3>
+<p>CLI: <code>wgsextract qc segments</code>.
+Certification: Tested. Fixed-panel VCF comparisons checked on synthetic pairs; physical Mb only, no Chromato parity or real-pair qualification.</p>
+<p>Find shared segments (roles segments, segment_blocks, segments_summary).</p>
+<p><code>QcSegmentsParams</code>: Compare two single-sample VCFs on a named local autosomal SNP panel.</p>
+<p>Writes segments.tsv, blocks.tsv.gz and summary.json in a separate run
+folder. Lengths are physical Mb, not genetic-map cM.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>First single-sample VCF (same confirmed build).</td>
+</tr>
+<tr>
+<td><code>input2</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input2</code></td>
+<td>Second single-sample VCF.</td>
+</tr>
+<tr>
+<td><code>sites</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--sites</code></td>
+<td>Named local SNP sites VCF with build contig lengths.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Output folder (default: output_directory, else WGSEv6/ beside input, or the input's folder).</td>
+</tr>
+<tr>
+<td><code>min_snps</code></td>
+<td><code>int</code></td>
+<td><code>100</code></td>
+<td><code>--min-snps</code></td>
+<td>Minimum jointly called SNPs per segment (100).</td>
+</tr>
+<tr>
+<td><code>min_mb</code></td>
+<td><code>float</code></td>
+<td><code>6.0</code></td>
+<td><code>--min-mb</code></td>
+<td>Minimum physical segment length in Mb (6).</td>
+</tr>
+<tr>
+<td><code>block_size</code></td>
+<td><code>int</code></td>
+<td><code>100000</code></td>
+<td><code>--block-size</code></td>
+<td>Block width in bases (100000).</td>
+</tr>
+<tr>
+<td><code>max_gap</code></td>
+<td><code>int</code></td>
+<td><code>500000</code></td>
+<td><code>--max-gap</code></td>
+<td>Maximum gap between called sites in bases (500000).</td>
+</tr>
+<tr>
+<td><code>hard_match_snps</code></td>
+<td><code>int</code></td>
+<td><code>100</code></td>
+<td><code>--hard-match-snps</code></td>
+<td>Matching SNPs needed for a hard shared block (100).</td>
+</tr>
+<tr>
+<td><code>hard_mismatch_snps</code></td>
+<td><code>int</code></td>
+<td><code>2</code></td>
+<td><code>--hard-mismatch-snps</code></td>
+<td>Opposite homozygotes needed for a hard unshared block (2).</td>
+</tr>
+<tr>
+<td><code>hard_mismatch_rate</code></td>
+<td><code>float</code></td>
+<td><code>0.03</code></td>
+<td><code>--hard-mismatch-rate</code></td>
+<td>Hard unshared block mismatch fraction (0.03).</td>
+</tr>
+<tr>
+<td><code>shared_mismatch_rate</code></td>
+<td><code>float</code></td>
+<td><code>0.01</code></td>
+<td><code>--shared-mismatch-rate</code></td>
+<td>Expected shared-block mismatch fraction (0.01).</td>
+</tr>
+<tr>
+<td><code>unshared_mismatch_rate</code></td>
+<td><code>float</code></td>
+<td><code>0.12</code></td>
+<td><code>--unshared-mismatch-rate</code></td>
+<td>Expected unshared-block mismatch fraction (0.12).</td>
+</tr>
+</tbody>
+</table></div>
 <h2><code>api.ancestry</code></h2>
 <p><code>ancestry</code>: Ancestral Roots (Admixture), relatedness/kinship and runs of homozygosity.</p>
 <h3><code>api.ancestry.admixture(AncestryAdmixtureParams)</code></h3>
@@ -9233,7 +9358,8 @@ and <code>qc1_score</code> through <code>qc3_score</code>. <code>details[&quot;p
 every Yleaf prediction row and <code>details[&quot;tree&quot;]</code> the tree's <code>id</code>,
 <code>name</code>, <code>version</code>, <code>date</code> and <code>license</code>.</p>
 <p><code>LineageYParams</code>: Predict the Y haplogroup with the bundled native Yleaf from a BAM, CRAM
-or VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder.</p>
+or VCF/BCF, or opt into independent Clade Finder-style scoring.
+Outputs go to <code>yleaf/</code> or <code>clade_finder/</code> in the output folder.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -9330,6 +9456,13 @@ or VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder.</p>
 <td>A Yleaf-format tree JSON to use instead of --tree, with its markers in --pos-file; QC1 backbone checks are skipped.</td>
 </tr>
 <tr>
+<td><code>engine</code></td>
+<td><code>str</code></td>
+<td><code>'yleaf'</code></td>
+<td><code>--engine</code></td>
+<td>Scoring engine (default: yleaf). clade-finder: terminal positives minus all path negatives; independent Clade Finder-style scoring, not YSEQ parity. One of: <code>yleaf</code>, <code>clade-finder</code></td>
+</tr>
+<tr>
 <td><code>min_reads</code></td>
 <td><code>int</code></td>
 <td><code>10</code></td>
@@ -9355,7 +9488,7 @@ or VCF/BCF. Outputs go to <code>yleaf/</code> in the output folder.</p>
 <td><code>float</code></td>
 <td><code>0.95</code></td>
 <td><code>--min-score</code></td>
-<td>Minimum QC score of a reported haplogroup prediction.</td>
+<td>Minimum Yleaf QC score (not used by clade-finder).</td>
 </tr>
 <tr>
 <td><code>ancient</code></td>

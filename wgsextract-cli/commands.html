@@ -124,7 +124,7 @@
 <tr>
 <td><code>lineage y</code></td>
 <td>Predict paternal haplogroups with native Yleaf-derived analysis (BAM/CRAM/VCF).</td>
-<td>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and the tree's name and version.</td>
+<td>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and tree version. --engine clade-finder: clade_finder/clade_finder.json, tied candidates and branch evidence.</td>
 <td>bcftools, samtools; minutes on a 30x genome</td>
 <td><code>wgsextract lineage y --input sample.cram</code></td>
 </tr>
@@ -265,7 +265,7 @@
 <td><code>annotate vep</code></td>
 <td>Variant Effect Predictor, with vep-rs (default) or Ensembl VEP (--engine ensembl).</td>
 <td>&lt;input stem&gt;_vep.vcf.gz (or .tsv/.json with --format), with VEP's summary.</td>
-<td>bcftools, tabix, vep-rs; depending on options and inputs, also: samtools, vep; minutes on a 30x genome</td>
+<td>bcftools, tabix, vep-rs; depending on options and inputs, also: bgzip, samtools, vep; minutes on a 30x genome</td>
 <td><code>wgsextract annotate vep --input sample.vcf.gz</code></td>
 </tr>
 <tr>
@@ -967,6 +967,13 @@
 <td>&lt;stem&gt;.panel_audit.json and &lt;stem&gt;.panel_audit.tsv (or .parquet); research only.</td>
 <td>bcftools; depending on options and inputs, also: samtools; seconds on a 30x genome</td>
 <td><code>wgsextract health panel audit --panel my_panel.toml --vcf-input sample.vcf.gz --research-panel</code></td>
+</tr>
+<tr>
+<td><code>qc segments</code></td>
+<td>Find shared autosomal segments in two VCFs on local SNP sites.</td>
+<td>segments.tsv, blocks.tsv.gz and summary.json in a separate run folder; lengths in Mb, not cM.</td>
+<td>bcftools, bgzip, tabix, samtools; minutes on a 30x genome</td>
+<td><code>wgsextract qc segments --input a.vcf.gz --input2 b.vcf.gz --sites panel.vcf.gz</code></td>
 </tr>
 <tr>
 <td><code>qc coverage</code></td>
