@@ -7,7 +7,7 @@ __Latest Releases__ you can install on the supported platforms ([pre-v6](#suppor
 | :--- | :---: | :---: | :---: | :---: |
 | **[v4](https://github.com/WGSExtract/WGSExtract-v4split/releases/download/2026-12-13/WGSExtract-Dev56_13Dec2026_installer.zip)** | [44.16](https://github.com/WGSExtract/WGSExtract-v4split/releases/tag/2026-12-13) | 13 Dec 2026 | 20555ad96ac9eb44afc25c158b15b843 | [v4](https://get.wgse.io/WGSExtract_v4_User_Manual) |
 | **[v5](https://get.wgse.io//WGSExtract-Dev48_30Apr2024_installer.zip )** | 48 | 30 Apr 2024 | (not yet available) | [v5](https://get.wgse.io/WGSExtract_v5_User_Manual) |
-| **[v6](https://wgsextract.github.io/wgsextract-cli/app/)** | 0.16.1 | 10 Dec 2026 | (signed, self-checking installers) | [GUI](https://wgsextract.github.io/wgsextract-cli/app/docs/index.html) |
+| **[v6](https://wgsextract.github.io/wgsextract-cli/app/)** | 0.17.2 | 19 Dec 2026 | (signed, self-checking installers) | [GUI](https://wgsextract.github.io/wgsextract-cli/app/docs/index.html) |
 
 * Dev(olper), Alpha and Beta tracks have been removed.
 * v4 is the latest, stable release (think Beta). v5 is unavailable for the moment (think Alpha). Served from [get.wgse.io](https://get.wgse.io/). The v4 link above is the v56 installer (program v44.16) from the [v44.16 release on GitHub](https://github.com/WGSExtract/WGSExtract-v4split/releases/tag/2026-12-13), which also lists every package in that release.
