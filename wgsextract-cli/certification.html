@@ -388,131 +388,11 @@
 <td>—</td>
 <td>2026-12-09</td>
 </tr>
-<tr id="command-vep-download">
-<td><code>vep download</code></td>
-<td>setup</td>
-<td>Experimental</td>
-<td>Fixture resource acquisition does not qualify all upstream downloads. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vep_resources.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-vep-verify">
-<td><code>vep verify</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Local cache and resource checks on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vep_resources.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-vep-delete">
-<td><code>vep delete</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Local cache deletion checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vep_resources.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-aadr">
-<td><code>ref aadr</code></td>
-<td>setup</td>
-<td>Experimental</td>
-<td>Resource acquisition fixtures do not qualify upstream AADR releases. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/aadr.md">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-ybrowse">
-<td><code>ref ybrowse</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>YBrowse resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ybrowse.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-somalier">
-<td><code>ref somalier</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Resource install, validation and removal checked with fixture archives. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_somalier_relate.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-ancestry">
-<td><code>ref ancestry</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Reference panel installation and reuse checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_ancestry.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-yleaf">
-<td><code>ref yleaf</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Yleaf tree and prediction table installation, status, and removal checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_needs.py">1</a></td>
-<td>—</td>
-<td>2026-12-11</td>
-</tr>
-<tr id="command-ref-haplogrep">
-<td><code>ref haplogrep</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Haplogrep tree installation, status, and removal checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_needs.py">1</a></td>
-<td>—</td>
-<td>2026-12-11</td>
-</tr>
-<tr id="command-ref-gnomad-sv">
-<td><code>ref gnomad-sv</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Structural-variant resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sv_frequency.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-imputation">
-<td><code>ref imputation</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Panel installation and reuse checked with fixture GLIMPSE2 resources. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_imputation.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
 <tr id="command-ref-list">
 <td><code>ref list</code></td>
 <td>setup</td>
 <td>Tested</td>
 <td>Local reference inventory and resource state checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-get">
-<td><code>ref get</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Catalog genome downloads and direct URL downloads checked against a local HTTP server. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-remove">
-<td><code>ref remove</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Catalog reference genome removal checked in fixture libraries. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-index">
-<td><code>ref index</code></td>
-<td>setup</td>
-<td>Validated</td>
-<td>Canonical hs38 BWA index used in the HG002 30× Windows qualification; other indexes and --dense-sa were not part of that run. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">2</a></td>
-<td>Windows</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-check">
-<td><code>ref check</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Reference checks and N-run counts exercised with real faidx and fixture FASTAs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -524,147 +404,83 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-ref-recheck">
-<td><code>ref recheck</code></td>
+<tr id="command-ref-get">
+<td><code>ref get</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Catalog genome downloads and direct URL downloads checked against a local HTTP server. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-check">
+<td><code>ref check</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Reference checks and N-run counts exercised with real faidx and fixture FASTAs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-index">
+<td><code>ref index</code></td>
+<td>setup</td>
+<td>Validated</td>
+<td>Canonical hs38 BWA index used in the HG002 30× Windows qualification; other indexes and --dense-sa were not part of that run. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">2</a></td>
+<td>Windows</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-remove">
+<td><code>ref remove</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Catalog reference genome removal checked in fixture libraries. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-data-list">
+<td><code>data list</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Managed annotation and analysis dataset listing checked on fixture libraries. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_status.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-status">
+<td><code>data status</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Annotation and analysis dataset inventory checked on fixture libraries. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_status.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-get">
+<td><code>data get</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Managed dataset download, build and import checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-check">
+<td><code>data check</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Offline dataset and VEP cache verification checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_status.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-remove">
+<td><code>data remove</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Managed dataset and VEP cache removal checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_library_deletes.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-recheck">
+<td><code>data recheck</code></td>
 <td>setup</td>
 <td>Experimental</td>
 <td>Release comparison fixtures do not establish real-data correctness. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_release_recheck_delta.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-gene-map">
-<td><code>ref gene-map</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Gene maps and aliases checked on fixture annotations. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_gene_map.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-cytobands">
-<td><code>ref cytobands</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Cytoband normalization checked on fixture resources. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_cytobands.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-regulatory">
-<td><code>ref regulatory</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>SCREEN track acquisition checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_regulatory.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-gtex">
-<td><code>ref gtex</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Pinned GTEx archive installation checked on fixtures and the full release. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_gtex.py">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1662#issuecomment-7234989350">2</a></td>
-<td>—</td>
-<td>2026-11-27</td>
-</tr>
-<tr id="command-ref-clinvar">
-<td><code>ref clinvar</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>ClinVar resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-dbsnp">
-<td><code>ref dbsnp</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>dbSNP resource checks on fixture variants. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_dbsnp.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-revel">
-<td><code>ref revel</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>REVEL resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-phylop">
-<td><code>ref phylop</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>phyloP resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-gnomad">
-<td><code>ref gnomad</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>gnomAD resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-spliceai">
-<td><code>ref spliceai</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>SpliceAI resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-alphamissense">
-<td><code>ref alphamissense</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>AlphaMissense resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-pharmgkb">
-<td><code>ref pharmgkb</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>PharmGKB resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_pharmgkb.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-cadd">
-<td><code>ref cadd</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>CADD resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-gerp">
-<td><code>ref gerp</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>GERP resource preparation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-bootstrap">
-<td><code>ref bootstrap</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Local resource bundle setup checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_bootstrap_config.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-acmg-data">
-<td><code>ref acmg-data</code></td>
-<td>setup</td>
-<td>Experimental</td>
-<td>Research resource preparation checked on fixtures; not a clinical resource qualification. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_acmg_data.py">1</a></td>
-<td>—</td>
-<td>2026-11-25</td>
-</tr>
-<tr id="command-ref-microarray-targets">
-<td><code>ref microarray-targets</code></td>
-<td>setup</td>
-<td>Tested</td>
-<td>Microarray target files and validation checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_targets.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>

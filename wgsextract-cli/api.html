@@ -57,13 +57,14 @@ called with <code>check=False</code>. They accept a <code>progress</code> callba
 <code>CancelToken</code>. Operations that write files or run long run one at a time
 per process; quick read-only ones (<code>inspect</code>, <code>microarray identify</code>, <code>lookup variant</code>,
 <code>library facts</code>, <code>library list</code>, <code>library show</code>, <code>library scan</code>,
-<code>library examples</code>, <code>ref status</code>, <code>ref recheck</code>, <code>ref list</code>,
-<code>report diff</code>, <code>tools check</code>, <code>tools list</code>)
+<code>library examples</code>, <code>ref status</code>, <code>ref list</code>, <code>data status</code>,
+<code>data list</code>, <code>data recheck</code>, <code>report diff</code>, <code>tools check</code>,
+<code>tools list</code>)
 may run on several threads at once, each call with its own result, progress,
 cancellation and settings, unless asked to save files (<code>inspect</code> with
 <code>detailed</code> or <code>table_format</code>, <code>library examples</code> with <code>download</code>,
 <code>install</code> or <code>delete</code>, <code>ref list</code> with <code>remote_sizes</code>,
-<code>ref recheck</code> with <code>online</code>),
+<code>data recheck</code> with <code>online</code>),
 which makes them one at a time too. They write the same
 output files and manifests as the CLI but print nothing to stdout: the
 human-readable report the CLI would print is in <code>Result.text</code> instead, and
@@ -80,10 +81,10 @@ from its Params fields, so the API and <code>--help</code> cannot drift.</p>
 <code>api.qc</code>, <code>api.ancestry</code>, <code>api.health</code>,
 <code>api.reads</code>, <code>api.call</code>, <code>api.consensus</code>, <code>api.annotate</code>,
 <code>api.vcf</code>, <code>api.lineage</code>, <code>api.methylation</code>,
-<code>api.microarray</code>, <code>api.ref</code>, <code>api.report</code>,
+<code>api.microarray</code>, <code>api.ref</code>, <code>api.data</code>, <code>api.report</code>,
 <code>api.lookup</code>, <code>api.library</code>, <code>api.support</code>,
 <code>api.workflow</code>, <code>api.sign</code>, <code>api.tools</code>,
-<code>api.vep</code>, <code>api.dev</code>, <code>api.fastq</code>) follow
+<code>api.dev</code>, <code>api.fastq</code>) follow
 semantic versioning from the 1.0 release; adding fields with defaults is not
 a breaking change.
 Modules whose names start with <code>_</code> are private and may change at any time.</p>
@@ -907,7 +908,7 @@ Certification: Tested. Relatedness inputs and output checked on fixture genotype
 <code>relate_pairs</code>, <code>relate_report</code>, <code>somalier_sketch</code>).</p>
 <p><code>AncestryRelateParams</code>: Sex, relatedness and continental ancestry with somalier.</p>
 <p>Requires optional somalier (Linux/macOS) and sites from
-<code>ref somalier --install</code> or <code>--sites</code>. See docs/relate.md for
+<code>data get somalier</code> or <code>--sites</code>. See docs/relate.md for
 sketch reuse, output tables and sample-swap checks.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -974,7 +975,7 @@ sketch reuse, output tables and sample-swap checks.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--sites</code></td>
-<td>Sites VCF to genotype (default: from 'ref somalier --install').</td>
+<td>Sites VCF to genotype (default: from 'data get somalier').</td>
 </tr>
 <tr>
 <td><code>ped</code></td>
@@ -3846,7 +3847,7 @@ are mismapped.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--ybrowse</code></td>
-<td>With --target y and the vcf format: call installed, allele-annotated yBrowse SNP targets (GRCh38, or GRCh37 after ref ybrowse --grch37; no downloads) into &lt;input&gt;_Y_ybrowse.vcf.gz instead.</td>
+<td>With --target y and the vcf format: call installed, allele-annotated yBrowse SNP targets (GRCh38, or GRCh37 after data get ybrowse --grch37; no downloads) into &lt;input&gt;_Y_ybrowse.vcf.gz instead.</td>
 </tr>
 </tbody>
 </table></div>
@@ -4262,7 +4263,7 @@ installed primary-Y SNP targets as <code>&lt;input&gt;_Y_ybrowse.vcf.gz</code>.<
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--ybrowse</code></td>
-<td>Call installed, allele-annotated yBrowse SNP targets (GRCh38, or GRCh37 after ref ybrowse --grch37; no downloads).</td>
+<td>Call installed, allele-annotated yBrowse SNP targets (GRCh38, or GRCh37 after data get ybrowse --grch37; no downloads).</td>
 </tr>
 <tr>
 <td><code>y_scope</code></td>
@@ -5010,7 +5011,7 @@ a genotype-only VCF such as microarray calls (<code>vcf_input</code>) with Beagl
 has GP below <code>min_gp</code> (GLIMPSE2: 0.9, Beagle: 0.95) are FILTERed
 <code>ImpLowConf</code>. Site INFO/DR2 is not a single-sample confidence measure:
 <code>min_info</code> is an explicit opt-in site filter, meaningful only for
-multi-sample cohorts. Install panel chromosomes with <code>ref imputation</code>.</p>
+multi-sample cohorts. Install panel chromosomes with <code>data get imputation</code>.</p>
 <p>GLIMPSE2 runs <code>threads</code> chunks at once, one thread each, largest
 first, as many as fit the memory available (or <code>memory</code> per chunk);
 the output doesn't depend on how many.</p>
@@ -7248,7 +7249,7 @@ Certification: Tested. Frequency annotation checked on fixture alleles.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>gnomad_vcf_path</code>)</td>
 <td><code>--gnomad-file</code></td>
-<td>Path to gnomAD data: a sites VCF, or the allele-frequency table from 'ref gnomad --release 4.1 --download'.</td>
+<td>Path to gnomAD data: a sites VCF, or the allele-frequency table from 'data get gnomad --release 4.1'.</td>
 </tr>
 <tr>
 <td><code>max_af</code></td>
@@ -7366,7 +7367,7 @@ CNV carrier frequencies and cross-type INS/DUP matches are excluded.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>gnomad_sv_path</code>)</td>
 <td><code>--gnomad-sv-file</code></td>
-<td>gnomAD-SV table (default: the library's, from 'ref gnomad-sv').</td>
+<td>gnomAD-SV table (default: the library's, from 'data get gnomad-sv').</td>
 </tr>
 <tr>
 <td><code>gnomad_lr_file</code></td>
@@ -10154,21 +10155,21 @@ bootstrap; the genotypes never leave this computer.</p>
 </tbody>
 </table></div>
 <h2><code>api.ref</code></h2>
-<p><code>ref</code>: the reference library: genomes, their indexes and N counts, and
-the annotation data and panels other commands read.</p>
-<p><code>ref</code> names a FASTA (<code>index</code>, <code>check</code>) or the reference
-library folder, or a FASTA inside it; unset, it is config.toml's
-<code>reference_fasta</code>, else the configured or default library. Installers write
-into the library and record what they wrote as the result's outputs:</p>
+<p><code>ref</code>: reference genomes, their indexes, N counts and library status.</p>
+<p><code>ref</code> names a FASTA (<code>index</code>, <code>check</code>) or the reference library folder,
+or a FASTA inside it; unset, it is config.toml's <code>reference_fasta</code>, else the
+configured or default library. Annotation and analysis datasets live under
+<code>api.data</code>:</p>
 <pre><code class="language-python">api.ref.check(api.RefCheckParams(ref=Path(&quot;lib/genomes/hs38DH.fa.gz&quot;)))
 api.ref.status(api.RefStatusParams()).details[&quot;genomes&quot;]
 </code></pre>
-<h3><code>api.ref.aadr(RefAadrParams)</code></h3>
-<p>CLI: <code>wgsextract ref aadr</code>.
-Certification: Experimental. Resource acquisition fixtures do not qualify upstream AADR releases.</p>
-<p>Install the panel; output role <code>reference_resource</code>.</p>
-<p><code>RefAadrParams</code>: Install the CC0 AADR v66.p1 SNP panels (HO, 1240K, 2M; ~38 MB) into the
-library, or delete them.</p>
+<h3><code>api.ref.list(RefListParams)</code></h3>
+<p>CLI: <code>wgsextract ref list</code>.
+Certification: Tested. Local reference inventory and resource state checked.</p>
+<p>List the library's catalog genomes with their status, size and N counts.</p>
+<p><code>RefListParams</code>: List the catalog's genomes with their status in the library (installed,
+unindexed, incomplete or missing), size, N counts and VEP cache, then the
+gene maps and annotation data it holds.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -10195,28 +10196,34 @@ library, or delete them.</p>
 <td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
 </tr>
 <tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed AADR SNP panels</td>
-</tr>
-<tr>
 <td><code>ref</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+<td>Reference library folder or FASTA (default: configured library).</td>
+</tr>
+<tr>
+<td><code>remote_sizes</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--remote-sizes</code></td>
+<td>Fetch uncached remote genome sizes (HTTP HEAD/FTP SIZE; cached 30 days).</td>
+</tr>
+<tr>
+<td><code>catalog_only</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--catalog-only</code></td>
+<td>List the shipped catalog, not local inventory.</td>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.ref.somalier(RefSomalierParams)</code></h3>
-<p>CLI: <code>wgsextract ref somalier</code>.
-Certification: Tested. Resource install, validation and removal checked with fixture archives.</p>
-<p>Install the resources; output role <code>reference_resource</code>.</p>
-<p><code>RefSomalierParams</code>: Install somalier's hash-pinned sites files (MIT) and the labelled
-1000 Genomes sketches (CC BY 4.0, Zenodo 3479773) that <code>ancestry relate</code>
-uses, about 85 MB, or delete them.</p>
+<h3><code>api.ref.status(RefStatusParams)</code></h3>
+<p>CLI: <code>wgsextract ref status</code>.
+Certification: Tested. Resource inventory checked in a local fixture library.</p>
+<p>Report the reference library; the report is the result's <code>details</code>.</p>
+<p><code>RefStatusParams</code>: Report genomes, indexes, annotations and test genome in <code>details</code>.
+See docs/reference-genomes.md.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -10243,27 +10250,50 @@ uses, about 85 MB, or delete them.</p>
 <td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
 </tr>
 <tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed somalier sites and 1000 Genomes sketches</td>
-</tr>
-<tr>
 <td><code>ref</code></td>
 <td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>None</code></td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+<td>Reference library or FASTA (defaults: reference_library, reference_fasta's, or default).</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>BAM/CRAM or VCF selecting annotation build.</td>
+</tr>
+<tr>
+<td><code>mygenomes_library</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--mygenomes-library</code></td>
+<td>Test genome folder (config mygenomes_library, else mygenomes/).</td>
+</tr>
+<tr>
+<td><code>annotation_vcf</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--annotation-vcf</code></td>
+<td>Custom annotation VCF.</td>
+</tr>
+<tr>
+<td><code>inventory_only</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--inventory-only</code></td>
+<td>Read local metadata; skip FASTAs.</td>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.ref.imputation(RefImputationParams)</code></h3>
-<p>CLI: <code>wgsextract ref imputation</code>.
-Certification: Tested. Panel installation and reuse checked with fixture GLIMPSE2 resources.</p>
-<p>Install or delete panel chromosomes; output role <code>reference_resource</code>.</p>
-<p><code>RefImputationParams</code>: Install SHA-256-pinned GRCh38 1000 Genomes 30x panel chromosomes
-and prepare GLIMPSE2 binary references, or delete installed chromosomes.</p>
+<h3><code>api.ref.get(RefGetParams)</code></h3>
+<p>CLI: <code>wgsextract ref get</code>.
+Certification: Tested. Catalog genome downloads and direct URL downloads checked against a local HTTP server.</p>
+<p>Download <code>params.genome</code> into the library (output roles <code>reference</code>
+and <code>reference_sidecar</code>), or fetch <code>params.url</code> to <code>params.out</code>
+(CLI/local only; output role <code>download</code>).</p>
+<p><code>RefGetParams</code>: Download a catalog reference genome into the library (with mirror
+fallback), or fetch a FASTA from <code>--url</code> to <code>--out</code> (CLI only).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -10290,18 +10320,11 @@ and prepare GLIMPSE2 binary references, or delete installed chromosomes.</p>
 <td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
 </tr>
 <tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed imputation panel chromosomes</td>
-</tr>
-<tr>
-<td><code>chromosomes</code></td>
+<td><code>genome</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
-<td><code>--chromosomes</code></td>
-<td>Chromosomes: chr20, chr1-22 or all (autosomes only).</td>
+<td><code>GENOME</code></td>
+<td>Catalog code or 1-based index (required unless --url is given).</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -10311,20 +10334,31 @@ and prepare GLIMPSE2 binary references, or delete installed chromosomes.</p>
 <td>Reference FASTA or library (default: reference_fasta, else header).</td>
 </tr>
 <tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads (default: cpu_threads or auto).</td>
+<td><code>url</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--url</code></td>
+<td>Download a FASTA from a URL (requires --out; CLI only).</td>
+</tr>
+<tr>
+<td><code>out</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--out</code></td>
+<td>Output FASTA file path for --url (CLI only).</td>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.ref.ancestry(RefAncestryParams)</code></h3>
-<p>CLI: <code>wgsextract ref ancestry</code>.
-Certification: Tested. Reference panel installation and reuse checked on fixtures.</p>
-<p>Install the resources; output role <code>reference_resource</code>.</p>
-<p><code>RefAncestryParams</code>: Install the hash-pinned ancestry reference of <code>ancestry admixture</code>, or
-delete it.</p>
+<h3><code>api.ref.check(RefCheckParams)</code></h3>
+<p>CLI: <code>wgsextract ref check</code>.
+Certification: Tested. Reference checks and N-run counts exercised with real faidx and fixture FASTAs.</p>
+<p>Verify the FASTA (a mismatch fails, a missing <code>.dict</code> is a warning),
+or with <code>count_ns=True</code> count N runs (output roles <code>n_counts</code> and
+<code>n_bins</code>).</p>
+<p><code>RefCheckParams</code>: Check a FASTA's compression, <code>.fai</code>/<code>.gzi</code> and <code>.dict</code> against
+the file and catalog signature (writing a missing <code>.fai</code>/<code>.gzi</code>), or
+with <code>--count-ns</code> count N runs into <code>&lt;ref&gt;_ncnt.csv</code> and
+<code>&lt;ref&gt;_nbin.csv</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -10351,375 +10385,25 @@ delete it.</p>
 <td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
 </tr>
 <tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed ancestry reference</td>
-</tr>
-<tr>
 <td><code>ref</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.gnomad_sv(RefGnomadSvParams)</code></h3>
-<p>CLI: <code>wgsextract ref gnomad-sv</code>.
-Certification: Tested. Structural-variant resource preparation checked on fixtures.</p>
-<p>Install the tables; output role <code>reference_resource</code>.</p>
-<p><code>RefGnomadSvParams</code>: Install the gnomAD structural-variant sites tables that <code>annotate gnomad-sv</code>
-matches SV calls against, or delete them. Each sites VCF is checked
-against a pinned SHA-256, reduced to a small table and deleted. gnomAD
-data have no use restriction.</p>
-<p><code>sr</code>: gnomAD-SV v4.1 for GRCh38 (1.7 GB download) and v2.1 for GRCh37
-(141 MB). <code>lr</code>: the gnomAD-LR 0.1 beta long-read SVs, GRCh38 only,
-streamed out of 53 GB of sites VCFs (one chromosome, up to 4.3 GB, at
-a time).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+<td>Reference FASTA, or a folder holding one unless --count-ns is set (required; default: config reference_fasta).</td>
 </tr>
 <tr>
-<td><code>allow_large_download</code></td>
+<td><code>count_ns</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+<td><code>--count-ns</code></td>
+<td>Count N runs into &lt;ref&gt;_ncnt.csv and &lt;ref&gt;_nbin.csv.</td>
 </tr>
 <tr>
-<td><code>source</code></td>
-<td><code>str</code></td>
-<td><code>'sr'</code></td>
-<td><code>--source</code></td>
-<td>sr: gnomAD-SV (GRCh38, GRCh37). lr: gnomAD-LR (GRCh38, 53 GB). One of: <code>sr</code>, <code>lr</code></td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--build</code></td>
-<td>Only this build (default: all). One of: <code>hg38</code>, <code>hg19</code></td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed gnomAD SV tables</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.gtex(RefGtexParams)</code></h3>
-<p>CLI: <code>wgsextract ref gtex</code>.
-Certification: Tested. Pinned GTEx archive installation checked on fixtures and the full release.</p>
-<p>Check or install the pinned GTEx track; output role <code>gtex_track</code>.</p>
-<p><code>RefGtexParams</code>: Verify or explicitly download a GRCh38 GTEx v10 eQTL track.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--download</code></td>
-<td>Fetch the pinned archive from storage.googleapis.com (SuSiE: 174 MB; --pairs: 2.56 GB to install one tissue).</td>
-</tr>
-<tr>
-<td><code>pairs</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--pairs</code></td>
-<td>GTEx significant pairs tissue (e.g. Whole_Blood), instead of SuSiE.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.regulatory(RefRegulatoryParams)</code></h3>
-<p>CLI: <code>wgsextract ref regulatory</code>.
-Certification: Tested. SCREEN track acquisition checked on fixtures.</p>
-<p>Check or install the track; output role <code>regulatory_track</code>.</p>
-<p><code>RefRegulatoryParams</code>: Check, download or import the GRCh38 SCREEN cCRE Registry v4 BED.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>source</code></td>
-<td><code>str</code></td>
-<td><code>'screen'</code></td>
-<td><code>--source</code></td>
-<td>Regulatory data source. One of: <code>screen</code></td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str</code></td>
-<td><code>'hg38'</code></td>
-<td><code>--build</code></td>
-<td>Assembly of the BED. One of: <code>hg38</code></td>
-</tr>
-<tr>
-<td><code>download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--download</code></td>
-<td>Fetch the pinned public BED (129 MB) from downloads.wenglab.org.</td>
-</tr>
-<tr>
-<td><code>bed</code></td>
+<td><code>outdir</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
-<td><code>--bed</code></td>
-<td>Import a sorted, six-column GRCh38 SCREEN v4 BED (may be gzip-compressed).</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.ybrowse(RefYbrowseParams)</code></h3>
-<p>CLI: <code>wgsextract ref ybrowse</code>.
-Certification: Tested. YBrowse resource preparation checked on fixtures.</p>
-<p>Install the snapshot; output role <code>reference_resource</code>.</p>
-<p><code>RefYbrowseParams</code>: Install a verified, sites-only GRCh38 yBrowse snapshot into the
-library, or delete the installed snapshots; <code>grch37</code> lifts it to GRCh37.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed yBrowse snapshots</td>
-</tr>
-<tr>
-<td><code>snapshot</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--snapshot</code></td>
-<td>Use a local GRCh38 VCF(.gz) instead of downloading from ybrowse.org.</td>
-</tr>
-<tr>
-<td><code>grch37</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--grch37</code></td>
-<td>Lift the installed GRCh38 sites to GRCh37 with Ensembl's chain (from the reference bootstrap), checked against the GRCh37 FASTA --ref names or the library's.</td>
-</tr>
-<tr>
-<td><code>chain</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--chain</code></td>
-<td>With --grch37, lift with this chain.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.yleaf(RefYleafParams)</code></h3>
-<p>CLI: <code>wgsextract ref yleaf</code>.
-Certification: Tested. Yleaf tree and prediction table installation, status, and removal checked on fixtures.</p>
-<p>Install or delete Yleaf Y-DNA trees and tables; output role <code>reference_resource</code>.</p>
-<p><code>RefYleafParams</code>: Install every built-in Yleaf Y-DNA tree (YFull, FamilyTreeDNA, ISOGG)
-with its prediction and marker tables, or delete them all. One entry, so
-<code>lineage y</code> can call any or all trees offline.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--build</code></td>
-<td>Only this build's FamilyTreeDNA/ISOGG marker tables (default: all). One of: <code>hg19</code>, <code>hg38</code>, <code>t2t</code></td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed Yleaf trees and tables</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.haplogrep(RefHaplogrepParams)</code></h3>
-<p>CLI: <code>wgsextract ref haplogrep</code>.
-Certification: Tested. Haplogrep tree installation, status, and removal checked on fixtures.</p>
-<p>Install or delete Haplogrep 3 mtDNA trees; output role <code>reference_resource</code>.</p>
-<p><code>RefHaplogrepParams</code>: Install every pinned Haplogrep 3 mtDNA tree (PhyloTree 17 Forensic
-Update, PhyloTree 17, FamilyTreeDNA Mitotree), or delete them all.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed Haplogrep mtDNA trees</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Folder for --count-ns files (default: beside the FASTA; config output_directory is not used).</td>
 </tr>
 </tbody>
 </table></div>
@@ -10814,197 +10498,6 @@ files beside its BWA index.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.ref.check(RefCheckParams)</code></h3>
-<p>CLI: <code>wgsextract ref check</code>.
-Certification: Tested. Reference checks and N-run counts exercised with real faidx and fixture FASTAs.</p>
-<p>Verify the FASTA (a mismatch fails, a missing <code>.dict</code> is a warning),
-or with <code>count_ns=True</code> count N runs (output roles <code>n_counts</code> and
-<code>n_bins</code>).</p>
-<p><code>RefCheckParams</code>: Check a FASTA's compression, <code>.fai</code>/<code>.gzi</code> and <code>.dict</code> against
-the file and catalog signature (writing a missing <code>.fai</code>/<code>.gzi</code>), or
-with <code>--count-ns</code> count N runs into <code>&lt;ref&gt;_ncnt.csv</code> and
-<code>&lt;ref&gt;_nbin.csv</code>.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA, or a folder holding one unless --count-ns is set (required; default: config reference_fasta).</td>
-</tr>
-<tr>
-<td><code>count_ns</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--count-ns</code></td>
-<td>Count N runs into &lt;ref&gt;_ncnt.csv and &lt;ref&gt;_nbin.csv.</td>
-</tr>
-<tr>
-<td><code>outdir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--outdir</code>, <code>-o</code></td>
-<td>Folder for --count-ns files (default: beside the FASTA; config output_directory is not used).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.get(RefGetParams)</code></h3>
-<p>CLI: <code>wgsextract ref get</code>.
-Certification: Tested. Catalog genome downloads and direct URL downloads checked against a local HTTP server.</p>
-<p>Download <code>params.genome</code> into the library (output roles <code>reference</code>
-and <code>reference_sidecar</code>), or fetch <code>params.url</code> to <code>params.out</code>
-(CLI/local only; output role <code>download</code>).</p>
-<p><code>RefGetParams</code>: Download a catalog reference genome into the library (with mirror
-fallback), or fetch a FASTA from <code>--url</code> to <code>--out</code> (CLI only).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>genome</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>GENOME</code></td>
-<td>Catalog code or 1-based index (required unless --url is given).</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>url</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--url</code></td>
-<td>Download a FASTA from a URL (requires --out; CLI only).</td>
-</tr>
-<tr>
-<td><code>out</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--out</code></td>
-<td>Output FASTA file path for --url (CLI only).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.list(RefListParams)</code></h3>
-<p>CLI: <code>wgsextract ref list</code>.
-Certification: Tested. Local reference inventory and resource state checked.</p>
-<p>List the library. <code>details</code> has <code>library</code>, <code>genomes_dir</code> (the
-folder its genomes are in), <code>genomes</code> and <code>resources</code>.</p>
-<p>Each of <code>genomes</code>, in catalog order, has the catalog's <code>code</code>,
-<code>label</code>, <code>source</code> (the mirror), <code>file</code> (the name in <code>genomes_dir</code>),
-<code>url</code>, <code>terms</code> (source, licence, credit and restrictions, or why
-they are unspecified), <code>description</code>, <code>sn_count</code> (sequences in the FASTA) and
-<code>build</code> (<code>hg19</code>, <code>hg38</code>, <code>t2t</code> or null), then its <code>status</code>
-(<code>installed</code> with its <code>.fai</code>, <code>unindexed</code>, <code>incomplete</code> (a
-<code>.partial</code> download) or <code>missing</code>), <code>size_bytes</code> (the FASTA or
-partial download with its <code>.fai</code>, <code>.gzi</code> and <code>.dict</code>; 0 when none)
-and <code>size</code> (the same, as text), <code>remote_bytes</code> (the download size, or
-null when not known: cached, or looked up with <code>remote_sizes</code>), and
-whether its <code>n_counts</code> and a <code>vep_cache</code> for its assembly are in the
-library. <code>resources</code> has <code>gene_maps</code>, then per build <code>clinvar</code>,
-<code>revel</code>, <code>phylop</code> and <code>gnomad</code>, each true when installed. <code>text</code>
-is the CLI's table.</p>
-<p><code>RefListParams</code>: List the catalog's genomes with their status in the library (installed,
-unindexed, incomplete or missing), size, N counts and VEP cache, then the
-gene maps and annotation data it holds.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference library folder or FASTA (default: configured library).</td>
-</tr>
-<tr>
-<td><code>remote_sizes</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--remote-sizes</code></td>
-<td>Fetch uncached remote genome sizes (HTTP HEAD/FTP SIZE; cached 30 days).</td>
-</tr>
-<tr>
-<td><code>catalog_only</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--catalog-only</code></td>
-<td>List the shipped catalog, not local inventory.</td>
-</tr>
-</tbody>
-</table></div>
 <h3><code>api.ref.remove(RefRemoveParams)</code></h3>
 <p>CLI: <code>wgsextract ref remove</code>.
 Certification: Tested. Catalog reference genome removal checked in fixture libraries.</p>
@@ -11062,12 +10555,19 @@ which never change, stay.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.ref.status(RefStatusParams)</code></h3>
-<p>CLI: <code>wgsextract ref status</code>.
-Certification: Tested. Resource inventory checked in a local fixture library.</p>
-<p>Report the library; the report is the result's <code>details</code>.</p>
-<p><code>RefStatusParams</code>: Report genomes, indexes, annotations and test genome in <code>details</code>.
-See docs/reference-genomes.md.</p>
+<h2><code>api.data</code></h2>
+<p><code>data</code>: managed annotation and analysis datasets (including VEP caches
+and reference library bootstrap).</p>
+<p>List, check status, download/install, verify, remove and recheck datasets:</p>
+<pre><code class="language-python">api.data.list(api.DataListParams())
+api.data.get(api.DataGetParams(dataset=&quot;clinvar&quot;))
+api.data.check(api.DataCheckParams(dataset=&quot;vep&quot;, assembly=&quot;GRCh38&quot;))
+</code></pre>
+<h3><code>api.data.list(DataListParams)</code></h3>
+<p>CLI: <code>wgsextract data list</code>.
+Certification: Tested. Managed annotation and analysis dataset listing checked on fixture libraries.</p>
+<p>List all managed datasets with their installed status in <code>details</code>.</p>
+<p><code>DataListParams</code>: List all managed annotation and analysis datasets with local status.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -11098,7 +10598,53 @@ See docs/reference-genomes.md.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--ref</code></td>
-<td>Reference library or FASTA (defaults: reference_library, reference_fasta's, or default).</td>
+<td>Reference library folder or FASTA (default: configured library).</td>
+</tr>
+<tr>
+<td><code>vep_cache</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>vep_cache_directory</code>)</td>
+<td><code>--vep-cache</code></td>
+<td>VEP cache folder (vep).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.data.status(DataStatusParams)</code></h3>
+<p>CLI: <code>wgsextract data status</code>.
+Certification: Tested. Annotation and analysis dataset inventory checked on fixture libraries.</p>
+<p>Report installed annotation and analysis datasets in <code>details</code>.</p>
+<p><code>DataStatusParams</code>: Report status of installed annotation and analysis datasets.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--ref</code></td>
+<td>Reference library or FASTA (default: reference_library or reference_fasta).</td>
 </tr>
 <tr>
 <td><code>input</code></td>
@@ -11106,13 +10652,6 @@ See docs/reference-genomes.md.</p>
 <td><code>None</code></td>
 <td><code>--input</code>, <code>-i</code></td>
 <td>BAM/CRAM or VCF selecting annotation build.</td>
-</tr>
-<tr>
-<td><code>mygenomes_library</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--mygenomes-library</code></td>
-<td>Test genome folder (config mygenomes_library, else mygenomes/).</td>
 </tr>
 <tr>
 <td><code>annotation_vcf</code></td>
@@ -11126,36 +10665,496 @@ See docs/reference-genomes.md.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--inventory-only</code></td>
-<td>Read local metadata; skip FASTAs.</td>
+<td>Read local metadata; skip FASTA inspection.</td>
 </tr>
 <tr>
-<td><code>verify_resource</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--verify-resource</code></td>
-<td>Verify one resource offline. One of: <code>gene-map</code>, <code>dbsnp</code>, <code>microarray-targets</code>, <code>aadr</code>, <code>ybrowse</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>clinvar</code>, <code>revel</code>, <code>gnomad</code>, <code>cadd</code>, <code>gerp</code>, <code>phylop</code>, <code>spliceai</code>, <code>alphamissense</code>, <code>pharmgkb</code></td>
-</tr>
-<tr>
-<td><code>resource_build</code></td>
-<td><code>str</code></td>
-<td><code>'hg38'</code></td>
-<td><code>--resource-build</code></td>
-<td>Build to verify (default: hg38). One of: <code>hg19</code>, <code>hg38</code></td>
-</tr>
-<tr>
-<td><code>resource_release</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--resource-release</code></td>
-<td>gnomAD release to verify. One of: <code>2.1.1</code>, <code>4.1</code></td>
+<td><code>vep_cache</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>vep_cache_directory</code>)</td>
+<td><code>--vep-cache</code></td>
+<td>VEP cache folder (vep).</td>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.ref.recheck(RefRecheckParams)</code></h3>
-<p>CLI: <code>wgsextract ref recheck</code>.
+<h3><code>api.data.get(DataGetParams)</code></h3>
+<p>CLI: <code>wgsextract data get</code>.
+Certification: Tested. Managed dataset download, build and import checked on fixtures.</p>
+<p>Download, build or import <code>params.dataset</code> into the library.</p>
+<p><code>DataGetParams</code>: Download, build or import a managed annotation or analysis dataset.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>dataset</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>DATASET</code></td>
+<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--build</code></td>
+<td>Assembly build (e.g. hg38, hg19; yleaf also accepts t2t). One of: <code>hg38</code>, <code>hg19</code>, <code>t2t</code></td>
+</tr>
+<tr>
+<td><code>release</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--release</code></td>
+<td>gnomAD release (2.1.1 or 4.1). One of: <code>2.1.1</code>, <code>4.1</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--source</code></td>
+<td>Source: sr/lr (gnomad-sv) or screen (regulatory). One of: <code>sr</code>, <code>lr</code>, <code>screen</code></td>
+</tr>
+<tr>
+<td><code>chromosomes</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--chromosomes</code></td>
+<td>Chromosomes: e.g. chr20, chr1-22 or all (acmg-data, imputation).</td>
+</tr>
+<tr>
+<td><code>pairs</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--pairs</code></td>
+<td>GTEx significant pairs tissue (e.g. Whole_Blood), instead of SuSiE.</td>
+</tr>
+<tr>
+<td><code>sa_dir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>acmg_sa_dir</code>)</td>
+<td><code>--sa-dir</code></td>
+<td>fastVEP database folder (acmg-data).</td>
+</tr>
+<tr>
+<td><code>engine</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>vep_engine</code>)</td>
+<td><code>--engine</code></td>
+<td>VEP engine ('vep-rs' or 'ensembl'; default: config vep_engine or 'vep-rs'). One of: <code>ensembl</code>, <code>vep-rs</code></td>
+</tr>
+<tr>
+<td><code>species</code></td>
+<td><code>str</code></td>
+<td><code>'homo_sapiens'</code></td>
+<td><code>--species</code></td>
+<td>Species name (vep).</td>
+</tr>
+<tr>
+<td><code>assembly</code></td>
+<td><code>str</code></td>
+<td><code>'GRCh38'</code></td>
+<td><code>--assembly</code></td>
+<td>VEP assembly (vep). One of: <code>GRCh37</code>, <code>GRCh38</code>, <code>T2T-CHM13v2.0</code></td>
+</tr>
+<tr>
+<td><code>vep_version</code></td>
+<td><code>str</code></td>
+<td><code>'116'</code></td>
+<td><code>--vep-version</code></td>
+<td>Ensembl release version (vep).</td>
+</tr>
+<tr>
+<td><code>vep_cache</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>vep_cache_directory</code>)</td>
+<td><code>--vep-cache</code></td>
+<td>VEP cache folder (vep).</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code> (config <code>cpu_threads</code>)</td>
+<td><code>--threads</code>, <code>-t</code></td>
+<td>CPU threads (default: cpu_threads or auto).</td>
+</tr>
+<tr>
+<td><code>bed</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--bed</code></td>
+<td>Local GRCh38 SCREEN v4 BED to import (regulatory).</td>
+</tr>
+<tr>
+<td><code>snapshot</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--snapshot</code></td>
+<td>Local GRCh38 VCF(.gz) instead of downloading (ybrowse).</td>
+</tr>
+<tr>
+<td><code>grch37</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--grch37</code></td>
+<td>Lift installed GRCh38 yBrowse sites to GRCh37 (ybrowse).</td>
+</tr>
+<tr>
+<td><code>chain</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--chain</code></td>
+<td>LiftOver chain with --grch37 (ybrowse).</td>
+</tr>
+<tr>
+<td><code>spliceai_file</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--spliceai-file</code></td>
+<td>Local GRCh38 SpliceAI VCF (acmg-data).</td>
+</tr>
+<tr>
+<td><code>ensembl_release</code></td>
+<td><code>str</code></td>
+<td><code>'116'</code></td>
+<td><code>--ensembl-release</code></td>
+<td>Ensembl GFF3 release; match your vep-rs cache (acmg-data).</td>
+</tr>
+<tr>
+<td><code>site_data</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--site-data</code></td>
+<td>gnomAD/SpliceAI mode: library or per-run (acmg-data). One of: <code>library</code>, <code>per-run</code></td>
+</tr>
+<tr>
+<td><code>dry_run</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--dry-run</code></td>
+<td>Show sources and terms without building (acmg-data).</td>
+</tr>
+<tr>
+<td><code>save_config</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--save-config</code></td>
+<td>Save bootstrapped reference library path to config.toml (bootstrap).</td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td><code>str</code></td>
+<td><code>'uk'</code></td>
+<td><code>--mirror</code></td>
+<td>Ensembl FTP mirror (vep). One of: <code>ebi</code>, <code>uk</code></td>
+</tr>
+<tr>
+<td><code>variations</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td><code>--variations</code></td>
+<td>Include Ensembl known variants in vep-rs cache (~15 GB; vep).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.data.check(DataCheckParams)</code></h3>
+<p>CLI: <code>wgsextract data check</code>.
+Certification: Tested. Offline dataset and VEP cache verification checked on fixtures.</p>
+<p>Verify <code>params.dataset</code> offline.</p>
+<p><code>DataCheckParams</code>: Verify an installed annotation or analysis dataset offline.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>dataset</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>DATASET</code></td>
+<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--build</code></td>
+<td>Assembly build (e.g. hg38, hg19; yleaf also accepts t2t). One of: <code>hg38</code>, <code>hg19</code>, <code>t2t</code></td>
+</tr>
+<tr>
+<td><code>release</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--release</code></td>
+<td>gnomAD release (2.1.1 or 4.1). One of: <code>2.1.1</code>, <code>4.1</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--source</code></td>
+<td>Source: sr/lr (gnomad-sv) or screen (regulatory). One of: <code>sr</code>, <code>lr</code>, <code>screen</code></td>
+</tr>
+<tr>
+<td><code>chromosomes</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--chromosomes</code></td>
+<td>Chromosomes: e.g. chr20, chr1-22 or all (acmg-data, imputation).</td>
+</tr>
+<tr>
+<td><code>pairs</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--pairs</code></td>
+<td>GTEx significant pairs tissue (e.g. Whole_Blood), instead of SuSiE.</td>
+</tr>
+<tr>
+<td><code>sa_dir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>acmg_sa_dir</code>)</td>
+<td><code>--sa-dir</code></td>
+<td>fastVEP database folder (acmg-data).</td>
+</tr>
+<tr>
+<td><code>engine</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>vep_engine</code>)</td>
+<td><code>--engine</code></td>
+<td>VEP engine ('vep-rs' or 'ensembl'; default: config vep_engine or 'vep-rs'). One of: <code>ensembl</code>, <code>vep-rs</code></td>
+</tr>
+<tr>
+<td><code>species</code></td>
+<td><code>str</code></td>
+<td><code>'homo_sapiens'</code></td>
+<td><code>--species</code></td>
+<td>Species name (vep).</td>
+</tr>
+<tr>
+<td><code>assembly</code></td>
+<td><code>str</code></td>
+<td><code>'GRCh38'</code></td>
+<td><code>--assembly</code></td>
+<td>VEP assembly (vep). One of: <code>GRCh37</code>, <code>GRCh38</code>, <code>T2T-CHM13v2.0</code></td>
+</tr>
+<tr>
+<td><code>vep_version</code></td>
+<td><code>str</code></td>
+<td><code>'116'</code></td>
+<td><code>--vep-version</code></td>
+<td>Ensembl release version (vep).</td>
+</tr>
+<tr>
+<td><code>vep_cache</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>vep_cache_directory</code>)</td>
+<td><code>--vep-cache</code></td>
+<td>VEP cache folder (vep).</td>
+</tr>
+<tr>
+<td><code>spliceai_file</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--spliceai-file</code></td>
+<td>Local GRCh38 SpliceAI VCF (acmg-data).</td>
+</tr>
+<tr>
+<td><code>ensembl_release</code></td>
+<td><code>str</code></td>
+<td><code>'116'</code></td>
+<td><code>--ensembl-release</code></td>
+<td>Ensembl GFF3 release (acmg-data).</td>
+</tr>
+<tr>
+<td><code>site_data</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--site-data</code></td>
+<td>gnomAD/SpliceAI mode: library or per-run (acmg-data). One of: <code>library</code>, <code>per-run</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.data.remove(DataRemoveParams)</code></h3>
+<p>CLI: <code>wgsextract data remove</code>.
+Certification: Tested. Managed dataset and VEP cache removal checked on fixtures.</p>
+<p>Remove <code>params.dataset</code> from the library; missing files are not an error.</p>
+<p><code>DataRemoveParams</code>: Remove an installed annotation or analysis dataset from the library.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>dataset</code></td>
+<td><code>str</code></td>
+<td>required</td>
+<td><code>DATASET</code></td>
+<td>Managed dataset to remove. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--build</code></td>
+<td>Assembly build (e.g. hg38, hg19; yleaf also accepts t2t). One of: <code>hg38</code>, <code>hg19</code>, <code>t2t</code></td>
+</tr>
+<tr>
+<td><code>release</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--release</code></td>
+<td>gnomAD release (2.1.1 or 4.1). One of: <code>2.1.1</code>, <code>4.1</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--source</code></td>
+<td>Source: sr/lr (gnomad-sv) or screen (regulatory). One of: <code>sr</code>, <code>lr</code>, <code>screen</code></td>
+</tr>
+<tr>
+<td><code>chromosomes</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--chromosomes</code></td>
+<td>Chromosomes: e.g. chr20, chr1-22 or all (acmg-data, imputation).</td>
+</tr>
+<tr>
+<td><code>pairs</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--pairs</code></td>
+<td>GTEx significant pairs tissue (e.g. Whole_Blood), instead of SuSiE.</td>
+</tr>
+<tr>
+<td><code>sa_dir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>acmg_sa_dir</code>)</td>
+<td><code>--sa-dir</code></td>
+<td>fastVEP database folder (acmg-data).</td>
+</tr>
+<tr>
+<td><code>engine</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code> (config <code>vep_engine</code>)</td>
+<td><code>--engine</code></td>
+<td>VEP engine ('vep-rs' or 'ensembl'; default: config vep_engine or 'vep-rs'). One of: <code>ensembl</code>, <code>vep-rs</code></td>
+</tr>
+<tr>
+<td><code>species</code></td>
+<td><code>str</code></td>
+<td><code>'homo_sapiens'</code></td>
+<td><code>--species</code></td>
+<td>Species name (vep).</td>
+</tr>
+<tr>
+<td><code>assembly</code></td>
+<td><code>str</code></td>
+<td><code>'GRCh38'</code></td>
+<td><code>--assembly</code></td>
+<td>VEP assembly (vep). One of: <code>GRCh37</code>, <code>GRCh38</code>, <code>T2T-CHM13v2.0</code></td>
+</tr>
+<tr>
+<td><code>vep_version</code></td>
+<td><code>str</code></td>
+<td><code>'116'</code></td>
+<td><code>--vep-version</code></td>
+<td>Ensembl release version (vep).</td>
+</tr>
+<tr>
+<td><code>vep_cache</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>vep_cache_directory</code>)</td>
+<td><code>--vep-cache</code></td>
+<td>VEP cache folder (vep).</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.data.recheck(DataRecheckParams)</code></h3>
+<p>CLI: <code>wgsextract data recheck</code>.
 Certification: Experimental. Release comparison fixtures do not establish real-data correctness.</p>
 <p><code>details</code>: wgsextract.recheck/1. Only <code>online=True</code> uses the network.</p>
-<p><code>RefRecheckParams</code>: Compare the resource releases that result manifests recorded (ClinVar,
+<p><code>DataRecheckParams</code>: Compare the resource releases that result manifests recorded (ClinVar,
 gene lists, ...) with the newest ones: from an answers file, or only with
 <code>online</code> from NCBI's public ClinVar release listing. Nothing is
 downloaded and no analysis is rerun; <code>details</code> is the
@@ -11190,847 +11189,28 @@ downloaded and no analysis is rerun; <code>details</code> is the
 <td><code>tuple[Path, ...]</code></td>
 <td>required</td>
 <td><code>MANIFEST</code></td>
-<td>Result manifests (.manifest.json) whose recorded releases to check; a report's manifest covers the runs it shows.</td>
+<td>Result manifests (.manifest.json) whose recorded releases to check.</td>
 </tr>
 <tr>
 <td><code>answers</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--answers</code></td>
-<td>Newest releases as a wgsextract.release_answers/1 JSON file (offline; e.g. saved by an earlier --online --save-answers run).</td>
+<td>Newest releases as a wgsextract.release_answers/1 JSON file (offline).</td>
 </tr>
 <tr>
 <td><code>online</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--online</code></td>
-<td>Ask the public release listing (ClinVar: ftp.ncbi.nlm.nih.gov) for the newest releases. Sends a plain request for the listing: no sample data, paths or positions. Off unless given.</td>
+<td>Query public release listings (ClinVar: ftp.ncbi.nlm.nih.gov); no sample data is sent.</td>
 </tr>
 <tr>
 <td><code>save_answers</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--save-answers</code></td>
-<td>With --online, also save the answers it got to FILE, to repeat the check offline with --answers.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.cytobands(RefCytobandsParams)</code></h3>
-<p>CLI: <code>wgsextract ref cytobands</code>.
-Certification: Tested. Cytoband normalization checked on fixture resources.</p>
-<p>Validate/install UCSC cytobands (output role <code>reference_resource</code>).
-Missing or invalid tables require explicit <code>download=True</code>.</p>
-<p><code>RefCytobandsParams</code>: Validate installed UCSC cytobands; fetch a missing table only with
-<code>--download</code>. Installs primary-chromosome hg19/hg38 ideograms for the
-offline viewer; no sample data is sent.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str</code></td>
-<td><code>'hg38'</code></td>
-<td><code>--build</code></td>
-<td>Cytoband assembly (default: hg38). One of: <code>hg38</code>, <code>hg19</code></td>
-</tr>
-<tr>
-<td><code>download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--download</code></td>
-<td>Download missing UCSC cytoBand data from hgdownload.soe.ucsc.edu; only the public assembly URL is requested, never sample data.</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the local cytoband table for this build.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--ref</code></td>
-<td>Reference library folder (default: config reference_library); an explicit FASTA resolves its library.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.gene_map(RefGeneMapParams)</code></h3>
-<p>CLI: <code>wgsextract ref gene-map</code>.
-Certification: Tested. Gene maps and aliases checked on fixture annotations.</p>
-<p>Download the gene maps (output role <code>reference_resource</code>) or delete them.</p>
-<p><code>RefGeneMapParams</code>: Download the hg19 and hg38 gene maps into the library, or delete them.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete gene maps instead of downloading</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.clinvar(RefClinvarParams)</code></h3>
-<p>CLI: <code>wgsextract ref clinvar</code>.
-Certification: Tested. ClinVar resource preparation checked on fixtures.</p>
-<p>Download ClinVar; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefClinvarParams</code>: Download or delete official ClinVar hg19/hg38 VCFs.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete ClinVar VCFs.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.dbsnp(RefDbsnpParams)</code></h3>
-<p>CLI: <code>wgsextract ref dbsnp</code>.
-Certification: Tested. dbSNP resource checks on fixture variants.</p>
-<p>Download NCBI dbSNP b151 common rsIDs and build their offline SQLite
-lookup index (output role <code>reference_resource</code>), or delete them.</p>
-<p><code>RefDbsnpParams</code>: Download NCBI dbSNP b151 common human rsIDs (~37M SNPs, VCF + tabix +
-offline SQLite rsID search index) for hg38 and hg19, or delete them.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--build</code></td>
-<td>Only this build (default: both hg38 and hg19). One of: <code>hg38</code>, <code>hg19</code></td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed dbSNP common rsID files</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.revel(RefRevelParams)</code></h3>
-<p>CLI: <code>wgsextract ref revel</code>.
-Certification: Tested. REVEL resource preparation checked on fixtures.</p>
-<p>Download REVEL; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefRevelParams</code>: Download or delete REVEL hg19/hg38 pathogenicity scores.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete REVEL scores.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.phylop(RefPhylopParams)</code></h3>
-<p>CLI: <code>wgsextract ref phylop</code>.
-Certification: Tested. phyloP resource preparation checked on fixtures.</p>
-<p>Download PhyloP; output role <code>reference_resource</code>.</p>
-<p><code>RefPhylopParams</code>: Download or delete UCSC PhyloP 100-way scores (~10 GB bigWig).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str</code></td>
-<td><code>'hg38'</code></td>
-<td><code>--build</code></td>
-<td>Build to download/delete (default: hg38). One of: <code>hg38</code>, <code>hg19</code></td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete PhyloP files.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.gnomad(RefGnomadParams)</code></h3>
-<p>CLI: <code>wgsextract ref gnomad</code>.
-Certification: Tested. gnomAD resource preparation checked on fixtures.</p>
-<p>Download or build gnomAD; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefGnomadParams</code>: Check, download or delete gnomAD 2.1.1 exome VCFs or 4.1 frequency
-table (max group FAF95, homozygote counts).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>release</code></td>
-<td><code>str</code></td>
-<td><code>'2.1.1'</code></td>
-<td><code>--release</code></td>
-<td>2.1.1 (hg19/hg38 lifted exome VCFs) or 4.1 (hg38 exomes+genomes). With 4.1: AF, max ancestry-group AF/FAF95, homozygote counts; --threads sets streams. One of: <code>2.1.1</code>, <code>4.1</code></td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads (default: cpu_threads or auto).</td>
-</tr>
-<tr>
-<td><code>download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--download</code></td>
-<td>Fetch public sites VCFs (4.1 streams ~900 GB, hours, to build/upgrade FAF95).</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete files for the selected release.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.spliceai(RefSpliceaiParams)</code></h3>
-<p>CLI: <code>wgsextract ref spliceai</code>.
-Certification: Tested. SpliceAI resource preparation checked on fixtures.</p>
-<p>Download SpliceAI; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefSpliceaiParams</code>: Download SpliceAI scores for hg38 (Ensembl, MANE SNVs), or index a
-manual hg19 download; or delete the installed score files.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed SpliceAI score files</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.alphamissense(RefAlphamissenseParams)</code></h3>
-<p>CLI: <code>wgsextract ref alphamissense</code>.
-Certification: Tested. AlphaMissense resource preparation checked on fixtures.</p>
-<p>Download AlphaMissense; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefAlphamissenseParams</code>: Download AlphaMissense scores for hg19 and hg38, or delete them.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed AlphaMissense score files</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.pharmgkb(RefPharmgkbParams)</code></h3>
-<p>CLI: <code>wgsextract ref pharmgkb</code>.
-Certification: Tested. PharmGKB resource preparation checked on fixtures.</p>
-<p>Download PharmGKB; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefPharmgkbParams</code>: Download PharmGKB annotations, or delete them.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed PharmGKB annotation files</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.cadd(RefCaddParams)</code></h3>
-<p>CLI: <code>wgsextract ref cadd</code>.
-Certification: Tested. CADD resource preparation checked on fixtures.</p>
-<p>Download CADD; output role <code>reference_resource</code> for each file.</p>
-<p><code>RefCaddParams</code>: Download or delete CADD v1.7 scores (~85 GB/build).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str</code></td>
-<td><code>'hg38'</code></td>
-<td><code>--build</code></td>
-<td>Build to download/delete (default: hg38). About 85 GB each. One of: <code>hg38</code>, <code>hg19</code></td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete CADD files.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.gerp(RefGerpParams)</code></h3>
-<p>CLI: <code>wgsextract ref gerp</code>.
-Certification: Tested. GERP resource preparation checked on fixtures.</p>
-<p>Download GERP; output role <code>reference_resource</code>.</p>
-<p><code>RefGerpParams</code>: Download or delete GERP++ conservation bigWig.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>build</code></td>
-<td><code>str</code></td>
-<td><code>'hg38'</code></td>
-<td><code>--build</code></td>
-<td>Build to download/delete (default: hg38). One of: <code>hg38</code>, <code>hg19</code></td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete GERP++ files.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.acmg_data(RefAcmgDataParams)</code></h3>
-<p>CLI: <code>wgsextract ref acmg-data</code>.
-Certification: Experimental. Research resource preparation checked on fixtures; not a clinical resource qualification.</p>
-<p>Build the databases (output role <code>reference_resource</code> for each file,
-the GFF3 and <code>acmg_data.json</code>); with <code>dry_run</code>, only the plan in
-<code>details</code>.</p>
-<p><code>RefAcmgDataParams</code>: Prepare fastVEP's research ACMG databases, including RepeatMasker and
-gnomAD region flags, and the Ensembl GFF3. Shows each source's terms;
-reruns resume. Downloads public sources only with <code>--download</code>.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--download</code></td>
-<td>Fetch missing public reference data from the publishers listed in the plan; no sample data is sent.</td>
-</tr>
-<tr>
-<td><code>chromosomes</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--chromosomes</code></td>
-<td>Chromosomes for gnomAD, SpliceAI, REVEL and phyloP: chr22, chr1-22,chrX or all (default).</td>
-</tr>
-<tr>
-<td><code>sa_dir</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>acmg_sa_dir</code>)</td>
-<td><code>--sa-dir</code></td>
-<td>Folder to build the databases in (default: downloads/acmg/sa in the library).</td>
-</tr>
-<tr>
-<td><code>spliceai_file</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code></td>
-<td><code>--spliceai-file</code></td>
-<td>A GRCh38 SpliceAI VCF to use, such as Illumina's (default: the library's, downloaded from Ensembl when missing).</td>
-</tr>
-<tr>
-<td><code>ensembl_release</code></td>
-<td><code>str</code></td>
-<td><code>'116'</code></td>
-<td><code>--ensembl-release</code></td>
-<td>Ensembl release of the GFF3; match your vep-rs cache.</td>
-</tr>
-<tr>
-<td><code>site_data</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--site-data</code></td>
-<td>per-run: don't build gnomAD and SpliceAI (877 GB streamed, 29 GB downloaded for a genome); health acmg reads each input's own sites of them. library builds them. Default: as the folder was built, else library. One of: <code>library</code>, <code>per-run</code></td>
-</tr>
-<tr>
-<td><code>dry_run</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--dry-run</code></td>
-<td>Show the sources and their terms without building. Add --download to query publisher servers for size estimates without downloading files.</td>
-</tr>
-<tr>
-<td><code>threads</code></td>
-<td><code>int | None</code></td>
-<td><code>None</code> (config <code>cpu_threads</code>)</td>
-<td><code>--threads</code>, <code>-t</code></td>
-<td>CPU threads (default: cpu_threads or auto).</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.bootstrap(RefBootstrapParams)</code></h3>
-<p>CLI: <code>wgsextract ref bootstrap</code>.
-Certification: Tested. Local resource bundle setup checked on fixtures.</p>
-<p>Install the bootstrap; output role <code>reference_resource</code> for each file.
-Not offered by the server.</p>
-<p><code>RefBootstrapParams</code>: Download reference bootstrap (chains, templates, N counts, support);
-AADR 2M is separate (<code>ref aadr --install</code>). Saves <code>reference_library</code>
-only with <code>--save-config</code> (CLI only).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
-</tr>
-<tr>
-<td><code>save_config</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--save-config</code></td>
-<td>Save bootstrapped reference library path to config.toml.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.ref.microarray_targets(RefMicroarrayTargetsParams)</code></h3>
-<p>CLI: <code>wgsextract ref microarray-targets</code>.
-Certification: Tested. Microarray target files and validation checked on fixtures.</p>
-<p>Build (output role <code>reference_resource</code>) or delete the targets.</p>
-<p><code>RefMicroarrayTargetsParams</code>: Check the genome-wide microarray targets reference bootstrap v1 ships
-(<code>microarray/all_sites/All_SNPs_&lt;build&gt;_&lt;chr|num&gt;.tab.gz</code>), or delete
-the targets older releases built in the library. Nothing is built or
-downloaded: run <code>ref bootstrap</code> to install or update the targets.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>Delete the installed microarray targets</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+<td>With --online, save the answers to FILE for offline --answers reuse.</td>
 </tr>
 </tbody>
 </table></div>
@@ -14021,258 +13201,6 @@ Certification: Experimental. Linux x64 export for the pinned Clair3 SUP v400 che
 <td>required</td>
 <td><code>--output</code></td>
 <td>Destination ONNX graph.</td>
-</tr>
-</tbody>
-</table></div>
-<h2><code>api.vep</code></h2>
-<p><code>vep</code>: download, verify and delete Variant Effect Predictor caches.</p>
-<p><code>download</code> builds the engine's cache for <code>species</code>, <code>vep_version</code> and
-<code>assembly</code>: vep-rs's from Ensembl's files, or Ensembl VEP's indexed cache,
-checked against Ensembl's CHECKSUMS and unpacked into the cache folder; <code>verify</code> checks that an unpacked cache has its
-<code>info.txt</code> and chromosome folders; <code>delete</code> removes one release and
-assembly from it. The cache folder is <code>vep_cache</code>, else
-config <code>vep_cache_directory</code>, else the <code>vep</code> folder of the reference
-library <code>ref</code> names, else <code>~/.vep</code>.</p>
-<h3><code>api.vep.download(VepDownloadParams)</code></h3>
-<p>CLI: <code>wgsextract vep download</code>.
-Certification: Experimental. Fixture resource acquisition does not qualify all upstream downloads.</p>
-<p>Download and unpack the VEP cache (see <code>VepDownloadParams</code>).</p>
-<p><code>VepDownloadParams</code>: Download and unpack Ensembl's VEP cache (see the module docstring).</p>
-<p>The download resumes after an interruption or cancellation; a checksum
-mismatch deletes it. A cancelled run removes the tarball and what it
-unpacked; an unpacked cache replaces the same release's old one.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>engine</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>vep_engine</code>)</td>
-<td><code>--engine</code></td>
-<td>VEP engine ('vep-rs' or 'ensembl'; default: config vep_engine or 'vep-rs'). One of: <code>ensembl</code>, <code>vep-rs</code></td>
-</tr>
-<tr>
-<td><code>species</code></td>
-<td><code>str</code></td>
-<td><code>'homo_sapiens'</code></td>
-<td><code>--species</code></td>
-<td>Species name (default: homo_sapiens)</td>
-</tr>
-<tr>
-<td><code>assembly</code></td>
-<td><code>str</code></td>
-<td><code>'GRCh38'</code></td>
-<td><code>--assembly</code></td>
-<td>Assembly (default: GRCh38; T2T-CHM13v2.0 with vep-rs) One of: <code>GRCh37</code>, <code>GRCh38</code>, <code>T2T-CHM13v2.0</code></td>
-</tr>
-<tr>
-<td><code>vep_version</code></td>
-<td><code>str</code></td>
-<td><code>'116'</code></td>
-<td><code>--vep-version</code></td>
-<td>Ensembl release version (default: 116)</td>
-</tr>
-<tr>
-<td><code>vep_cache</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>vep_cache_directory</code>)</td>
-<td><code>--vep-cache</code></td>
-<td>VEP cache folder (default: config vep_cache_directory, else the vep folder of the reference library ref names, else ~/.vep).</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference library folder, or a FASTA in one, whose vep folder holds the cache when vep_cache isn't set (default: config reference_fasta's library, else reference_library).</td>
-</tr>
-<tr>
-<td><code>mirror</code></td>
-<td><code>str</code></td>
-<td><code>'uk'</code></td>
-<td><code>--mirror</code></td>
-<td>Ensembl FTP mirror to use (default: uk) One of: <code>ebi</code>, <code>uk</code></td>
-</tr>
-<tr>
-<td><code>variations</code></td>
-<td><code>bool</code></td>
-<td><code>True</code></td>
-<td><code>--variations</code></td>
-<td>vep-rs: include Ensembl's known variants (Existing_variation, 1000 Genomes frequencies; ~15 GB). Ensembl publishes no gnomAD frequencies to build from: use <code>annotate gnomad</code> for those.</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.vep.verify(VepVerifyParams)</code></h3>
-<p>CLI: <code>wgsextract vep verify</code>.
-Certification: Tested. Local cache and resource checks on fixtures.</p>
-<p>Check an unpacked VEP cache (see <code>VepVerifyParams</code>).</p>
-<p><code>VepVerifyParams</code>: Check an unpacked VEP cache (see the module docstring). Warns about a
-missing <code>info.txt</code> or chromosome folder (metric <code>missing_chromosomes</code>)
-and fails when the folder, its <code>info.txt</code> or every chromosome is
-missing.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>engine</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>vep_engine</code>)</td>
-<td><code>--engine</code></td>
-<td>VEP engine ('vep-rs' or 'ensembl'; default: config vep_engine or 'vep-rs'). One of: <code>ensembl</code>, <code>vep-rs</code></td>
-</tr>
-<tr>
-<td><code>species</code></td>
-<td><code>str</code></td>
-<td><code>'homo_sapiens'</code></td>
-<td><code>--species</code></td>
-<td>Species name (default: homo_sapiens)</td>
-</tr>
-<tr>
-<td><code>assembly</code></td>
-<td><code>str</code></td>
-<td><code>'GRCh38'</code></td>
-<td><code>--assembly</code></td>
-<td>Assembly (default: GRCh38; T2T-CHM13v2.0 with vep-rs) One of: <code>GRCh37</code>, <code>GRCh38</code>, <code>T2T-CHM13v2.0</code></td>
-</tr>
-<tr>
-<td><code>vep_version</code></td>
-<td><code>str</code></td>
-<td><code>'116'</code></td>
-<td><code>--vep-version</code></td>
-<td>Ensembl release version (default: 116)</td>
-</tr>
-<tr>
-<td><code>vep_cache</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>vep_cache_directory</code>)</td>
-<td><code>--vep-cache</code></td>
-<td>VEP cache folder (default: config vep_cache_directory, else the vep folder of the reference library ref names, else ~/.vep).</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference library folder, or a FASTA in one, whose vep folder holds the cache when vep_cache isn't set (default: config reference_fasta's library, else reference_library).</td>
-</tr>
-</tbody>
-</table></div>
-<h3><code>api.vep.delete(VepDeleteParams)</code></h3>
-<p>CLI: <code>wgsextract vep delete</code>.
-Certification: Tested. Local cache deletion checked on fixtures.</p>
-<p>Delete one release of the VEP cache (see <code>VepDeleteParams</code>).</p>
-<p><code>VepDeleteParams</code>: Delete one release and assembly of an unpacked VEP cache (see the
-module docstring), with any download of it left in the cache folder.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Type</th>
-<th>Default</th>
-<th>CLI</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>network</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code></td>
-<td><code>--network</code></td>
-<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
-</tr>
-<tr>
-<td><code>allow_large_download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--allow-large-download</code></td>
-<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
-</tr>
-<tr>
-<td><code>engine</code></td>
-<td><code>str | None</code></td>
-<td><code>None</code> (config <code>vep_engine</code>)</td>
-<td><code>--engine</code></td>
-<td>VEP engine ('vep-rs' or 'ensembl'; default: config vep_engine or 'vep-rs'). One of: <code>ensembl</code>, <code>vep-rs</code></td>
-</tr>
-<tr>
-<td><code>species</code></td>
-<td><code>str</code></td>
-<td><code>'homo_sapiens'</code></td>
-<td><code>--species</code></td>
-<td>Species name (default: homo_sapiens)</td>
-</tr>
-<tr>
-<td><code>assembly</code></td>
-<td><code>str</code></td>
-<td><code>'GRCh38'</code></td>
-<td><code>--assembly</code></td>
-<td>Assembly (default: GRCh38; T2T-CHM13v2.0 with vep-rs) One of: <code>GRCh37</code>, <code>GRCh38</code>, <code>T2T-CHM13v2.0</code></td>
-</tr>
-<tr>
-<td><code>vep_version</code></td>
-<td><code>str</code></td>
-<td><code>'116'</code></td>
-<td><code>--vep-version</code></td>
-<td>Ensembl release version (default: 116)</td>
-</tr>
-<tr>
-<td><code>vep_cache</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>vep_cache_directory</code>)</td>
-<td><code>--vep-cache</code></td>
-<td>VEP cache folder (default: config vep_cache_directory, else the vep folder of the reference library ref names, else ~/.vep).</td>
-</tr>
-<tr>
-<td><code>ref</code></td>
-<td><code>Path | None</code></td>
-<td><code>None</code> (config <code>reference_fasta</code>)</td>
-<td><code>--ref</code></td>
-<td>Reference library folder, or a FASTA in one, whose vep folder holds the cache when vep_cache isn't set (default: config reference_fasta's library, else reference_library).</td>
 </tr>
 </tbody>
 </table></div>

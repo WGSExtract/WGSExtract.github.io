@@ -70,7 +70,7 @@ pixi run pre-commit install --hook-type post-checkout --allow-missing-config</co
 <tbody>
 <tr><td><code>default</code></td><td>Standard commands</td></tr>
 <tr><td><code>pacbio</code></td><td>pbmm2, pbsv, Sniffles; <code>pixi run -e pacbio wgsextract call sv --pacbio</code></td></tr>
-<tr><td><code>vep-rs</code></td><td>Default <code>annotate vep</code> / <code>vep download</code>, all platforms; <a href="vep-engines.html">engines</a></td></tr>
+<tr><td><code>vep-rs</code></td><td>Default <code>annotate vep</code> / <code>data get vep</code>, all platforms; <a href="vep-engines.html">engines</a></td></tr>
 <tr><td><code>vep</code></td><td><code>annotate vep --engine ensembl</code>, not native Windows</td></tr>
 <tr><td><code>cyrius</code>, <code>smn</code>, <code>t1k</code>, <code>expansionhunter</code>, <code>longtr</code>, <code>strkit</code></td><td>CYP2D6, SMN, HLA and repeat typing, Linux/macOS; <a href="variants.html#pharmacogenomics-and-repeat-typing">requirements/licences</a></td></tr>
 <tr><td><code>pharmcat</code></td><td>PharmCAT Python/Java/bcftools runtime</td></tr>
@@ -117,19 +117,20 @@ with LongRun(root, name=&quot;bench-123&quot;, target=&quot;wgsextract-cli&quot;
 <pre><code class="language-bash">git switch -c my-change
 # edit code
 just run inspect --input sample.bam   # try the CLI from this checkout
-just check                         # format, lint, typecheck, test
-just ci                            # what CI runs; do this before opening a PR
+just test -n auto --dist loadgroup tests/test_my_area.py  # focused parallel tests
+just check                            # format, lint, typecheck, parallel tests (-n auto)
+just ci                               # read-only CI checks + parallel tests (-n auto) + fake e2e
 git commit -am &quot;Describe the change&quot;
 gh pr create --fill</code></pre>
-<p><code>just</code> lists every recipe. Each wraps a <code>pixi run</code> task, so <code>pixi run test</code> and friends work without <code>just</code>.</p>
+<p><code>just</code> lists every recipe. Each wraps a <code>pixi run</code> task, so <code>pixi run test -n auto --dist loadgroup</code> and <code>pixi run test-ci</code> work without <code>just</code>. Avoid running the full suite serially with plain <code>pixi run test</code>; pass <code>-n auto --dist loadgroup</code> (or select only diff-affected files with <code>python scripts/ci_changes.py --base origin/main --head HEAD --print-tests</code>).</p>
 <p>Use <code>encoding=&quot;utf-8&quot;</code> for project text files and text subprocess pipes. If an external format specifies a different encoding, use that encoding and document why. Keep binary streams in binary mode. Ruff's <code>PLW1514</code> checks text file opens for an explicit encoding.</p>
 <h3 id="checks-and-test-data">Checks and test data<a class="heading-anchor" href="#checks-and-test-data" aria-label="Link to section">#</a></h3>
 <p>Developer tasks select <code>dev</code> automatically:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Task</th><th>What it runs</th></tr></thead>
 <tbody>
-<tr><td><code>pixi run test</code></td><td>Unit/integration tests, excluding end-to-end suites</td></tr>
-<tr><td><code>pixi run test-ci</code></td><td>Parallel tests, timings/JUnit and non-gating coverage under <code>out/</code></td></tr>
+<tr><td><code>pixi run test</code></td><td>Unit/integration tests, excluding end-to-end suites (pass <code>-n auto --dist loadgroup</code> for full runs)</td></tr>
+<tr><td><code>pixi run test-ci</code></td><td>Parallel tests (<code>-n auto --dist loadgroup</code>), timings/JUnit and scratch under <code>out/</code></td></tr>
 <tr><td><code>pixi run smoke-test</code></td><td>CLI smoke; <code>smoke-test-full</code> adds full-genome/pet tests</td></tr>
 <tr><td><code>pixi run test-e2e</code></td><td>Real-data end-to-end suites</td></tr>
 <tr><td><code>pixi run test-e2e-fake</code></td><td>Generated-data end-to-end (<code>pytest --fake-data</code>), also CI on Linux/macOS/Windows</td></tr>
@@ -142,7 +143,7 @@ gh pr create --fill</code></pre>
 <tr><td><code>pixi run stats</code></td><td>Statistics; install <a href="https://github.com/AlDanial/cloc" target="_blank" rel="noopener noreferrer">cloc</a> separately</td></tr>
 </tbody>
 </table></div>
-<p>With <a href="https://github.com/casey/just" target="_blank" rel="noopener noreferrer">just</a>, <code>just run &lt;args&gt;</code> runs the CLI. <code>just test</code>, <code>lint</code>, <code>fmt</code>, <code>typecheck</code> and <code>check</code> (all four) are aliases; <code>just ci</code> runs lint/type checks, regular tests and generated small/full-genome integration without formatting, keeping pytest scratch under <code>out/</code>.</p>
+<p>With <a href="https://github.com/casey/just" target="_blank" rel="noopener noreferrer">just</a>, <code>just run &lt;args&gt;</code> runs the CLI. <code>just test</code>, <code>lint</code>, <code>fmt</code> and <code>typecheck</code> are aliases; <code>just check</code> runs formatting, lint, typecheck and parallel tests (<code>-n auto --dist loadgroup</code>); <code>just ci</code> runs lint/type checks, parallel tests (<code>-n auto --dist loadgroup</code>) and generated small/full-genome integration without formatting, keeping pytest scratch under <code>out/</code>.</p>
 <p>PR/main CI is bounded and cancels superseded runs. A separate lint-only environment runs Ruff, workflows and strict mypy without reference downloads; genomic jobs cache public hs38. A CI policy test keeps the mypy exemption baseline for <code>wgsextract_cli.core</code> empty: don't add overrides that match it or relax the global strict configuration in <code>pyproject.toml</code>. Action updates retain full commit SHAs and version comments from allow-listed sources, not a duplicate validator SHA table. See <a href="ci_routing.html">CI routing</a>.</p>
 <p>The weekly <strong>Pixi refresh</strong> resolves within manifest pins, restores declared archive digests and validates the lock candidate with a read-only token. It force-pushes validated changes to fixed <code>automation/pixi-refresh</code> and opens/updates one PR; no change opens none and closes a superseded PR. CI waits for maintainer approval (“Approve workflows to run” or the PR-body command), then runs normal checks. It never auto-merges dependencies. Numerical-tool updates still need public small/full-genome byte-parity checks.</p>
 <p>Real-data tests use pytest options or config:</p>
@@ -219,7 +220,7 @@ git config --local merge.builtin-strings.driver &#x27;pixi run --locked --no-ins
 <div class="table-wrap"><table>
 <thead><tr><th>Tool</th><th>Offline analysis boundary</th></tr></thead>
 <tbody>
-<tr><td>Ensembl VEP</td><td>Pass <code>--offline</code> and a validated local <code>--dir_cache</code>. Use a private subprocess home and drop inherited <code>VEP_*</code> options so neither <code>vep.ini</code> nor the environment can silently add a remote annotation. <code>vep download</code> remains the explicit public-data path. <code>vep-rs</code> uses only the local cache; WGSE stages public sources for its cache builder.</td></tr>
+<tr><td>Ensembl VEP</td><td>Pass <code>--offline</code> and a validated local <code>--dir_cache</code>. Use a private subprocess home and drop inherited <code>VEP_*</code> options so neither <code>vep.ini</code> nor the environment can silently add a remote annotation. <code>data get vep</code> remains the explicit public-data path. <code>vep-rs</code> uses only the local cache; WGSE stages public sources for its cache builder.</td></tr>
 <tr><td>Haplogrep 3</td><td>For classification and version probes, write a private <code>haplogrep3.yaml</code> with no repositories. Classification points at the verified local tree; WGSE can fetch a missing tree only with download permission.</td></tr>
 <tr><td>PharmCAT</td><td>The upstream pipeline has no offline switch: it auto-fetches a missing JAR, positions VCF or FASTA. Refuse an incomplete extraction, prepare the local indexed FASTA before launch and run in private staging. <code>--download</code> lets WGSE fetch only the verified FASTA archive.</td></tr>
 <tr><td>MultiQC</td><td>Disable MegaQC upload, version checks and AI summary generation. For older releases, pass the equivalent <code>--cl-config</code> settings for flags they do not recognize.</td></tr>

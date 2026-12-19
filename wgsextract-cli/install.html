@@ -82,7 +82,7 @@
 <span class="cmd">export PATH=&quot;$PWD/wgsextract-cli:$PATH&quot;</span>
 
 <span class="comment"># Initialize reference library data</span>
-<span class="cmd">wgsextract ref bootstrap</span>
+<span class="cmd">wgsextract data get bootstrap</span>
 <span class="cmd">wgsextract ref list</span>
 <span class="cmd">wgsextract ref get hs38</span>
 
@@ -235,11 +235,11 @@
 <div class="grid two">
 <article class="card">
 <h3>Bootstrap data</h3>
-<p><code>ref bootstrap</code> initializes the library scaffolding and common metadata. Its archive is checked against a SHA-256 pinned in the program. A finished install leaves a <code>.bootstrap-&lt;version&gt;</code> marker in the library. If a run is interrupted, the archive stays in the library and the next run re-extracts it. Then use the library commands to list and install supported builds such as hs38.</p>
-<pre><code><span class="cmd">wgsextract ref bootstrap</span>
+<p><code>data get bootstrap</code> initializes the library scaffolding and common metadata. Its archive is checked against a SHA-256 pinned in the program. A finished install leaves a <code>.bootstrap-&lt;version&gt;</code> marker in the library. If a run is interrupted, the archive stays in the library and the next run re-extracts it. Then use the library commands to list and install supported builds such as hs38.</p>
+<pre><code><span class="cmd">wgsextract data get bootstrap</span>
 <span class="cmd">wgsextract ref list</span>
 <span class="cmd">wgsextract ref get hs38</span></code></pre>
-<p>Annotation data comes from <code>ref clinvar</code>, <code>ref gnomad</code>, <code>ref revel</code>, <code>ref phylop</code>, <code>ref gerp</code>, <code>ref spliceai</code>, <code>ref alphamissense</code>, <code>ref pharmgkb</code>, and <code>ref gene-map</code>. <code>ref phylop</code> and <code>ref gerp</code> download one build's per-base scores (about 10 GB each; <code>--build hg19</code> for hg19). <code>ref spliceai</code> downloads Ensembl's open hg38 scores (28.9 GB); hg19 scores need an Illumina BaseSpace login, so it explains where to put a manually downloaded file.</p>
+<p>Annotation data comes from <code>data get clinvar</code>, <code>data get gnomad</code>, <code>data get revel</code>, <code>data get phylop</code>, <code>data get gerp</code>, <code>data get spliceai</code>, <code>data get alphamissense</code>, <code>data get pharmgkb</code>, and <code>data get gene-map</code>. <code>data get phylop</code> and <code>data get gerp</code> download one build's per-base scores (about 10 GB each; <code>--build hg19</code> for hg19). <code>data get spliceai</code> downloads Ensembl's open hg38 scores (28.9 GB); hg19 scores need an Illumina BaseSpace login, so it explains where to put a manually downloaded file.</p>
 </article>
 <article class="card">
 <h3>Index and verify</h3>

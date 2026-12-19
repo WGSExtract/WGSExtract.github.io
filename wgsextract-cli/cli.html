@@ -74,7 +74,7 @@
 <h3>Nothing yet (a first run)</h3>
 <ul>
 <li><code>tools check</code>: check that the external tools are installed</li>
-<li><code>ref bootstrap</code>: download the small shared files, e.g. liftover chains</li>
+<li><code>data list</code>: list bootstrap and annotation datasets to install</li>
 <li><code>ref get</code>: download a reference genome</li>
 <li><code>library examples</code>: list or download a public example genome to practise on</li>
 </ul>
@@ -151,8 +151,8 @@
 <article class="card">
 <h3>Setup</h3>
 <ul>
-<li><code>vep</code>: Download, verify and delete <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> caches.</li>
-<li><code>ref</code>: Download and check reference genomes and annotation data.</li>
+<li><code>ref</code>: Download, index and check reference genomes.</li>
+<li><code>data</code>: Download, check and remove annotation and analysis data.</li>
 <li><code>tools</code>: Check, install and remove external tools and models.</li>
 <li><code>library</code>: Manage tester genomes, sample facts and example datasets.</li>
 <li><code>config</code>: Show the settings in use and the config.toml path.</li>
@@ -231,7 +231,7 @@
 </article>
 <article class="card">
 <h3>vep</h3>
-<p>Ensembl <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> for <code>annotate vep</code>, <code>vep download</code>, and <code>vep verify</code>. Not available on native Windows.</p>
+<p>Ensembl <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" data-tooltip="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts." aria-label="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> for <code>annotate vep</code>, <code>data get vep</code>, and <code>data check vep</code>. Not available on native Windows.</p>
 <pre><code><span class="cmd">pixi run -e vep wgsextract annotate vep</span></code></pre>
 </article>
 <article class="card">

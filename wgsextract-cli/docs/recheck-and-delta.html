@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Recorded resource releases, ref recheck and report diff | WGS Extract CLI</title>
+    <title>Recorded resource releases, data recheck and report diff | WGS Extract CLI</title>
     <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/recheck-and-delta.html" />
     <link rel="stylesheet" href="../assets/site.css" />
     <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
@@ -36,8 +36,8 @@
     </nav>
     <main class="doc-article">
       <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Recorded resource releases, ref recheck and report diff</span></nav>
-<h1 id="recorded-resource-releases-ref-recheck-and-report-diff">Recorded resource releases, <code>ref recheck</code> and <code>report diff</code></h1>
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Recorded resource releases, data recheck and report diff</span></nav>
+<h1 id="recorded-resource-releases-data-recheck-and-report-diff">Recorded resource releases, <code>data recheck</code> and <code>report diff</code></h1>
 <p>A finding rests on the public data it was annotated with. ClinVar reclassifies variants every week, so the same calls can give a different report a month later. WGS Extract records which release of each resource a run used, says when newer releases exist and shows what changed between two runs.</p>
 <h2 id="recorded-releases">Recorded releases<a class="heading-anchor" href="#recorded-releases" aria-label="Link to section">#</a></h2>
 <p>Every <a href="result-manifest.html">result manifest</a> has a <code>resources</code> list: the public resources the run used, each with:</p>
@@ -52,9 +52,9 @@
 </tbody>
 </table></div>
 <p>The <code>vcf</code> annotators (<code>annotate clinvar</code>, <code>annotate revel</code>, <code>annotate gnomad</code>, ...) record the resource they read. <code>report</code> records its gene list and copies the resources of the runs its sections show, so a report's manifest keeps the releases its findings rest on. Manifests written before this have no <code>resources</code> field: their releases are unknown.</p>
-<h2 id="ref-recheck-are-newer-releases-out"><code>ref recheck</code>: are newer releases out?<a class="heading-anchor" href="#ref-recheck-are-newer-releases-out" aria-label="Link to section">#</a></h2>
-<pre><code class="language-sh">wgsextract ref recheck HG002/HG002_personal_report.manifest.json --answers answers.json
-wgsextract ref recheck HG002/HG002_personal_report.manifest.json --online --save-answers answers.json</code></pre>
+<h2 id="data-recheck-are-newer-releases-out"><code>data recheck</code>: are newer releases out?<a class="heading-anchor" href="#data-recheck-are-newer-releases-out" aria-label="Link to section">#</a></h2>
+<pre><code class="language-sh">wgsextract data recheck HG002/HG002_personal_report.manifest.json --answers answers.json
+wgsextract data recheck HG002/HG002_personal_report.manifest.json --online --save-answers answers.json</code></pre>
 <p>It reads the manifests' recorded releases and compares each with the newest release, which comes from one of two explicit sources:</p>
 <ul>
 <li><strong><code>--answers FILE</code></strong> (offline): a JSON file you or an earlier run wrote.</li>

@@ -70,7 +70,7 @@
 <h2 id="quick-start">Quick start<a class="heading-anchor" href="#quick-start" aria-label="Link to section">#</a></h2>
 <p>Use your own BAM/CRAM in place of <code>sample.cram</code>. Install the exact reference it was aligned to: <code>hs38</code> below is an example, not interchangeable with every GRCh38 reference.</p>
 <pre><code class="language-bash"># Explicit downloads: library metadata, then a matching reference genome
-wgsextract ref bootstrap
+wgsextract data get bootstrap
 wgsextract ref list
 wgsextract ref get hs38
 
@@ -86,7 +86,7 @@ wgsextract microarray make --input sample.cram --formats 23andme_v5
 # Extract mitochondrial variants and predict the maternal haplogroup
 wgsextract call mt --input sample.cram
 wgsextract lineage mt --input sample.cram --download</code></pre>
-<p><code>--download</code> explicitly allows the first-use public haplogroup tree download, which <code>ref bootstrap</code> does not include. Omit it for offline use once cached; no sample data is uploaded.</p>
+<p><code>--download</code> explicitly allows the first-use public haplogroup tree download, which <code>data get bootstrap</code> does not include. Omit it for offline use once cached; no sample data is uploaded.</p>
 <p>Try a small region (<code>--region chrM</code>, where supported) before a whole genome: large jobs can take hours and hundreds of gigabytes of working space. See <a href="docs/resource_estimates.html">resource estimates</a> before starting.</p>
 <p>Find the next command with <code>wgsextract help --all</code> or the <a href="https://wgsextract.github.io/wgsextract-cli/commands.html" target="_blank" rel="noopener noreferrer">command reference</a>. For scripts and agents, use <code>wgsextract help --all --json</code> for the compact index, then <code>wgsextract help &lt;command&gt; --json</code> for required arguments, options, examples and typed input schemas. Key flags in the index are hints, not complete invocations.</p>
 <p>Commands exit non-zero on failure. Writers record inputs, outputs, warnings and provenance in a <a href="docs/result-manifest.html">result manifest</a>; <code>--json</code> prints structured results while logs stay on stderr. See <a href="docs/usage.html">running commands</a> for option placement, progress and logging.</p>

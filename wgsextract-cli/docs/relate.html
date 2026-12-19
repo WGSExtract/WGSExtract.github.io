@@ -45,7 +45,7 @@
 <li><strong>Which continental group?</strong> It predicts one of the five 1000 Genomes superpopulations (AFR, AMR, EAS, EUR, SAS). This is a coarse continental estimate, not an ancestry breakdown.</li>
 </ul>
 <pre><code class="language-sh">pixi install -e somalier                 # once: the optional somalier tool
-wgsextract ref somalier --install        # once: sites and 1000 Genomes sketches (~85 MB)
+wgsextract data get somalier        # once: sites and 1000 Genomes sketches (~85 MB)
 wgsextract ancestry relate me.cram
 wgsextract ancestry relate child.cram mother.cram father.cram --ped trio.ped
 wgsextract ancestry relate me.cram somalier/cousin.somalier</code></pre>
@@ -87,13 +87,13 @@ wgsextract ancestry relate me.cram somalier/cousin.somalier</code></pre>
 <p><code>--ped</code> takes a PED or PLINK <code>.fam</code> file (family, sample, father, mother, sex), tab- or space-separated, naming the samples as <code>ancestry relate</code> does. Alternatively, repeat <code>--pedigree-record INPUT,FATHER,MOTHER,SEX</code> for each known record. Positions are 1-based in the input list, with one sample per file. Use <code>0</code> for an unknown parent or sex, <code>1</code> for male and <code>2</code> for female. <code>--require-pair</code> requires at least two samples, which may be in one joint VCF.</p>
 <p>The sex and superpopulation of each BAM or CRAM are recorded in its <a href="sample-workspace.html">sample workspace</a> as <code>somalier_sex</code> and <code>superpopulation</code>.</p>
 <h2 id="resources-and-licences">Resources and licences<a class="heading-anchor" href="#resources-and-licences" aria-label="Link to section">#</a></h2>
-<p><code>ref somalier --install</code> downloads, and checks against pinned SHA-256 digests:</p>
+<p><code>data get somalier</code> downloads, and checks against pinned SHA-256 digests:</p>
 <ul>
 <li>somalier's sites files (MIT), from the brentp/somalier release attachments;</li>
 <li><code>ancestry-labels-1kg.tsv</code> (MIT), from the somalier repository;</li>
 <li><code>1kg.somalier.tar.gz</code>, sketches of the 2,504 unrelated 1000 Genomes samples from the NYGC high-coverage data, from <a href="https://zenodo.org/records/3479773" target="_blank" rel="noopener noreferrer">Zenodo record 3479773</a> (CC BY 4.0, Brent Pedersen).</li>
 </ul>
-<p>They go in <code>&lt;library&gt;/somalier/</code>. Each sketch's SHA-256 is recorded when the archive is unpacked and checked before every use (well under a second); <code>ref somalier --delete</code> removes them. Ancestry runs when they are installed, unless <code>--sites</code> gives another panel (<code>--no-ancestry</code> skips it).</p>
+<p>They go in <code>&lt;library&gt;/somalier/</code>. Each sketch's SHA-256 is recorded when the archive is unpacked and checked before every use (well under a second); <code>data remove somalier</code> removes them. Ancestry runs when they are installed, unless <code>--sites</code> gives another panel (<code>--no-ancestry</code> skips it).</p>
 <h2 id="platforms">Platforms<a class="heading-anchor" href="#platforms" aria-label="Link to section">#</a></h2>
 <p>somalier is built for Linux and macOS (x86-64 and ARM64) and is not available on Windows; use WSL2 there.</p>
       </div>

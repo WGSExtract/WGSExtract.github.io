@@ -63,7 +63,7 @@
 <li><code>call small --caller deepvariant</code> needs Docker;</li>
 <li><code>lineage y</code> and <code>lineage y-str</code> find no usable chrY markers in the fake genome;</li>
 <li><code>health repeats</code>, <code>health hla</code> and <code>health cyp2d6</code> refuse it because its scaled reference is neither GRCh37 nor GRCh38;</li>
-<li><code>microarray</code> needs the hg38-to-hg19 liftover chain from the reference library (<code>ref bootstrap</code>).</li>
+<li><code>microarray</code> needs the hg38-to-hg19 liftover chain from the reference library (<code>data get bootstrap</code>).</li>
 </ul>
 <ul>
 <li><code>reads convert --to fastq</code> was run without its required <code>--r1</code>/<code>--r2</code> (a test-script error); given them it passes in 4 s;</li>
