@@ -84,7 +84,7 @@ from its Params fields, so the API and <code>--help</code> cannot drift.</p>
 <code>api.microarray</code>, <code>api.ref</code>, <code>api.data</code>, <code>api.report</code>,
 <code>api.lookup</code>, <code>api.library</code>, <code>api.support</code>,
 <code>api.workflow</code>, <code>api.sign</code>, <code>api.tools</code>,
-<code>api.dev</code>, <code>api.fastq</code>) follow
+<code>api.dev</code>) follow
 semantic versioning from the 1.0 release; adding fields with defaults is not
 a breaking change.
 Modules whose names start with <code>_</code> are private and may change at any time.</p>
@@ -2367,6 +2367,20 @@ Research use only, not a diagnosis.</p>
 <td><code>None</code></td>
 <td><code>--gvcf</code></td>
 <td>Same-sample gVCF (default: input or companion).</td>
+</tr>
+<tr>
+<td><code>alignment</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--alignment</code></td>
+<td>Indexed BAM/CRAM point evidence; skips companion gVCF discovery.</td>
+</tr>
+<tr>
+<td><code>alignment_reference</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--alignment-reference</code></td>
+<td>Exact indexed alignment FASTA (default: local library).</td>
 </tr>
 <tr>
 <td><code>sex</code></td>
@@ -6214,6 +6228,80 @@ split multiallelic records alongside the other annotations.</p>
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.vcf.site_evidence(VcfSiteEvidenceParams)</code></h3>
+<p>CLI: <code>wgsextract vcf site-evidence</code>.
+Certification: Tested. Conservative SNP evidence on synthetic reads; no genotype or whole-genome performance claim.</p>
+<p>Write per-site evidence (role <code>site_evidence</code>), without genotypes.</p>
+<p><code>VcfSiteEvidenceParams</code>: Report conservative SNP evidence without assigning genotypes.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>sites</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--sites</code></td>
+<td>Single-base BED, 1-based TSV, or VCF sites.</td>
+</tr>
+<tr>
+<td><code>alignment</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--alignment</code></td>
+<td>Indexed local BAM or CRAM.</td>
+</tr>
+<tr>
+<td><code>gvcf</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--gvcf</code></td>
+<td>Indexed same-sample gVCF instead of reads.</td>
+</tr>
+<tr>
+<td><code>alignment_reference</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--alignment-reference</code></td>
+<td>Exact indexed alignment FASTA (default: local library).</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample</code></td>
+<td>Select a gVCF sample, or check alignment SM tags.</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Output folder (default: output_directory, else WGSEv6/ beside input, or the input's folder).</td>
+</tr>
+</tbody>
+</table></div>
 <h3><code>api.vcf.compare(VcfCompareParams)</code></h3>
 <p>CLI: <code>wgsextract vcf compare</code>.
 Certification: Validated. Normalized allele and gVCF comparison checked on a 12 kb HG002 slice; no whole-genome or inheritance claim.</p>
@@ -9364,7 +9452,7 @@ FamilyTreeDNA-order CSV), optionally comparing against a local FTDNA CSV.</p>
 <td><code>str</code></td>
 <td><code>'Y-111'</code></td>
 <td><code>--panel</code></td>
-<td>Marker panel: FamilyTreeDNA Y-12 to Y-111, PowerPlex Y23, Yfiler Plus, or all (default: Y-111). One of: <code>Y-12</code>, <code>Y-25</code>, <code>Y-37</code>, <code>Y-67</code>, <code>Y-111</code>, <code>PPY23</code>, <code>YfilerPlus</code>, <code>all</code></td>
+<td>Marker panel: FamilyTreeDNA Y-12 to Y-111, PowerPlex Y23, Yfiler Plus, extended (uncalibrated HipSTR additions), or all (default: Y-111). One of: <code>Y-12</code>, <code>Y-25</code>, <code>Y-37</code>, <code>Y-67</code>, <code>Y-111</code>, <code>PPY23</code>, <code>YfilerPlus</code>, <code>extended</code>, <code>all</code></td>
 </tr>
 <tr>
 <td><code>build</code></td>
@@ -10299,6 +10387,76 @@ bootstrap; the genotypes never leave this computer.</p>
 </tr>
 </tbody>
 </table></div>
+<h3><code>api.microarray.to_vcf(MicroarrayToVcfParams)</code></h3>
+<p>CLI: <code>wgsextract microarray to-vcf</code>.
+Certification: Tested. Fixture SNP exports checked with bcftools REF validation, indexed queries, conservative masking and vendor archives.</p>
+<p>Export reference-checked SNP VCF, CSI and a site-audit TSV offline.</p>
+<p><code>MicroarrayToVcfParams</code>: Export reference-checked SNP calls offline, not imputed WGS calls.</p>
+<p>No-calls, I/D codes, unresolved strand and possible palindromes are masked.
+This includes A/T or C/G heterozygotes and homozygotes complementing REF
+without an independently matched probe rule. No absent sites are filled.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--input</code>, <code>-i</code></td>
+<td>Microarray RAW file (plain text, .gz or .zip).</td>
+</tr>
+<tr>
+<td><code>source_build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--source-build</code></td>
+<td>Source build when not declared; never assumed. Conflicting evidence is rejected.</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--target</code></td>
+<td>Opt-in destination build using local chains (default: keep source build).</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>reference_fasta</code>)</td>
+<td><code>--ref</code></td>
+<td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>outdir</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code> (config <code>output_directory</code>)</td>
+<td><code>--outdir</code>, <code>-o</code></td>
+<td>Output folder (default: output_directory, else WGSEv6/ beside input, or WGSEv6/ beside --input).</td>
+</tr>
+</tbody>
+</table></div>
 <h2><code>api.ref</code></h2>
 <p><code>ref</code>: reference genomes, their indexes, N counts and library status.</p>
 <p><code>ref</code> names a FASTA (<code>index</code>, <code>check</code>) or the reference library folder,
@@ -10856,7 +11014,7 @@ Certification: Tested. Managed dataset download, build and import checked on fix
 <td><code>str</code></td>
 <td>required</td>
 <td><code>DATASET</code></td>
-<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
+<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>mitoleaf</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -11063,7 +11221,7 @@ Certification: Tested. Offline dataset and VEP cache verification checked on fix
 <td><code>str</code></td>
 <td>required</td>
 <td><code>DATASET</code></td>
-<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
+<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>mitoleaf</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -11207,7 +11365,7 @@ Certification: Tested. Managed dataset and VEP cache removal checked on fixtures
 <td><code>str</code></td>
 <td>required</td>
 <td><code>DATASET</code></td>
-<td>Managed dataset to remove. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
+<td>Managed dataset to remove. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>mitoleaf</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
 </tr>
 <tr>
 <td><code>ref</code></td>

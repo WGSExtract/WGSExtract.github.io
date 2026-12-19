@@ -115,6 +115,13 @@
 <td><code>wgsextract microarray liftover --input genome.txt --target 38</code></td>
 </tr>
 <tr>
+<td><code>microarray to-vcf</code></td>
+<td>Export a build-checked SNP VCF and site audit offline.</td>
+<td>Sorted &lt;stem&gt;_microarray.vcf.gz + .csi and _microarray_sites.tsv. Masks no-calls, I/D, unresolved strand, A/T or C/G heterozygotes and homozygotes complementing REF without a matched probe rule. Uses local reference bases; no absent sites are filled.</td>
+<td>bgzip, bcftools; depending on options and inputs, also: samtools; seconds for one raw-data file</td>
+<td><code>wgsextract microarray to-vcf --input genome.txt</code></td>
+</tr>
+<tr>
 <td><code>lineage y</code></td>
 <td>Predict paternal haplogroups with native Yleaf-derived analysis (BAM/CRAM/VCF).</td>
 <td>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and the tree's name and version.</td>
@@ -288,6 +295,13 @@
 <td>compare.summary.json/.tsv (or .parquet) and optional per-allele/partition VCFs.</td>
 <td>bcftools; depending on options and inputs, also: samtools, tabix; minutes on a 30x genome</td>
 <td><code>wgsextract vcf compare --callset a=a.vcf.gz --callset b=b.vcf.gz --ref GRCh38.fa</code></td>
+</tr>
+<tr>
+<td><code>vcf site-evidence</code></td>
+<td>Report SNP read support, not genotypes.</td>
+<td>site_evidence.tsv and result manifest; counts are not genotypes.</td>
+<td>no external tools; depending on options and inputs, also: samtools, bcftools; minutes on a 30x genome</td>
+<td><code>wgsextract vcf site-evidence --sites sites.tsv --alignment sample.bam --alignment-reference ref.fa</code></td>
 </tr>
 <tr>
 <td><code>vcf index</code></td>
@@ -951,7 +965,7 @@
 <td><code>health panel audit</code></td>
 <td>Audit a genome against a research panel offline (research only).</td>
 <td>&lt;stem&gt;.panel_audit.json and &lt;stem&gt;.panel_audit.tsv (or .parquet); research only.</td>
-<td>bcftools; seconds on a 30x genome</td>
+<td>bcftools; depending on options and inputs, also: samtools; seconds on a 30x genome</td>
 <td><code>wgsextract health panel audit --panel my_panel.toml --vcf-input sample.vcf.gz --research-panel</code></td>
 </tr>
 <tr>

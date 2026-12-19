@@ -247,6 +247,8 @@ wgsextract health panel audit --panel my_panel.json --vcf-input sample.vcf.gz \
 <tr><td><code>haplotype_split</code></td><td>A haplotype's sites on more than one chromosome.</td></tr>
 </tbody>
 </table></div>
+<h3 id="read-evidence-for-watched-sites">Read evidence for watched sites<a class="heading-anchor" href="#read-evidence-for-watched-sites" aria-label="Link to section">#</a></h3>
+<p>With a variants-only VCF and the original indexed BAM or CRAM, use <code>--alignment sample.bam --alignment-reference reference.fa</code> to add per-site read counts to the audit JSON. Explicit alignment evidence skips companion gVCF discovery and cannot be combined with <code>--gvcf</code>. It does not change VCF genotypes, resolve missing haplotype sites or replace exon callability. See <a href="site-evidence.html">site evidence</a> for filters, states and the standalone <code>vcf site-evidence</code> command.</p>
       </div>
     </main>
     <footer class="footer">

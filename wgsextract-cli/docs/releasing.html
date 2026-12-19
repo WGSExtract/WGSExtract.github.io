@@ -41,6 +41,14 @@
 <p><code>pixi run package-smoke</code> builds a source distribution and a wheel from it, checks that both contain the compact CLI help index, and runs discovery from the installed wheel. Builds generate the index without changing the checkout.</p>
 <p>One <code>vX.Y.Z</code> release ships both the CLI and the WGS Extract desktop app (<code>gui/</code>), which bundles that same CLI release. Most of it is automated; this is the whole sequence, with what to check at each step.</p>
 <p>Release versions match the GitHub milestone they complete (milestone <code>vX.Y.0</code> becomes release <code>vX.Y.0</code>), starting with <code>v0.12.0</code>, which skips <code>v0.10.x</code> and <code>v0.11.x</code>.</p>
+<h2 id="data-releases-including-manual-publication">Data releases (including manual publication)<a class="heading-anchor" href="#data-releases-including-manual-publication" aria-label="Link to section">#</a></h2>
+<p>Before publishing or editing a reference-bootstrap, mirror, index, or other non-CLI release:</p>
+<ol>
+<li>Set <code>--latest=false</code> with <code>gh release create</code> or <code>gh release edit</code>, or mark the release as a prerelease. In the GitHub web form, clear <strong>Set as the latest release</strong> before publishing. Never promote a data tag to Latest.</li>
+<li>For a manually published reference-bootstrap release, explicitly run <code>gh release edit reference-bootstrap-vX.Y.Z --latest=false</code> after publication.</li>
+<li>Check that the repository's <code>/releases/latest</code> link still points to a published CLI <code>vX.Y.Z</code> tag, not the data tag.</li>
+</ol>
+<p>The mirror workflows already pass both <code>--prerelease</code> and <code>--latest=false</code>. Keep those options when adding or changing automated data-release publication.</p>
 <h2 id="1-the-release">1. The release<a class="heading-anchor" href="#1-the-release" aria-label="Link to section">#</a></h2>
 <p>Merging the release PR starts the release. The workflow creates the tag and publishes only after preflight passes.</p>
 <ol>

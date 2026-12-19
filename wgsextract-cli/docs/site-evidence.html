@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Read evidence at selected sites | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/site-evidence.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Read evidence at selected sites</span></nav>
+<h1 id="read-evidence-at-selected-sites">Read evidence at selected sites</h1>
+<p><code>vcf site-evidence</code> checks local indexed BAM or CRAM reads at selected sites. It does not call genotypes. It runs offline and uses only the supplied FASTA or a unique matching indexed FASTA in the configured local reference library.</p>
+<pre><code class="language-sh">wgsextract vcf site-evidence --sites sites.tsv --alignment sample.cram \
+  --alignment-reference reference.fa</code></pre>
+<p><code>--sites</code> accepts a single-base BED (zero-based, half-open), a VCF (plain or gzip-compressed), or a tab-separated list with <code>chrom</code>, <code>pos</code>, optional <code>ref</code> and optional <code>alt</code> columns. TSV positions are one-based; the header is optional. ALT can list comma-separated SNP alleles. Input order and repeated sites are preserved. Contig names must match the alignment and FASTA exactly. REF, when supplied, must match the FASTA. The alignment must have an index and one sample identified by named read groups with SM tags. <code>--sample</code> checks that sample; it does not select one sample from a mixed alignment.</p>
+<p>The output is <code>site_evidence.tsv</code>, plus the standard result manifest containing input paths, sample, reference build when known, tool versions and evidence policy. Without <code>--outdir</code> or a configured output directory, results go into <code>WGSEv6/</code> beside the alignment (or beside the gVCF in gVCF mode).</p>
+<h2 id="counts-and-states">Counts and states<a class="heading-anchor" href="#counts-and-states" aria-label="Link to section">#</a></h2>
+<p>The first version assesses autosomal diploid SNP sites only. Other alleles, sex chromosomes, missing contigs and out-of-range positions get explicit <code>not_assessed</code> rows with a reason and null counts. This command assumes diploidy on autosomes; it does not detect copy-number changes.</p>
+<p>Usable depth is the sum of A/C/G/T observations after mapping quality and base quality filters (both at least 20). Counts are reported by base and strand, with REF counts, requested ALT counts, all non-REF fraction, and requested ALT fraction. Fractions use usable depth; fractions at zero depth and counts that are unavailable are null, not zero. Without a requested ALT, ALT fields are null.</p>
+<ul>
+<li><code>reference_supported</code>: at least 10 usable observations, REF on both strands, zero usable non-REF observations, no indel, deletion, reference skip or ambiguous-base evidence, and no depth saturation. <code>callable</code> is true only for this conservative reference-evidence state, not a genotype call.</li>
+<li><code>non_reference_reads</code>: at least one usable non-REF observation, including off-target ALT bases. Even a singleton is retained; this is not a genotype.</li>
+<li><code>not_assessed</code>: insufficient or ambiguous evidence, unsupported site, or raw depth at least 10,000. See <code>reason</code> for the distinction.</li>
+</ul>
+<p>BAQ is disabled explicitly; no mapping-quality adjustment is applied. Samtools overlapping-mate correction counts overlapping paired reads once; effective base qualities after that correction are filtered. Unmapped, secondary, supplementary, duplicate, QC-failed and orphan reads are excluded, as are reads with unavailable mapping or base qualities. Indel evidence vetoes reference support; indels are not genotyped. These filters cannot remove reference bias or establish clinical confidence.</p>
+<p>Alternatively, <code>--gvcf sample.g.vcf.gz</code> uses existing caller reference evidence instead of reads. The gVCF must be indexed and single-sample (or selected with <code>--sample</code>). Read counts and fractions remain null; <code>reason</code> records the gVCF evidence state. This mode does not reconstruct missing read counts or validate a supplied REF. VCF sites with declared contig lengths are checked against the evidence source; BED/TSV sites have no build metadata, so verify their build before running.</p>
+<h2 id="research-panels">Research panels<a class="heading-anchor" href="#research-panels" aria-label="Link to section">#</a></h2>
+<pre><code class="language-sh">wgsextract health panel audit --panel panel.toml --vcf-input variants.vcf.gz \
+  --alignment sample.bam --alignment-reference reference.fa --research-panel</code></pre>
+<p>Explicit <code>--alignment</code> and <code>--gvcf</code> are mutually exclusive. An alignment disables companion gVCF discovery. Only watched <code>[[sites]]</code> and <code>[[haplotypes]]</code> receive <code>read_evidence</code> in the panel JSON. Panel chromosome names are matched to the alignment with or without the <code>chr</code> prefix. An input gVCF keeps its own reference evidence for exon callability and calibration. Existing VCF genotype fields, including filtered, no-call and overlapping records, are unchanged. Where the callset has no record, ALT observations are labelled <code>uncalled_variant_reads</code>. Reference-supported reads do not become <code>0/0</code>, resolve a diplotype or invent phase. Exon callability and calibration still require their existing evidence; a sparse read scan cannot answer them.</p>
+<p>These rules have synthetic small-file tests. Whole-genome performance and agreement with GIAB benchmark truth have not yet been measured.</p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/site-evidence.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/site-evidence.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -141,8 +141,8 @@
 <h3 id="cli-11-reads-sort-decodes-single-threaded-and-several-writers-index-in-a-second-pass">CLI-11. <code>reads sort</code> decodes single-threaded and several writers index in a second pass<a class="heading-anchor" href="#cli-11-reads-sort-decodes-single-threaded-and-several-writers-index-in-a-second-pass" aria-label="Link to section">#</a></h3>
 <p>Performance, S per site, read (not timed).</p>
 <ul>
-<li><code>commands/bam.py:266-267</code>: the <code>samtools view</code> stage has no thread option; <code>:285</code> and <code>:313-314</code> index afterwards.</li>
-<li><code>commands/bam.py:638-643</code>: with sambamba installed, <code>to-bam</code> views then indexes; the other branch already writes the index while it writes.</li>
+<li><code>commands/reads/files.py:266-267</code>: the <code>samtools view</code> stage has no thread option; <code>:285</code> and <code>:313-314</code> index afterwards.</li>
+<li><code>commands/reads/files.py:638-643</code>: with sambamba installed, <code>to-bam</code> views then indexes; the other branch already writes the index while it writes.</li>
 <li>Same pattern: <code>commands/alignment/gpu.py:197-216</code>, <code>commands/alignment/backends.py:300-318</code>, <code>core/alignment/cram_staging.py:322-329</code>.</li>
 </ul>
 <h3 id="cli-12-a-few-outputs-are-rewritten-in-place">CLI-12. A few outputs are rewritten in place<a class="heading-anchor" href="#cli-12-a-few-outputs-are-rewritten-in-place" aria-label="Link to section">#</a></h3>

@@ -124,6 +124,14 @@
 <td>—</td>
 <td>2026-12-01</td>
 </tr>
+<tr id="command-microarray-to-vcf">
+<td><code>microarray to-vcf</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Fixture SNP exports checked with bcftools REF validation, indexed queries, conservative masking and vendor archives. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_to_vcf.py">1</a></td>
+<td>—</td>
+<td>2026-12-19</td>
+</tr>
 <tr id="command-lineage-y">
 <td><code>lineage y</code></td>
 <td>core</td>
@@ -323,6 +331,14 @@
 <td>Normalized allele and gVCF comparison checked on a 12 kb HG002 slice; no whole-genome or inheritance claim. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1295#issuecomment-7160979567">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_compare.py">2</a></td>
 <td>Linux</td>
 <td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-site-evidence">
+<td><code>vcf site-evidence</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Conservative SNP evidence on synthetic reads; no genotype or whole-genome performance claim. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_site_evidence.py">1</a></td>
+<td>—</td>
+<td>2026-12-19</td>
 </tr>
 <tr id="command-vcf-index">
 <td><code>vcf index</code></td>
