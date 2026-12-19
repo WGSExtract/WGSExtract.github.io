@@ -49,7 +49,7 @@
 <tr><td>Library</td><td><code>commands/library/manage.py</code>, <code>facts.py</code>, <code>examples.py</code></td></tr>
 <tr><td>Dev benchmarks</td><td><code>commands/dev/benchmark/</code> (runner, datasets, execution, reports and supporting benchmark mechanics)</td></tr>
 <tr><td>Consensus</td><td><code>commands/consensus/compare.py</code>, <code>phase.py</code></td></tr>
-<tr><td>Inspect format readers</td><td><code>commands/info/dfasta.py</code>, <code>fastq.py</code> (beside the existing inspect runner)</td></tr>
+<tr><td>Inspect</td><td><code>commands/inspect/</code> (polymorphic runner, alignment inspection, format readers and shared alignment reporting helpers)</td></tr>
 <tr><td>Reads parameter implementation</td><td><code>api/_specs/reads/_alignment.py</code> (shared alignment fields; no public BAM API module)</td></tr>
 </tbody>
 </table></div>
@@ -58,6 +58,9 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Boundary</th><th>Implementation modules</th></tr></thead>
 <tbody>
+<tr><td>Inspection and coverage QC</td><td><code>commands/inspect/</code> owns inspection; <code>commands/qc/coverage.py</code>, <code>bins.py</code> and <code>targets.py</code> own coverage entrypoints and reports. <code>inspect/runner.py</code> retains the shared alignment setup and reporting workflow, and <code>inspect/render.py</code> retains shared rendering and coverage-sampling mechanics without duplication.</td></tr>
+<tr><td>Read extraction</td><td><code>commands/reads/extract.py</code> owns extraction and subset runners; <code>commands/reads/region.py</code> owns regional BAM/VCF/FASTA exports with <code>_locus.py</code>, <code>_poz.py</code>, <code>_ybrowse.py</code> and <code>_yfull.py</code> beside it.</td></tr>
+<tr><td>Regional calling and consensus</td><td><code>commands/call/extract.py</code> owns mitochondrial/Y calls; <code>commands/consensus/mt.py</code> owns mitochondrial consensus. <code>commands/_extract_common.py</code> retains shared setup, regional extraction, publication and haploid calling mechanics; <code>commands/_extract_helpers.py</code> retains alignment/FASTQ staging helpers.</td></tr>
 <tr><td>Read-name repair</td><td><code>commands/reads/repair.py</code> owns SAM stdin and BAM/CRAM file runners.</td></tr>
 <tr><td>VCF repair</td><td><code>commands/vcf/repair_ftdna.py</code> owns FTDNA stdin and VCF/BCF file runners; <code>commands/vcf/_ftdna.py</code> holds FILTER rewriting beside generic <code>commands/vcf/repair.py</code>.</td></tr>
 <tr><td>Shared repair mechanics</td><td><code>commands/_repair_common.py</code> retains staging/publication, result recording, pipe-mode JSON checks and subprocess error tails without either task runner.</td></tr>
@@ -65,6 +68,8 @@
 <tr><td>Clair3 ONNX</td><td><code>commands/call/clair3_onnx.py</code> owns tensor inference; <code>commands/tools/model_clair3_onnx.py</code> owns model export. <code>commands/_clair3_onnx_common.py</code> retains shared validation and isolated worker execution.</td></tr>
 </tbody>
 </table></div>
+<p><code>BedTarget</code> now lives in <code>commands/qc/targets.py</code>; its former defining module <code>commands/info/targets.py</code> retains an import-only pickle compatibility export. No parameter declarations moved in the inspect/QC split.</p>
+<p>Extraction CLI registration, API runner imports and reference-checksum probes use the task-owned modules. No public parameter declarations moved; shared helper classes retain their defining module and runtime annotation bindings.</p>
 <p>Both stdin pipelines and the public <code>api.reads.repair</code> / <code>api.vcf.repair</code> facades are unchanged. Static selector dependencies follow the updated imports and lazy registration targets; repair and report have no separate platform override maps. The report CLI and <code>api.report</code> facades retain their existing invocations, parameter types and behavior. The ONNX CLI and <code>api.call</code> / <code>api.tools</code> facades also retain their invocations and parameter types; ARM64 platform selection tracks both task runners and their shared support module.</p>
 <h2 id="split-private-parameter-declarations">Split private parameter declarations<a class="heading-anchor" href="#split-private-parameter-declarations" aria-label="Link to section">#</a></h2>
 <p>Extraction fields live in <code>api/_specs/reads/extract.py</code>, <code>api/_specs/call.py</code> and <code>api/_specs/consensus.py</code>, matching reads extraction, mitochondrial/Y calling and mitochondrial consensus. <code>api/_specs/_extract_common.py</code> retains the shared alignment fields and Y-contig selection mechanics.</p>
@@ -75,8 +80,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Current implementation</th><th>Task destination or boundary still to extract</th></tr></thead>
 <tbody>
-<tr><td><code>commands/extract.py</code>, <code>_extract_helpers.py</code>, <code>_extract_locus.py</code>, <code>_extract_region.py</code>, <code>_extract_ybrowse.py</code>, <code>_extract_yfull.py</code>, <code>_extract_poz.py</code></td><td>Split shared regional mechanics from <code>reads</code>, <code>call</code> and <code>consensus</code> runners.</td></tr>
-<tr><td><code>commands/info/</code>, <code>commands/inspect.py</code></td><td>Separate coverage QC from inspection, then consolidate the inspect implementation under its task name.</td></tr>
+<tr><td><code>commands/info/</code> identification and gene readers</td><td>Move identification and gene lookup beside existing microarray and lookup runners without shadowing their modules.</td></tr>
 <tr><td><code>commands/vcf/callers.py</code> and remaining mixed VCF helpers</td><td>Inventory and separate calling, annotation and VCF file handling without duplicating shared machinery.</td></tr>
 <tr><td><code>commands/ref/</code> dataset implementations, <code>_vep_resources.py</code>, <code>_vep_rs_cache.py</code></td><td>Separate reference genomes from data resources; retain shared dataset support.</td></tr>
 <tr><td><code>api/vcf_specs/</code></td><td>Calling, annotation and consensus declarations are split; remaining files, comparison, site evidence and shared fields are VCF-format helpers.</td></tr>
