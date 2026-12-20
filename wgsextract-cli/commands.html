@@ -181,7 +181,7 @@
 <td><code>call all</code></td>
 <td>Call SNPs, indels, SVs and CNVs together.</td>
 <td>Each type's own VCF (snps.vcf.gz, indels.vcf.gz, the SV caller's VCF, cnv.vcf.gz), with --reference-evidence gvcf one bcftools.g.vcf.gz for SNPs and indels instead; --merge replaces them with variants.vcf.gz (variants.g.vcf.gz with the gVCF) (+ .tbi).</td>
-<td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip, delly, pbsv, sniffles; hours on a 30x genome</td>
+<td>bcftools, samtools, tabix; depending on options and inputs, also: bgzip, cnvpytor, delly, mosdepth, pbsv, sniffles, spectre; hours on a 30x genome</td>
 <td><code>wgsextract call all --input sample.cram --types snp,indel --merge</code></td>
 </tr>
 <tr>
@@ -726,8 +726,8 @@
 <tr>
 <td><code>call cnv</code></td>
 <td>Call Copy Number Variants (CNVs) using Delly.</td>
-<td>cnv.vcf.gz (+ .tbi).</td>
-<td>bcftools, bgzip, delly, samtools, tabix; hours on a 30x genome</td>
+<td>cnv.vcf.gz (Delly), cnv.cnvpytor.vcf.gz or cnv.spectre.vcf.gz (+ .tbi).</td>
+<td>bcftools, samtools, tabix, bgzip; depending on options and inputs, also: cnvpytor, delly, mosdepth, spectre; hours on a 30x genome</td>
 <td><code>wgsextract call cnv --input sample.cram</code></td>
 </tr>
 <tr>

@@ -4489,7 +4489,7 @@ command writes: <code>snps.vcf.gz</code> (<code>call small</code>), <code>indels
 <td><code>str</code></td>
 <td><code>'snp,indel'</code></td>
 <td><code>--types</code></td>
-<td>Comma-separated variant types to call: snp and indel (bcftools), sv (as call sv picks the caller) and cnv (Delly). Default: snp,indel.</td>
+<td>Comma-separated variant types to call: snp and indel (bcftools), sv (as call sv picks the caller) and cnv (as call cnv picks the caller). Default: snp,indel.</td>
 </tr>
 <tr>
 <td><code>merge</code></td>
@@ -4525,6 +4525,13 @@ command writes: <code>snps.vcf.gz</code> (<code>call small</code>), <code>indels
 <td><code>None</code></td>
 <td><code>--sv-caller</code></td>
 <td>SV caller (default: as call sv picks: sniffles for ONT or long reads, pbsv/sniffles for PacBio, else delly). One of: <code>delly</code>, <code>pbsv</code>, <code>sniffles</code></td>
+</tr>
+<tr>
+<td><code>cnv_caller</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--cnv-caller</code></td>
+<td>CNV caller (default: as call cnv picks: spectre for ONT, PacBio or long reads, else delly). One of: <code>delly</code>, <code>cnvpytor</code>, <code>spectre</code></td>
 </tr>
 <tr>
 <td><code>pacbio</code></td>
@@ -4824,7 +4831,11 @@ SNPs or indels; other callers write both types.</p>
 <p>CLI: <code>wgsextract call cnv</code>.
 Certification: Experimental. Integration fixtures do not qualify CNV accuracy.</p>
 <p>Call CNVs; output role <code>copy_number_variants</code>.</p>
-<p><code>CallCnvParams</code>: Call copy-number variants with delly into <code>cnv.vcf.gz</code>.</p>
+<p><code>CallCnvParams</code>: Call copy-number variants into <code>cnv.vcf.gz</code> (delly),
+<code>cnv.cnvpytor.vcf.gz</code> (CNVpytor) or <code>cnv.spectre.vcf.gz</code> (Spectre).</p>
+<p><code>caller</code> picks the tool; otherwise Spectre for ONT/PacBio input (detected
+or flagged) and long reads, else delly. The <code>caller_reason</code> metric says
+why.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -4886,6 +4897,48 @@ Certification: Experimental. Integration fixtures do not qualify CNV accuracy.</
 <td>One region, a comma-separated list, or a BED file.</td>
 </tr>
 <tr>
+<td><code>caller</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--caller</code></td>
+<td>CNV caller to use (default: spectre for ONT, PacBio or --long-read, detected or flagged; else delly). One of: <code>delly</code>, <code>cnvpytor</code>, <code>spectre</code></td>
+</tr>
+<tr>
+<td><code>pacbio</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--pacbio</code></td>
+<td>PacBio long-read data: use Spectre (detected PacBio selects it automatically).</td>
+</tr>
+<tr>
+<td><code>ont</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--ont</code></td>
+<td>Oxford Nanopore data: use Spectre (detected ONT selects it automatically).</td>
+</tr>
+<tr>
+<td><code>long_read</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--long-read</code></td>
+<td>Long-read data from any platform: use Spectre.</td>
+</tr>
+<tr>
+<td><code>vcf_input</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--vcf-input</code></td>
+<td>Optional SNV VCF for B-allele frequency / LOH analysis (CNVpytor, Spectre).</td>
+</tr>
+<tr>
+<td><code>bin_size</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
+<td><code>--bin-size</code></td>
+<td>Bin size in bp for CNVpytor (default: 10000; multiple of 100).</td>
+</tr>
+<tr>
 <td><code>map</code></td>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
@@ -4897,7 +4950,7 @@ Certification: Experimental. Integration fixtures do not qualify CNV accuracy.</
 <td><code>int | None</code></td>
 <td><code>None</code></td>
 <td><code>--ploidy</code></td>
-<td>Baseline ploidy for delly cnv (default: 2)</td>
+<td>Baseline ploidy for delly or Spectre (default: 2)</td>
 </tr>
 <tr>
 <td><code>qc_min_depth</code></td>
