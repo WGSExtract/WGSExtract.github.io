@@ -161,7 +161,7 @@
 <h3 id="cli-14-nine-hand-rolled-samtools-idxstats-call-sites">CLI-14. Nine hand-rolled <code>samtools idxstats</code> call sites<a class="heading-anchor" href="#cli-14-nine-hand-rolled-samtools-idxstats-call-sites" aria-label="Link to section">#</a></h3>
 <p>Engineering and performance, M, read.</p>
 <ul>
-<li>Sites include <code>core/alignment/metrics.py:629</code>, <code>core/output_checks.py:58</code>, <code>core/chunked_alignment.py:110</code>, <code>core/warnings.py:99</code>, <code>core/variant_files.py:718</code>, <code>core/y_contigs.py:223</code>, <code>commands/vcf/contig_calling.py:91</code>. Only <code>core/warnings.py</code> uses the CRAM container-header shortcut and the thread cap.</li>
+<li>Sites include <code>core/alignment/metrics.py:629</code>, <code>core/output_checks.py:58</code>, <code>core/chunked_alignment.py:110</code>, <code>core/warnings.py:99</code>, <code>core/variant_files.py:718</code>, <code>core/y_contigs.py:223</code>, <code>commands/call/contig_calling.py:91</code>. Only <code>core/warnings.py</code> uses the CRAM container-header shortcut and the thread cap.</li>
 <li><code>core/chunked_alignment.py:110-116</code> reads a whole CRAM on every resume.</li>
 <li>Change: one helper, with the count cached in the chunk state file.</li>
 </ul>
