@@ -67,7 +67,7 @@
 <tr><td>VCF repair</td><td><code>commands/vcf/repair_ftdna.py</code> owns FTDNA stdin and VCF/BCF file runners; <code>commands/vcf/_ftdna.py</code> holds FILTER rewriting beside generic <code>commands/vcf/repair.py</code>.</td></tr>
 <tr><td>Shared repair mechanics</td><td><code>commands/_repair_common.py</code> retains staging/publication, result recording, pipe-mode JSON checks and subprocess error tails without either task runner.</td></tr>
 <tr><td>Report workflows</td><td><code>commands/report/hirisplex.py</code> owns the local HIrisPlex-S export; <code>commands/report/make.py</code> and <code>commands/report/diff.py</code> own report creation and semantic comparison.</td></tr>
-<tr><td>Small-variant callers</td><td><code>commands/call/gatk.py</code> and <code>freebayes.py</code> own their runners; <code>gatk_scatter.py</code> and <code>_gatk_gather.py</code> retain GATK scatter and bounded gathering beside the GATK runner. <code>commands/vcf/basic.py</code> retains shared setup, reference staging and record publication used by other callers; VCF naming, ploidy partitioning and contig-calling mechanics remain format helpers without duplication.</td></tr>
+<tr><td>Small-variant callers</td><td><code>commands/call/gatk.py</code> and <code>freebayes.py</code> own their runners; <code>gatk_scatter.py</code> and <code>_gatk_gather.py</code> retain GATK scatter and bounded gathering beside the GATK runner. <code>commands/call/setup.py</code> owns shared setup, reference staging and record publication used by other callers; <code>bcftools.py</code> owns small-variant calling, <code>commands/annotate/custom.py</code> owns custom annotation, and <code>commands/vcf/inputs.py</code> owns VCF input dispatch; VCF naming, ploidy partitioning and contig-calling mechanics remain format helpers without duplication.</td></tr>
 <tr><td>Clair3 ONNX</td><td><code>commands/call/clair3_onnx.py</code> owns tensor inference; <code>commands/tools/model_clair3_onnx.py</code> owns model export. <code>commands/_clair3_onnx_common.py</code> retains shared validation and isolated worker execution.</td></tr>
 </tbody>
 </table></div>
@@ -84,7 +84,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Current implementation</th><th>Task destination or boundary still to extract</th></tr></thead>
 <tbody>
-<tr><td>Remaining <code>commands/vcf/</code> runners and mixed helpers</td><td>GATK and FreeBayes are split; audit other calling and annotation runners against VCF file handling without duplicating shared machinery.</td></tr>
+<tr><td>Remaining <code>commands/vcf/</code> runners and mixed helpers</td><td>GATK, FreeBayes, bcftools small-variant calling and custom annotation are split; audit other calling and annotation runners against VCF file handling without duplicating shared machinery.</td></tr>
 <tr><td><code>commands/ref/</code> dataset implementations, <code>_vep_resources.py</code>, <code>_vep_rs_cache.py</code></td><td>Separate reference genomes from data resources; retain shared dataset support.</td></tr>
 <tr><td><code>api/vcf_specs/</code></td><td>Calling, annotation and consensus declarations are split; remaining files, comparison, site evidence and shared fields are VCF-format helpers.</td></tr>
 <tr><td><code>api/_server_bam.py</code>, <code>api/_specs/_server_bam.py</code>, <code>api/_ref_genomes.py</code>, <code>api/_ref_library.py</code></td><td>Audit private server/reference declarations against the task boundaries.</td></tr>
@@ -92,6 +92,7 @@
 </table></div>
 <p>Format names such as BAM, FASTQ and VCF remain valid for actual file-format helpers; only retired task/domain ownership needs changing. Internal function names and message-catalog keys have not been renamed merely for spelling. The saved-name table remains solely in the one-time migration module; its version and rewriting behavior are unchanged.</p>
 <p>The GATK/FreeBayes split changes no public classes or parameter declarations, so it introduces no new former-module pickle exports. Runtime parameter bindings, scatter helper script lookup and function-local imports are preserved.</p>
+<p>The mixed VCF basic module now contains only import-only former-definition lookups for pickle compatibility. Caller setup and custom annotation retain runtime annotation bindings; CLI and API imports use the task-owned runners.</p>
       </div>
     </main>
     <footer class="footer">
