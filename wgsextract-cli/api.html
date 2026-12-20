@@ -9371,6 +9371,13 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td>Check mtDNA contamination with haplocheck; keeps BAM/CRAM heteroplasmy calls for <code>report</code> (VCF needs FORMAT/AF).</td>
 </tr>
 <tr>
+<td><code>closest</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
+<td><code>--closest</code></td>
+<td>Rank the N closest mitoLEAF Table S4 records (the CLI's bare --closest means 10); needs <code>contamination</code> on a BAM/CRAM and the installed table (<code>data get mitoleaf</code> or <code>download</code>). Writes <code>closest_mitogenomes.tsv</code> and <code>details.closest_mitogenomes</code>; rules in docs/mitochondrial-comparison.md.</td>
+</tr>
+<tr>
 <td><code>threads</code></td>
 <td><code>int | None</code></td>
 <td><code>None</code> (config <code>cpu_threads</code>)</td>
