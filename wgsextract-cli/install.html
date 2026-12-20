@@ -63,12 +63,12 @@
 <p>The installer resolves the latest published <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> release (not the <code>main</code> branch) and installs it into <code>wgsextract-cli/</code>. The app lives in <code>app/</code>, <a class="term-link" href="https://pixi.sh/">Pixi</a> files live in <code>.pixi/</code>, installer temp files live in <code>app/tmp/</code>, and the <abbr data-tooltip="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows." aria-label="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> launcher sits beside <code>app/</code> at <code>wgsextract</code>. On macOS, the installer checks for the Xcode Command Line Tools first and opens this folder in Finder when it finishes.</p>
 </article>
 <article class="step">
-<h3>Bootstrap references</h3>
-<p>Download the metadata and reference-library structure <abbr data-tooltip="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis." aria-label="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract uses to find <abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr>, <abbr data-tooltip="VCF: Variant Call Format: a standard text format for variants and their annotations." aria-label="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr>, ploidy, liftover, and annotation assets.</p>
+<h3>Install a matching reference</h3>
+<p>Identify your file's reference with <code>inspect build --input</code>, then use <code>ref list</code> and <code>ref get</code> to download that exact model.</p>
 </article>
 <article class="step">
 <h3>Run a small test</h3>
-<p>Use <code>info</code> and region-limited commands first. Whole-genome jobs can take hours and hundreds of gigabytes of working space.</p>
+<p>Use <code>inspect</code> and region-limited commands first. Whole-genome jobs can take hours and hundreds of gigabytes of working space.</p>
 </article>
 </div>
 <div class="code-panel">
@@ -81,8 +81,9 @@
 <span class="comment"># Put the launcher on PATH for this shell (see &quot;Running the CLI&quot;)</span>
 <span class="cmd">export PATH=&quot;$PWD/wgsextract-cli:$PATH&quot;</span>
 
-<span class="comment"># Initialize reference library data</span>
-<span class="cmd">wgsextract data get bootstrap</span>
+<span class="comment"># Identify and install a matching reference (download needs internet)</span>
+<span class="cmd">wgsextract inspect build --input /data/sample.cram</span>
+<span class="comment"># Download the exact model your file needs (hs38 is an example)</span>
 <span class="cmd">wgsextract ref list</span>
 <span class="cmd">wgsextract ref get hs38</span>
 
@@ -240,8 +241,8 @@
 <div class="grid two">
 <article class="card">
 <h3>Bootstrap data</h3>
-<p><code>data get bootstrap</code> initializes the library scaffolding and common metadata. Its archive is checked against a SHA-256 pinned in the program. A finished install leaves a <code>.bootstrap-&lt;version&gt;</code> marker in the library. If a run is interrupted, the archive stays in the library and the next run re-extracts it. Then use the library commands to list and install supported builds such as hs38.</p>
-<pre><code><span class="cmd">wgsextract data get bootstrap</span>
+<p>In the current source checkout (for the next release), <code>wgsextract data get bootstrap</code> initializes the library scaffolding and common metadata. On v0.17.2, follow the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/v0.17.2/README.md#quick-start">v0.17.2 README</a> instead. The bootstrap archive is checked against a SHA-256 pinned in the program. A finished install leaves a <code>.bootstrap-&lt;version&gt;</code> marker in the library. If a run is interrupted, the archive stays in the library and the next run re-extracts it. Then use the library commands to list and install supported builds such as hs38.</p>
+<pre><code><span class="comment"># List references, then download the exact model your file needs (hs38 is an example)</span>
 <span class="cmd">wgsextract ref list</span>
 <span class="cmd">wgsextract ref get hs38</span></code></pre>
 <p>Annotation data comes from <code>data get clinvar</code>, <code>data get gnomad</code>, <code>data get revel</code>, <code>data get phylop</code>, <code>data get gerp</code>, <code>data get spliceai</code>, <code>data get alphamissense</code>, <code>data get pharmgkb</code>, and <code>data get gene-map</code>. <code>data get phylop</code> and <code>data get gerp</code> download one build's per-base scores (about 10 GB each; <code>--build hg19</code> for hg19). <code>data get spliceai</code> downloads Ensembl's open hg38 scores (28.9 GB); hg19 scores need an Illumina BaseSpace login, so it explains where to put a manually downloaded file.</p>
@@ -312,15 +313,15 @@
 <div class="wrap">
 <div class="section-head">
 <h2>Verify before running full genomes</h2>
-<p>Start with environment checks and tiny regions. It is much cheaper to catch missing references, unsorted BAMs, or command syntax errors on chrM than halfway through a full-genome job.</p>
+<p>Start with environment checks and tiny regions. It is much cheaper to catch missing references, unsorted BAMs, or command syntax errors on chrM than halfway through a full-genome job. For <abbr data-tooltip="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome." aria-label="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> examples, pass the exact reference <abbr data-tooltip="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences." aria-label="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> used to create your file as <code>--ref /path/to/matching.fa</code>.</p>
 </div>
 <div class="code-panel">
 <header class="code-panel-top"><div class="window-controls" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span class="code-panel-title">verification-recipes.sh</span><button class="copy-button" type="button">Copy</button></header>
 <pre><code><span class="cmd">wgsextract tools check</span>
-<span class="cmd">wgsextract --input /data/sample.cram inspect --detailed</span>
-<span class="cmd">wgsextract --input /data/sample.cram call mt</span>
-<span class="cmd">wgsextract --input /data/sample.cram call small --region chrM</span>
-<span class="cmd">wgsextract --input /data/sample.cram microarray make --formats 23andme_v5 --region chrM</span></code></pre>
+<span class="cmd">wgsextract --input /data/sample.cram inspect --detailed --ref /path/to/matching.fa</span>
+<span class="cmd">wgsextract --input /data/sample.cram call mt --ref /path/to/matching.fa</span>
+<span class="cmd">wgsextract --input /data/sample.cram call small --ref /path/to/matching.fa --region chrM</span>
+<span class="cmd">wgsextract --input /data/sample.cram microarray make --ref /path/to/matching.fa --formats 23andme_v5 --region chrM</span></code></pre>
 </div>
 </div>
 </section>

@@ -56,7 +56,7 @@
 <p>The script comes from <code>main</code> but installs the latest published release into <code>./wgsextract-cli/</code>, not the development branch. On macOS it checks for Xcode Command Line Tools. Linux x86_64 and native ARM64 use the same installer; see <a href="docs/linux-arm64.html">Linux ARM64 support and limitations</a>.</p>
 <p>On Windows, download the current <code>install_windows.bat</code> from <a href="https://raw.githubusercontent.com/WGSExtract/wgsextract-cli/main/install_windows.bat" target="_blank" rel="noopener noreferrer"><code>main</code></a> into an empty local folder (it downloads and verifies the latest published release automatically) — or clone or unzip the release — then run in PowerShell:</p>
 <pre><code class="language-powershell">.\install_windows.bat</code></pre>
-<p>This installs Pixi when missing and installs native Windows tools. The current source installer also writes a user-scope <code>wgsextract.cmd</code> launcher in that folder; this launcher is an unreleased installer feature, absent from the published v0.16.1 installer. With that release's installer, run <code>pixi run wgsextract</code> from the install folder instead. Use <code>--scope machine</code> from an administrator PowerShell to install <code>wgsextract</code> onto every user's <code>PATH</code>. No WSL or MSYS2 is needed. See the <a href="docs/windows.html">Windows guide</a>.</p>
+<p>This installs Pixi when missing and installs native Windows tools. The current source installer also writes a user-scope <code>wgsextract.cmd</code> launcher in that folder; this launcher is an unreleased installer feature, absent from the published v0.17.2 installer. With that release's installer, run <code>pixi run wgsextract</code> from the install folder instead. Use <code>--scope machine</code> from an administrator PowerShell to install <code>wgsextract</code> onto every user's <code>PATH</code>. No WSL or MSYS2 is needed. See the <a href="docs/windows.html">Windows guide</a>.</p>
 <p><a href="docs/installation.html">Installer options and uninstall details</a> cover pinned versions, custom directories, verification and preserved data. The <a href="https://wgsextract.github.io/wgsextract-cli/install.html" target="_blank" rel="noopener noreferrer">site install guide</a> also walks through platform setup and the reference library.</p>
 <h3 id="running-the-cli">Running the CLI<a class="heading-anchor" href="#running-the-cli" aria-label="Link to section">#</a></h3>
 <div class="table-wrap"><table>
@@ -64,7 +64,7 @@
 <tbody>
 <tr><td>macOS/Linux installer</td><td><code>./wgsextract-cli/wgsextract</code>, or add <code>wgsextract-cli/</code> to <code>PATH</code></td></tr>
 <tr><td>Current source Windows installer (user scope; unreleased)</td><td><code>.\wgsextract.cmd</code>, or add the install folder to <code>PATH</code></td></tr>
-<tr><td>Published v0.16.1 Windows installer (user scope)</td><td><code>pixi run wgsextract</code>, from the install folder</td></tr>
+<tr><td>Published v0.17.2 Windows installer (user scope)</td><td><code>pixi run wgsextract</code>, from the install folder</td></tr>
 <tr><td>Windows installer (<code>--scope machine</code>)</td><td><code>wgsextract</code> (already on <code>PATH</code>)</td></tr>
 <tr><td>Source checkout</td><td><code>pixi run wgsextract</code>, from the repository directory</td></tr>
 </tbody>
@@ -74,28 +74,34 @@
 <pre><code class="language-bash">./wgsextract-cli/uninstall.sh --yes</code></pre>
 <p>This removes the installation, launcher, Pixi environments and cache under it. If <code>app/reference/</code>, <code>app/genomes/</code> or <code>app/jartools/</code> contain files, move them outside the install directory first — <code>uninstall.sh</code> refuses to delete them. Configuration and user-level Pixi are kept unless you request <code>--remove-config</code> or <code>--remove-pixi</code>. For Windows and custom locations, see the <a href="docs/installation.html#uninstall">uninstall guide</a>.</p>
 <h2 id="quick-start">Quick start<a class="heading-anchor" href="#quick-start" aria-label="Link to section">#</a></h2>
-<p>Use your own BAM/CRAM in place of <code>sample.cram</code>. Start by inspecting the file and checking what references or tools the command you want to run needs:</p>
-<pre><code class="language-bash"># 1. Validate installed tools (exit 3 if a mandatory tool is missing)
-wgsextract tools check
+<p>Use your own BAM/CRAM in place of <code>sample.cram</code>. For a CRAM, you need the exact reference FASTA used to create it. Start by identifying that reference; references from the same major build are not interchangeable. The <code>hs38</code> below is only an example: replace it with the matching genome ID.</p>
+<pre><code class="language-bash"># 1. Identify the reference used for your file (writes no files)
+wgsextract inspect build --input sample.cram
 
-# 2. Inspect the alignment and its reference build
-wgsextract inspect --input sample.cram --detailed
-
-# 3. Ask which reference genome or data your next command needs (prints the exact install line)
-wgsextract tools needs -- microarray make --input sample.cram --formats 23andme_v5
-
-# 4. Run the explicit downloads printed above (library metadata, then the matching genome)
-wgsextract data get bootstrap
+# 2. Find and download that exact reference (requires internet)
 wgsextract ref list
 wgsextract ref get hs38
 
-# 5. Simulate a 23andMe v5 raw-data file
-wgsextract microarray make --input sample.cram --formats 23andme_v5
+# 3. Inspect the alignment using the installed matching reference
+wgsextract inspect --input sample.cram --detailed --ref hs38</code></pre>
+<p>Use the genome ID from <code>ref list</code> that matches step 1's <code>inspect build</code> output.</p>
+<p>By default, <code>ref get</code> uses <code>reference/</code> for library data and the sibling <code>genomes/</code> folder for FASTAs, under the app data folder (the standalone installer's <code>app/</code> folder, or the source checkout root). Persistent settings can override these locations; see <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/data/configuration-guide.md" target="_blank" rel="noopener noreferrer">reference configuration</a>.</p>
+<p>On v0.17.2, <code>--ref</code> needs the matching FASTA path or the reference library folder, not a genome ID. Unless <code>config.toml</code> sets <code>reference_library</code>, pass one of those explicitly for CRAM commands:</p>
+<pre><code class="language-bash">wgsextract inspect --input sample.cram --detailed --ref /path/to/matching.fa</code></pre>
+<p>For a BAM, basic inspection can run without a reference:</p>
+<pre><code class="language-bash">wgsextract inspect --input sample.bam</code></pre>
+<p>Before exporting microarray files or calling variants, check installed tools and ask what public data the next command needs. <code>tools needs</code> does not run that command; run the download lines it prints, then continue:</p>
+<pre><code class="language-bash"># Validate tools (exit 3 if a mandatory tool is missing)
+wgsextract tools check
+wgsextract tools needs -- microarray make --input sample.cram --ref /path/to/matching.fa --formats 23andme_v5
 
-# 6. Extract mitochondrial variants and predict the maternal haplogroup
-wgsextract call mt --input sample.cram
-wgsextract lineage mt --input sample.cram --download</code></pre>
-<p><code>hs38</code> above is an example — always install the exact reference printed by <code>tools needs</code> (not every GRCh38 reference is interchangeable). <code>--download</code> explicitly allows the first-use public haplogroup tree download, which <code>data get bootstrap</code> does not include. Omit it for offline use once cached; no sample data is uploaded.</p>
+# Simulate a 23andMe v5 raw-data file
+wgsextract microarray make --input sample.cram --ref /path/to/matching.fa --formats 23andme_v5
+
+# Extract mitochondrial variants and predict the maternal haplogroup
+wgsextract call mt --input sample.cram --ref /path/to/matching.fa
+wgsextract lineage mt --input sample.cram --ref /path/to/matching.fa --download</code></pre>
+<p>Replace <code>/path/to/matching.fa</code> above with the installed matching FASTA. The optional <code>wgsextract data get bootstrap</code> command in the source checkout installs common reference-library data, not every reference genome or haplogroup tree. It is new in the next release; for v0.17.2 setup, see the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/v0.17.2/README.md#quick-start" target="_blank" rel="noopener noreferrer">v0.17.2 README</a>. <code>--download</code> above explicitly allows the first-use public haplogroup tree download. Omit it for offline use once cached; no sample data is uploaded.</p>
 <p>Try a small region (<code>--region chrM</code>, where supported) before a whole genome: large jobs can take hours and hundreds of gigabytes of working space. See <a href="docs/resource_estimates.html">resource estimates</a> before starting.</p>
 <p>Find the next command with <code>wgsextract help --all</code> or the <a href="https://wgsextract.github.io/wgsextract-cli/commands.html" target="_blank" rel="noopener noreferrer">command reference</a>. For scripts and agents, use <code>wgsextract help --all --json</code> for the compact index, then <code>wgsextract help &lt;command&gt; --json</code> for required arguments, options, examples and typed input schemas. Key flags in the index are hints, not complete invocations.</p>
 <p>Commands exit non-zero on failure. Writers record inputs, outputs, warnings and provenance in a <a href="docs/result-manifest.html">result manifest</a>; <code>--json</code> prints structured results while logs stay on stderr. See <a href="docs/usage.html">running commands</a> for option placement, progress and logging.</p>

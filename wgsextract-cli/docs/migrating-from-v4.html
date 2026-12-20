@@ -107,9 +107,10 @@
 </tbody>
 </table></div>
 <h2 id="working-examples">Working examples<a class="heading-anchor" href="#working-examples" aria-label="Link to section">#</a></h2>
+<p>For these CRAM examples, install the matching reference first. Replace <code>/path/to/matching.fa</code> with the exact FASTA used to create the CRAM.</p>
 <p>Each line is checked against the CLI's parser by <code>tests/test_v4_differential.py</code>.</p>
 <pre><code class="language-sh"># Stats and coverage
-wgsextract inspect --input sample.cram --detailed
+wgsextract inspect --input sample.cram --detailed --ref /path/to/matching.fa
 wgsextract qc coverage --input sample.cram --by exome_targets.bed
 wgsextract qc coverage --input sample.cram --wes
 

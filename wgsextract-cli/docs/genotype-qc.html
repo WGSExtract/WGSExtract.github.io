@@ -92,7 +92,7 @@ qc_max_contamination = 0.03        # FREEMIX; 0 disables</code></pre>
 <p><code>--qc-min-depth DEPTH</code> overrides both depth thresholds for one run of a command above; <code>--qc-min-depth 0</code> turns the depth check off.</p>
 <h2 id="what-to-do-about-a-warning">What to do about a warning<a class="heading-anchor" href="#what-to-do-about-a-warning" aria-label="Link to section">#</a></h2>
 <ul>
-<li>Run <code>wgsextract inspect --detailed</code> for per-chromosome depth and breadth.</li>
+<li>Run <code>wgsextract inspect --detailed</code> for per-chromosome depth and breadth. For a CRAM, supply the exact reference used to create it with <code>--ref</code>: its FASTA path, library folder or installed genome ID from <code>ref list</code>.</li>
 <li>For a low-pass file, use the provider's imputed VCF knowingly: imputed genotypes are population guesses, so rare variants and close-relative matching are unreliable, and uploads may be rejected.</li>
 <li>Results on chrY or mtDNA at low depth may still be correct to an upstream branch; treat terminal subclades as unconfirmed.</li>
 </ul>

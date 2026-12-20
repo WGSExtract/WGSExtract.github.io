@@ -50,18 +50,18 @@
 <tbody>
 <tr><td><code>reads align</code>, <code>reads realign</code></td><td>Coordinate-sorted, indexed BAM or CRAM (<code>--format</code>). There is one read group: <code>ID</code> is the reads' file stem, <code>SM</code>/<code>LB</code> come from <code>--sample</code>, and <code>PL</code> comes from <code>--platform</code>. Duplicates are marked with samblaster on short reads. There is no base quality recalibration.</td></tr>
 <tr><td>CRAM</td><td>Decodes only with the exact FASTA it was written against, which is the one in your reference library (<code>ref list</code>). Pass the same file to every downstream tool. A different "GRCh38" (for example GATK's <code>Homo_sapiens_assembly38.fasta</code> against our <code>hs38DH</code>) has different extra contigs and cannot decode it. When in doubt, convert with <code>reads convert --to bam</code>. Tools we run never fetch a CRAM's reference over the network: while a command runs, htslib's <code>REF_PATH</code> keeps only your local entries (http, https and ftp entries are dropped), or is htslib's local <code>hts-ref</code> cache folder when you have none, so a missing reference fails instead of being looked up on EBI's server.</td></tr>
-<tr><td><code>call small</code>/<code>indel</code>/<code>gatk</code>/<code>deepvariant</code>/...</td><td>bgzipped, tabix-indexed, single-sample VCF named after the input, with chromosome names as in the reference.</td></tr>
+<tr><td><code>call small</code> (select a caller with <code>--caller</code>)</td><td>bgzipped, tabix-indexed, single-sample VCF named after the input, with chromosome names as in the reference.</td></tr>
 <tr><td><code>vcf export</code></td><td><code>&lt;stem&gt;_variants.tsv</code> and <code>&lt;stem&gt;_variants.sqlite</code>: one row per carried ALT allele with fixed, typed columns (position, gene, consequence, HGVS, ClinVar, gnomAD AF, genotype, depth, ...). See <a href="variant-table.html">Variant table</a>.</td></tr>
-<tr><td><code>--format parquet</code></td><td>Typed, zstd-compressed Parquet copies of our tables (variant table, methylation, <code>info</code>, microarray genotypes) with provenance in the footer, for DuckDB, Polars, Spark or pandas. See <a href="parquet.html">Parquet output</a>.</td></tr>
+<tr><td><code>--format parquet</code></td><td>Typed, zstd-compressed Parquet copies of our tables (variant table, methylation, <code>inspect</code>, microarray genotypes) with provenance in the footer, for DuckDB, Polars, Spark or pandas. See <a href="parquet.html">Parquet output</a>.</td></tr>
 <tr><td><code>*.manifest.json</code></td><td>The <a href="result-manifest.html">result manifest</a> of each run: inputs, outputs, metrics, warnings and provenance.</td></tr>
 <tr><td><code>wgsextract.sample.toml</code></td><td>The <a href="sample-workspace.html">sample workspace</a> of a genome folder: detected sex, platform, build and depth per input, and your overrides.</td></tr>
 <tr><td><code>*.steps.json</code></td><td>The <a href="step-resume.html">step journal</a> of a resumable workflow: each completed step's settings key and input and output fingerprints.</td></tr>
 </tbody>
 </table></div>
-<p>Run <code>wgsextract inspect --detailed</code> on a BAM/CRAM before handing it off. It reports the reference build and model, read length, insert size, duplicate rate and inferred sex, which are what the pipelines below ask for.</p>
+<p>For CRAM inspection and conversion, supply the exact reference FASTA used to create the file with <code>--ref /path/to/matching.fa</code>. Run <code>wgsextract inspect --detailed</code> on a BAM/CRAM before handing it off. It reports the reference build and model, read length, insert size, duplicate rate and inferred sex, which are what the pipelines below ask for.</p>
 <h2 id="nf-coresarek">nf-core/sarek<a class="heading-anchor" href="#nf-coresarek" aria-label="Link to section">#</a></h2>
 <p>Sarek takes a CSV samplesheet. Our CRAM is already aligned and duplicate-marked, so start at the step after duplicate marking:</p>
-<pre><code class="language-bash">wgsextract inspect --detailed --input sample.cram     # build, sex (XX/XY)
+<pre><code class="language-bash">wgsextract inspect --detailed --input sample.cram --ref /path/to/matching.fa # build, sex (XX/XY)
 printf &#x27;patient,sex,status,sample,cram,crai\n&#x27; &gt; samplesheet.csv
 printf &#x27;P1,XY,0,P1_N,%s,%s\n&#x27; &quot;$PWD/sample.cram&quot; &quot;$PWD/sample.cram.crai&quot; &gt;&gt; samplesheet.csv
 
@@ -90,12 +90,12 @@ nextflow run nf-core/sarek -r &lt;VERSION&gt; -profile docker \
 <tr><td><code>variant_calling/&lt;tool&gt;/&lt;sample&gt;/&lt;sample&gt;.&lt;tool&gt;.vcf.gz</code></td><td><code>microarray make --input ...</code>, <code>lineage ...</code>, <code>annotate custom</code>/<code>annotate clinvar</code>, <code>consensus apply</code></td></tr>
 <tr><td><code>variant_calling/deepvariant/&lt;sample&gt;/&lt;sample&gt;.deepvariant.g.vcf.gz</code>, <code>.../haplotypecaller/&lt;sample&gt;/&lt;sample&gt;.haplotypecaller.g.vcf.gz</code> (gVCF)</td><td><code>microarray make --input ...</code> (see <a href="#bringing-vcfs-back">Bringing VCFs back</a>)</td></tr>
 <tr><td><code>variant_calling/haplotypecaller/joint_variant_calling/joint_germline.vcf.gz</code> (multi-sample)</td><td><code>microarray make --input ... --sample P1_N</code>, <code>consensus apply --sample P1_N</code></td></tr>
-<tr><td><code>preprocessing/recalibrated/&lt;sample&gt;/&lt;sample&gt;.recal.cram</code></td><td>Any BAM/CRAM command, such as <code>lineage</code>, <code>microarray</code>, <code>extract</code>, <code>health</code> and <code>info</code>. Use sarek's reference (<code>--ref</code>).</td></tr>
+<tr><td><code>preprocessing/recalibrated/&lt;sample&gt;/&lt;sample&gt;.recal.cram</code></td><td>Any BAM/CRAM command, such as <code>lineage</code>, <code>microarray</code>, <code>reads extract</code>, <code>health</code> and <code>inspect</code>. Use sarek's reference (<code>--ref</code>).</td></tr>
 <tr><td><code>multiqc/multiqc_data/</code> and the report</td><td>Combine with ours; see <a href="#multiqc">MultiQC</a> below.</td></tr>
 </tbody>
 </table></div>
 <h2 id="wf-human-variation-oxford-nanopore">wf-human-variation (Oxford Nanopore)<a class="heading-anchor" href="#wf-human-variation-oxford-nanopore" aria-label="Link to section">#</a></h2>
-<pre><code class="language-bash">wgsextract reads convert --to bam --input sample.cram --outdir handoff    # if you have a CRAM
+<pre><code class="language-bash">wgsextract reads convert --to bam --input sample.cram --ref /path/to/matching.fa --outdir handoff # if you have a CRAM
 nextflow run epi2me-labs/wf-human-variation -profile standard \
   --bam handoff/sample.bam --ref /path/to/reference/genomes/hs38DH.fa \
   --sample_name SAMPLE --snp --sv --out_dir wf-hv</code></pre>
@@ -143,15 +143,15 @@ nextflow run epi2me-labs/wf-human-variation -profile standard \
 <h2 id="multiqc">MultiQC<a class="heading-anchor" href="#multiqc" aria-label="Link to section">#</a></h2>
 <p><a href="https://multiqc.info" target="_blank" rel="noopener noreferrer">MultiQC</a> is how professional pipelines (including both of the above) summarise a run. Our metrics can join that report in two ways.</p>
 <p><strong>Without MultiQC installed</strong>, write MultiQC custom-content files from the manifests and hand them to any MultiQC run, such as sarek's own:</p>
-<pre><code class="language-bash">wgsextract inspect --detailed --json --input sample.cram &gt; runs/sample.info.json
+<pre><code class="language-bash">wgsextract inspect --detailed --json --input sample.cram --ref /path/to/matching.fa &gt; runs/sample.info.json
 wgsextract lineage mt --input sample.cram --outdir runs
 wgsextract qc multiqc --metrics-only --input runs --outdir runs/multiqc
 multiqc sarek/ runs/multiqc            # our sections join sarek&#x27;s report</code></pre>
-<p><code>qc multiqc --metrics-only</code> reads every <code>*.manifest.json</code>, plus saved <code>--json</code> output, under <code>--input</code>. <code>info</code> writes no manifest, so save its <code>--json</code>. It writes:</p>
+<p><code>qc multiqc --metrics-only</code> reads every <code>*.manifest.json</code>, plus saved <code>--json</code> output, under <code>--input</code>. Save <code>inspect --json</code> output as well when collecting inspection metrics. It writes:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>File</th><th>Content</th></tr></thead>
 <tbody>
-<tr><td><code>wgsextract_alignment_mqc.json</code></td><td><code>info</code>: sex, depth, reads mapped, read length, insert size, duplicates, build/model, sequencer</td></tr>
+<tr><td><code>wgsextract_alignment_mqc.json</code></td><td><code>inspect</code>: sex, depth, reads mapped, read length, insert size, duplicates, build/model, sequencer</td></tr>
 <tr><td><code>wgsextract_lineage_mqc.json</code></td><td><code>lineage</code>: mtDNA and Y haplogroups (with quality), Y-STR panel coverage</td></tr>
 <tr><td><code>wgsextract_microarray_mqc.json</code></td><td><code>microarray</code>: autosomal calls, homozygosity, exported vendor files, worst no-call rate</td></tr>
 <tr><td><code>wgsextract_variants_mqc.json</code></td><td>Record counts of the VCFs our callers and extractors wrote</td></tr>
