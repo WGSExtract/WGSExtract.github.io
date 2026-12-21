@@ -43,6 +43,7 @@
 <li><strong>Refuse clearly when the destination is unavailable.</strong> If <code>WGSEv6/</code> beside the lab originals is not writable or is outside the server's allowed folders, refuse the run with a structured error or preflight diagnostic explaining why (for example, that the lab folder isn't in your allowed folders or isn't writable). Do not divert outputs into a workspace folder or grant folder access automatically. When permission is missing in the local desktop app, offer the existing <strong>Allow this folder</strong> consent flow or choosing an output folder in Settings or the run form. The server re-checks the admitted output destination before execution, refusing a destination that changed through a symlink.</li>
 <li><strong>Make results findable.</strong> Show saved output paths and a local <strong>Open output folder</strong> action. Link results to the original files in the Library even when the files are stored elsewhere.</li>
 </ol>
+<p>Compressed primary inputs use the same rules, including FASTQ files ending in <code>.gz</code>, <code>.bgz</code> or <code>.bgzf</code>.</p>
 <p>Commands that do not process a primary lab file retain their documented locations. Use the shared resolver; do not calculate a default in the app.</p>
 <p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/standards/output-locations.md">docs/standards/output-locations.md</a></p>
       </article>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/reads-bin-quality.html">
+  <title>wgsextract reads bin-quality | WGS Extract</title>
+  <meta name="description" content="wgsextract reads bin-quality">
+  <meta property="og:title" content="wgsextract reads bin-quality | WGS Extract">
+  <meta property="og:description" content="wgsextract reads bin-quality">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/reads-bin-quality.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract reads bin-quality</span></nav>
+      <article class="doc">
+<h1><code>wgsextract reads bin-quality</code></h1>
+<p class="doc-lede">Rewrite read qualities into fewer levels (lossy).</p>
+<h2>Usage</h2><pre><code>usage: wgsextract reads bin-quality [-h] [--scheme {illumina8,rta3}] [--bins BINS] [--input-r2 INPUT_R2] [--output OUTPUT] [--output-r2 OUTPUT_R2]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--scheme {illumina8, rta3}</code></dt><dd>Quality preset (lossy; default: illumina8).</dd>
+<dt><code>--bins BINS</code></dt><dd>Custom Q0–93 LOW-HIGH=VALUE ranges; mutually exclusive with --scheme.</dd>
+<dt><code>--input-r2 INPUT_R2</code></dt><dd></dd>
+<dt><code>--output OUTPUT</code></dt><dd></dd>
+<dt><code>--output-r2 OUTPUT_R2</code></dt><dd></dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract reads bin-quality --input sample.bam</code></pre>
+<pre><code>wgsextract reads bin-quality --input sample.cram --ref hs38.fa --scheme rta3</code></pre>
+<pre><code>wgsextract reads bin-quality --input sample_R1.fastq.gz --input-r2 sample_R2.fastq.gz</code></pre>
+<pre><code>wgsextract reads bin-quality --input sample.bam --bins &quot;0-2=2,3-14=12,15-29=23,30-=37&quot;</code></pre>
+<h2>Output</h2><p>New BAM/CRAM or BGZF FASTQ with lossy binned qualities, plus a result manifest. Defaults to WGSEv6/ beside the input. Never replaces an existing output.</p>
+<h2>Optional tools</h2><p>samtools, bgzip</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-reads-bin-quality">Tested</a>: Quality-only BAM/CRAM and single/paired FASTQ rewrites checked on fixtures.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bin_quality.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract reads bin-quality --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/quality-binning.html">
+  <title>Quality-score binning | WGS Extract</title>
+  <meta name="description" content="Quality-score binning">
+  <meta property="og:title" content="Quality-score binning | WGS Extract">
+  <meta property="og:description" content="Quality-score binning">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/quality-binning.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Quality-score binning</span></nav>
+      <article class="doc">
+<h1 id="quality-score-binning">Quality-score binning</h1>
+<p><code>wgsextract reads bin-quality</code> writes a new BAM, CRAM or FASTQ with fewer base-quality values. This is <strong>lossy</strong>: the original scores cannot be recovered from the output. Keep the lab originals if you may need to repeat an analysis with full-resolution scores. Binning is never applied by another command.</p>
+<p>Use it when storage matters more than retaining every quality value, particularly for full-resolution MGI/DNBSEQ reads. Do not assume that variant calls or other quality-dependent analyses will be identical. Qualify your own workflow before replacing its working inputs; this command does not establish clinical accuracy or variant-calling concordance.</p>
+<pre><code class="language-sh">wgsextract reads bin-quality --input sample.bam
+wgsextract reads bin-quality --input sample.cram --ref hs38.fa --scheme illumina8
+wgsextract reads bin-quality --input sample_R1.fastq.gz --input-r2 sample_R2.fastq.gz
+wgsextract reads bin-quality --input sample.bam --scheme rta3 --output sample_rta3.bam
+wgsextract reads bin-quality --input sample.bam --bins &quot;0-2=2,3-14=12,15-29=23,30-=37&quot;</code></pre>
+<h2 id="what-changes">What changes<a class="heading-anchor" href="#what-changes" aria-label="Link to section">#</a></h2>
+<p>Only QUAL changes. Read order, names, sequences, alignment fields and tag values stay unchanged. Each <code>N</code> or <code>n</code> base keeps its original quality, including unusual no-call values. Missing BAM/CRAM qualities remain missing, except for the ambiguous single-base case described below. BAM and CRAM headers are retained, with an added <code>@PG</code> line recording the preset name (or <code>custom</code>) and the exact resolved mapping. For CRAM, htslib updates <code>@SQ UR</code> to the chosen local reference path if it differs from the original; <code>M5</code> and other header fields remain unchanged.</p>
+<p>Single-base BAM/CRAM records with SAM QUAL <code>*</code> are refused: SAM text cannot distinguish a real Q9 from a missing quality, including at an N base. Custom mappings that would write single-base Q9 are also refused. The check covers the entire rewrite, so a record beyond the preflight sample still aborts without publishing output. Keep the original alignment for these cases.</p>
+<p>BAMs and CRAMs with float auxiliary tags (<code>f</code> or <code>B:f</code>) are refused for now: the samtools SAM-text round trip can change float precision (for example, <code>0.123456789</code> prints as <code>0.123457</code>). This includes minimap2's <code>de:f</code>, PacBio's <code>rq:f</code> and some Dorado BAMs, and therefore WGS Extract's own long-read <code>reads align</code> output. This check applies to every record, not just the preflight sample; a later float tag aborts the rewrite without publishing the staged output.</p>
+<p>CRAM requires a <strong>local reference FASTA</strong> matching the input. The output retains the input's CRAM version. BAM/CRAM use the existing samtools installation and <code>--threads</code>; no tool, reference or other data is downloaded. FASTQ inputs must use <strong>Phred+33</strong> qualities, have four lines per read and may be plain, gzip or BGZF. Each input is sampled and checked separately, so one mate cannot hide another mate's encoding. Once an input's sample contains at least 10,000 quality-bearing bases, it is refused as possible Phred+64 only when the minimum quality byte is at least ASCII 64 (<code>@</code>) and the maximum is above ASCII 75 (<code>K</code>) but at most ASCII 104 (<code>h</code>). Phred+33 samples using only <code>@</code>–<code>J</code>, or containing values above <code>h</code>, are not refused by this check. Smaller samples do not establish Phred+64 evidence. Paired inputs must have matching read names and counts. FASTQ outputs are always BGZF-compressed, including when an explicit output filename does not end in <code>.gz</code>. When <code>bgzip</code> is available, FASTQ gzip/BGZF reading and BGZF writing share the <code>--threads</code> budget; otherwise the built-in gzip/BGZF codecs are single-threaded.</p>
+<h2 id="check-before-and-after">Check before and after<a class="heading-anchor" href="#check-before-and-after" aria-label="Link to section">#</a></h2>
+<p>For background, see <a href="https://docs.google.com/document/d/1mvbTcYK4UYsSUYaVCTB9jDuhlRZvT7UZsaaV9b67Rs0/edit?usp=share_link" target="_blank" rel="noopener noreferrer">Developing a Nucleotide Base Quality Metric from Sequencing for Consumer WGS tests run in WGS Extract</a>. It compares consumer NovaSeq and MGI quality distributions and cites the Illumina white paper below. Its stored-quality checks sample away from the first reads, avoiding initial reference N regions:</p>
+<pre><code class="language-sh">samtools view your.bam | head -n 8000 | tail -n +4000 | \
+  cut -f11 | fold -w1 | sort | uniq -c
+
+gzip -dc your_R1.fastq.gz | awk &#x27;NR % 4 == 0&#x27; | head -n 8000 | tail -n +4000 | \
+  cut -c2- | fold -w1 | sort | uniq -c</code></pre>
+<p>Repeat with the new output filename to compare distributions. For CRAM, add <code>-T reference.fa</code> to <code>samtools view</code>. These Unix shell examples report character counts, not numeric Phred scores; subtract 33 from the ASCII character value. The FASTQ example retains the source document's <code>cut -c2-</code>, which omits the first base of each sampled read. Remove it to count every base. Short slices need smaller <code>head</code>/<code>tail</code> bounds. A shell with <code>pipefail</code> may report SIGPIPE when <code>head</code> intentionally ends a bounded stream.</p>
+<p>This operation rewrites stored QUAL, not pileup quality output. Pileup applies its own filtering and quality adjustments, so its distribution is not the same check. The command's automatic preflight uses the first bounded slice and can therefore differ from this manually selected sample.</p>
+<h2 id="schemes">Schemes<a class="heading-anchor" href="#schemes" aria-label="Link to section">#</a></h2>
+<h3 id="illumina8-default"><code>illumina8</code> (default)<a class="heading-anchor" href="#illumina8-default" aria-label="Link to section">#</a></h3>
+<p>The called-base ranges and representative values come from Table 1 of Illumina's <a href="https://www.illumina.com/content/dam/illumina-marketing/documents/products/whitepapers/whitepaper_datacompression.pdf" target="_blank" rel="noopener noreferrer">Reducing Whole-Genome Data Storage Footprint white paper</a>. Its no-call category is separate from the called-base bins. Q0–1 are outside the published 2-and-up ranges and remain unchanged here; qualities at N bases remain unchanged regardless of their numeric value. Consequently the output can have more than eight distinct scores when the input has unusual no-call qualities.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Input Phred score</th><th>Output Phred score</th></tr></thead>
+<tbody>
+<tr><td>N/no-call</td><td>Unchanged</td></tr>
+<tr><td>Q0–1</td><td>Unchanged</td></tr>
+<tr><td>Q2–9</td><td>Q6</td></tr>
+<tr><td>Q10–19</td><td>Q15</td></tr>
+<tr><td>Q20–24</td><td>Q22</td></tr>
+<tr><td>Q25–29</td><td>Q27</td></tr>
+<tr><td>Q30–34</td><td>Q33</td></tr>
+<tr><td>Q35–39</td><td>Q37</td></tr>
+<tr><td>Q40 and above</td><td>Q40</td></tr>
+</tbody>
+</table></div>
+<p>The ≥Q10, ≥Q20 and ≥Q30 fractions are preserved, but ≥Q15 rises when Q10–14 map up to Q15; <code>rta3</code> preserves both ≥Q15 and ≥Q30.</p>
+<h3 id="rta3"><code>rta3</code><a class="heading-anchor" href="#rta3" aria-label="Link to section">#</a></h3>
+<p>Illumina's <a href="https://www.illumina.com/content/dam/illumina-marketing/documents/products/appnotes/novaseq-hiseq-q30-app-note-770-2017-010.pdf" target="_blank" rel="noopener noreferrer">NovaSeq 6000 System quality scores and RTA3 software note</a> (DNA sequencing application note 770-2017-010) lists Q-values 2/12/23/37. Their Phred+33 characters are <code>#</code>, <code>-</code>, <code>8</code> and <code>F</code>. To reproduce those values, use <code>--bins 0-2=2,3-14=12,15-29=23,30-93=37</code>.</p>
+<p>The <code>rta3</code> preset instead uses the stored values in the source document's NovaSeq 6000 file samples: Q2 (<code>#</code>), Q11 (<code>,</code>), Q25 (<code>:</code>) and Q37 (<code>F</code>). Some samples contain Q13 (<code>.</code>) instead of Q11; this preset always uses Q11.</p>
+<p><strong>The conversion boundaries below are WGS Extract's, not an Illumina-published conversion.</strong> Instruments assign scores from predictive features, rather than rebinning existing integer scores. Our boundaries retain exactly the fractions of bases at or above Q15 and Q30, while using these four observed stored values. N-base qualities remain unchanged in this scheme too.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Input Phred score (called bases)</th><th>Output Phred score</th></tr></thead>
+<tbody>
+<tr><td>Q0–2</td><td>Q2</td></tr>
+<tr><td>Q3–14</td><td>Q11</td></tr>
+<tr><td>Q15–29</td><td>Q25</td></tr>
+<tr><td>Q30 and above</td><td>Q37</td></tr>
+</tbody>
+</table></div>
+<h3 id="custom-mappings-with---bins">Custom mappings with <code>--bins</code><a class="heading-anchor" href="#custom-mappings-with---bins" aria-label="Link to section">#</a></h3>
+<p>Instead of a named preset, pass comma-separated <code>LOW-HIGH=VALUE</code> ranges over integer Phred Q0–93. An omitted upper bound means Q93, as in <code>30-=37</code>. Ranges may be supplied in any order; the resolved mapping is recorded in ascending order with explicit bounds. Every score from Q0 through Q93 must be covered exactly once, with no gaps or overlaps. Each representative VALUE must be within its own range (and hence within Q0–93). Negative numbers, values outside a range, malformed entries and out-of-range bounds are usage errors (exit 2). Bytes outside the valid Q0–93 encoding are never translated.</p>
+<p><code>--bins</code> and an explicitly supplied <code>--scheme</code> are mutually exclusive. With neither option, the preset is <code>illumina8</code>. Presets use the same parser and translation code as custom mappings; to express <code>illumina8</code> as a custom spec, keep Q0 and Q1 in separate identity ranges:</p>
+<pre><code class="language-sh">wgsextract reads bin-quality --input sample.bam --bins &quot;0-0=0,1-1=1,2-9=6,10-19=15,20-24=22,25-29=27,30-34=33,35-39=37,40-=40&quot;</code></pre>
+<p>N-base qualities remain unchanged with custom mappings too. A custom mapping may retain many levels or save no space; choose it to match the analysis you have qualified, not just to make the smallest file.</p>
+<h2 id="preflight-and-outputs">Preflight and outputs<a class="heading-anchor" href="#preflight-and-outputs" aria-label="Link to section">#</a></h2>
+<p>Before rewriting, the command samples at most 10,000 records or approximately 8 MiB of serialized reads per input. It reports the combined distinct quality levels and record counts, and a compressed-size estimate based on zlib-compressing each input's original and binned sample records. For paired FASTQ, the reported saving estimate is the base-count-weighted mean of the two estimates. This is not a prediction of the BAM/CRAM codec's saving; header size, compression settings and the rest of the reads affect the actual result. For small inputs, the output can be larger than the input.</p>
+<p>Like <code>inspect</code>, it treats eight or fewer sampled quality levels as already binned and refuses to write only when the sample contains at least 10,000 quality-bearing bases. Below that size it warns and continues, unless the sample has no quality values to bin (for example, every BAM/CRAM QUAL is <code>*</code>), in which case it refuses to write. This is a bounded-sample heuristic, not proof of an instrument's scheme; a sufficiently large low-diversity slice of full-resolution data can also be refused. There is no override for this refusal. BAM/CRAM files with a <code>@PG ID:wgsextract-bin-quality*</code> record are also recognised as already binned by <code>inspect</code> and refused by <code>bin-quality</code>, regardless of sample size or level count. FASTQ has no embedded marker: re-binning a binned FASTQ is not detected when it has more than 8 levels.</p>
+<p>Existing destination alignment indexes are refused even when the output BAM or CRAM is absent. This includes short-name indexes such as <code>sample.bai</code>, which may belong to another alignment; no index is deleted. Choose a different output name instead.</p>
+<p>Default outputs are <code>&lt;input stem&gt;_illumina8.bam</code>, <code>.cram</code> or <code>.fastq.gz</code> (or <code>_rta3</code> or <code>_custom</code>), in <code>WGSEv6/</code> beside the primary input. Existing <code>WGSEv6/</code> and legacy <code>wgse/</code> folders are reused. <code>--outdir</code> or the configured output directory selects another folder; <code>--output</code> and <code>--output-r2</code> select explicit new filenames. Explicit outputs must retain the input format: <code>.bam</code> for BAM, <code>.cram</code> for CRAM, or <code>.fastq</code>/<code>.fq</code> with an optional <code>.gz</code>, <code>.bgz</code> or <code>.bgzf</code> suffix for FASTQ. No existing read output, input or reference is replaced. Files are staged in the destination folder and published only after the complete rewrite; paired publication is guarded and rolls back if either destination conflicts.</p>
+<p>The normal <a href="result-manifest.html">result manifest</a> records the preset name (or <code>custom</code>), exact resolved ranges, SHA-256 input digest, input sizes, total size before and after, actual percentage saving and the sampled quality levels. The command prints the saved paths and sizes.</p>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/quality-binning.md">docs/quality-binning.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>
