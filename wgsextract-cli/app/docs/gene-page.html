@@ -43,7 +43,7 @@
 <ul>
 <li><strong>Aligned reads (BAM or CRAM)</strong>: for read depth over each exon. It starts from the BAM/CRAM chosen in the app.</li>
 <li><strong>Variants (VCF)</strong>: for the variant table. Choose the VCF your annotation steps wrote (VEP, ClinVar, gnomAD, ACMG) to fill those columns.</li>
-<li><strong>Callable depth</strong>: the reads an exon base needs to count as callable; empty uses the <code>confidence_min_depth</code> setting.</li>
+<li><strong>Callable depth</strong>: the reads an exon base needs to count as callable; empty uses the <code>confidence_min_depth</code> setting (halved automatically on haploid loci: non-PAR chrY, chrM, and male non-PAR chrX when sample sex is known).</li>
 </ul>
 <p><strong>Show gene</strong> runs <code>wgsextract lookup gene</code> and shows:</p>
 <ul>

@@ -43,7 +43,7 @@
 <dt><code>--vcf-input VCF_INPUT</code></dt><dd>The sample&#x27;s VCF (annotated with annotate vep, annotate clinvar, annotate gnomad and health acmg for those columns) whose variants in the gene to list.</dd>
 <dt><code>--build {hg38, hg19, t2t}</code></dt><dd>Build of the gene annotations when no input gives one (default: hg38).</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>VCF sample whose genotypes to use (default: the first).</dd>
-<dt><code>--min-depth MIN_DEPTH</code></dt><dd>Depth an exon base needs to count as callable (default: config confidence_min_depth).</dd>
+<dt><code>--min-depth MIN_DEPTH</code></dt><dd>Depth an exon base needs to count as callable (default: config confidence_min_depth; halved on haploid loci).</dd>
 <dt><code>--export {all, rare-damaging, clinvar-plp, acmg-plp}</code></dt><dd>Also write the gene&#x27;s variant rows, all or one page filter&#x27;s, as &lt;vcf stem&gt;_&lt;gene&gt;_&lt;filter&gt;_variants.tsv.</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
