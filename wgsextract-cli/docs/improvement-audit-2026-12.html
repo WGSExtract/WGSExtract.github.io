@@ -77,9 +77,9 @@
 <h3 id="cli-3-allele-annotators-skip-left-alignment-and-build-checks-when-no-fasta-resolves">CLI-3. Allele annotators skip left-alignment and build checks when no FASTA resolves<a class="heading-anchor" href="#cli-3-allele-annotators-skip-left-alignment-and-build-checks-when-no-fasta-resolves" aria-label="Link to section">#</a></h3>
 <p>Correctness, S, read.</p>
 <ul>
-<li><code>commands/vcf/annotation_helpers.py:367-386</code>: <code>normalized_inputs(...)</code> runs only under <code>if reference:</code>.</li>
+<li><code>75aa5c97b:commands/vcf/annotation_helpers.py:367-386</code>: <code>normalized_inputs(...)</code> runs only under <code>if reference:</code>.</li>
 <li>ClinVar requires a FASTA (<code>commands/annotate/clinvar_revel.py:82-85</code>). REVEL, CADD, gnomAD, SpliceAI, AlphaMissense and PharmGKB pass <code>lib.fasta</code>, which may be <code>None</code>.</li>
-<li><code>commands/vcf/matching.py:734-737</code> returns early for tables without REF/ALT, so a user PhyloP table gets no build check.</li>
+<li><code>75aa5c97b:commands/vcf/matching.py:734-737</code> returns early for tables without REF/ALT, so a user PhyloP table gets no build check.</li>
 <li>Change: require a FASTA as ClinVar does, or compare the query and resource header builds and warn in the result. Not yet known: how often <code>lib.fasta</code> is <code>None</code> in practice.</li>
 </ul>
 <h3 id="cli-4-an-input-with-no-recognisable-build-inherits-the-librarys-guess">CLI-4. An input with no recognisable build inherits the library's guess<a class="heading-anchor" href="#cli-4-an-input-with-no-recognisable-build-inherits-the-librarys-guess" aria-label="Link to section">#</a></h3>
@@ -107,9 +107,9 @@
 <h3 id="cli-7-each-annotator-makes-6-to-9-single-threaded-passes-over-the-query">CLI-7. Each annotator makes 6 to 9 single-threaded passes over the query<a class="heading-anchor" href="#cli-7-each-annotator-makes-6-to-9-single-threaded-passes-over-the-query" aria-label="Link to section">#</a></h3>
 <p>Performance, M, read (not timed).</p>
 <ul>
-<li><code>commands/vcf/matching.py:219-239</code>: a per-record Python rewrite to an uncompressed file, then three separate compressed files (split, left-align, sort).</li>
-<li><code>commands/vcf/annotation_helpers.py:387-395</code> splits the already-split query again.</li>
-<li><code>commands/vcf/matching.py:169-186</code> tags every untagged record, including gVCF reference blocks that the annotate step excludes.</li>
+<li><code>75aa5c97b:commands/vcf/matching.py:219-239</code>: a per-record Python rewrite to an uncompressed file, then three separate compressed files (split, left-align, sort).</li>
+<li><code>75aa5c97b:commands/vcf/annotation_helpers.py:387-395</code> splits the already-split query again.</li>
+<li><code>75aa5c97b:commands/vcf/matching.py:169-186</code> tags every untagged record, including gVCF reference blocks that the annotate step excludes.</li>
 <li><code>commands/annotate/chain.py:561-590</code> runs each annotator as a child, so only the resource side is cached.</li>
 <li>Change: pipe split, left-align and sort uncompressed; drop the second split; skip tagging reference blocks; normalise once per chain.</li>
 </ul>
