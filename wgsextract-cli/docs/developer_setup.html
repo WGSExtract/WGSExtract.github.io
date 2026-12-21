@@ -270,7 +270,7 @@ pixi run -e dev python scripts/mutation_sample.py \
 <h3 id="local-parser-fuzzing-and-paired-benchmarks">Local parser fuzzing and paired benchmarks<a class="heading-anchor" href="#local-parser-fuzzing-and-paired-benchmarks" aria-label="Link to section">#</a></h3>
 <p>Two standalone helpers live under <code>scripts/</code> for local, on-demand checks only (never collected by pytest or run in PR CI):</p>
 <ul>
-<li><code>python scripts/fuzz_parsers.py --iterations 1000 --seed 1</code> runs seeded random, bit-flip, truncation, and splice mutations against the custom dFASTA, microarray, BGZF/header, HTTP framing, and My Genomes catalog parsers, reporting unexpected crashes, timeouts, or memory spikes with a hex reproducer.</li>
+<li><code>python scripts/fuzz_parsers.py --iterations 1000 --seed 1</code> runs seeded random, bit-flip, truncation, and splice mutations against the custom cFASTA, microarray, BGZF/header, HTTP framing, and My Genomes catalog parsers, reporting unexpected crashes, timeouts, or memory spikes with a hex reproducer.</li>
 <li><code>python scripts/bench_pair.py --cmd-a &quot;...&quot; --cmd-b &quot;...&quot; --rounds 2</code> (or <code>--ref-a</code>/<code>--ref-b</code> or <code>--worktree-a</code>/<code>--worktree-b</code> with <code>--cmd</code>, plus optional <code>--lease</code> for <code>agent-coord run</code>) runs paired ABBA side-by-side timings and prints per-run times, paired ratios, medians, min/max, and speedup as a Markdown table.</li>
 </ul>
 <h2 id="make-a-change-with-an-ai-agent">Make a change with an AI agent<a class="heading-anchor" href="#make-a-change-with-an-ai-agent" aria-label="Link to section">#</a></h2>

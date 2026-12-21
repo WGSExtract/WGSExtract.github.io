@@ -72,7 +72,7 @@
 <td><code>inspect</code></td>
 <td>core</td>
 <td>Tested</td>
-<td>BAM/CRAM, FASTQ, VCF/gVCF/BCF and dFASTA inspection checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info.py">1</a></td>
+<td>BAM/CRAM, FASTQ, VCF/gVCF/BCF and cFASTA inspection checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info.py">1</a></td>
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
@@ -648,7 +648,7 @@
 <td><code>library facts detect-sex</code></td>
 <td>setup</td>
 <td>Tested</td>
-<td>Fast local sex detection across BAM/CRAM, VCF, microarray raw and dFASTA checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_detect_sex.py">1</a></td>
+<td>Fast local sex detection across BAM/CRAM, VCF, microarray raw and cFASTA checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_detect_sex.py">1</a></td>
 <td>—</td>
 <td>2026-12-16</td>
 </tr>
@@ -836,11 +836,11 @@
 <td>—</td>
 <td>2026-11-25</td>
 </tr>
-<tr id="command-consensus-dfasta">
-<td><code>consensus dfasta</code></td>
+<tr id="command-consensus-cfasta">
+<td><code>consensus cfasta</code></td>
 <td>advanced</td>
 <td>Tested</td>
-<td>gVCF-to-.dfna conversion covering IUPAC het SNVs, BDHV het deletions, homozygous deletions, insertion contigs, ref-N vs unread '.', and header M5/LN checked on synthetic and multi-contig fake genomes. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_diploid_fasta.py">1</a></td>
+<td>gVCF-to-.cfa conversion covering IUPAC het SNVs, BDHV het deletions, homozygous deletions, insertion contigs, ref-N vs unread '.', and header M5/LN checked on synthetic and multi-contig fake genomes. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_diploid_fasta.py">1</a></td>
 <td>—</td>
 <td>2026-11-30</td>
 </tr>
@@ -848,7 +848,7 @@
 <td><code>consensus hfasta</code></td>
 <td>advanced</td>
 <td>Tested</td>
-<td>Guaranteed-haploid single-contig .hfna/.hfna.gz generation for chrM and chrY from BAM, gVCF/VCF, and dFASTA covering SNVs, deletions, anchored insertions, female chrY safeguards, and inspect metadata. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_hfasta.py">1</a></td>
+<td>Guaranteed-haploid single-contig .hfna/.hfna.gz generation for chrM and chrY from BAM, gVCF/VCF, and cFASTA covering SNVs, deletions, anchored insertions, female chrY safeguards, and inspect metadata. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_hfasta.py">1</a></td>
 <td>—</td>
 <td>2026-12-16</td>
 </tr>
@@ -856,7 +856,7 @@
 <td><code>consensus to-gvcf</code></td>
 <td>advanced</td>
 <td>Tested</td>
-<td>Diploid .dfna-to-gVCF reconstruction, M5/LN verification, haploid contig support, and full round-trip fidelity checked on synthetic and multi-contig fake genomes. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_diploid_fasta.py">1</a></td>
+<td>Diploid .cfa-to-gVCF reconstruction, M5/LN verification, haploid contig support, and full round-trip fidelity checked on synthetic and multi-contig fake genomes. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_diploid_fasta.py">1</a></td>
 <td>—</td>
 <td>2026-11-30</td>
 </tr>
@@ -864,7 +864,7 @@
 <td><code>consensus compare</code></td>
 <td>advanced</td>
 <td>Tested</td>
-<td>Pairwise dFASTA-vs-dFASTA (SNVs, deletions, insertion contigs, regions) and dFASTA-vs-microarray concordance and mismatch reporting checked on synthetic fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_dfasta_compare.py">1</a></td>
+<td>Pairwise cFASTA-vs-cFASTA (SNVs, deletions, insertion contigs, regions) and cFASTA-vs-microarray concordance and mismatch reporting checked on synthetic fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_cfasta_compare.py">1</a></td>
 <td>—</td>
 <td>2026-12-07</td>
 </tr>
@@ -872,7 +872,7 @@
 <td><code>consensus phase</code></td>
 <td>advanced</td>
 <td>Tested</td>
-<td>Mendelian trio and duo phasing of child .dfna into maternal and paternal .hfna.gz across autosomes, deletions, insertion contigs, chrM, chrY, and male chrX. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_dfasta_phase.py">1</a></td>
+<td>Mendelian trio and duo phasing of child .cfa into maternal and paternal .hfna.gz across autosomes, deletions, insertion contigs, chrM, chrY, and male chrX. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_cfasta_phase.py">1</a></td>
 <td>—</td>
 <td>2026-12-07</td>
 </tr>

@@ -67,8 +67,8 @@
 <tbody>
 <tr>
 <td><code>inspect</code></td>
-<td>Inspect BAM/CRAM, FASTQ, VCF/BCF, dFASTA or hFASTA files.</td>
-<td>Prints a summary for BAM/CRAM (caches manifests/&lt;input&gt;.wgse_info.json; --format saves tables), FASTQ, VCF/gVCF/BCF, or dFASTA (--detailed saves HTML).</td>
+<td>Inspect BAM/CRAM, FASTQ, VCF/BCF, cFASTA or hFASTA files.</td>
+<td>Prints a summary for BAM/CRAM (caches manifests/&lt;input&gt;.wgse_info.json; --format saves tables), FASTQ, VCF/gVCF/BCF, or cFASTA (--detailed saves HTML).</td>
 <td>no external tools; depending on options and inputs, also: bcftools, htsfile, samtools, tabix; seconds on a 30x genome</td>
 <td><code>wgsextract inspect --input sample.cram --detailed</code></td>
 </tr>
@@ -585,7 +585,7 @@
 </tr>
 <tr>
 <td><code>library facts detect-sex</code></td>
-<td>Detect sample sex quickly from an indexed BAM/CRAM, indexed single-sample VCF, microarray raw file or diploid FASTA without building indexes or overriding declarations.</td>
+<td>Detect sample sex quickly from an indexed BAM/CRAM, indexed single-sample VCF, microarray raw file or consensus FASTA without building indexes or overriding declarations.</td>
 <td>Prints detected sex and prints JSON with --json; writes no files to input or sample folders.</td>
 <td>no external tools; depending on options and inputs, also: samtools, bcftools; seconds on an indexed file</td>
 <td><code>wgsextract library facts detect-sex --input sample.cram</code></td>
@@ -766,11 +766,11 @@
 <td><code>wgsextract consensus apply --vcf-input sample.vcf.gz --ref hs38.fa</code></td>
 </tr>
 <tr>
-<td><code>consensus dfasta</code></td>
-<td>Convert gVCF/VCF or BAM/CRAM to diploid consensus FASTA (.dfna.gz).</td>
-<td>&lt;stem&gt;.dfna.gz (+ .fai/.gzi) or plain .dfna with --no-compress.</td>
+<td><code>consensus cfasta</code></td>
+<td>Convert gVCF/VCF or BAM/CRAM to consensus FASTA (.cfa.gz).</td>
+<td>&lt;stem&gt;.cfa.gz (+ .fai/.gzi) or plain .cfa with --no-compress.</td>
 <td>bcftools, bgzip, samtools, tabix; depending on options and inputs, also: delly; minutes from a gVCF (hours from a BAM/CRAM)</td>
-<td><code>wgsextract consensus dfasta --input sample.g.vcf.gz --ref hs38.fa.gz</code></td>
+<td><code>wgsextract consensus cfasta --input sample.g.vcf.gz --ref hs38.fa.gz</code></td>
 </tr>
 <tr>
 <td><code>consensus hfasta</code></td>
@@ -781,24 +781,24 @@
 </tr>
 <tr>
 <td><code>consensus to-gvcf</code></td>
-<td>Convert diploid consensus FASTA (.dfna) to gVCF.</td>
-<td>&lt;stem&gt;.g.vcf.gz (+ .tbi) reconstructed from a .dfna file.</td>
+<td>Convert consensus FASTA (.cfa) to gVCF.</td>
+<td>&lt;stem&gt;.g.vcf.gz (+ .tbi) reconstructed from a .cfa file.</td>
 <td>bgzip, samtools, tabix; minutes on a 30x genome</td>
-<td><code>wgsextract consensus to-gvcf --input sample.dfna.gz --ref hs38.fa.gz</code></td>
+<td><code>wgsextract consensus to-gvcf --input sample.cfa.gz --ref hs38.fa.gz</code></td>
 </tr>
 <tr>
 <td><code>consensus compare</code></td>
-<td>Compare two .dfna files, or a .dfna against a microarray RAW file.</td>
-<td>Concordance report (.tsv + .html) for two .dfna files or .dfna vs microarray RAW.</td>
-<td>no external tools; seconds (minutes for two whole-genome .dfna files)</td>
-<td><code>wgsextract consensus compare --input a.dfna.gz --input2 b.dfna.gz</code></td>
+<td>Compare two .cfa files, or a .cfa against a microarray RAW file.</td>
+<td>Concordance report (.tsv + .html) for two .cfa files or .cfa vs microarray RAW.</td>
+<td>no external tools; seconds (minutes for two whole-genome .cfa files)</td>
+<td><code>wgsextract consensus compare --input a.cfa.gz --input2 b.cfa.gz</code></td>
 </tr>
 <tr>
 <td><code>consensus phase</code></td>
-<td>Phase a child .dfna into maternal and paternal haploid FASTAs.</td>
-<td>Maternal &amp; paternal haploid FASTAs (.hfna.gz) from child + parent .dfna.</td>
+<td>Phase a child .cfa into maternal and paternal haploid FASTAs.</td>
+<td>Maternal &amp; paternal haploid FASTAs (.hfna.gz) from child + parent .cfa.</td>
 <td>bgzip, samtools; minutes on a 30x genome</td>
-<td><code>wgsextract consensus phase --input child.dfna.gz --mother mom.dfna.gz --father dad.dfna.gz</code></td>
+<td><code>wgsextract consensus phase --input child.cfa.gz --mother mom.cfa.gz --father dad.cfa.gz</code></td>
 </tr>
 <tr>
 <td><code>annotate phylop</code></td>

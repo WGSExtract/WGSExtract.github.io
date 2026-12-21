@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consensus FASTA (.cfa / .bfa) | WGS Extract CLI</title>
+    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/consensus-fasta.html" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
+.doc-breadcrumb a { color: inherit; text-decoration: none; }
+.doc-breadcrumb a:hover { text-decoration: underline; }
+.doc-article { padding: 2.2rem 0 3.5rem; }
+.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
+.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
+.doc-article h3 { margin-top: 1.6rem; }
+.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
+.doc-article p, .doc-article li { line-height: 1.65; }
+.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
+.doc-article li + li { margin-top: 0.35rem; }
+.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
+.doc-article blockquote > :first-child { margin-top: 0; }
+.doc-article blockquote > :last-child { margin-bottom: 0; }
+.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
+.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
+.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
+.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
+.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Primary navigation">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
+        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </div>
+    </nav>
+    <main class="doc-article">
+      <div class="wrap">
+        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Consensus FASTA (.cfa / .bfa)</span></nav>
+<h1 id="consensus-fasta-cfa-bfa">Consensus FASTA (<code>.cfa</code> / <code>.bfa</code>)</h1>
+<p>The <code>.cfa</code> (<strong>consensus FASTA</strong>) format is a coordinate-preserving multi-FASTA standard in the <strong>RAW</strong> category for exchanging quality-processed 30x WGS diploid genotype calls — serving the same simple, self-contained role for whole-genome sequencing that consumer microarray RAW files serve for SNP chips. The companion <code>.bfa</code> (<strong>binary consensus FASTA</strong>) format provides an 8-bit binary encoding for internal representations, machine-to-machine piping, and fast vectorized comparisons.</p>
+<h2 id="commands">Commands<a class="heading-anchor" href="#commands" aria-label="Link to section">#</a></h2>
+<pre><code class="language-bash"># Convert a gVCF (or VCF) to a bgzipped, faidx-indexed consensus FASTA .cfa.gz
+wgsextract consensus cfasta --input sample.g.vcf.gz --ref hs38.fa.gz
+
+# Write a binary consensus FASTA (.bfa) with embedded contig index
+wgsextract consensus cfasta --input sample.g.vcf.gz --ref hs38.fa.gz --binary
+
+# Apply depth/GQ thresholds before stripping quality fields
+wgsextract consensus cfasta --input sample.g.vcf.gz --ref hs38.fa.gz --min-dp 10 --min-gq 20
+
+# Reconstruct a standard bgzipped, tabix-indexed gVCF from a .cfa / .cfa.gz / .bfa
+wgsextract consensus to-gvcf --input sample.cfa.gz --ref hs38.fa.gz
+
+# Emit haploid genotypes (0/1/.) on haploid contigs when converting back
+wgsextract consensus to-gvcf --input sample.cfa.gz --ref hs38.fa.gz --haploid-contigs chrY,chrM
+
+# Compare any two files (cFASTA vs cFASTA, cFASTA vs RAW, or RAW vs RAW)
+wgsextract consensus compare --input person1.cfa.gz --input2 person2.cfa.gz --min-cm 1.0</code></pre>
+<p><code>consensus cfasta</code> also takes a BAM/CRAM: it first calls the sample's gVCF into the output folder, then converts that, in one run.</p>
+<p>In the desktop app, <strong>Tasks: Generate cFASTA</strong> makes a <code>.cfa</code> from a BAM/CRAM or a gVCF. <strong>RAW: Compare two files</strong> accepts any combination of RAW or cFASTA files: two cFASTAs generate GEDMatch-style shared segment matches (&gt;= 1 cM) with a chromosome comparison graphic, table, and downloadable <code>.csv</code>; unlike files convert the cFASTA to the same microarray form and run a microarray comparison.</p>
+<h2 id="encoding-table">Encoding table<a class="heading-anchor" href="#encoding-table" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Standard IUPAC</th><th><code>.cfa</code> diploid meaning</th><th>Unordered alleles</th><th><code>.bfa</code> 8-bit encoding</th></tr></thead>
+<tbody>
+<tr><td><code>A</code>, <code>C</code>, <code>G</code>, <code>T</code></td><td>Concrete base</td><td>Homozygous (or haploid) base</td><td><code>AA</code>, <code>CC</code>, <code>GG</code>, <code>TT</code></td><td><code>x000 00 00</code>, <code>x000 01 01</code>, <code>x000 10 10</code>, <code>x000 11 11</code></td></tr>
+<tr><td><code>R</code>, <code>Y</code>, <code>S</code>, <code>W</code>, <code>K</code>, <code>M</code></td><td>2-base ambiguity</td><td>Heterozygous SNV</td><td><code>AG</code>, <code>CT</code>, <code>CG</code>, <code>AT</code>, <code>GT</code>, <code>AC</code></td><td><code>x000 00 10</code>, <code>x000 01 11</code>, <code>x000 01 10</code>, <code>x000 00 11</code>, <code>x000 10 11</code>, <code>x000 00 01</code></td></tr>
+<tr><td><code>B</code>, <code>D</code>, <code>H</code>, <code>V</code></td><td>3-base ("not A/C/G/T")</td><td>Heterozygous deletion + base</td><td><code>-A</code>, <code>-C</code>, <code>-G</code>, <code>-T</code></td><td><code>x010 00 --</code>, <code>x010 01 --</code>, <code>x010 10 --</code>, <code>x010 11 --</code></td></tr>
+<tr><td><code>-</code></td><td>Gap</td><td>Homozygous deletion (1 bp per <code>-</code>)</td><td><code>--</code></td><td><code>0011 ----</code> (<code>0x30</code>)</td></tr>
+<tr><td><code>=</code></td><td>Lowercase gap</td><td>Homozygous deletion + trailing insertion</td><td><code>--</code> (lowercase <code>-</code>)</td><td><code>1011 ----</code> (<code>0xB0</code>)</td></tr>
+<tr><td><code>N</code></td><td>Any base</td><td>Unread / undetermined position in the sample</td><td><code>NN</code></td><td><code>x001 ----</code> (<code>0x10</code>)</td></tr>
+<tr><td><code>I</code>, <code>E</code>, <code>L</code></td><td>Extended (microarray)</td><td>Microarray <code>II</code>, <code>DD</code>, <code>DI</code> indel calls</td><td><code>II</code>, <code>DD</code>, <code>DI</code></td><td><code>x100 ----</code>, <code>x110 ----</code>, <code>x101 ----</code></td></tr>
+</tbody>
+</table></div>
+<p>In <code>.bfa</code> 8-bit bytes:</p>
+<ul>
+<li>Bit 7 (<code>0x80</code>): case / insertion anchor (<code>0</code> = upper, <code>1</code> = lower; <code>=</code> has bit 7 = <code>1</code>)</li>
+<li>Bit 6 (<code>0x40</code>): IEL microarray indel flag (<code>0</code> = normal, <code>1</code> = I/E/L)</li>
+<li>Bits 5–4 (<code>0x30</code>): <code>00</code> = normal (<code>I</code> if IEL), <code>01</code> = <code>N</code> (<code>L</code> if IEL), <code>10</code> = single delete <code>B/D/H/V</code> (<code>E</code> if IEL), <code>11</code> = double delete <code>-</code> / <code>=</code></li>
+<li>Bits 3–2 (<code>0x0C</code>) and bits 1–0 (<code>0x03</code>): 2-bit bases (<code>00</code>=A, <code>01</code>=C, <code>10</code>=G, <code>11</code>=T) with lower value on the left.</li>
+</ul>
+<h3 id="coordinate-preservation-insertion-contigs">Coordinate preservation &amp; insertion contigs<a class="heading-anchor" href="#coordinate-preservation-insertion-contigs" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Every reference chromosome keeps <strong>exact 1:1 coordinate length</strong> with the reference genome (<code>len(seq) == LN</code>). Deletions never shift downstream coordinates.</li>
+<li><strong>Alphabetic case (and <code>=</code> for <code>-</code>) changes only to signal insertions:</strong> lowercasing the 1-based anchor base immediately before the insertion (<code>a, c, g, t, r, y, s, w, k, m, b, d, h, v, =</code>) indicates that inserted bases live in a trailing insertion contig appended after all reference contigs:
+<ul>
+<li>Header: <code>&gt;&lt;chrom&gt;_&lt;pos&gt; [LN=&lt;len&gt;] [anchor=&lt;chrom&gt;:&lt;pos&gt;]</code></li>
+<li>Homozygous insertion (e.g. <code>C -&gt; CGG</code>, <code>1/1</code>): main seq has <code>c</code>; contig has <code>GG</code>.</li>
+<li>Heterozygous insertion (e.g. <code>C -&gt; CTT</code>, <code>0/1</code>): main seq has <code>c</code>; contig has <code>VV</code> (<code>-T, -T</code>).</li>
+<li>Compound heterozygous insertion (e.g. <code>A -&gt; AGG,AT</code>, <code>1/2</code>): main seq has <code>a</code>; contig has <code>KH</code> (<code>G/T</code>, <code>G/-</code>).</li>
+</ul></li>
+<li>Reference sequence headers use GenBank <code>[key=value]</code> modifiers:
+<ul>
+<li>Every reference contig: <code>&gt;&lt;chrom&gt; [LN=&lt;length&gt;] [M5=&lt;md5&gt;]</code></li>
+<li>First contig also includes <code>[name=&lt;sample&gt;] [assembly_date=&lt;YYYY-MMM-DD&gt;] [reference=&lt;code&gt;] [assembly_type=diploid] [organism=Homo sapiens] [format=wgse-consensus-fasta/1]</code>.</li>
+</ul></li>
+</ul>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/consensus-fasta.md</code>.</p></div>
+        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/consensus-fasta.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

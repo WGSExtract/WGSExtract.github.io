@@ -96,7 +96,7 @@
 <p>Correctness and duplication, S, read.</p>
 <ul>
 <li>Unchecked: <code>commands/ancestry/admixture.py:256</code> and <code>:443</code>, <code>commands/_lineage/ydna.py:203</code>, <code>commands/_lineage/ystr.py:105</code>.</li>
-<li>Checked in sibling commands: <code>commands/ancestry/roh.py:133-140</code>, <code>commands/_lineage/yprivate.py:134-146</code>, <code>core/raw/dfasta_ancestry.py:60-64</code>.</li>
+<li>Checked in sibling commands: <code>commands/ancestry/roh.py:133-140</code>, <code>commands/_lineage/yprivate.py:134-146</code>, <code>core/raw/cfasta_ancestry.py:60-64</code>.</li>
 <li>The chrY-length-to-build table exists three times with different conflict rules: <code>commands/_extract_poz.py:11</code>, <code>ydna/ystr/analysis.py:25</code>, <code>core/mygenomes/facts.py:36</code>.</li>
 <li>Change: one <code>resolve_build(override, lengths)</code> in <code>core/builds.py</code> that raises on contradiction, used at every site.</li>
 </ul>
@@ -126,7 +126,7 @@
 <h3 id="cli-9-pseudoautosomal-boundaries-are-defined-in-six-places">CLI-9. Pseudoautosomal boundaries are defined in six places<a class="heading-anchor" href="#cli-9-pseudoautosomal-boundaries-are-defined-in-six-places" aria-label="Link to section">#</a></h3>
 <p>Correctness, S to M, read. The template bug needs its own regression test.</p>
 <ul>
-<li>Tables: <code>core/sample_ploidy.py:296</code>, <code>core/microarray/raw_parse.py:68</code>, <code>core/raw/dfasta_info.py:77</code>, <code>core/microarray/templates.py:88</code>, <code>core/sex_inference.py:16</code>, <code>core/ref_library/processing.py:106</code>.</li>
+<li>Tables: <code>core/sample_ploidy.py:296</code>, <code>core/microarray/raw_parse.py:68</code>, <code>core/raw/cfasta_info.py:77</code>, <code>core/microarray/templates.py:88</code>, <code>core/sex_inference.py:16</code>, <code>core/ref_library/processing.py:106</code>.</li>
 <li>Reported bug: <code>core/microarray/templates.py:936-942</code> passes the template's own-build position to <code>_haploid_letter</code>, which tests it against GRCh37 boundaries. The 23andMe V2 template is NCBI36, so four PAR2 markers in a male sample are written as one letter. The call site was re-read; the boundary mismatch was not.</li>
 <li><code>core/microarray/raw_parse.py:146</code> treats an unknown build as hg19.</li>
 <li>The GRCh38 ploidy template is two bases off the other tables. Its docstring says it mirrors bcftools, so that may be deliberate.</li>

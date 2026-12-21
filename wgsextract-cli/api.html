@@ -116,16 +116,16 @@ next checkpoint. A token belongs to one operation.</p>
 <h3><code>api.CommandFailed</code></h3>
 <p>An operation failed; <code>result</code> holds the error, warnings and partial outputs.</p>
 <h2><code>api.inspect</code></h2>
-<p><code>inspect</code>: inspect BAM/CRAM, FASTQ, VCF/gVCF/BCF, or dFASTA files, and
+<p><code>inspect</code>: inspect BAM/CRAM, FASTQ, VCF/gVCF/BCF, or cFASTA files, and
 identify an alignment's reference build.</p>
 <h3><code>api.inspect.inspect(InspectParams)</code></h3>
 <p>CLI: <code>wgsextract inspect</code>.
-Certification: Tested. BAM/CRAM, FASTQ, VCF/gVCF/BCF and dFASTA inspection checked on fixtures.</p>
-<p>Inspect a BAM/CRAM, FASTQ, VCF/gVCF/BCF, or diploid consensus FASTA
-(<code>.dfna</code> / <code>.dfna.gz</code>) file.</p>
+Certification: Tested. BAM/CRAM, FASTQ, VCF/gVCF/BCF and cFASTA inspection checked on fixtures.</p>
+<p>Inspect a BAM/CRAM, FASTQ, VCF/gVCF/BCF, or consensus FASTA
+(<code>.cfa</code> / <code>.cfa.gz</code>) file.</p>
 <p>Auto-detects the format and returns the matching summary in <code>details</code>
 and <code>metrics</code>.</p>
-<p><code>InspectParams</code>: Inspect a BAM/CRAM, FASTQ, VCF/gVCF/BCF, dFASTA (<code>.dfna</code>), or hFASTA
+<p><code>InspectParams</code>: Inspect a BAM/CRAM, FASTQ, VCF/gVCF/BCF, cFASTA (<code>.cfa</code>), or hFASTA
 (<code>.hfna</code>) file; auto-detects the format and reports build, provenance,
 index readiness, and optional detailed metrics/HTML report.</p>
 <div class="table-wrap"><table>
@@ -158,7 +158,7 @@ index readiness, and optional detailed metrics/HTML report.</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM/CRAM, FASTQ, VCF/BCF, .dfna, or .hfna file to inspect.</td>
+<td>BAM/CRAM, FASTQ, VCF/BCF, .cfa, or .hfna file to inspect.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -179,7 +179,7 @@ index readiness, and optional detailed metrics/HTML report.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--detailed</code></td>
-<td>Full BAM/CRAM coverage or dFASTA/hFASTA stats and HTML report.</td>
+<td>Full BAM/CRAM coverage or cFASTA/hFASTA stats and HTML report.</td>
 </tr>
 <tr>
 <td><code>table_format</code></td>
@@ -200,14 +200,14 @@ index readiness, and optional detailed metrics/HTML report.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--verify-md5</code></td>
-<td>Verify dFASTA/hFASTA [M5=...] tags against --ref (implies --detailed).</td>
+<td>Verify cFASTA/hFASTA [M5=...] tags against --ref (implies --detailed).</td>
 </tr>
 <tr>
 <td><code>html</code></td>
 <td><code>bool | None</code></td>
 <td><code>None</code></td>
 <td><code>--html</code></td>
-<td>Write HTML report in dFASTA/hFASTA --detailed mode (default: on).</td>
+<td>Write HTML report in cFASTA/hFASTA --detailed mode (default: on).</td>
 </tr>
 </tbody>
 </table></div>
@@ -922,7 +922,7 @@ Certification: Experimental. Reference-dependent ancestry estimates are not clin
 <code>details[&quot;levels&quot;]</code> holds the K=7 and K=12 components and 95% intervals).</p>
 <p><code>AncestryAdmixtureParams</code>: Ancestral Roots (Admixture) mixture shares of 7 continental and 12
 sub-continental HGDP+1KG reference components (not an ethnicity), with 95%
-intervals, from a BAM/CRAM, VCF, diploid FASTA or microarray file. Writes
+intervals, from a BAM/CRAM, VCF, consensus FASTA or microarray file. Writes
 <code>&lt;stem&gt;.ancestry.tsv</code> and the <code>ancestry</code> fact, and with <code>--paint</code>
 <code>&lt;stem&gt;.ancestry.painting.tsv</code>; see docs/ancestry.md.</p>
 <div class="table-wrap"><table>
@@ -962,7 +962,7 @@ intervals, from a BAM/CRAM, VCF, diploid FASTA or microarray file. Writes
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Indexed BAM or CRAM, VCF, diploid FASTA (.dfna.gz) or microarray raw-data file.</td>
+<td>Indexed BAM or CRAM, VCF, consensus FASTA (.cfa.gz) or microarray raw-data file.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -1011,7 +1011,7 @@ intervals, from a BAM/CRAM, VCF, diploid FASTA or microarray file. Writes
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--paint</code></td>
-<td>Also paint each chromosome with local ancestry, by the seven continental genetic regions. A BAM/CRAM or gVCF is read through its diploid FASTA, made first when missing; a BAM/CRAM too shallow for diploid calls is read directly. One of: <code>continental</code></td>
+<td>Also paint each chromosome with local ancestry, by the seven continental genetic regions. A BAM/CRAM or gVCF is read through its consensus FASTA, made first when missing; a BAM/CRAM too shallow for diploid calls is read directly. One of: <code>continental</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -5572,18 +5572,26 @@ Certification: Tested. Consensus sequence checked on fixture variants and refere
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.consensus.dfasta(ConsensusDfastaParams)</code></h3>
-<p>CLI: <code>wgsextract consensus dfasta</code>.
-Certification: Tested. gVCF-to-.dfna conversion covering IUPAC het SNVs, BDHV het deletions, homozygous deletions, insertion contigs, ref-N vs unread '.', and header M5/LN checked on synthetic and multi-contig fake genomes.</p>
-<p>Convert a gVCF or VCF into a diploid consensus FASTA (<code>.dfna.gz</code>).</p>
-<p><code>ConsensusDfastaParams</code>: Build a coordinate-preserving diploid consensus FASTA (<code>&lt;stem&gt;.dfna.gz</code></p>
-<ul>
-<li><code>.fai</code>/<code>.gzi</code>, or <code>.dfna</code> with <code>--no-compress</code>) from a gVCF/VCF or
-BAM/CRAM and matching reference FASTA.</li>
-</ul>
-<p>Encodes het SNVs as IUPAC (<code>RYSWKM</code>), het deletions as <code>BDHV</code>, hom
-deletions as <code>-</code>, unread sites as <code>N</code>, and insertions via lowercase
-anchor bases with trailing <code>&lt;chrom&gt;_&lt;pos&gt;</code> contigs.</p>
+<h3><code>api.consensus.cfasta(ConsensusCfastaParams)</code></h3>
+<p>CLI: <code>wgsextract consensus cfasta</code>.
+Certification: Tested. gVCF-to-.cfa conversion covering IUPAC het SNVs, BDHV het deletions, homozygous deletions, insertion contigs, ref-N vs unread '.', and header M5/LN checked on synthetic and multi-contig fake genomes.</p>
+<p>Convert a gVCF or VCF into a consensus FASTA (<code>.cfa.gz</code>).</p>
+<p><code>ConsensusCfastaParams</code>: Build a coordinate-preserving consensus multi-FASTA
+(<code>&lt;stem&gt;.cfa.gz</code> + <code>.fai</code>/<code>.gzi</code>, <code>&lt;stem&gt;.cfa</code> with
+<code>--no-compress</code>, or <code>&lt;stem&gt;.bfa</code> with <code>--binary</code>) from a gVCF or VCF
+and its matching reference FASTA.</p>
+<p>Encodes heterozygous SNVs with standard IUPAC codes (<code>RYSWKM</code>),
+heterozygous deletions with overloaded tertiary codes (<code>BDHV</code> =
+<code>-A/-C/-G/-T</code>), homozygous deletions with <code>-</code>, unread / undetermined
+sites with <code>N</code>, and insertions via lowercase anchor bases (and <code>=</code> for
+a lowercase <code>-</code>) paired with trailing <code>&lt;chrom&gt;_&lt;pos&gt;</code> insertion contigs
+so every reference chromosome keeps exact 1:1 coordinate concordance.
+Alphabetic case changes only when an insertion occurs immediately after the
+base.</p>
+<p>From a BAM/CRAM it first reuses or creates the sample's SNP, InDel and CNV
+gVCF in the output folder (<code>&lt;stem&gt;_snp.indel.cnv.g.vcf.gz</code>, as
+<code>call all --types snp,indel,cnv --reference-evidence gvcf --merge</code> writes
+it), then converts that.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -5635,14 +5643,21 @@ anchor bases with trailing <code>&lt;chrom&gt;_&lt;pos&gt;</code> contigs.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--output</code></td>
-<td>Explicit .dfna.gz or .dfna output path.</td>
+<td>Explicit output path ending in .cfa.gz, .cfa, or .bfa (default: &lt;outdir&gt;/&lt;stem&gt;.cfa.gz, .cfa with --no-compress, or .bfa with --binary).</td>
 </tr>
 <tr>
 <td><code>compress</code></td>
 <td><code>bool</code></td>
 <td><code>True</code></td>
 <td><code>--compress</code></td>
-<td>BGZF-compress as .dfna.gz with .fai/.gzi (default: on).</td>
+<td>BGZF-compress the output as .cfa.gz and build .fai/.gzi indexes (default: on; use --no-compress for plain .cfa + .fai).</td>
+</tr>
+<tr>
+<td><code>binary</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--binary</code></td>
+<td>Write binary consensus FASTA (.bfa) with 8-bit base encoding and embedded index.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
@@ -5711,11 +5726,11 @@ anchor bases with trailing <code>&lt;chrom&gt;_&lt;pos&gt;</code> contigs.</p>
 </table></div>
 <h3><code>api.consensus.hfasta(ConsensusHfastaParams)</code></h3>
 <p>CLI: <code>wgsextract consensus hfasta</code>.
-Certification: Tested. Guaranteed-haploid single-contig .hfna/.hfna.gz generation for chrM and chrY from BAM, gVCF/VCF, and dFASTA covering SNVs, deletions, anchored insertions, female chrY safeguards, and inspect metadata.</p>
+Certification: Tested. Guaranteed-haploid single-contig .hfna/.hfna.gz generation for chrM and chrY from BAM, gVCF/VCF, and cFASTA covering SNVs, deletions, anchored insertions, female chrY safeguards, and inspect metadata.</p>
 <p>Build a guaranteed-haploid consensus FASTA (<code>.hfna.gz</code>) for chrM or chrY.</p>
 <p><code>ConsensusHfastaParams</code>: Build a single-contig haploid consensus FASTA (<code>.hfna.gz</code> +
 <code>.fai</code>/<code>.gzi</code>) for chrM (<code>mt</code>) or chrY (<code>y</code>) from a BAM/CRAM,
-gVCF/VCF/BCF, or <code>.dfna</code> file, preserving indels without IUPAC ambiguity.</p>
+gVCF/VCF/BCF, or <code>.cfa</code> file, preserving indels without IUPAC ambiguity.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -5746,7 +5761,7 @@ gVCF/VCF/BCF, or <code>.dfna</code> file, preserving indels without IUPAC ambigu
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Input BAM/CRAM, gVCF/VCF/BCF, or .dfna file.</td>
+<td>Input BAM/CRAM, gVCF/VCF/BCF, or .cfa file.</td>
 </tr>
 <tr>
 <td><code>target</code></td>
@@ -5850,9 +5865,9 @@ gVCF/VCF/BCF, or <code>.dfna</code> file, preserving indels without IUPAC ambigu
 </table></div>
 <h3><code>api.consensus.to_gvcf(ConsensusToGvcfParams)</code></h3>
 <p>CLI: <code>wgsextract consensus to-gvcf</code>.
-Certification: Tested. Diploid .dfna-to-gVCF reconstruction, M5/LN verification, haploid contig support, and full round-trip fidelity checked on synthetic and multi-contig fake genomes.</p>
-<p>Convert a diploid consensus FASTA (<code>.dfna</code>/<code>.dfna.gz</code>) back into a gVCF.</p>
-<p><code>ConsensusToGvcfParams</code>: Convert a <code>.dfna</code> / <code>.hfna</code> consensus FASTA back into a bgzipped,
+Certification: Tested. Diploid .cfa-to-gVCF reconstruction, M5/LN verification, haploid contig support, and full round-trip fidelity checked on synthetic and multi-contig fake genomes.</p>
+<p>Convert a consensus FASTA (<code>.cfa</code>/<code>.cfa.gz</code>) back into a gVCF.</p>
+<p><code>ConsensusToGvcfParams</code>: Convert a <code>.cfa</code> / <code>.hfna</code> consensus FASTA back into a bgzipped,
 tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</code> + <code>.tbi</code>).</p>
 <div class="table-wrap"><table>
 <thead>
@@ -5884,7 +5899,7 @@ tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</code> + <code>.tbi</code>).</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Input consensus FASTA (.dfna, .hfna, or .fa, optionally .gz).</td>
+<td>Input consensus FASTA (.cfa, .bfa, .hfna, or .fa, optionally .gz).</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -5919,7 +5934,7 @@ tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</code> + <code>.tbi</code>).</p>
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--sample</code></td>
-<td>VCF sample name (default: header [name=...] or input stem).</td>
+<td>Sample name for the VCF genotype column (default: [name=...] from the .cfa header, else the input file stem).</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -5953,10 +5968,12 @@ tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</code> + <code>.tbi</code>).</p>
 </table></div>
 <h3><code>api.consensus.compare(ConsensusCompareParams)</code></h3>
 <p>CLI: <code>wgsextract consensus compare</code>.
-Certification: Tested. Pairwise dFASTA-vs-dFASTA (SNVs, deletions, insertion contigs, regions) and dFASTA-vs-microarray concordance and mismatch reporting checked on synthetic fixtures.</p>
-<p>Compare two <code>.dfna</code> files, or a <code>.dfna</code> and a microarray RAW file.</p>
-<p><code>ConsensusCompareParams</code>: Compare two diploid consensus FASTA files (<code>.dfna</code> / <code>.dfna.gz</code>) or
-compare a <code>.dfna</code> file against a consumer microarray RAW file.</p>
+Certification: Tested. Pairwise cFASTA-vs-cFASTA (SNVs, deletions, insertion contigs, regions) and cFASTA-vs-microarray concordance and mismatch reporting checked on synthetic fixtures.</p>
+<p>Compare two <code>.cfa</code> files, or a <code>.cfa</code> and a microarray RAW file.</p>
+<p><code>ConsensusCompareParams</code>: Compare any two files: two consensus FASTAs (<code>.cfa</code> / <code>.bfa</code>) for
+GEDMatch-style shared segment matching (&gt;= 1 cM), one cFASTA against a
+microarray RAW file (projected to the same microarray form), or two
+microarray RAW files.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -5987,14 +6004,14 @@ compare a <code>.dfna</code> file against a consumer microarray RAW file.</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>First file (.dfna/.dfna.gz, or microarray RAW when --input2 is .dfna).</td>
+<td>First file (.cfa/.cfa.gz/.bfa or consumer microarray RAW).</td>
 </tr>
 <tr>
 <td><code>input2</code></td>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input2</code></td>
-<td>Second file (.dfna/.dfna.gz or microarray RAW).</td>
+<td>Second file (.cfa/.cfa.gz/.bfa or consumer microarray RAW).</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -6009,6 +6026,13 @@ compare a <code>.dfna</code> file against a consumer microarray RAW file.</p>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
 <td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>min_cm</code></td>
+<td><code>float</code></td>
+<td><code>1.0</code></td>
+<td><code>--min-cm</code></td>
+<td>Minimum shared segment length in centiMorgans for cFASTA vs cFASTA comparisons (default: 1.0).</td>
 </tr>
 <tr>
 <td><code>max_mismatches</code></td>
@@ -6035,11 +6059,11 @@ compare a <code>.dfna</code> file against a consumer microarray RAW file.</p>
 </table></div>
 <h3><code>api.consensus.phase(ConsensusPhaseParams)</code></h3>
 <p>CLI: <code>wgsextract consensus phase</code>.
-Certification: Tested. Mendelian trio and duo phasing of child .dfna into maternal and paternal .hfna.gz across autosomes, deletions, insertion contigs, chrM, chrY, and male chrX.</p>
-<p>Phase a child <code>.dfna</code> into maternal and paternal haploid FASTAs.</p>
-<p><code>ConsensusPhaseParams</code>: Phase a child's diploid consensus FASTA (<code>.dfna</code> / <code>.dfna.gz</code>) into
+Certification: Tested. Mendelian trio and duo phasing of child .cfa into maternal and paternal .hfna.gz across autosomes, deletions, insertion contigs, chrM, chrY, and male chrX.</p>
+<p>Phase a child <code>.cfa</code> into maternal and paternal haploid FASTAs.</p>
+<p><code>ConsensusPhaseParams</code>: Phase a child's consensus FASTA (<code>.cfa</code> / <code>.cfa.gz</code>) into
 maternal and paternal haploid FASTAs (<code>.hfna.gz</code>) using one or both parent
-<code>.dfna</code> files via Mendelian transmission.</p>
+<code>.cfa</code> files via Mendelian transmission.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -6070,21 +6094,21 @@ maternal and paternal haploid FASTAs (<code>.hfna.gz</code>) using one or both p
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Child dFASTA (.dfna or .dfna.gz).</td>
+<td>Child cFASTA (.cfa or .cfa.gz).</td>
 </tr>
 <tr>
 <td><code>mother</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--mother</code></td>
-<td>Maternal dFASTA (.dfna or .dfna.gz).</td>
+<td>Maternal cFASTA (.cfa or .cfa.gz).</td>
 </tr>
 <tr>
 <td><code>father</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--father</code></td>
-<td>Paternal dFASTA (.dfna or .dfna.gz).</td>
+<td>Paternal cFASTA (.cfa or .cfa.gz).</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -6698,7 +6722,7 @@ are kept in INFO/FTDNA_FILTER.</p>
 <td><code>str</code></td>
 <td><code>'generic'</code></td>
 <td><code>--source</code></td>
-<td>generic: repair and index a VCF; ftdna: fix legacy Family Tree DNA FILTER IDs. One of: <code>generic</code>, <code>ftdna</code></td>
+<td>generic: repair and index a VCF; ftdna: fix legacy Family Tree DNA FILTER IDs; delly: fix Delly FORMAT/RDCN Integer header type. One of: <code>generic</code>, <code>ftdna</code>, <code>delly</code></td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -9326,7 +9350,7 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM, CRAM, VCF, or dFASTA with chrM/MT.</td>
+<td>BAM, CRAM, VCF, or cFASTA with chrM/MT.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -9457,7 +9481,7 @@ Outputs go to <code>yleaf/</code> or <code>clade_finder/</code> in the output fo
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM, CRAM, dFASTA, or VCF/BCF.</td>
+<td>BAM, CRAM, cFASTA, or VCF/BCF.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -9734,7 +9758,7 @@ and pass strict allele-fraction, read and quality gates. Outputs go to
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Indexed BAM or CRAM, dFASTA, or VCF/BCF with FORMAT/AD.</td>
+<td>Indexed BAM or CRAM, cFASTA, or VCF/BCF with FORMAT/AD.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -10069,7 +10093,7 @@ microarray (23andMe, AncestryDNA, ...) and AADR files.</p>
 Certification: Validated. HG00096 GRCh38 and CHM13 vendor exports compared with independent chip truth in sampled windows, not at every chip site.</p>
 <p>Generate the microarray files; each output carries its marker tallies in <code>metrics</code>.</p>
 <p><code>MicroarrayMakeParams</code>: Generate a CombinedKit file and the selected vendor or AADR
-formats from a BAM, CRAM, VCF/gVCF, or diploid consensus FASTA (.dfna).</p>
+formats from a BAM, CRAM, VCF/gVCF, or consensus FASTA (.cfa).</p>
 <p>Fields left at <code>None</code> fall back to config.toml (<code>microarray_*</code>
 settings) and then to the documented default. liftOver chains come from
 the reference bootstrap; nothing is downloaded.</p>
@@ -10103,7 +10127,7 @@ the reference bootstrap; nothing is downloaded.</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM, CRAM, VCF/gVCF, or dFASTA (.dfna) to genotype.</td>
+<td>BAM, CRAM, VCF/gVCF, or cFASTA (.cfa) to genotype.</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -12073,7 +12097,7 @@ yourself sends these genotypes to Erasmus MC.</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Local BAM, CRAM, VCF/BCF, .dfna or microarray file.</td>
+<td>Local BAM, CRAM, VCF/BCF, .cfa or microarray file.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -13049,12 +13073,12 @@ folder-wide one and, with <code>input</code>, that file's own.</p>
 </table></div>
 <h3><code>api.library.facts_detect_sex(LibraryFactsDetectSexParams)</code></h3>
 <p>CLI: <code>wgsextract library facts detect-sex</code>.
-Certification: Tested. Fast local sex detection across BAM/CRAM, VCF, microarray raw and dFASTA checked.</p>
+Certification: Tested. Fast local sex detection across BAM/CRAM, VCF, microarray raw and cFASTA checked.</p>
 <p>Detect sample sex quickly from a local indexed alignment, single-sample
-VCF, microarray raw file or diploid FASTA without building indexes or
+VCF, microarray raw file or consensus FASTA without building indexes or
 overriding manual declarations.</p>
 <p><code>LibraryFactsDetectSexParams</code>: Detect sample sex quickly from an indexed BAM or CRAM, indexed
-single-sample VCF, microarray raw file or diploid FASTA within a bounded
+single-sample VCF, microarray raw file or consensus FASTA within a bounded
 budget. Never builds indexes, never touches online-only files and never
 overrides manual declarations.</p>
 <div class="table-wrap"><table>
