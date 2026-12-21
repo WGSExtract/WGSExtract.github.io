@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/credits.html">
+  <title>Credits | WGS Extract</title>
+  <meta name="description" content="The research tools and public data WGS Extract is built on, with citations.">
+  <meta property="og:title" content="Credits | WGS Extract">
+  <meta property="og:description" content="The research tools and public data WGS Extract is built on, with citations.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/credits.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html"><img src="logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="get.html">Get WGS Extract</a></li>
+        <li><a href="files.html">File types</a></li>
+        <li><a href="learn/index.html">Learn</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+<section class="page-head">
+  <div class="wrap">
+    <h1>Credits</h1>
+    <p class="lede">WGS Extract is a thin layer over other people’s work. Universities and research institutes wrote the tools that do the analysis, and public projects publish the reference data.</p>
+  </div>
+</section>
+
+<section class="section split" id="history">
+  <div class="wrap">
+    <h2>Where WGS Extract came from</h2>
+    <div>
+      <p>City Farmer wrote the first WGS Extract and released it on 15 May 2019. Randy Harr took over in 2020 and released versions 3 to 5. Its microarray file generator grew out of Thomas Krahn’s <a href="https://github.com/tkrahn/extract23">Extract23</a> at YSEQ, which turned a whole genome into a 23andMe v3 file. It also drew on ideas from Felix Immanuel’s
+        BAM Analysis Kit (2012).</p>
+      <p>This version rewrites that program as a desktop app and a command line, keeping its file checks, its microarray formats and the knowledge built into them. The project is discussed in the <a href="https://www.facebook.com/groups/PersonalWGS/">Personal WGS</a> Facebook group, and the earlier versions remain on the <a href="https://wgsextract.github.io/">original WGS Extract site</a>.</p>
+      <p class="history-link"><a class="text-link" href="history.html">History of WGS Extract: a timeline from 2019 to today</a></p>
+      <p><a href="about.html">What changed from v4 and v5</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Citing tools</h2>
+    <p>If you publish results made with WGS Extract, cite the tools that did the work. Standard citations are listed below. Setup installs most of these tools from <a href="https://bioconda.github.io/">Bioconda</a> and <a href="https://conda-forge.org/">conda-forge</a>, whose volunteers package them.</p>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Reading genome files</h2>
+    <div>
+      <ul class="credits">
+        <li id="samtools"><a class="credit-name" href="https://www.htslib.org/">samtools, BCFtools and HTSlib</a><span class="credit-what">Read, sort, index and convert BAM, CRAM and VCF files, and call and filter variants. Almost every task uses them.</span><span class="credit-who">Wellcome Sanger Institute and collaborators.</span>
+          <span class="cite">Danecek P, Bonfield JK, Liddle J et al. Twelve years of SAMtools and BCFtools. GigaScience 10(2), 2021. <a href="https://doi.org/10.1093/gigascience/giab008">doi:10.1093/gigascience/giab008</a></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Aligning reads</h2>
+    <div>
+      <ul class="credits">
+        <li id="bwa"><a class="credit-name" href="https://github.com/lh3/bwa">BWA</a><span class="credit-what">Aligns short reads to a reference genome.</span><span class="credit-who">Heng Li and Richard Durbin, Wellcome Sanger Institute.</span>
+          <span class="cite">Li H, Durbin R. Fast and accurate short read alignment with Burrows-Wheeler transform. Bioinformatics 25(14), 2009. <a href="https://doi.org/10.1093/bioinformatics/btp324">doi:10.1093/bioinformatics/btp324</a></span></li>
+        <li id="bwa-mem2"><a class="credit-name" href="https://github.com/bwa-mem2/bwa-mem2">BWA-MEM2</a><span class="credit-what">A faster BWA-MEM with the same output.</span><span class="credit-who">Vasimuddin Md, Sanchit Misra, Heng Li and Srinivas Aluru.</span>
+          <span class="cite">Vasimuddin Md, Misra S, Li H, Aluru S. Efficient architecture-aware acceleration of BWA-MEM for multicore systems. IEEE IPDPS, 2019. <a href="https://doi.org/10.1109/IPDPS.2019.00041">doi:10.1109/IPDPS.2019.00041</a></span></li>
+        <li id="minimap2"><a class="credit-name" href="https://github.com/lh3/minimap2">minimap2</a><span class="credit-what">Aligns long reads from Nanopore and PacBio sequencers.</span><span class="credit-who">Heng Li.</span>
+          <span class="cite">Li H. Minimap2: pairwise alignment for nucleotide sequences. Bioinformatics 34(18), 2018. <a href="https://doi.org/10.1093/bioinformatics/bty191">doi:10.1093/bioinformatics/bty191</a></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Finding variants</h2>
+    <div>
+      <ul class="credits">
+        <li id="gatk"><a class="credit-name" href="https://gatk.broadinstitute.org/">GATK</a><span class="credit-what">Variant calling and file processing.</span><span class="credit-who">Broad Institute of MIT and Harvard.</span>
+          <span class="cite">McKenna A et al. The Genome Analysis Toolkit. Genome Research 20(9), 2010. <a href="https://doi.org/10.1101/gr.107524.110">doi:10.1101/gr.107524.110</a></span></li>
+        <li id="deepvariant"><a class="credit-name" href="https://github.com/google/deepvariant">DeepVariant</a><span class="credit-what">Variant calling with a trained model. WGS Extract builds it to run without Docker, including on Apple silicon.</span><span class="credit-who">Google.</span>
+          <span class="cite">Poplin R et al. A universal SNP and small-indel variant caller using deep neural networks. Nature Biotechnology 36, 2018. <a href="https://doi.org/10.1038/nbt.4235">doi:10.1038/nbt.4235</a></span></li>
+        <li id="clair3"><a class="credit-name" href="https://github.com/HKU-BAL/Clair3">Clair3</a><span class="credit-what">Variant calling for long reads.</span><span class="credit-who">University of Hong Kong.</span>
+          <span class="cite">Zheng Z et al. Symphonizing pileup and full-alignment for deep learning-based long-read variant calling. Nature Computational Science 2, 2022. <a href="https://doi.org/10.1038/s43588-022-00387-x">doi:10.1038/s43588-022-00387-x</a></span></li>
+        <li id="delly"><a class="credit-name" href="https://github.com/dellytools/delly">Delly</a><span class="credit-what">Structural variant calls from short reads.</span><span class="credit-who">Tobias Rausch and colleagues, EMBL.</span>
+          <span class="cite">Rausch T et al. DELLY: structural variant discovery by integrated paired-end and split-read analysis. Bioinformatics 28(18), 2012. <a href="https://doi.org/10.1093/bioinformatics/bts378">doi:10.1093/bioinformatics/bts378</a></span></li>
+        <li id="sniffles"><a class="credit-name" href="https://github.com/fritzsedlazeck/Sniffles">Sniffles2</a><span class="credit-what">Structural variant calls from long reads.</span><span class="credit-who">Fritz Sedlazeck and colleagues, Baylor College of Medicine.</span>
+          <span class="cite">Smolka M et al. Detection of mosaic and population-level structural variants with Sniffles2. Nature Biotechnology, 2024. <a href="https://doi.org/10.1038/s41587-023-02024-y">doi:10.1038/s41587-023-02024-y</a></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Haplogroups</h2>
+    <div>
+      <ul class="credits">
+        <li id="yleaf"><a class="credit-name" href="https://github.com/genid/Yleaf">Yleaf</a><span class="credit-what">Y-DNA haplogroups. WGS Extract includes a modified copy of its code.</span><span class="credit-who">Department of Genetic Identification, Erasmus MC University Medical Centre Rotterdam.</span>
+          <span class="cite">Ralf A, Montiel González D, Zhong K, Kayser M. Yleaf: software for human Y-chromosomal haplogroup inference from next-generation sequencing data. Molecular Biology and Evolution 35(5), 2018. <a href="https://doi.org/10.1093/molbev/msy032">doi:10.1093/molbev/msy032</a></span></li>
+        <li id="haplogrep"><a class="credit-name" href="https://haplogrep.i-med.ac.at/">HaploGrep 3</a><span class="credit-what">mtDNA haplogroups.</span><span class="credit-who">Institute of Genetic Epidemiology, Medical University of Innsbruck.</span>
+          <span class="cite">Schönherr S, Weissensteiner H, Kronenberg F, Forer L. Haplogrep 3: an interactive haplogroup classification and analysis platform. Nucleic Acids Research 51(W1), 2023. <a href="https://doi.org/10.1093/nar/gkad284">doi:10.1093/nar/gkad284</a></span></li>
+        <li id="trees"><a class="credit-name" href="https://github.com/YFullTeam/YTree">Haplogroup trees</a><span class="credit-what">The Y-DNA and mtDNA trees the haplogroups are placed on.</span><span class="credit-who">YFull, YBrowse (Thomas Krahn, YSEQ), FamilyTreeDNA, ISOGG and PhyloTree.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Annotation and viewing</h2>
+    <div>
+      <ul class="credits">
+        <li id="vep"><a class="credit-name" href="https://www.ensembl.org/vep">Ensembl VEP</a><span class="credit-what">Adds gene names and predicted effects to variants.</span><span class="credit-who">Ensembl, EMBL-EBI.</span>
+          <span class="cite">McLaren W et al. The Ensembl Variant Effect Predictor. Genome Biology 17, 2016. <a href="https://doi.org/10.1186/s13059-016-0974-4">doi:10.1186/s13059-016-0974-4</a></span></li>
+        <li id="igv"><a class="credit-name" href="https://igv.org/">igv.js</a><span class="credit-what">The genome viewer built into the desktop app. It runs on your computer.</span><span class="credit-who">IGV team, Broad Institute and University of California San Diego.</span>
+          <span class="cite">Robinson JT, Thorvaldsdóttir H, Turner D, Mesirov JP. igv.js: an embeddable JavaScript implementation of the Integrative Genomics Viewer (IGV). Bioinformatics 39(1), 2023. <a href="https://doi.org/10.1093/bioinformatics/btac830">doi:10.1093/bioinformatics/btac830</a></span></li>
+        <li id="gene-iobio"><a class="credit-name" href="https://gene.iobio.io/">gene.iobio</a><span class="credit-what">A gene viewer website the Gene page can open in your browser, after asking you. It isn’t part of WGS Extract; <a href='privacy.html#sample-information'>see what the link sends</a>. Free for academic and personal use; other use needs a licence from Frameshift Genomics.</span><span class="credit-who">iobio project, University of Utah.</span>
+          <span class="cite">Di Sera T et al. gene.iobio: an interactive web tool for versatile, clinically-driven variant interrogation and prioritization. Scientific Reports 11, 2021. <a href="https://doi.org/10.1038/s41598-021-99752-5">doi:10.1038/s41598-021-99752-5</a></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Quality checks, ancestry and relatives</h2>
+    <div>
+      <ul class="credits">
+        <li id="fastp"><a class="credit-name" href="https://github.com/OpenGene/fastp">fastp</a><span class="credit-what">Checks and trims FASTQ reads.</span><span class="credit-who">Shifu Chen and colleagues.</span>
+          <span class="cite">Chen S, Zhou Y, Chen Y, Gu J. fastp: an ultra-fast all-in-one FASTQ preprocessor. Bioinformatics 34(17), 2018. <a href="https://doi.org/10.1093/bioinformatics/bty560">doi:10.1093/bioinformatics/bty560</a></span></li>
+        <li id="fastqc"><a class="credit-name" href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a><span class="credit-what">Read quality reports.</span><span class="credit-who">Simon Andrews, Babraham Institute.</span></li>
+        <li id="multiqc"><a class="credit-name" href="https://multiqc.info/">MultiQC</a><span class="credit-what">Combines quality reports into one page.</span><span class="credit-who">Phil Ewels and colleagues.</span>
+          <span class="cite">Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics 32(19), 2016. <a href="https://doi.org/10.1093/bioinformatics/btw354">doi:10.1093/bioinformatics/btw354</a></span></li>
+        <li id="somalier"><a class="credit-name" href="https://github.com/brentp/somalier">Somalier</a><span class="credit-what">Estimates how closely two people are related.</span><span class="credit-who">Brent Pedersen and colleagues, University of Utah.</span>
+          <span class="cite">Pedersen BS et al. Somalier: rapid relatedness estimation for cancer and germline studies using efficient genome sketches. Genome Medicine 12, 2020. <a href="https://doi.org/10.1186/s13073-020-00761-2">doi:10.1186/s13073-020-00761-2</a></span></li>
+        <li id="plink"><a class="credit-name" href="https://www.cog-genomics.org/plink/2.0/">PLINK 2</a><span class="credit-what">Genotype calculations for ancestry and polygenic scores.</span><span class="credit-who">Christopher Chang, Shaun Purcell and colleagues.</span>
+          <span class="cite">Chang CC et al. Second-generation PLINK: rising to the challenge of larger and richer datasets. GigaScience 4, 2015. <a href="https://doi.org/10.1186/s13742-015-0047-8">doi:10.1186/s13742-015-0047-8</a></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>More tools for specialist tasks</h2>
+    <div>
+      <p>Optional tasks use <a href="https://github.com/PharmGKB/PharmCAT">PharmCAT</a>, <a href="https://github.com/Illumina/ExpansionHunter">ExpansionHunter</a>, <a href="https://github.com/mourisl/T1K">T1K</a>, <a href="https://github.com/Illumina/Cyrius">Cyrius</a>, <a href="https://github.com/Illumina/SMNCopyNumberCaller">SMNCopyNumberCaller</a>, <a href="https://github.com/PacificBiosciences/paraphase">Paraphase</a>, <a href="https://github.com/PacificBiosciences/pbmm2">pbmm2</a>, <a href="https://github.com/PacificBiosciences/pbsv">pbsv</a>, <a href="https://github.com/nanoporetech/dorado">Dorado</a>, <a href="https://github.com/nanoporetech/modkit">modkit</a>, <a href="https://faculty.washington.edu/browning/beagle/beagle.html">Beagle</a>, <a href="https://odelaneau.github.io/GLIMPSE/">GLIMPSE</a>, <a href="https://whatshap.readthedocs.io/">WhatsHap</a>, <a href="https://github.com/freebayes/freebayes">FreeBayes</a>, <a href="https://github.com/gymrek-lab/LongTR">LongTR</a>, <a href="https://github.com/davidlougheed/strkit">STRkit</a>, <a href="https://github.com/Griffan/VerifyBamID">VerifyBamID2</a>, <a href="https://github.com/GregoryFaust/samblaster">samblaster</a> and <a href="https://github.com/biod/sambamba">sambamba</a>. Some are installed only when you choose the task, and some have their own licence terms.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section split" id="data">
+  <div class="wrap">
+    <h2>Reference data</h2>
+    <div>
+      <ul class="credits">
+        <li><span class="credit-name">Reference genomes</span><span class="credit-what">GRCh37 and GRCh38 from the <a href="https://www.ncbi.nlm.nih.gov/grc">Genome Reference Consortium</a>, CHM13 from the <a href="https://github.com/marbl/CHM13">Telomere-to-Telomere consortium</a>, distributed by NCBI, UCSC, Ensembl and the 1000 Genomes Project.</span></li>
+        <li><span class="credit-name">Ancestral Roots Reference</span><span class="credit-what">Built from the <a href="https://www.internationalgenome.org/">1000 Genomes Project</a> and the <a href="https://www.internationalgenome.org/data-portal/data-collection/hgdp">Human Genome Diversity Project</a>.</span>
+          <span class="cite">1000 Genomes Project Consortium. A global reference for human genetic variation. Nature 526, 2015. <a href="https://doi.org/10.1038/nature15393">doi:10.1038/nature15393</a></span>
+          <span class="cite">Bergström A et al. Insights into human genetic variation and population history from 929 diverse genomes. Science 367, 2020. <a href="https://doi.org/10.1126/science.aay5012">doi:10.1126/science.aay5012</a></span></li>
+        <li><span class="credit-name">Microarray file markers</span><span class="credit-what">The <a href="https://doi.org/10.7910/DVN/FFIDCW">Allen Ancient DNA Resource</a>, NCBI dbSNP, openSNP data and file layouts contributed by WGS Extract users over the years.</span></li>
+        <li><span class="credit-name">Variant and gene information</span><span class="credit-what">NCBI ClinVar, RefSeq and dbSNP; Ensembl; the UCSC Genome Browser; gnomAD; Genome in a Bottle (NIST); and CPIC for pharmacogenomic guidance.</span></li>
+      </ul>
+      <p>Each source keeps its own terms. The <a href="docs/data-source-rights.html">data sources and rights</a> page lists them, and the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/NOTICE">NOTICE file</a> holds the licence notices for code WGS Extract includes.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>The app and this website</h2>
+    <div><p>The app is built with <a href="https://tauri.app/">Tauri</a> and <a href="https://svelte.dev/">Svelte</a> and installs its tools with <a href="https://pixi.sh/">Pixi</a>. This website uses the <a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible</a> typeface from the Braille Institute.</p>
+    <p class="icon-attribution">Windows, Apple, Ubuntu, Debian, Fedora and Arch Linux icons from <a href="https://simpleicons.org/">Simple Icons</a>, CC0, shown in each project’s brand colour. Tux by Larry Ewing, made with GIMP, from <a href="https://commons.wikimedia.org/wiki/File:Tux.svg">Wikimedia Commons</a>; used with permission under its <a href="https://isc.tamu.edu/~lewing/linux/">public-use terms</a>. The names and marks belong to their owners.</p></div>
+  </div>
+</section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="releases.html">Releases</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="credits.html" aria-current="page">Credits</a></li>
+        <li><a href="history.html">History</a></li>
+        <li><a href="docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

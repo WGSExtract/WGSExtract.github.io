@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/history.html">
+  <title>History | WGS Extract</title>
+  <meta name="description" content="WGS Extract from its first release in 2019 to the desktop app and command line.">
+  <meta property="og:title" content="History | WGS Extract">
+  <meta property="og:description" content="WGS Extract from its first release in 2019 to the desktop app and command line.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/history.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html"><img src="logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="get.html">Get WGS Extract</a></li>
+        <li><a href="files.html">File types</a></li>
+        <li><a href="learn/index.html">Learn</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+<section class="page-head">
+  <div class="wrap">
+    <h1>History</h1>
+    <p class="lede">WGS Extract has been in use since May 2019. These are its main releases and the people who made them.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="timeline">
+    <h2 class="era" id="before">Before WGS Extract</h2>
+      <ol class="timeline-list">
+        <li><time datetime="2012">2012</time><h3>BAM Analysis Kit</h3><p>Felix Immanuel releases BAM Analysis Kit, a Windows tool for BAM files that also finds haplogroups. WGS Extract later took many of its ideas.</p></li>
+        <li><time datetime="2016">2016</time><h3>Extract23</h3><p>Thomas Krahn, now of YSEQ, publishes <a href="https://github.com/tkrahn/extract23">Extract23</a> on GitHub. It makes a 23andMe v3 file from a BAM aligned to hg19. WGS Extract’s microarray file generator grew out of it.</p></li>
+      </ol>
+    <h2 class="era" id="v1-v2">Versions 1 and 2</h2>
+      <ol class="timeline-list">
+        <li><time datetime="2019-05-15">15 May 2019</time><h3>Version 1</h3><p>City Farmer releases the first WGS Extract. City Farmer also turns Extract23 into its microarray file generator, collecting the file format of each testing company.</p></li>
+        <li><time datetime="2020-02-18">18 February 2020</time><h3>Last version 2 release</h3><p>Version 2 ships five reference genomes and handles mtDNA in either the rCRS or the Yoruba model.</p></li>
+      </ol>
+    <h2 class="era" id="v3-v5">Versions 3 to 5</h2>
+      <ol class="timeline-list">
+        <li><time datetime="2020">2020</time><h3>Randy Harr takes over</h3><p>Randy Harr continues the program and writes the user manuals.</p></li>
+        <li><time datetime="2021-06-15">15 June 2021</time><h3>Version 3</h3><p>First public release of version 3. It adds breadth of coverage and a read depth check for exome (WES) files, and an August 2021 update adds the first Telomere-to-Telomere (T2T) reference.</p></li>
+        <li><time datetime="2022-06-22">22 June 2022</time><h3>Version 4</h3><p>Adds the T2T reference library, FASTQ files and VCF files. Updates come in three tracks: Beta, Alpha and Developer. The Beta release followed on 6 November 2022.</p></li>
+        <li><time datetime="2023-03-10">10 March 2023</time><h3>Version 5</h3><p>First developer releases, with full releases in July and November 2023. Adds more reference genomes, the first VCF analysis and more microarray formats, and offers to update itself when a newer release is out.</p></li>
+      </ol>
+    <h2 class="era" id="rewrite">Desktop app and command line</h2>
+      <ol class="timeline-list">
+        <li><time datetime="2026-03-02">2 March 2026</time><h3>The rewrite starts</h3><p>Work begins on a new version: a command line that runs every task, and a desktop app on top of it. Its microarray formats are ported from version 4.</p></li>
+        <li><time datetime="2026-05-02">2 May 2026</time><h3>First command-line release</h3><p>Version 0.1.0 of the command line is published on GitHub.</p></li>
+        <li><time datetime="2026-11-08">8 November 2026</time><h3>First desktop app release</h3><p>Version 0.8.5 has installers for Windows, Mac and Linux. Setup installs the analysis tools for you.</p></li>
+        <li><time datetime="2026-12-18">18 December 2026</time><h3>Version 0.17.2</h3><p>The current release. See <a href="releases.html">Releases</a>. Version 4 is still updated and available from the <a href="https://wgsextract.github.io/">original WGS Extract site</a>.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="section split" id="tools">
+  <div class="wrap">
+    <header>
+      <h2>The tools it runs</h2>
+      <p class="section-intro">WGS Extract relies on these programs. Each year is when the program’s main paper was published.</p>
+    </header>
+    <ol class="tool-years">
+      <li><span class="tool-year">2009</span> <span><a href="credits.html#samtools">samtools</a> and <a href="credits.html#bwa">BWA</a></span></li>
+      <li><span class="tool-year">2010</span> <span><a href="credits.html#gatk">GATK</a></span></li>
+      <li><span class="tool-year">2011</span> <span><a href="credits.html#igv">IGV</a></span></li>
+      <li><span class="tool-year">2018</span> <span><a href="credits.html#minimap2">minimap2</a> and <a href="credits.html#deepvariant">DeepVariant</a></span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section split" id="sources">
+  <div class="wrap">
+    <h2>Sources</h2>
+    <div class="sources">
+      <p>Versions 1 to 5: the <a href="https://get.wgse.io/WGSExtract_v4_User_Manual">version 4 manual</a> and <a href="https://get.wgse.io/WGSExtract_v5_User_Manual">version 5 manual</a> (introduction, key features and credits), the <a href="https://wgsextract.github.io/">original WGS Extract site</a>, and the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/NOTICE">NOTICE file</a>, whose copyright lines give City Farmer (2018 to 2020) and Randy Harr (from 2020). The manuals name the first author differently; this page follows NOTICE.</p>
+      <p>The rewrite: the first commit in the <a href="https://github.com/WGSExtract/wgsextract-cli">wgsextract-cli repository</a> and the dates of its <a href="https://github.com/WGSExtract/wgsextract-cli/releases">GitHub releases</a>.</p>
+      <p>Tools: the papers listed on <a href="credits.html">Credits</a>, plus Li H et al., The Sequence Alignment/Map format and SAMtools, Bioinformatics, 2009 (<a href="https://doi.org/10.1093/bioinformatics/btp352">doi:10.1093/bioinformatics/btp352</a>), and Robinson JT et al., Integrative genomics viewer, Nature Biotechnology, 2011 (<a href="https://doi.org/10.1038/nbt.1754">doi:10.1038/nbt.1754</a>).</p>
+    </div>
+  </div>
+</section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="releases.html">Releases</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="credits.html">Credits</a></li>
+        <li><a href="history.html" aria-current="page">History</a></li>
+        <li><a href="docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

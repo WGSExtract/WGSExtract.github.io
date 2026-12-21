@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/call-small.html">
+  <title>wgsextract call small | WGS Extract</title>
+  <meta name="description" content="wgsextract call small">
+  <meta property="og:title" content="wgsextract call small | WGS Extract">
+  <meta property="og:description" content="wgsextract call small">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/call-small.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract call small</span></nav>
+      <article class="doc">
+<h1><code>wgsextract call small</code></h1>
+<p class="doc-lede">Call small variants from aligned reads.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract call small [-h] [-r REGION] [--parallel | --no-parallel] [--baq | --no-baq] [--reference-evidence {none,gvcf}] [--mimalloc {auto,off}] [--dry-run] [--scatter] [--gpu] [--pair-hmm-cuda PAIR_HMM_CUDA] [--pair-hmm-neon PAIR_HMM_NEON] [--wes] [--ont] [--pacbio] [--force] [--force-step STEP] [--model NAME|DIR] [--caller {bcftools,freebayes,gatk,deepvariant,clair3}] [--variants {snp,indel}] [--help-all]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>-r, --region REGION</code></dt><dd>Region; BED and lists depend on the caller.</dd>
+<dt><code>--parallel, --no-parallel</code></dt><dd>Use contig workers (default: on above 1 thread).</dd>
+<dt><code>--baq, --no-baq</code></dt><dd>Use heuristic BAQ (bcftools 1.13+, not Ultima).</dd>
+<dt><code>--reference-evidence {none, gvcf}</code></dt><dd>Write gVCF reference evidence (a gVCF + .tbi, costs not with FreeBayes) or none (default: config reference_evidence).</dd>
+<dt><code>--mimalloc {auto, off}</code></dt><dd>Apple Silicon: use wgse-mimalloc if installed (auto) or skip it (off).</dd>
+<dt><code>--dry-run</code></dt><dd>Print planned/skipped steps and exit.</dd>
+<dt><code>--scatter</code></dt><dd>Opt in to GATK Ultima flow-mode interval scattering.</dd>
+<dt><code>--gpu</code></dt><dd>GPU calling (GATK, DeepVariant or Clair3).</dd>
+<dt><code>--pair-hmm-cuda PAIR_HMM_CUDA</code></dt><dd>Opt in to GATK 4.6.2.0 CUDA PairHMM on Linux x86-64.</dd>
+<dt><code>--pair-hmm-neon PAIR_HMM_NEON</code></dt><dd>Opt in to GATK 4.6.2.0 NEON PairHMM on Apple Silicon.</dd>
+<dt><code>--wes</code></dt><dd>Set model type to WES (default: WGS)</dd>
+<dt><code>--ont</code></dt><dd>Alias for ONT_R104 (R10.4.1, x86-64).</dd>
+<dt><code>--pacbio</code></dt><dd>Alias for --model-type PACBIO.</dd>
+<dt><code>--force, --no-resume</code></dt><dd>Rerun all steps, ignoring prior completions.</dd>
+<dt><code>--force-step {stage_reads, make_examples, call_variants, postprocess_variants}</code></dt><dd>Rerun STEP and the steps that use its outputs (repeatable).</dd>
+<dt><code>--model MODEL</code></dt><dd>Clair3 model for the reads&#x27; basecaller.</dd>
+<dt><code>--caller {bcftools, freebayes, gatk, deepvariant, clair3}</code></dt><dd>Small-variant caller.</dd>
+<dt><code>--variants {snp, indel}</code></dt><dd>bcftools only: call snp (default) or indel.</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--ploidy-file PLOIDY_FILE</code></dt><dd>File defining ploidy per chromosome (auto-resolved from --ref if possible)</dd>
+<dt><code>--ploidy PLOIDY</code></dt><dd>Predefined ploidy name or value</dd>
+<dt><code>--qc-min-depth QC_MIN_DEPTH</code></dt><dd>Warn below mean depth (0 disables; default: config qc_min_*_depth).</dd>
+<dt><code>--no-gpu-memory-check</code></dt><dd>With --gpu, run despite too little GPU or host memory.</dd>
+<dt><code>--model-type {WGS, WES, PACBIO, HYBRID_PACBIO_ILLUMINA, ULTIMA, ONT_R104}</code></dt><dd>DeepVariant model: ONT_R104 for R10.4.1 on x86-64, ULTIMA for flow-tagged reads, PACBIO for HiFi/CCS.</dd>
+<dt><code>--checkpoint CHECKPOINT</code></dt><dd>Path to DeepVariant model checkpoint</dd>
+<dt><code>--batch-size BATCH_SIZE</code></dt><dd>call_variants batch size (upstream default: 1024; not Parabricks).</dd>
+<dt><code>--direct-cram31</code></dt><dd>Skip CRAM staging; unsafe with default x86-64 images.</dd>
+<dt><code>--no-preflight</code></dt><dd>Run despite too little disk or RAM (not recommended).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract call small --input sample.cram</code></pre>
+<pre><code>wgsextract call small --input sample.cram --variants indel</code></pre>
+<pre><code>wgsextract call small --caller deepvariant --input sample.cram</code></pre>
+<h2>Output</h2><p>snps.vcf.gz by default, indels.vcf.gz with --variants indel, or a caller-specific VCF, all indexed.</p>
+<h2>Required tools</h2><p>samtools, tabix</p>
+<h2>Optional tools</h2><p>bcftools, bgzip, docker, freebayes, gatk, rgatk, run_clair3.sh, run_deepvariant, wgse-clair3, wgse-deepvariant</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-call-small">Tested</a>: Caller dispatch and VCF outputs tested on fixtures.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_callers.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract call small --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

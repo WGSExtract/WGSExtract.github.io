@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/qc-fastqc.html">
+  <title>wgsextract qc fastqc | WGS Extract</title>
+  <meta name="description" content="wgsextract qc fastqc">
+  <meta property="og:title" content="wgsextract qc fastqc | WGS Extract">
+  <meta property="og:description" content="wgsextract qc fastqc">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/qc-fastqc.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract qc fastqc</span></nav>
+      <article class="doc">
+<h1><code>wgsextract qc fastqc</code></h1>
+<p class="doc-lede">The industry-standard quality check for raw reads.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract qc fastqc [-h] [--r2 R2] [--multiqc]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--r2 R2</code></dt><dd>Read 2 FASTQ, reported on too</dd>
+<dt><code>--multiqc</code></dt><dd>With --r2, merge the reports in --outdir into multiqc_report.html, replacing an earlier one</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract qc fastqc --input sample_R1.fastq.gz</code></pre>
+<pre><code>wgsextract qc fastqc --input s_R1.fastq.gz --r2 s_R2.fastq.gz --multiqc</code></pre>
+<h2>Output</h2><p>FastQC&#x27;s &lt;input&gt;_fastqc.html and .zip (and --r2&#x27;s); with --r2 and --multiqc, multiqc_report.html too.</p>
+<h2>Required tools</h2><p>fastqc</p>
+<h2>Optional tools</h2><p>bcftools, multiqc</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-qc-fastqc">Tested</a>: FastQC reports checked on fixtures when installed.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract qc fastqc --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

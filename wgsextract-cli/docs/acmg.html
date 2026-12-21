@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Automated ACMG classification (research only) | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/acmg.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Automated ACMG classification (research only)</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/acmg.html">
+  <title>Automated ACMG classification (research only) | WGS Extract</title>
+  <meta name="description" content="Automated ACMG classification (research only)">
+  <meta property="og:title" content="Automated ACMG classification (research only) | WGS Extract">
+  <meta property="og:description" content="Automated ACMG classification (research only)">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/acmg.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Automated ACMG classification (research only)</span></nav>
+      <article class="doc">
 <h1 id="automated-acmg-classification-research-only">Automated ACMG classification (research only)</h1>
 <p><strong>Research use only; not a diagnosis.</strong> <code>health acmg</code> adds automated ACMG/AMP classes (P, LP, VUS, LB, B) to a VCF annotated by <code>annotate vep</code>. They come from <a href="https://github.com/Huang-lab/fastVEP" target="_blank" rel="noopener noreferrer">fastVEP</a>'s classifier and public databases only. It has no clinical, family or functional evidence (PS3/BS3, PS4, PP1, PP4), BP3 needs an optional RepeatMasker track, and a VUS can mean that nothing was checked. Don't act on a class without a clinical genetics professional.</p>
 <p>The command is off unless you ask for it: it refuses to run without <code>--research-acmg</code> (<code>research_acmg</code> in the API and server), and nothing else runs it for you.</p>
@@ -141,13 +139,24 @@ wgsextract health acmg --vcf-input sample_vep.vcf.gz --research-acmg</code></pre
 </table></div>
 <p>Across all classified alleles, B went from 47,376 to 38,604, LB from 475 to 557, and VUS from 3,010 to 11,700; P and LP stayed at zero. In a seeded random sample of 20 B→VUS alleles, none had a two-star or higher ClinVar benign/likely benign classification, and none had any exact allele match in ClinVar (2026-11-15 GRCh38, after splitting and left-normalizing both files). This sample does not validate the accuracy of the change.</p>
 <p>[gnomad-flags]: https://github.com/broadinstitute/gnomad_qc/blob/ff3a6a4c10323803210b2e1e766fc28a33418df8/gnomad_qc/v4/create_release/create_release_sites_ht.py#L520-L536 [fastvep-setting]: https://github.com/Huang-lab/fastVEP/blob/v0.5.0/crates/fastvep-classification/src/config.rs#L321-L333 [fastvep-gate]: https://github.com/Huang-lab/fastVEP/blob/v0.5.0/crates/fastvep-classification/src/criteria/frequency_gate.rs#L245-L290 [clingen-ba1]: https://pmc.ncbi.nlm.nih.gov/articles/PMC6188666/ [gnomad-policy]: https://discuss.gnomad.broadinstitute.org/t/reference-bias-in-variant-calling/579/2 [gnomad-guide]: https://pmc.ncbi.nlm.nih.gov/articles/PMC9160216/</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/acmg.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/acmg.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/acmg.md">docs/acmg.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

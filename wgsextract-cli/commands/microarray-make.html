@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/microarray-make.html">
+  <title>wgsextract microarray make | WGS Extract</title>
+  <meta name="description" content="wgsextract microarray make">
+  <meta property="og:title" content="wgsextract microarray make | WGS Extract">
+  <meta property="og:description" content="wgsextract microarray make">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/microarray-make.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract microarray make</span></nav>
+      <article class="doc">
+<h1><code>wgsextract microarray make</code></h1>
+<p class="doc-lede">Simulate a consumer microarray (23andMe, AncestryDNA, ...) from WGS data.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract microarray make [-h] [--formats FORMATS] [--format {tsv,parquet}] [--sample SAMPLE] [-r REGION] [--help-all]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--formats FORMATS</code></dt><dd>Comma-separated list of formats to generate (default: all).</dd>
+<dt><code>--format {tsv, parquet}</code></dt><dd>Also save the genotypes as &lt;input&gt;_genotypes.tsv or .parquet (needs pyarrow): rsID, chrom, pos (in the input&#x27;s build) and genotype</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>Sample to use from a multi-sample VCF (e.g. a joint-called nf-core/sarek VCF); required when the VCF has more than one</dd>
+<dt><code>-r, --region REGION</code></dt><dd>Chromosomal region (e.g. chrM, chrY:10000-20000)</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--indel-manifest INDEL_MANIFEST</code></dt><dd>Opt-in sequence-defined I/D probes from a matching GRCh37 Illumina CSV, gzip or ZIP; repeat per selected format</dd>
+<dt><code>--strand-ambiguous {keep, no-call}</code></dt><dd>Keep/no-call biallelic A/T or C/G input SNPs; unknown probe alleles are not inferred (default: config or keep)</dd>
+<dt><code>--resolve-rsids, --no-resolve-rsids</code></dt><dd>Resolve packaged dbSNP aliases and no-call retired/ambiguous marker IDs (default: config or false)</dd>
+<dt><code>--quirks {corrected, vendor}</code></dt><dd>corrected: forward-strand calls; vendor: reverse-strand calls where a template&#x27;s vendor revision reported them so (default: config or corrected)</dd>
+<dt><code>--min-gq MIN_GQ</code></dt><dd>Minimum sample GQ; missing GQ becomes a no-call (default: config or 20; 0 disables filtering)</dd>
+<dt><code>--min-dp MIN_DP</code></dt><dd>Minimum sample DP; missing DP becomes a no-call (default: config or 10; 0 disables filtering)</dd>
+<dt><code>--assume-hom-ref, --no-assume-hom-ref</code></dt><dd>Assume absent VCF markers are reference on represented contigs (unsafe opt-in; default: config or false; also requires --min-dp 0 --min-gq 0)</dd>
+<dt><code>--exclude-filtered, --no-exclude-filtered</code></dt><dd>No-call VCF records failing FILTER (default: config or true)</dd>
+<dt><code>--call-reasons, --no-call-reasons</code></dt><dd>Also write CombinedKit_reasons.tsv with explicit reasons (default: config or false)</dd>
+<dt><code>--aadr-sample-id AADR_SAMPLE_ID</code></dt><dd>Non-identifying sample label for AADR .fam/.ind (default: sample)</dd>
+<dt><code>--aadr-sex {U, M, F}</code></dt><dd>AADR metadata sex only; does not change genotype calling (default: U)</dd>
+<dt><code>--parallel, --no-parallel</code></dt><dd>Call chromosomes in parallel workers (default: on with --threads above 1; calls are identical to one stream)</dd>
+<dt><code>--ref-vcf-tab REF_VCF_TAB</code></dt><dd>Master tabulated list of all consumer microarray SNPs (auto-resolved from --ref if possible)</dd>
+<dt><code>--ploidy-file PLOIDY_FILE</code></dt><dd>File defining ploidy per chromosome (auto-resolved from --ref if possible)</dd>
+<dt><code>--qc-min-depth QC_MIN_DEPTH</code></dt><dd>Warn below mean depth (0 disables; default: config qc_min_*_depth).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract microarray make --input sample.cram --formats 23andme_v5</code></pre>
+<pre><code>wgsextract microarray make --input sample.cram --formats 23andme_v5,ancestry_v2</code></pre>
+<h2>Output</h2><p>&lt;stem&gt;_&lt;format&gt;.zip per format, &lt;stem&gt;_CombinedKit.txt, and with --format &lt;stem&gt;_genotypes.tsv/.parquet; each output gets an .inputs.json so unchanged reruns reuse outputs.</p>
+<h2>Required tools</h2><p>bcftools, bgzip, samtools, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-microarray-make">Validated</a>: HG00096 GRCh38 and CHM13 vendor exports compared with independent chip truth in sampled windows, not at every chip site.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray-benchmarks.md">Test evidence</a>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/install_testing.md#what-one-run-covers">Test evidence</a>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_chm13_integration.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract microarray make --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

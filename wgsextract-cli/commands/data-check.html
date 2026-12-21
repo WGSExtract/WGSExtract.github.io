@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/data-check.html">
+  <title>wgsextract data check | WGS Extract</title>
+  <meta name="description" content="wgsextract data check">
+  <meta property="og:title" content="wgsextract data check | WGS Extract">
+  <meta property="og:description" content="wgsextract data check">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/data-check.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract data check</span></nav>
+      <article class="doc">
+<h1><code>wgsextract data check</code></h1>
+<p class="doc-lede">Verify an installed annotation or analysis dataset offline.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract data check [-h] [--build {hg38,hg19,t2t}] [--release {2.1.1,4.1}] [--source {sr,lr,screen}] [--chromosomes CHROMOSOMES] [--pairs TISSUE] [--sa-dir SA_DIR] [--engine {ensembl,vep-rs}] [--species SPECIES] [--assembly {GRCh37,GRCh38,T2T-CHM13v2.0}] [--vep-version VEP_VERSION] [--vep-cache VEP_CACHE] [--spliceai-file SPLICEAI_FILE] [--ensembl-release ENSEMBL_RELEASE] [--site-data {library,per-run}] DATASET</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>DATASET</code></dt><dd>Managed dataset name.</dd>
+<dt><code>--build {hg38, hg19, t2t}</code></dt><dd>Assembly build (e.g. hg38, hg19; yleaf also accepts t2t).</dd>
+<dt><code>--release {2.1.1, 4.1}</code></dt><dd>gnomAD release (2.1.1 or 4.1).</dd>
+<dt><code>--source {sr, lr, screen}</code></dt><dd>Source: sr/lr (gnomad-sv) or screen (regulatory).</dd>
+<dt><code>--chromosomes CHROMOSOMES</code></dt><dd>Chromosomes: e.g. chr20, chr1-22 or all (acmg-data, imputation).</dd>
+<dt><code>--pairs PAIRS</code></dt><dd>GTEx significant pairs tissue (e.g. Whole_Blood), instead of SuSiE.</dd>
+<dt><code>--sa-dir SA_DIR</code></dt><dd>fastVEP database folder (acmg-data).</dd>
+<dt><code>--engine {ensembl, vep-rs}</code></dt><dd>VEP engine: &#x27;vep-rs&#x27; (default) or &#x27;ensembl&#x27; (Linux/macOS); separate caches.</dd>
+<dt><code>--species SPECIES</code></dt><dd>Species name (vep).</dd>
+<dt><code>--assembly {GRCh37, GRCh38, T2T-CHM13v2.0}</code></dt><dd>VEP assembly (vep).</dd>
+<dt><code>--vep-version VEP_VERSION</code></dt><dd>Ensembl release version (vep).</dd>
+<dt><code>--vep-cache VEP_CACHE</code></dt><dd>VEP cache folder (vep).</dd>
+<dt><code>--spliceai-file SPLICEAI_FILE</code></dt><dd>Local GRCh38 SpliceAI VCF (acmg-data).</dd>
+<dt><code>--ensembl-release ENSEMBL_RELEASE</code></dt><dd>Ensembl GFF3 release (acmg-data).</dd>
+<dt><code>--site-data {library, per-run}</code></dt><dd>gnomAD/SpliceAI mode: library or per-run (acmg-data).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract data check clinvar --build hg38</code></pre>
+<pre><code>wgsextract data check vep --assembly GRCh38</code></pre>
+<h2>Output</h2><p>Prints verification results for the chosen dataset. Checking gnomAD v4.1 without --build can create a missing index from local files, without downloading.</p>
+<h2>Optional tools</h2><p>bcftools, bgzip, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-data-check">Tested</a>: Offline dataset and VEP cache verification checked on fixtures.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_status.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract data check --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

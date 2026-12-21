@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/health-pgs.html">
+  <title>wgsextract health pgs | WGS Extract</title>
+  <meta name="description" content="wgsextract health pgs">
+  <meta property="og:title" content="wgsextract health pgs | WGS Extract">
+  <meta property="og:description" content="wgsextract health pgs">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/health-pgs.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract health pgs</span></nav>
+      <article class="doc">
+<h1><code>wgsextract health pgs</code></h1>
+<p class="doc-lede">Score a PGS Catalog or custom polygenic score locally (research only).</p>
+<h2>Usage</h2><pre><code>usage: wgsextract health pgs [-h] [--download | --no-download] --build {GRCh37,GRCh38} [--pgs-id PGS_ID | --pgs-ids PGS_ID [PGS_ID ...] | --trait TRAIT] [--scoring-file SCORING_FILE] [--sample SAMPLE] [--plink2-check] [--keep-ambiguous | --no-keep-ambiguous] [--confident-bed CONFIDENT_BED] [--min-match MIN_MATCH]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
+<dt><code>--build {GRCh37, GRCh38}</code></dt><dd>Input/scoring coordinate build (must match).</dd>
+<dt><code>--pgs-id PGS_ID</code></dt><dd>Catalog PGS ID; uncurated IDs carry a warning.</dd>
+<dt><code>--pgs-ids PGS_IDS</code></dt><dd>Catalog PGS IDs to score together.</dd>
+<dt><code>--trait TRAIT</code></dt><dd>Curated trait (see docs/pgs.md).</dd>
+<dt><code>--scoring-file SCORING_FILE</code></dt><dd>Own scoring TSV[.gz], overriding Catalog selection.</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>VCF sample name (required for multi-sample files).</dd>
+<dt><code>--plink2-check</code></dt><dd>Cross-check the matched-set sum with installed plink2 (no imputation).</dd>
+<dt><code>--keep-ambiguous, --no-keep-ambiguous</code></dt><dd>Keep A/T and C/G SNPs only if their forward strand was independently verified.</dd>
+<dt><code>--confident-bed CONFIDENT_BED</code></dt><dd>Same-sample/build confident BED: absent SNPs within it are reference calls (needs --ref).</dd>
+<dt><code>--min-match MIN_MATCH</code></dt><dd>Minimum matched fraction for percentile eligibility (default 0.75).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract health pgs --input sample.g.vcf.gz --build GRCh38 --trait coronary-artery-disease</code></pre>
+<pre><code>wgsextract health pgs --input sample.g.vcf.gz --build GRCh38 --pgs-id PGS000018 --download</code></pre>
+<h2>Output</h2><p>&lt;stem&gt;.pgs.json (research-only score, matched coverage and missingness).</p>
+<h2>Required tools</h2><p>bcftools</p>
+<h2>Optional tools</h2><p>plink2</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-health-pgs">Experimental</a>: Research-only polygenic scores; fixture checks are not clinical calibration.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_pgs.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract health pgs --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

@@ -1,45 +1,43 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>WGS Extract GUI | WGS Extract GUI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/app/readme.html" />
-    <link rel="stylesheet" href="assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract GUI</span></a>
-        <div class="nav-links"><a href="index.html">Home</a><a href="architecture.html">GUI Architecture</a><a href="wgsextract.html">WGSExtract</a><a class="active" href="docs.html">Docs</a><a href="../index.html">WGSExtract CLI</a><a href="whats-different.html">What&#x27;s Different</a><a href="mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="index.html">WGS Extract GUI</a> / <a href="docs/index.html">User Docs</a> / <span>WGS Extract GUI</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/app/readme.html">
+  <title>WGS Extract GUI | WGS Extract</title>
+  <meta name="description" content="WGS Extract GUI">
+  <meta property="og:title" content="WGS Extract GUI | WGS Extract">
+  <meta property="og:description" content="WGS Extract GUI">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/app/readme.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../app/docs/index.html">Desktop app guide</a> / <span aria-current="page">WGS Extract GUI</span></nav>
+      <article class="doc">
 <h1 id="wgs-extract-gui">WGS Extract GUI</h1>
 <blockquote>
-<p><strong>End users:</strong> Looking for how to use the WGS Extract desktop app? Start with the <strong><a href="docs/index.html">User Documentation</a></strong> (<a href="https://wgse.bio/wgsextract-cli/app/docs/index.html" target="_blank" rel="noopener noreferrer">rendered web docs</a>). This README and <a href="devdocs/index.html"><code>devdocs/</code></a> are oriented toward developers, bundle authors and packagers.</p>
+<p><strong>End users:</strong> Looking for how to use the WGS Extract desktop app? Start with the <strong><a href="docs/index.html">User Documentation</a></strong> (<a href="docs/index.html">rendered web docs</a>). This README and <a href="devdocs/index.html"><code>devdocs/</code></a> are oriented toward developers, bundle authors and packagers.</p>
 </blockquote>
 <p>WGS Extract GUI turns a portable CLI-tool bundle into an installable desktop app for Windows, macOS, and Linux. It pairs TypeScript Web UIs (the default Svelte New UI in <code>gui/next/</code> and the Classic client in <code>gui/app/web/src/client/</code>) with a local Go daemon (<code>../daemon/</code>, built as <code>wgsextractd</code>), packaged as a native desktop app with <a href="https://tauri.app" target="_blank" rel="noopener noreferrer">Tauri</a>.</p>
 <p><img src="docs/readme-screenshot.png" alt="WGS Extract GUI running the WGS Extract example bundle (BAM / CRAM page, dark mode)" /></p>
@@ -96,7 +94,7 @@ make tauri      # run the desktop app in dev mode</code></pre>
 <tr><td><code>make ci</code></td><td>Lint and test, as CI does.</td></tr>
 <tr><td><code>make package</code></td><td>Build Tauri distributables for this host into <code>out/release/tauri/</code>.</td></tr>
 <tr><td><code>make package-windows-cross</code></td><td>Cross-build the Windows installer from macOS or Linux.</td></tr>
-<tr><td><code>make site</code></td><td>Regenerate the static project site into <code>site/</code> from <code>site_src/</code>.</td></tr>
+<tr><td><code>make site</code></td><td>Build the <a href="devdocs/site_generation.html">website</a> in <code>../site/</code>.</td></tr>
 </tbody>
 </table></div>
 <p>Development targets run through <code>tools/tasks.py</code>, so <code>uv run python tools/tasks.py &lt;action&gt; [target]</code> works too.</p>
@@ -131,13 +129,24 @@ make tauri      # run the desktop app in dev mode</code></pre>
 <p><code>make package</code> builds the macOS <code>.app</code>/<code>.dmg</code>, the Linux <code>.deb</code>/<code>.rpm</code>/<code>.pkg.tar.zst</code>/<code>.AppImage</code>, or the Windows NSIS installer, depending on the host. Packaging defaults to the bundled WGSExtract app; set <code>packaging.embedded_bundle_path</code> and <code>packaging.app_name</code> in <code>.devconfig.toml</code> to package a different bundle.</p>
 <p>Tagged releases build on all three OSes in GitHub Actions, sign and notarize the macOS app, and publish a Tauri updater feed. See <a href="devdocs/distribution.html"><code>devdocs/distribution.md</code></a> for signing, notarization, and self-updates.</p>
 <p>On Windows the installer asks whether to install for every user of the computer, in <code>%ProgramFiles%\WGSExtract</code> (an administrator's account installs this way by default; Windows asks for permission), or for the current user only, in <code>%LOCALAPPDATA%\Programs\WGSExtract</code>, which needs no administrator. Installing for every user over a copy installed for the current user removes that copy as an update would, keeping its setup's tools and the user's data, and offers to turn on Windows long paths (<code>LongPathsEnabled</code>). Each user's settings, setup and data stay in their own <code>%LOCALAPPDATA%\WGSExtract-gui</code> either way. When the app is installed for every user, only an administrator can install its updates: an administrator's account gets Windows' permission prompt, and a standard user is told to ask an administrator instead of being offered the download.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract GUI</strong><p>Rendered from <code>gui/README.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/README.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/README.md">gui/README.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

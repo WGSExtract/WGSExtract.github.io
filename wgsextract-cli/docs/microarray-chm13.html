@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CHM13 microarray projection | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/microarray-chm13.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>CHM13 microarray projection</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/microarray-chm13.html">
+  <title>CHM13 microarray projection | WGS Extract</title>
+  <meta name="description" content="CHM13 microarray projection">
+  <meta property="og:title" content="CHM13 microarray projection | WGS Extract">
+  <meta property="og:description" content="CHM13 microarray projection">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/microarray-chm13.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">CHM13 microarray projection</span></nav>
+      <article class="doc">
 <h1 id="chm13-microarray-projection">CHM13 microarray projection</h1>
 <p>The default alignment caller remains SNP-only. Supplied <code>--indel-manifest</code> bindings enable a separate, conservative alignment-based I/D caller for the bound vendor's exact GRCh37 template rows. Native VCF input remains exclusion-only. Known I/D/non-SNV IDs remain no-calls when their sequence context or coordinates cannot be verified. Valid GRCh37 positions and known non-SNV source alleles also prevent reference filling. Vendor aliases are masked independently of the CombinedKit's first ID. The packaged source-allele summary and per-run <code>asset_summary</code> report these exclusions; marker-only vendor assets do not certify probe types.</p>
 <p>The CHM13 path is separate from the existing GRCh37/38 implementation. It calls native CHM13 positions and projects nucleotide genotypes to the existing GRCh37/rCRS vendor templates and AADR panels. It does not infer a probe's strand or convert a nucleotide call into a vendor insertion/deletion code.</p>
@@ -86,13 +84,23 @@
 <p>Cache names use 20-hex-digit (80-bit) key prefixes, so no cached file lies more than 84 characters below the library. Windows tools such as htslib cannot open paths of 260 characters (UTF-16 code units) or more, whatever the <code>LongPathsEnabled</code> setting says, so on Windows a reference library deeper than 175 characters runs uncached with a <code>cache_path_too_long</code> warning. Caches named by full 64-digit SHA-256 keys, from earlier releases, are never read; delete them to reclaim their space when no older release is running.</p>
 <h3 id="implementation-layout">Implementation layout<a class="heading-anchor" href="#implementation-layout" aria-label="Link to section">#</a></h3>
 <p>The internal <code>core/microarray/</code> package holds assembly-chain coordinate projection (<code>coordinates.py</code>), verified CHM13 asset decoding (<code>site_map.py</code>), and the disposable decoded-column cache (<code>site_map_cache.py</code>). The <code>chm13*.py</code> modules alongside them handle CHM13 reference validation, calls, indel probes, marker exclusions, and native-target caches. Command orchestration remains in <code>commands/microarray/chm13.py</code>; public <code>wgsextract_cli.api.microarray</code> operations are unchanged.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/microarray-chm13.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray-chm13.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray-chm13.md">docs/microarray-chm13.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
 </html>

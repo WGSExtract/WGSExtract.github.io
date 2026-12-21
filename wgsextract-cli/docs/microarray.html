@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Consumer microarray exports | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/microarray.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Consumer microarray exports</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/microarray.html">
+  <title>Consumer microarray exports | WGS Extract</title>
+  <meta name="description" content="Consumer microarray exports">
+  <meta property="og:title" content="Consumer microarray exports | WGS Extract">
+  <meta property="og:description" content="Consumer microarray exports">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/microarray.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Consumer microarray exports</span></nav>
+      <article class="doc">
 <h1 id="consumer-microarray-exports">Consumer microarray exports</h1>
 <p><code>microarray</code> simulates chip raw-data files from BAM/CRAM or VCF input. Start with <code>wgsextract help microarray</code> for options and examples; use <code>--help-all</code> for advanced controls. These are selected markers, not a complete genome or a clinical test.</p>
 <p>To use a microarray file with Erasmus MC's third-party eye, hair and skin colour calculator, see the <a href="hirisplex-s.html">HIrisPlex-S CSV export</a>.</p>
@@ -57,7 +55,7 @@ wgsextract microarray identify --list</code></pre>
 <p>VCF input may be bgzipped (<code>.vcf.gz</code>), a <code>.bcf</code>, or a plain <code>.vcf</code>. Indexed input is read in place, and an unindexed <code>.vcf.gz</code> is indexed beside itself unless <code>--sample</code> is given. Any other input (a plain VCF, an unindexed BCF, an unindexed <code>.vcf.gz</code> with <code>--sample</code>, or one that can't be indexed where it is because it is unsorted or in a read-only folder) is compressed and indexed as a working copy in the run's temporary work, never beside the input, so its chromosome naming (<code>1</code> or <code>chr1</code>, <code>MT</code> or <code>chrM</code>) is matched to the targets' and <code>--region</code> works as for indexed input. The copy keeps only the <code>--sample</code> you chose, and keeps the input's record order: only unsorted input is sorted.</p>
 <p>Absent VCF markers are <strong>no-calls</strong>, not reference genotypes: variant-only VCFs do not establish coverage. Explicit <code>0/0</code> records and gVCF reference-block interiors need the same gates as alternate calls. Block <code>MIN_DP</code>, when present, replaces block-start DP conservatively; uncovered gaps remain missing. See <a href="interop.html#bringing-vcfs-back">bringing VCFs back</a> for block precedence and build handling.</p>
 <p>Unsafe legacy absence-as-reference behaviour requires <code>--assume-hom-ref --min-dp 0 --min-gq 0</code>; <code>--no-exclude-filtered</code> additionally accepts failing FILTER records. These can invent calls at unassessed sites or retain weak evidence: use only with independently established callability. Indel-only or MNP records do not support a SNP call (<code>unsupported_allele</code>), even when the genotype is <code>0/0</code>. They do not make a chromosome count as called. A mixed SNP/indel record can still support a SNP call if the genotype uses only single-base alleles; a partially missing SNP genotype is a no-call (<code>missing_gt</code>). Imputed VCFs without DP/GQ also require explicit threshold overrides; their imputation-confidence mask still applies.</p>
-<p>Matching top-level <a href="https://wgsextract.github.io/wgsextract-cli/configuration.html" target="_blank" rel="noopener noreferrer">configuration</a> keys are <code>microarray_min_gq</code>, <code>microarray_min_dp</code>, <code>microarray_assume_hom_ref</code>, <code>microarray_exclude_filtered</code> and <code>microarray_call_reasons</code>. Explicit CLI values win, including <code>--min-gq 0</code>, <code>--assume-hom-ref</code>, <code>--no-exclude-filtered</code> and <code>--no-call-reasons</code>. Vendor haploid, allele-order, quoting and no-call conventions are unchanged. Declaring a vendor's I/D encoding does not enable indel calling: <a href="microarray-indels.html"><code>--indel-manifest FORMAT=PATH</code></a> is a separate opt-in caller for verified sequence-defined GRCh37 manufacturer probes, leaving the SNP CombinedKit unchanged. Repeat it for explicitly selected 23andMe, Ancestry or MyHeritage layouts. CSV, gzip and ZIP are supported; full reference contexts and DNA alleles must verify. Unsupported, absent or quality/identity- rejected probes stay missing; proprietary definitions and Ancestry probe order are not inferred.</p>
+<p>Matching top-level <a href="../reference/configuration.html">configuration</a> keys are <code>microarray_min_gq</code>, <code>microarray_min_dp</code>, <code>microarray_assume_hom_ref</code>, <code>microarray_exclude_filtered</code> and <code>microarray_call_reasons</code>. Explicit CLI values win, including <code>--min-gq 0</code>, <code>--assume-hom-ref</code>, <code>--no-exclude-filtered</code> and <code>--no-call-reasons</code>. Vendor haploid, allele-order, quoting and no-call conventions are unchanged. Declaring a vendor's I/D encoding does not enable indel calling: <a href="microarray-indels.html"><code>--indel-manifest FORMAT=PATH</code></a> is a separate opt-in caller for verified sequence-defined GRCh37 manufacturer probes, leaving the SNP CombinedKit unchanged. Repeat it for explicitly selected 23andMe, Ancestry or MyHeritage layouts. CSV, gzip and ZIP are supported; full reference contexts and DNA alleles must verify. Unsupported, absent or quality/identity- rejected probes stay missing; proprietary definitions and Ancestry probe order are not inferred.</p>
 <p>Commands warn about mean depths below 15x autosomal or 3x Y/mtDNA. After export, over 88% autosomal homozygosity or over 10% vendor no-calls also warns, without changing output. Depth uses the detailed-info cache, CRAM headers or BAM index. Configure <code>qc_*</code> thresholds or override depth for a run with <code>--qc-min-depth</code> (0 disables). See <a href="genotype-qc.html">genotype QC</a>.</p>
 <p>The kits match owners' real AncestryDNA/MyHeritage chips at about 99% of markers. Weekly tests compare HG00096 with its Omni chip; <a href="microarray-benchmarks.html">microarray benchmarks</a> cover all layouts against independent public chips, per-chromosome concordance/call rate and CPU, wall time, memory and export-byte parity. With <code>--threads</code> above 1, chromosomes run in parallel by default; sites deeper than 255 reads are recalled in one stream for exact single-stream calls. <code>--no-parallel</code> keeps one stream.</p>
 <h2 id="output-files">Output files<a class="heading-anchor" href="#output-files" aria-label="Link to section">#</a></h2>
@@ -127,13 +125,24 @@ wgsextract microarray to-vcf --input genome.txt --target 38 --ref GRCh38.fa</cod
 <li>The usual result card and manifest, with build evidence and outcome counts.</li>
 </ul>
 <p>The VCF header records <code>##wgseSource=microarray</code>, vendor/revision confidence, source and target builds, reference identity, chain names, input checksum, counts and inferred sex (or <code>unknown</code>). This is <strong>microarray data, not WGS</strong>. Sites not on the input array remain unknown: there are no reference-fill calls or gVCF blocks. Do not treat absent sites as <code>0/0</code> downstream.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/microarray.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray.md">docs/microarray.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

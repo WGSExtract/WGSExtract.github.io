@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Developer setup | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/developer_setup.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Developer setup</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/developer_setup.html">
+  <title>Developer setup | WGS Extract</title>
+  <meta name="description" content="Developer setup">
+  <meta property="og:title" content="Developer setup | WGS Extract">
+  <meta property="og:description" content="Developer setup">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/developer_setup.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Developer setup</span></nav>
+      <article class="doc">
 <h1 id="developer-setup">Developer setup</h1>
 <h2 id="set-up-a-machine">Set up a machine<a class="heading-anchor" href="#set-up-a-machine" aria-label="Link to section">#</a></h2>
 <p>macOS or Linux:</p>
@@ -152,7 +150,7 @@ gh pr create --fill</code></pre>
 <pre><code class="language-bash">pixi run pytest tests/test_smoke_real_basics.py \
   --real-input /data/HG002.cram --real-ref /data/reference/hs38.fa --real-region chr20</code></pre>
 <p>Options include <code>--real-input</code>, <code>--real-ref</code>, <code>--real-vcf</code>, <code>--real-region</code>, <code>--real-targets</code>, <code>--real-fastq-r1</code>/<code>--real-fastq-r2</code>, <code>--fake-data</code> and <code>--full-data</code> (see <code>tests/conftest.py</code>). Or set <code>real_genome_test_path</code> and <code>real_genome_tests_enabled = true</code> in <code>[dev]</code> at the end of config.toml. <code>download_cache = true</code> caches downloads under <code>$XDG_CACHE_HOME/wgsextract/downloads</code> (default <code>~/.cache/wgsextract/downloads</code>), pruned after <code>download_cache_ttl_seconds</code> (default one week). Former top-level settings, including <code>dev_download_cache</code> and <code>dev_download_cache_ttl_seconds</code>, now fail with their <code>[dev]</code> replacement.</p>
-<p><code>wgsextract dev fake-data</code> generates BAM/CRAM/VCF/FASTQ for tests and reports; see <a href="https://wgsextract.github.io/wgsextract-cli/workflows.html#testing" target="_blank" rel="noopener noreferrer">testing workflows</a>.</p>
+<p><code>wgsextract dev fake-data</code> generates BAM/CRAM/VCF/FASTQ for tests and reports; see <a href="../commands/dev-fake-data.html">the command reference</a>.</p>
 <h3 id="filesystem-paths">Filesystem paths<a class="heading-anchor" href="#filesystem-paths" aria-label="Link to section">#</a></h3>
 <p>Use <code>pathlib.Path</code>. Shared helpers accept strings/<code>os.PathLike[str]</code> (<code>core.paths.PathInput</code>); keep Paths during manipulation, converting at string-based CLI/config/tool-wrapper/public-return boundaries. Use <code>input_stem</code>/<code>fasta_prefix</code> for compound genomic extensions and <code>append_suffix</code> for <code>.vcf.gz.tbi</code>/<code>.cram.crai</code> sidecars. <code>absolute_path</code> normalizes <code>..</code> without following symlinks; <code>Path.resolve()</code> compares real targets. Wrapper commands and samtools <code>out##idx##index</code> arguments stay strings; do not convert native Windows paths to POSIX spelling.</p>
 <h3 id="the-desktop-app">The desktop app<a class="heading-anchor" href="#the-desktop-app" aria-label="Link to section">#</a></h3>
@@ -404,13 +402,24 @@ pixi run python scripts/dev_annotate_proxy.py queue done ann-1234abcd</code></pr
 <p>Worktrees can still use <code>just certify-setup --link-reference</code> with <a href="ci_routing.html#writer-self-certification">shared certification references</a>. The agent tool checks incoming links from the store and other worktrees before removing a checkout.</p>
 <h2 id="release-a-change">Release a change<a class="heading-anchor" href="#release-a-change" aria-label="Link to section">#</a></h2>
 <p>Merged changes ship in the next release; see <a href="releasing.html">releasing.md</a>.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/developer_setup.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/developer_setup.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/developer_setup.md">docs/developer_setup.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/data-recheck.html">
+  <title>wgsextract data recheck | WGS Extract</title>
+  <meta name="description" content="wgsextract data recheck">
+  <meta property="og:title" content="wgsextract data recheck | WGS Extract">
+  <meta property="og:description" content="wgsextract data recheck">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/data-recheck.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract data recheck</span></nav>
+      <article class="doc">
+<h1><code>wgsextract data recheck</code></h1>
+<p class="doc-lede">Compare the resource releases result manifests recorded with the newest (--answers FILE or --online).</p>
+<h2>Usage</h2><pre><code>usage: wgsextract data recheck [-h] [--answers FILE] [--online] [--save-answers FILE] MANIFEST [MANIFEST ...]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>MANIFEST</code></dt><dd>Result manifests (.manifest.json) whose recorded releases to check.</dd>
+<dt><code>--answers ANSWERS</code></dt><dd>Newest releases as a wgsextract.release_answers/1 JSON file (offline).</dd>
+<dt><code>--online</code></dt><dd>Query public release listings (ClinVar: ftp.ncbi.nlm.nih.gov); no sample data is sent.</dd>
+<dt><code>--save-answers SAVE_ANSWERS</code></dt><dd>With --online, save the answers to FILE for offline --answers reuse.</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract data recheck HG002/HG002_personal_report.manifest.json --answers answers.json</code></pre>
+<pre><code>wgsextract data recheck HG002/HG002_personal_report.manifest.json --online --save-answers answers.json</code></pre>
+<h2>Output</h2><p>Prints each recorded resource release, the newest and its status; writes no files except --save-answers. With --json, details are the wgsextract.recheck/1 document.</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-data-recheck">Experimental</a>: Release comparison fixtures do not establish real-data correctness.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_release_recheck_delta.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract data recheck --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

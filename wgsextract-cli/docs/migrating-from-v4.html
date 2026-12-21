@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Migrating from WGS Extract v4 (v44.2) | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/migrating-from-v4.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Migrating from WGS Extract v4 (v44.2)</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/migrating-from-v4.html">
+  <title>Migrating from WGS Extract v4 (v44.2) | WGS Extract</title>
+  <meta name="description" content="Migrating from WGS Extract v4 (v44.2)">
+  <meta property="og:title" content="Migrating from WGS Extract v4 (v44.2) | WGS Extract">
+  <meta property="og:description" content="Migrating from WGS Extract v4 (v44.2)">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/migrating-from-v4.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Migrating from WGS Extract v4 (v44.2)</span></nav>
+      <article class="doc">
 <h1 id="migrating-from-wgs-extract-v4-v442">Migrating from WGS Extract v4 (v44.2)</h1>
 <p>This guide is for people moving from the released WGS Extract v4 desktop program (v44.2, 28 Feb 2023, with the v8 reference library) to the current desktop app and <code>wgsextract</code> CLI. It maps each v4 action to its current page and command, lists changed defaults and what is not yet equivalent, and records the public-data comparison behind those statements.</p>
 <p>The comparison is release-qualified: it inspected and ran the released v44.2 program, not the older <code>WGSExtract-Dev</code> repository, which holds v33-era source and lacks actions that v4 shipped (alignment, FASTQ QC, WES extraction, whole-genome SNP and InDel VCFs). The research is in #994 (WGS Extract v4 before/after); this guide and its corpus are #1187.</p>
@@ -57,7 +55,7 @@
 <li><strong>Keep your v4 installation, its settings and your original files.</strong> The current app does not change them; keep them until you have checked the new outputs.</li>
 <li><strong>Write new outputs to a separate folder.</strong> By default each command writes to a <code>WGSEv6/</code> folder beside its input; set another with <code>--outdir</code> (or the Advanced-mode Output Directory). Don't point it at v4's output folder: file names differ and you would mix results from two programs.</li>
 <li><strong>Don't reuse v4's <code>reference/</code> folder as the reference library.</strong> Its layout, the all-diploid <code>microarray/ploidy.txt</code>, the chains and the chip templates differ from what the CLI expects. Set up the current library with <code>wgsextract data get bootstrap</code> (an explicit download) and the Reference Genomes page, then check genomes with <code>wgsextract ref check</code>. A reference genome FASTA you already have can be reused; verify it first.</li>
-<li><strong>Settings are not imported.</strong> v4 kept a few values in <code>~/.wgsextract</code> (JSON). Copy the ones you want into <code>config.toml</code> (see <a href="https://wgsextract.github.io/wgsextract-cli/configuration.html" target="_blank" rel="noopener noreferrer">Configuration</a>) or the Settings page:</li>
+<li><strong>Settings are not imported.</strong> v4 kept a few values in <code>~/.wgsextract</code> (JSON). Copy the ones you want into <code>config.toml</code> (see <a href="../reference/configuration.html">Configuration</a>) or the Settings page:</li>
 </ul>
 <div class="table-wrap"><table>
 <thead><tr><th>v4 <code>~/.wgsextract</code> key</th><th>Current setting</th></tr></thead>
@@ -196,13 +194,24 @@ wgsextract call small --variants indel --input sample.cram --outdir new_outputs<
 <p>The 10% subsample is pinned by its read names: <code>samtools view --subsample</code> with the same seed keeps different reads on Linux x86-64 and macOS arm64.</p>
 <h2 id="provenance-and-credit">Provenance and credit<a class="heading-anchor" href="#provenance-and-credit" aria-label="Link to section">#</a></h2>
 <p>WGS Extract was written by City Farmer (2018-2020) and Randy Harr (2020-2022); its microarray generator grew out of Thomas Krahn's Extract23. The CombinedKit-to-chip-template design is theirs, and the CLI's template export and liftover are modified ports of v4's <code>aconv.py</code> and <code>hg38tohg19.py</code>, kept under GPL-3.0-or-later with their copyright notices. The desktop renderer's MIT licence does not cover GPL code. See NOTICE, and #864 for the source rights of shipped data.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/migrating-from-v4.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/migrating-from-v4.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/migrating-from-v4.md">docs/migrating-from-v4.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

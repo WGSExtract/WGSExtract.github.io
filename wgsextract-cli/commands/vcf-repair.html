@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/vcf-repair.html">
+  <title>wgsextract vcf repair | WGS Extract</title>
+  <meta name="description" content="wgsextract vcf repair">
+  <meta property="og:title" content="wgsextract vcf repair | WGS Extract">
+  <meta property="og:description" content="wgsextract vcf repair">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/vcf-repair.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract vcf repair</span></nav>
+      <article class="doc">
+<h1><code>wgsextract vcf repair</code></h1>
+<p class="doc-lede">Repair and index a sequencing-service VCF.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract vcf repair [-h] [--vcf-input VCF_INPUT] [--source {generic,ftdna,delly}] [--output OUTPUT] [--normalize]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--vcf-input VCF_INPUT</code></dt><dd>Input VCF file path.</dd>
+<dt><code>--source {generic, ftdna, delly}</code></dt><dd>generic: repair and index a VCF; ftdna: fix legacy Family Tree DNA FILTER IDs; delly: fix Delly FORMAT/RDCN Integer header type.</dd>
+<dt><code>--output OUTPUT</code></dt><dd>Output VCF path; .vcf.gz for generic repair, .vcf for FTDNA.</dd>
+<dt><code>--normalize</code></dt><dd>Also split multiallelic records and left-align indels against --ref (bcftools norm -m -any); originals are kept in INFO.</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract vcf repair --vcf-input sample.vcf.gz</code></pre>
+<pre><code>wgsextract vcf repair --vcf-input sample.vcf.gz --ref hs38.fa --normalize</code></pre>
+<pre><code>wgsextract vcf repair --source ftdna --input ftdna.vcf</code></pre>
+<h2>Output</h2><p>&lt;input stem&gt;_prepared.vcf.gz (+ .tbi or .csi); with --source ftdna, &lt;input stem&gt;_repaired.vcf.</p>
+<h2>Required tools</h2><p>bcftools, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-vcf-repair">Tested</a>: Normalization, indexing and legacy FTDNA FILTER repair checked on fixture VCFs.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_prepare.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract vcf repair --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

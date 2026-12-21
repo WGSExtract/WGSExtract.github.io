@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/ancestry-roh.html">
+  <title>wgsextract ancestry roh | WGS Extract</title>
+  <meta name="description" content="wgsextract ancestry roh">
+  <meta property="og:title" content="wgsextract ancestry roh | WGS Extract">
+  <meta property="og:description" content="wgsextract ancestry roh">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/ancestry-roh.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract ancestry roh</span></nav>
+      <article class="doc">
+<h1><code>wgsextract ancestry roh</code></h1>
+<p class="doc-lede">Find runs of homozygosity in a VCF with bcftools roh and local AFs.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract ancestry roh [-h] --af-file FILE [--af-tag TAG] [--af-build {hg19,hg38,t2t}] [--af-release TEXT] [--sample NAME] [--build {hg19,hg38,t2t}] [--regions REGIONS] [--help-all]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--af-file AF_FILE</code></dt><dd>Local population allele frequencies on the sample&#x27;s build: a gnomAD/1000 Genomes sites VCF/BCF or a bcftools roh table</dd>
+<dt><code>--af-tag AF_TAG</code></dt><dd>INFO field of --af-file holding the frequency, e.g. AF_nfe (default: AF)</dd>
+<dt><code>--af-build {hg19, hg38, t2t}</code></dt><dd>Build of --af-file, when its header doesn&#x27;t give contig lengths</dd>
+<dt><code>--af-release AF_RELEASE</code></dt><dd>Release of --af-file to record, e.g. &#x27;gnomAD v4.1 genomes&#x27;</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>The sample of a multi-sample VCF</dd>
+<dt><code>--build {hg19, hg38, t2t}</code></dt><dd>The input&#x27;s build, when its header doesn&#x27;t tell</dd>
+<dt><code>--regions REGIONS</code></dt><dd>Assessed scope: comma-separated autosomes or ranges, e.g. chr20 or chr15:20000000-30000000 (default: every autosome in the header)</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--imprinted-regions IMPRINTED_REGIONS</code></dt><dd>Your own BED of imprinted regions, with a &#x27;track db=hg38&#x27; line (default: the bundled list for the sample&#x27;s build)</dd>
+<dt><code>--min-gq MIN_GQ</code></dt><dd>Leave out genotypes with GQ below this; a VCF without GQ needs 0 (default: 20)</dd>
+<dt><code>--flag-terminal-mb FLAG_TERMINAL_MB</code></dt><dd>Flag a run reaching a chromosome end from this length (default: 5)</dd>
+<dt><code>--flag-interstitial-mb FLAG_INTERSTITIAL_MB</code></dt><dd>Flag any other run from this length (default: 10)</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract ancestry roh --input sample.vcf.gz --af-file gnomad.genomes.v4.1.sites.chr15.vcf.bgz --regions chr15</code></pre>
+<pre><code>wgsextract ancestry roh --input sample.vcf.gz --af-file 1kgp_af.vcf.gz --af-tag EUR_AF</code></pre>
+<h2>Output</h2><p>&lt;stem&gt;.roh.tsv (runs), &lt;stem&gt;.roh.json (wgsextract.roh/1: evidence, scope, F_ROH, isodisomy review flags, provenance) and &lt;stem&gt;.roh.markers.tsv.gz.</p>
+<h2>Required tools</h2><p>bcftools, bgzip, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-ancestry-roh">Tested</a>: ROH calls and abstention checked on fixture VCFs.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_roh.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract ancestry roh --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

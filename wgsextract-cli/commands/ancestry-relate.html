@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/ancestry-relate.html">
+  <title>wgsextract ancestry relate | WGS Extract</title>
+  <meta name="description" content="wgsextract ancestry relate">
+  <meta property="og:title" content="wgsextract ancestry relate | WGS Extract">
+  <meta property="og:description" content="wgsextract ancestry relate">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/ancestry-relate.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract ancestry relate</span></nav>
+      <article class="doc">
+<h1><code>wgsextract ancestry relate</code></h1>
+<p class="doc-lede">Check sex, kinship and continental ancestry with somalier.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract ancestry relate [-h] [--require-pair] [--sites SITES] [--ped PED] [--pedigree-record INPUT,FATHER,MOTHER,SEX] [--ancestry | --no-ancestry] [--format {tsv,parquet}] FILE [FILE ...]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>FILE</code></dt><dd>BAMs, CRAMs, VCFs or saved .somalier sketches.</dd>
+<dt><code>--require-pair</code></dt><dd>Require two or more samples; a joint VCF can supply both.</dd>
+<dt><code>--sites SITES</code></dt><dd>Sites VCF to genotype (default: from &#x27;data get somalier&#x27;).</dd>
+<dt><code>--ped PED</code></dt><dd>PED/FAM file to check expected kinship and sex.</dd>
+<dt><code>--pedigree-record PEDIGREE_RECORDS</code></dt><dd>Repeatable alternative to --ped.</dd>
+<dt><code>--ancestry, --no-ancestry</code></dt><dd>Predict superpopulation (auto with installed 1000 Genomes sketches).</dd>
+<dt><code>--format {tsv, parquet}</code></dt><dd>Table format; Parquet needs pyarrow.</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract ancestry relate me.cram</code></pre>
+<pre><code>wgsextract ancestry relate child.cram mother.cram father.cram --ped trio.ped</code></pre>
+<pre><code>wgsextract ancestry relate me.cram somalier/cousin.somalier --no-ancestry</code></pre>
+<h2>Output</h2><p>relate.samples.tsv, relate.pairs.tsv, HTML and somalier/ sketches. See docs/relate.md.</p>
+<h2>Required tools</h2><p>bcftools, samtools, somalier</p>
+<h2>Optional tools</h2><p>bgzip, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-ancestry-relate">Tested</a>: Relatedness inputs and output checked on fixture genotypes.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_somalier_relate.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract ancestry relate --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

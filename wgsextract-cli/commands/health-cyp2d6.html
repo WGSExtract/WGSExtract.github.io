@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/health-cyp2d6.html">
+  <title>wgsextract health cyp2d6 | WGS Extract</title>
+  <meta name="description" content="wgsextract health cyp2d6">
+  <meta property="og:title" content="wgsextract health cyp2d6 | WGS Extract">
+  <meta property="og:description" content="wgsextract health cyp2d6">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/health-cyp2d6.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract health cyp2d6</span></nav>
+      <article class="doc">
+<h1><code>wgsextract health cyp2d6</code></h1>
+<p class="doc-lede">Call CYP2D6 star alleles and copy number with Cyrius for PharmCAT.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract health cyp2d6 [-h]</code></pre>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract health cyp2d6 --input sample.cram --ref hg38.fa</code></pre>
+<h2>Output</h2><p>&lt;stem&gt;.cyrius.tsv/.json and &lt;stem&gt;.cyp2d6.pharmcat.tsv.</p>
+<h2>Required tools</h2><p>cyrius, minimap2, samtools</p>
+<h2>Optional tools</h2><p>bcftools</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-health-cyp2d6">Experimental</a>: Caller integration fixtures do not qualify CYP2D6 results.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_genotyping.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract health cyp2d6 --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

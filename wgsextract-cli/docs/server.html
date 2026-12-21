@@ -1,45 +1,43 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Server mode: HTTP/JSON and MCP | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/server.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Server mode: HTTP/JSON and MCP</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/server.html">
+  <title>Server mode: HTTP/JSON and MCP | WGS Extract</title>
+  <meta name="description" content="Server mode: HTTP/JSON and MCP">
+  <meta property="og:title" content="Server mode: HTTP/JSON and MCP | WGS Extract">
+  <meta property="og:description" content="Server mode: HTTP/JSON and MCP">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/server.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Server mode: HTTP/JSON and MCP</span></nav>
+      <article class="doc">
 <h1 id="server-mode-httpjson-and-mcp">Server mode: HTTP/JSON and MCP</h1>
 <p><code>wgsextract serve</code> offers WGS Extract's operations to other programs on the same computer: desktop apps, scripts and AI agents. It speaks either a small HTTP/JSON API or the <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer">Model Context Protocol</a> (MCP), on stdio or over streamable HTTP.</p>
-<p>Both are generated from the <a href="https://wgsextract.github.io/wgsextract-cli/api.html" target="_blank" rel="noopener noreferrer">typed Python API</a>: the same <code>*Params</code> fields, defaults, config.toml settings, result manifests and error kinds as the CLI. Commands on the typed API can be served unless they are explicitly excluded. Use <code>GET /v1/ops</code> for the connected server's operation list and <code>GET /v1/ops/{op}</code> for its parameter schema.</p>
+<p>Both are generated from the <a href="../reference/api.html">typed Python API</a>: the same <code>*Params</code> fields, defaults, config.toml settings, result manifests and error kinds as the CLI. Commands on the typed API can be served unless they are explicitly excluded. Use <code>GET /v1/ops</code> for the connected server's operation list and <code>GET /v1/ops/{op}</code> for its parameter schema.</p>
 <pre><code class="language-console">$ wgsextract serve --allow ~/wgs
 WGS Extract server on http://127.0.0.1:41873/v1
 Token: 3q2Kx...
@@ -278,7 +276,7 @@ curl -H &quot;Authorization: Bearer $TOKEN&quot; &quot;$URL/jobs/20260105-100425
 <p><code>GET /v1/job-history</code> counts saved jobs (including interrupted jobs) and the logical file sizes of their records, worker logs and the SQLite summary index. It excludes active jobs and their growing logs, caches and user outputs. This is a soft budget: history may remain over it if only protected data remains. Changes to <code>config.toml</code> apply at the next server start. To remove finished history entries explicitly on loopback, send <code>DELETE /v1/job-history/{id}</code> or <code>POST /v1/job-history/remove</code> with <code>{&quot;ids&quot;: [...]}</code> or <code>{&quot;all_finished&quot;: true}</code>. Both refuse active (<code>queued</code> or <code>running</code>) jobs on explicit IDs (<code>409 job_active</code>), are disabled on non-loopback listeners (<code>403 job_history_local_only</code>), and never delete output files on disk. MCP has separate, temporary session history and does not use this policy.</p>
 <h3 id="working-copies">Working copies<a class="heading-anchor" href="#working-copies" aria-label="Link to section">#</a></h3>
 <p>With the local HTTP server running, <code>GET /v1/working-copies</code> lists verified SSD copies whose original sources are inside allowed folders. It returns the configured <code>mode</code>, <code>idle_hours</code>, <code>max_size_gib</code>, and <code>copies</code>: each copy's <code>id</code>, original <code>source</code>, <code>bytes</code>, <code>last_used</code> (Unix seconds), and <code>in_use</code> status. <code>DELETE /v1/working-copies/{id}</code> removes only the idle cached data, never the source. It returns <code>409 working_copy_busy</code> when a job holds a copy and <code>404</code> for missing or out-of-scope copies. Both routes require the usual bearer token and are disabled on non-loopback listeners.</p>
-<p>Jobs can emit <code>working_copy</code> progress events while staging or reusing a copy. Once a copy is ready, the event's <code>working_copy</code> reports <code>bytes</code> across the distinct copies used so far and the job's <code>idle_hours</code> limit. <code>GET /v1/jobs/{id}</code> retains this summary after later progress events and after the job finishes. It contains no source or cache paths. The server checks for expired entries once a minute. Explicit working-copy flags on <code>serve</code> apply to its jobs and cache management. Manage policy in the <code>[storage]</code> table of the <a href="https://wgse.bio/wgsextract-cli/configuration.html" target="_blank" rel="noopener noreferrer">configuration reference</a>.</p>
+<p>Jobs can emit <code>working_copy</code> progress events while staging or reusing a copy. Once a copy is ready, the event's <code>working_copy</code> reports <code>bytes</code> across the distinct copies used so far and the job's <code>idle_hours</code> limit. <code>GET /v1/jobs/{id}</code> retains this summary after later progress events and after the job finishes. It contains no source or cache paths. The server checks for expired entries once a minute. Explicit working-copy flags on <code>serve</code> apply to its jobs and cache management. Manage policy in the <code>[storage]</code> table of the <a href="../reference/configuration.html">configuration reference</a>.</p>
 <h3 id="remote-http-access">Remote HTTP access<a class="heading-anchor" href="#remote-http-access" aria-label="Link to section">#</a></h3>
 <p>You choose the listening interface. The HTTP/JSON listener accepts numeric IPv4 or IPv6 addresses without forward or reverse DNS resolution. <code>--listen</code> overrides <code>server.listen</code>. An explicit <code>--port</code> overrides any port embedded in either listen value. Without <code>--port</code>, an embedded listen port overrides <code>server_port</code>. Use <code>[::1]:8080</code> for IPv6 with a port. MCP listeners remain loopback-only.</p>
 <p>For a remote connection, configure the HTTP server before starting it:</p>
@@ -365,13 +363,24 @@ Allowed folders: /home/&lt;user&gt;/wgs</code></pre>
 <p>Workers use the same config.toml as the server (<code>--config</code>). A request parameter that is left out takes its setting, as on the CLI.</p>
 <p>In the Next desktop app, Settings writes additional folders to <code>server_allowed_paths</code>, the analysis job limit to <code>server_max_jobs</code>, and the local-only removal opt-in to <code>server.allow_removals</code> in the users workspace's <code>config.toml</code>. Restart the desktop app to apply these changes to an existing listener; until then, it keeps its previous permissions and limit. Removing an additional folder does not revoke access provided by a built-in root or a different allowed parent, and never deletes the folder or its files.</p>
 <p>A program that starts the server itself, such as a desktop app, passes <code>--ready-json</code>. Once the server listens, it prints <code>{&quot;url&quot;: ..., &quot;token&quot;: ..., &quot;pid&quot;: ...}</code> as one JSON line on stdout, so the program needn't parse the banner or find the state folder. It works for the HTTP API and MCP over HTTP, not MCP over stdio, and not with <code>--json</code>. If the server can't start, for example because another server holds the state folder, it prints <code>{&quot;error&quot;: {&quot;message&quot;: ...}}</code> instead and exits. Such a program should also pass the global <code>--parent-pid</code> with its own process ID (<code>wgsextract --parent-pid PID serve ...</code>), so the server exits when the program dies, even when it is killed.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/server.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/server.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/server.md">docs/server.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

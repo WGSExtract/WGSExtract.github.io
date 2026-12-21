@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/reads-basecall.html">
+  <title>wgsextract reads basecall | WGS Extract</title>
+  <meta name="description" content="wgsextract reads basecall">
+  <meta property="og:title" content="wgsextract reads basecall | WGS Extract">
+  <meta property="og:description" content="wgsextract reads basecall">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/reads-basecall.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract reads basecall</span></nav>
+      <article class="doc">
+<h1><code>wgsextract reads basecall</code></h1>
+<p class="doc-lede">Basecall Nanopore POD5 signal with ONT&#x27;s Dorado (optional; install it yourself) into an unaligned BAM that keeps the MM/ML methylation tags and feeds `reads align --r1`.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract reads basecall [-h] [--download | --no-download] [--model MODEL] [--modified-bases CODES] [--device DEVICE] [--read-ids FILE] [--regions-bed BED] [--alignment BAM] [--models-dir MODELS_DIR] [--dorado-path DORADO_PATH]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
+<dt><code>--model MODEL</code></dt><dd>Dorado model: fast, hac or sup (optionally pinned, e.g. sup@v5.2.0; picked for the run&#x27;s chemistry), or a model folder (default: hac)</dd>
+<dt><code>--modified-bases MODIFIED_BASES</code></dt><dd>Also call base modifications, e.g. 5mCG_5hmCG (CpG methylation) or 5mC_5hmC; comma-separated for several.</dd>
+<dt><code>--device DEVICE</code></dt><dd>auto (Apple silicon GPU, else an NVIDIA GPU nvidia-smi lists, else CPU), cpu, metal, cuda:all or cuda:&lt;id&gt;[,&lt;id&gt;...] (default: auto)</dd>
+<dt><code>--read-ids READ_IDS</code></dt><dd>Basecall only the reads named in this file (one read ID per line).</dd>
+<dt><code>--regions-bed REGIONS_BED</code></dt><dd>Re-basecall only the reads --alignment places in these regions (a panel BED), e.g. with --model sup.</dd>
+<dt><code>--alignment ALIGNMENT</code></dt><dd>Aligned BAM/CRAM of the same run whose reads in --regions-bed are re-basecalled.</dd>
+<dt><code>--models-dir MODELS_DIR</code></dt><dd>Folder Dorado downloads models into and reuses them from (default: config dorado_models_directory, else the wgsextract cache&#x27;s dorado-models)</dd>
+<dt><code>--dorado-path DORADO_PATH</code></dt><dd>Path to the dorado executable (optional if in PATH)</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract reads basecall --input pod5/ --modified-bases 5mCG_5hmCG</code></pre>
+<pre><code>wgsextract reads basecall --input pod5/ --model sup --regions-bed panel.bed --alignment sample_aligned.bam</code></pre>
+<pre><code>wgsextract reads basecall --input reads.pod5 --device cpu --model fast</code></pre>
+<h2>Output</h2><p>&lt;POD5 file or folder stem&gt;.&lt;model&gt;[.&lt;modifications&gt;][.subset].bam: unaligned reads with Dorado&#x27;s tags (MM/ML with --modified-bases), beside the POD5 input or in --outdir.</p>
+<h2>Required tools</h2><p>dorado, samtools</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-reads-basecall">Experimental</a>: Dorado integration fixtures do not qualify basecalling accuracy.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_basecall.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract reads basecall --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

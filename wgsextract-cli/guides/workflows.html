@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/guides/workflows.html">
+  <title>Start with what you want to produce. | WGS Extract</title>
+  <meta name="description" content="Common WGS Extract workflows for ancestry, SNP chip simulation, variant calling, extraction, references, and storage.">
+  <meta property="og:title" content="Start with what you want to produce. | WGS Extract">
+  <meta property="og:description" content="Common WGS Extract workflows for ancestry, SNP chip simulation, variant calling, extraction, references, and storage.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/guides/workflows.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <span aria-current="page">Start with what you want to produce.</span></nav>
+      <article class="doc">
+<h1>Start with what you want to produce.</h1>
+<p class="doc-lede">Whole genome workflows are easier when you choose the output first: an uploadable microarray / <abbr title="SNP: Single Nucleotide Polymorphism: a one-base marker or variant, commonly used by microarray SNP chips.">SNP</abbr> chip file, a smaller Y/<abbr title="MT: Mitochondrial chromosome: the chromosome name often used for mitochondrial DNA in some reference builds.">MT</abbr> extract, a <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr>, a storage-friendly <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr>, or a full FASTQ-to-BAM alignment. Examples write plain <code>wgsextract</code>; see <a href="install-command-line.html#running" title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">Running the CLI</a> for your launcher.</p>
+<section id="report">
+
+
+<h2>Check prerequisites, run a workflow, and build a personal report</h2>
+<p>Start by inspecting your file and asking <code>tools needs</code> what references or optional tools are missing. Use <code>workflow run</code> to run repeatable multi-step analyses and <code>report make</code> to compile a local <abbr title="HTML: HyperText Markup Language: the document format generated for the static website.">HTML</abbr>/JSON personal report from the results.</p>
+<p><code>tools needs</code> inspects a command line without running it and prints the exact <code>wgsextract ref get</code>, <code>data get</code>, or <code>tools install</code> lines for anything missing (add <code>--check</code> in scripts to exit 3 when anything is missing). <code>tools ready</code> confirms offline readiness before starting a long job.</p>
+<p>Use <code>library</code> to register your sample folders so later commands can select a genome by name (<code>--genome</code>), or run <code>library examples</code> to install a small public test genome before touching real files. For a <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr>, replace <code>/path/to/matching.fa</code> with the exact reference <abbr title="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> used to create your file.</p>
+
+
+<pre><code># 1. Inspect the file and check what your command needs
+wgsextract inspect --input sample.cram --detailed --ref /path/to/matching.fa
+wgsextract tools needs -- workflow run --input sample.cram --outdir out/sample
+wgsextract tools ready -- workflow run --input sample.cram --outdir out/sample
+
+# 2. Run the resumable multi-step workflow and build a local personal report
+wgsextract workflow run --input sample.cram --outdir out/sample
+wgsextract report make --input sample.cram --outdir out/sample
+
+# 3. Manage saved genomes or try the public example genome
+wgsextract library list
+wgsextract library examples --test-genome --install</code></pre>
+
+
+</section>
+<section id="ancestry">
+
+
+<h2>Ancestral Roots (Admixture), relatedness, and genotype imputation</h2>
+<p>Estimate continental and regional Ancestral Roots (Admixture) from <abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> or microarray files, check sex and family relationships with <code>ancestry relate</code>, and impute low-pass <abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> or consumer microarray raw-data files against the GRCh38 1000 Genomes 30x panel with <code>call impute</code>.</p>
+<p><code>ancestry admixture</code> projects your genome onto the pinned HGDP+1KG reference (<code>data get ancestry</code> or <code>--download</code> once) and reports your Ancestral Roots (Admixture) mixture locally without uploading genotypes. <code>ancestry relate</code> uses somalier (<code>data get somalier</code>) to verify sex and estimate relatedness reliably out to about third-degree relatives.</p>
+<p><code>call impute</code> accepts low-coverage <abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> reads (<code>--input</code>, GLIMPSE2), a genotype-only <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> (<code>--vcf-input</code>, Beagle 5), or a consumer microarray raw-data file (<code>--raw-input</code>, automatically lifted to GRCh38, conformed to the panel, and imputed with Beagle 5). Imputed genotypes are clearly marked <code>INFO/IMP</code> and low-confidence calls are filtered <code>ImpLowConf</code>.</p>
+
+
+<pre><code># Ancestral Roots (Admixture)
+wgsextract data get ancestry
+wgsextract ancestry admixture --input sample.cram --outdir out/ancestry
+
+# Sex, relatedness and continental group (somalier)
+wgsextract data get somalier
+wgsextract ancestry relate sample.cram relative.cram --outdir out/relate
+
+# Impute low-pass reads (GLIMPSE2) or a microarray raw-data file (Beagle 5)
+wgsextract data get imputation --chromosomes chr20
+wgsextract call impute --input lowpass.cram --chromosomes chr20 --outdir out/impute
+wgsextract call impute --raw-input 23andme_raw.txt --chromosomes chr20 --outdir out/impute-raw</code></pre>
+
+
+</section>
+<section id="microarray">
+
+
+<h2>Simulate microarray / <abbr title="SNP: Single Nucleotide Polymorphism: a one-base marker or variant, commonly used by microarray SNP chips.">SNP</abbr> chip files</h2>
+<p>Use this when you have <abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> data but need a raw-data style file for services expecting 23andMe, AncestryDNA, <abbr title="FTDNA: FamilyTreeDNA: a consumer genealogy service and raw-data format target.">FTDNA</abbr>, MyHeritage, CombinedKit files for GEDmatch, or research panels. These files are also commonly called <abbr title="SNP: Single Nucleotide Polymorphism: a one-base marker or variant, commonly used by microarray SNP chips.">SNP</abbr> chip files because they represent selected single-marker sites.</p>
+<p>A microarray or <abbr title="SNP: Single Nucleotide Polymorphism: a one-base marker or variant, commonly used by microarray SNP chips.">SNP</abbr> chip file is not a complete genome. It is a compact table of markers that a downstream service knows how to read. <abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract builds these files by looking up target positions in your aligned <abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> data and writing the requested vendor-style format.</p>
+<p>See the <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray.md">microarray guide</a> for quality gates, coordinate projection, output reuse and vendor identity/strand policies.</p>
+<p>Start with one target format and a small region if you are checking plumbing. Every run writes the CombinedKit file (all chips' markers); <code>--formats all</code> writes only that, and a comma-separated list adds vendor files. If a target site has too little coverage or ambiguous data, the simulated result may be missing or no-called depending on the format and command behavior.</p>
+<p>Each output gets an <code>.inputs.json</code> file beside it recording what made it: the input and reference files, the formats and every option that changes genotypes. Running the same command again reuses outputs whose inputs are unchanged. A changed input, reference or option regenerates them. Adding a format generates only that format, from the kept CombinedKit file.</p>
+<p>Consumer exports use hg19 coordinates. hg38 input needs the liftover chain from <code>data get bootstrap</code>; the command fails early if it is missing. Native CHM13v2 input can also project to GRCh37/<abbr title="rCRS: Revised Cambridge Reference Sequence: the mitochondrial reference used by many human genome workflows.">rCRS</abbr> exports, but only with the exact <strong>original chrM, masked-Y</strong> analysis reference and required installed assets. Other <abbr title="CHM13: Complete hydatidiform mole 13: the cell line behind the T2T-CHM13 human reference assembly.">CHM13</abbr> variants are rejected; ambiguous mappings stay no-calls. See <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray-chm13.md" title="CHM13: Complete hydatidiform mole 13: the cell line behind the T2T-CHM13 human reference assembly.">CHM13 requirements</a>.</p>
+<p>Haploid calls follow vendor conventions: 23andMe and SelfDecode write chrY, chrM, and male non-PAR chrX as one letter (<code>A</code>), Genera only chrY and chrM; the other formats double them (<code>AA</code>). Heterozygous calls are alphabetical. Chip variants are named by letter (<code>ancestry_v2ab</code>, <code>ancestry_v2cd</code>, <code>ancestry_v2e</code>, <code>ftdna_v4</code>, <code>myheritage_v3</code>), merging similar minor variants; <abbr title="FTDNA: FamilyTreeDNA: a consumer genealogy service and raw-data format target.">FTDNA</abbr>'s separate Y files (<code>ftdna_v2y</code>, <code>ftdna_v3y</code>, <code>ftdna_v4y</code>) keep their GRCh38 positions. Older date- or size-named IDs still work. Optional quality thresholds, <code>--strand-ambiguous no-call</code>, <code>--resolve-rsids</code> and <code>--call-reasons</code> add conservative filtering and diagnostics without changing defaults. Calls are written on the GRCh37 forward strand; <code>--quirks vendor</code> instead writes the markers a template's vendor revision is publicly known to have reported on the reverse strand that way.</p>
+<p><abbr title="AADR: Allen Ancient DNA Resource: curated research datasets and marker panels used in population genetics.">AADR</abbr> 1240K, <abbr title="HO: Human Origins: a research microarray marker panel included in AADR exports.">HO</abbr> and 1240K+<abbr title="HO: Human Origins: a research microarray marker panel included in AADR exports.">HO</abbr> research panels write both PLINK and EIGENSTRAT files. The opt-in <code>aadr_2m</code> panel needs an explicit <code>data get aadr --ref LIBRARY</code> first; it is not included in <code>all</code>, requires an installed forward chain for hg38, and does not support <abbr title="CHM13: Complete hydatidiform mole 13: the cell line behind the T2T-CHM13 human reference assembly.">CHM13</abbr>/<abbr title="T2T: Telomere-to-Telomere: a newer reference approach that aims to represent chromosomes end to end.">T2T</abbr>. See <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/aadr.md" title="AADR: Allen Ancient DNA Resource: curated research datasets and marker panels used in population genetics.">AADR coordinates and allele conventions</a>.</p>
+<p>Insertion/deletion probes are opt-in with <code>--indel-manifest FORMAT=PATH</code>, using an applicable, sequence-defined manufacturer manifest. Unsupported probes or missing evidence stay no-calls; this is not unrestricted indel discovery. See <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray-indels.md">manifest requirements</a>.</p>
+
+
+<pre><code>wgsextract --input sample.bam microarray make --formats all
+wgsextract --input sample.bam microarray make --formats 23andme_v5
+wgsextract --input sample.bam microarray make --formats 23andme_v5,ancestry_v2cd,ftdna_v3
+wgsextract --input sample.bam microarray make --formats aadr_1240k,aadr_ho</code></pre>
+
+
+</section>
+<section id="ymt">
+
+
+<h2>Extract mitochondrial and <abbr title="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy.">Y-DNA</abbr> data</h2>
+<p>These outputs are much smaller than a whole genome and are useful for haplogroup tools, genealogy services, and quick validation.</p>
+
+<p>Mitochondrial <abbr title="DNA: Deoxyribonucleic Acid: the molecule that carries inherited genetic information.">DNA</abbr> and <abbr title="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy.">Y-DNA</abbr> workflows are common first checks because they are smaller than autosomal whole-genome jobs. They can confirm that the file is readable, that chromosome naming matches expectations, and that the output directory is configured correctly.</p>
+<p>Chromosome naming matters here. Some files use <code>chrM</code> and <code>chrY</code>; others use <code>MT</code> and <code>Y</code>. If a command cannot find a region, inspect the alignment header or run <code>inspect</code> before assuming the data is absent.</p>
+
+
+<h3><abbr title="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria.">mtDNA</abbr> <abbr title="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr></h3>
+<p>Consensus sequence for mitochondrial analysis.</p>
+<p>A mitochondrial <abbr title="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> is useful when a downstream tool wants a sequence rather than a variant table. It is a compact output, but the consensus still depends on coverage, read quality, and how heteroplasmy or ambiguous positions are handled.</p>
+<pre><code>wgsextract --input sample.bam consensus mt</code></pre>
+
+
+<h3><abbr title="mtDNA: Mitochondrial DNA: DNA inherited mostly through the maternal line and stored in mitochondria.">mtDNA</abbr> <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr></h3>
+<p>Mitochondrial variants for Haplogrep-style workflows.</p>
+<p>A mitochondrial <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> records differences from the reference. The command finds the mitochondrial contig itself and calls it as haploid.</p>
+<pre><code>wgsextract --input sample.bam call mt</code></pre>
+
+
+<h3><abbr title="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy.">Y-DNA</abbr> <abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr> / <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr></h3>
+<p>Paternal-lineage inputs for Y-focused tools and services.</p>
+<p><abbr title="Y-DNA: Y-chromosome DNA: DNA on the Y chromosome, often used for paternal-line genealogy.">Y-DNA</abbr> extraction can produce smaller alignment or variant files for lineage tools; Y <abbr title="VCFs: Variant Call Format files: files containing variants and annotations in the VCF standard.">VCFs</abbr> are called as haploid. Coverage can vary widely by sample, sex chromosome composition, sequencing method, and aligner behavior, so inspect outputs before treating a missing marker as meaningful.</p>
+<pre><code>wgsextract --input sample.bam reads extract --region y
+wgsextract --input sample.bam call y
+wgsextract --input sample.bam lineage y
+wgsextract --input sample.bam lineage y-str --panel Y-37</code></pre>
+<p>Native Yleaf-derived results go to <code>&lt;outdir&gt;/yleaf/</code>: prediction TSV, marker tables and <code>run.json</code> record the upstream/data tag, build, tree and <abbr title="QC: Quality Control: checks that help assess whether data and outputs are usable.">QC</abbr> settings. No external <a class="term-link" href="https://github.com/genid/Yleaf">Yleaf</a> installation is needed. Missing tables require explicit download permission (<code>--download</code> or <code>allow_reference_downloads</code> in <code>config.toml</code>); downloads use pinned SHA-256 verification and go into the configured reference library. <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> and variant-only <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> inference require the matching <code>--ref</code>; targeted <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> panels should use <code>--no-ref-inference</code>. Choose <code>--tree yfull|ftdna|isogg</code> (comma-separate several to call them in one run; note that the ISOGG tree has not been updated since 2020); the default <code>yfull</code> is a pinned YFull YTree release (14.06.0), whose tree (CC-BY-4.0) and YBrowse-derived marker tables (CC-BY-SA) are separate <a class="inline-link" href="../guides/reference.html#licences">data modules</a>, and results and <code>run.json</code> record the tree's name, version, date and license. Register your own trees in config.toml <code>[y_trees.&lt;id&gt;]</code> tables (local files, or URLs pinned by SHA-256), or pass a one-off <code>--tree-file</code> with <code>--pos-file</code>; the <code>y_tree</code> setting picks the default tree (see the native <a class="term-link" href="https://github.com/genid/Yleaf">Yleaf</a> README). A missing or <code>NA</code> haplogroup is an error, not a successful prediction. Credits: <a class="term-link" href="https://github.com/genid/Yleaf">Yleaf</a> authors at Erasmus MC; Ralf et al., *Mol Biol Evol* (2018), <a href="https://doi.org/10.1093/molbev/msy032">doi:10.1093/molbev/msy032</a>. Use <code>lineage mt</code> for the maternal haplogroup with <a class="term-link" href="https://haplogrep.i-med.ac.at/">Haplogrep</a> 3 (version 3 or later is required).</p>
+<p><code>lineage mt</code> classifies against <code>--tree phylotree-fu-rcrs</code> (<a class="term-link" href="https://www.phylotree.org/">PhyloTree</a> 17 Forensic Update 1.3, the default), <code>phylotree-rcrs</code> (<a class="term-link" href="https://www.phylotree.org/">PhyloTree</a> 17.3), <code>mitotree-rcrs</code> (Mitotree 2026.05.06) or <code>yfull-mtree-rcrs</code> (YFull MTree 1.02.24222); set the default with the <code>haplogrep_tree</code> setting. Every run also calls the YFull tree and reports its haplogroup beside the selected trees'. Missing trees require explicit download permission (<code>--download</code> or <code>allow_reference_downloads</code> in <code>config.toml</code>); downloads come from their upstream <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> releases, with pinned SHA-256 verification of the archive and every file, into <code>&lt;reference library&gt;/haplogrep3/trees/</code>. <code>haplogrep_results.txt</code> and the result manifest record the tree and the <a class="term-link" href="https://haplogrep.i-med.ac.at/">Haplogrep</a> version. <code>--contamination</code> also runs <a class="term-link" href="https://github.com/genepi/haplocheck">haplocheck</a> (Weissensteiner et al., *Genome Research* 2021): from a <abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> it calls heteroplasmies with <a class="term-link" href="https://github.com/seppinho/mutserve">mutserve</a> first; a <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> must carry heteroplasmy levels (FORMAT/AF). Its report, <code>haplocheck_contamination.txt</code>, gives the contamination status and level, and a <code>YES</code> adds an <code>mt_contamination</code> warning. <a class="term-link" href="https://haplogrep.i-med.ac.at/">Haplogrep</a> 3 and <a class="term-link" href="https://github.com/genepi/haplocheck">haplocheck</a> are Java tools from Bioconda; native Windows <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr> runs restricted builds of them that accept <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> and <abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> input but not <abbr title="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr>.</p>
+<p><code>lineage y-str</code> writes FamilyTreeDNA Y-12 to Y-111, PowerPlex Y23 or Yfiler Plus repeat counts to <code>&lt;outdir&gt;/ystr/</code>, including an FTDNA-ordered CSV. Markers that short reads cannot span are reported as no-calls rather than guessed. 99.9% of calls on 30x 1000 Genomes samples match their published PowerPlex Y23 typings.</p>
+
+
+
+</section>
+<section id="variants">
+
+
+<h2>Call, annotate, and filter variants</h2>
+<p><abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> workflows produce the file type most downstream variant tools understand. Choose callers based on variant type, sequencing technology, runtime, and accuracy needs.</p>
+
+<p>Variant calling is where small test regions are especially important. A command can be syntactically correct but still fail because the <abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr> is unsorted, the <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> cannot find its reference, the contig names do not match, or the caller needs more memory than expected. A fast mitochondrial or small-gene test catches those problems before a whole-genome run consumes hours.</p>
+<p>Annotation is a separate step from calling. A caller says what appears to differ from the reference. Annotation adds context such as gene names, transcript consequences, population frequencies, or clinical database matches. Filtering then narrows the result to records that match a quality threshold, region, gene, consequence, or expression.</p>
+<p><abbr title="SNP: Single Nucleotide Polymorphism: a one-base marker or variant, commonly used by microarray SNP chips.">SNP</abbr>/indel calling uses per-contig workers when <code>--threads</code> is above 1, and their <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr> records match a single-stream run's. <code>--no-parallel</code> calls in one stream; <code>--threads 1</code>, <code>--region</code> and unindexed inputs always do.</p>
+
+<pre><code># Fast region test
+wgsextract --input sample.bam --ref /refs/hs38.fa call small --region chrM
+
+# Whole-genome small variants
+wgsextract --input sample.bam --ref /refs/hs38.fa call small
+wgsextract --input sample.bam --ref /refs/hs38.fa call small --variants indel
+
+# Structural variants (Delly; --pacbio uses pbsv or Sniffles)
+wgsextract --input sample.bam --ref /refs/hs38.fa call sv
+
+# Annotation and filtering
+wgsextract data get vep --assembly GRCh38
+wgsextract --input calls.vcf.gz annotate vep
+wgsextract annotate chain --vcf-input calls.vcf.gz --annotations clinvar,gnomad,revel
+wgsextract data get gene-map
+wgsextract vcf filter --vcf-input calls.vcf.gz --gene BRCA1
+wgsextract vcf filter --vcf-input calls.vcf.gz --expr &#x27;QUAL&gt;30&#x27;
+
+# Pharmacogenomics: CYP2D6 and HLA from the reads, the rest from the VCF
+wgsextract --input sample.cram --outdir out health cyp2d6
+wgsextract --input sample.cram --outdir out health hla
+wgsextract health pgx --vcf-input calls.vcf.gz \
+  --outside-call out/sample.cyp2d6.pharmcat.tsv --outside-call out/sample.hla.pharmcat.tsv</code></pre>
+
+
+
+<h3><abbr title="SNP: Single Nucleotide Polymorphism: a one-base marker or variant, commonly used by microarray SNP chips.">SNP</abbr> and <abbr title="InDel: Insertion or Deletion: a small variant where bases are added or removed relative to the reference.">InDel</abbr> calls</h3>
+<p><abbr title="SNP: Single Nucleotide Polymorphism: a one-base marker or variant, commonly used by microarray SNP chips.">SNP</abbr> and <abbr title="InDel: Insertion or Deletion: a small variant where bases are added or removed relative to the reference.">InDel</abbr> workflows target small sequence changes. They are often the first full-genome variant calls people run, but they still need a matching reference, sorted/indexed alignments, and enough coverage.</p>
+<p><a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> uses an already-installed local runner or Docker image (standard x86 image <code>google/deepvariant:1.10.0</code>); Docker/images are never installed by calling. On Apple Silicon the x86 image runs under slow emulation; native Windows <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> is unsupported. Since v0.6.6, native Linux <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr> <abbr title="CPU: Central Processing Unit: the main processor that runs computation-heavy genomics commands.">CPU</abbr> calling supports <strong><abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> only</strong>, using <code>localhost/wgsextract-deepvariant:1.10.0-arm64</code>, built locally with <code>bash packaging/deepvariant-arm64/build.sh out/deepvariant-arm64-build</code>. Other models and <code>--checkpoint</code> are refused; <a class="term-link" href="https://gatk.broadinstitute.org/" title="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows.">GATK</a> and Parabricks remain gated on <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr>. See <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/deepvariant-arm64.md" title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">native ARM64 DeepVariant setup and qualification</a>.</p>
+
+
+<h3>Structural and copy-number calls</h3>
+<p><abbr title="SV: Structural Variant: a larger genomic change such as a deletion, duplication, inversion, or rearrangement.">SV</abbr> and <abbr title="CNV: Copy Number Variant: a genomic region where copies are deleted or duplicated compared with expectation.">CNV</abbr> workflows look for larger changes. These can be sensitive to sequencing technology, read length, depth, and caller assumptions, so compare outputs cautiously. <code>call cnv</code> runs Delly 2, which estimates mappability from the reads itself (no map file needed), and takes an integer <code>--ploidy</code> (default 2). For PacBio data, <code>call sv --pacbio</code> uses pbsv or Sniffles, and combining <code>--pacbio</code> with <code>--caller delly</code> is an error.</p>
+
+
+<h3>Annotation and filtering</h3>
+<p>Annotation tools such as <a class="term-link" href="https://www.ensembl.org/info/docs/tools/vep/index.html" title="VEP: Variant Effect Predictor: an annotation tool that predicts variant effects on genes and transcripts.">VEP</a> add biological context. Download annotation data with <code>data get</code> first; <code>data get spliceai</code> fetches Ensembl's open hg38 scores, while hg19 needs a manual BaseSpace download. Gene filters need gene maps from <code>data get gene-map</code> (hg19/hg38 only). A filtered list is not a diagnosis. Some genes need reads rather than a <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr>: <code>health</code> calls CYP2D6, HLA and repeat expansions from a whole-genome <abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/<abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr>.</p>
+<p>For research on noncoding variants, <code>annotate regulatory</code> adds offline <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/regulatory-annotation.md">SCREEN cCRE overlap</a> on GRCh38, including promoter-like and enhancer-like elements. <code>annotate gtex</code> separately writes offline <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/gtex-annotation.md">GTEx v10 eQTL matches</a> for exact GRCh38 alleles.</p>
+
+
+
+<p><strong><a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> and <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> 3.1:</strong> the <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> container's older <a class="term-link" href="https://www.htslib.org/">htslib</a> cannot decode <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> 3.1. Since v0.6.6, <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/pull/294">#294</a> automatically stages <abbr title="CPU: Central Processing Unit: the main processor that runs computation-heavy genomics commands.">CPU</abbr> <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> 3.1+ input as indexed <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> 3.0, honors requested regions, checks disk space and cleans up afterward. The original stays unchanged; allow extra disk and transcode time. <abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>, <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> 3.0 and Parabricks inputs are unchanged.</p>
+
+
+<p><strong>NVIDIA <abbr title="GPU: Graphics Processing Unit: a parallel processor used by optional NVIDIA Parabricks workflows.">GPU</abbr> option:</strong> <code>reads align</code>, <code>reads realign</code>, <code>call small --caller gatk</code> and <code>call small --caller deepvariant</code> accept <code>--gpu</code> for Parabricks on Linux x86_64. Prepare Docker, NVIDIA Container Toolkit, a suitable <abbr title="GPU: Graphics Processing Unit: a parallel processor used by optional NVIDIA Parabricks workflows.">GPU</abbr> (16 GB+), and the Parabricks image yourself; the <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> only validates them. Native Windows/macOS and Linux <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr> <abbr title="GPU: Graphics Processing Unit: a parallel processor used by optional NVIDIA Parabricks workflows.">GPU</abbr> paths are unsupported; <abbr title="WSL2: Windows Subsystem for Linux 2: the VM-backed version of WSL used for Linux-compatible workflows on Windows.">WSL2</abbr> is untested. Ultima flow workflows are not supported by this path. See <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hardware.md#nvidia-gpus-parabricks" title="GPU: Graphics Processing Unit: a parallel processor used by optional NVIDIA Parabricks workflows.">GPU setup</a> and <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hardware.md">hardware and acceleration</a>.</p>
+
+
+</section>
+<section id="fastq">
+
+
+<h2>From <abbr title="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr> to an aligned file</h2>
+<p><abbr title="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr> files are raw reads. Quality-check and trim them before alignment, then align to the reference build you intend to use for downstream <abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr>, extraction, and <abbr title="SNP: Single Nucleotide Polymorphism: a one-base marker or variant, commonly used by microarray SNP chips.">SNP</abbr> chip simulation work.</p>
+<p>Raw reads are closest to the sequencer output. They preserve information before alignment choices, but they are large and require more processing. A typical workflow checks read quality, optionally trims adapters or low-quality ends, aligns reads to a reference, then sorts and indexes the resulting alignment.</p>
+<p>If you plan to compare outputs with third-party services, choose the reference build intentionally. Aligning to hg38 and then trying to use hg19-specific annotations or <abbr title="SNP: Single Nucleotide Polymorphism: a one-base marker or variant, commonly used by microarray SNP chips.">SNP</abbr> chip positions can produce confusing results unless you lift over or regenerate the appropriate files.</p>
+<p>An explicit <code>--aligner</code> is always used as given, and combinations that make no sense (for example <code>--aligner bwa</code> with a PacBio platform) are rejected rather than silently changed. <a class="term-link" href="https://github.com/lh3/minimap2">minimap2</a> accepts the PacBio preset names <code>ccs</code> and <code>subread</code>, mapped to <code>map-hifi</code> and <code>map-pb</code>. <code>reads realign</code> checks free disk space before starting and reuses previously extracted FASTQs when they exist. Ultima Genomics <abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr>/CRAMs (<code>PL:ULTIMA</code>) are recognized and aligned with BWA-MEM, preserving available flow tags (<code>tp</code>, <code>t0</code>) in the correct orientation. <a class="term-link" href="https://gatk.broadinstitute.org/" title="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows.">GATK</a> supplies flow-mode duplicate marking; without it, <a class="term-link" href="https://www.htslib.org/">samtools</a> marking is used with a warning. <a class="term-link" href="https://samtools.github.io/bcftools/">bcftools</a> uses <code>-X ultima</code>; <a class="term-link" href="https://gatk.broadinstitute.org/" title="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows.">GATK</a> flow calling and <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a>'s <code>ULTIMA</code> model additionally require flow metadata and tags.</p>
+<p>Ultima data includes MyHeritage and Nebula/DNA360 <abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr>. Automatic <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> <code>ULTIMA</code> selection requires an Ultima read group, its flow order (<code>FO</code>), and detected flow tags; prepare the experimental <code>google/deepvariant:gh1100-ultima</code> image for that path, which is not enabled on <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr>. MyHeritage CRAMs without flow tags are called as ordinary short reads instead: by default <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> selects <code>WGS</code>, using <code>google/deepvariant:1.10.0</code> on Linux x86_64/macOS or the locally built <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr> image on Linux <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr>. The selected image must already be installed for the Docker path. Low-pass MyHeritage <abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> (about 2x) is too shallow for direct diploid genotyping without imputation; use <code>call impute</code> with the GRCh38 1000 Genomes panel for low-pass autosomal reads. <code>inspect</code> recognizes MyHeritage's Ultima read names (v0.6.6 and later).</p>
+<p>Oxford Nanopore reads are detected from <code>PL:ONT</code> read groups or UUID read names (or set <code>--platform ont</code>): alignment uses <a class="term-link" href="https://github.com/lh3/minimap2">minimap2</a>'s <code>map-ont</code> preset and keeps MM/ML methylation tags, <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> selects <code>ONT_R104</code> on x86-64, <code>call sv</code> uses Sniffles, and <code>call small --caller clair3</code> is an optional caller on Linux and Apple Silicon macOS. Whole-genome <abbr title="ONT: Oxford Nanopore Technologies: a long-read sequencing platform; variant calling in WGS Extract is not yet validated.">ONT</abbr> calling is still <strong>unvalidated</strong>, not a supported end-to-end promise; see the <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ont.md">Nanopore guide</a>. Track real-data validation and caller/model work in <a class="inline-link" href="https://github.com/WGSExtract/wgsextract-cli/issues/301">#301</a>.</p>
+<p>Paired short-read realignment streams into BWA/BWA-MEM2 without <abbr title="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr> intermediates whenever one collate bucket fits in <abbr title="RAM: Random Access Memory: working memory used by tools while processing large genomics files.">RAM</abbr> beside alignment, including 30x genomes; otherwise it uses the file-based path. Fixed BWA batches and memory/disk preflight help reproducibility and planning, but do not guarantee runtime.</p>
+
+
+<pre><code>wgsextract --input sample_R1.fastq.gz qc fastqc
+wgsextract qc fastp --r1 sample_R1.fastq.gz --r2 sample_R2.fastq.gz
+wgsextract reads align --r1 sample_fp_1.fastq.gz --r2 sample_fp_2.fastq.gz --ref /refs/hs38.fa
+
+# Long reads: pick the platform; the aligner follows (pbmm2 or minimap2)
+wgsextract reads align --r1 sample.hifi.fastq.gz --platform hifi --ref /refs/hs38.fa
+
+# Ultima Genomics reads (single-end FASTQ): flow-aware alignment and duplicates
+wgsextract reads align --r1 sample.ultima.fastq.gz --platform ultima --ref /refs/hs38.fa
+
+# Re-align an existing BAM/CRAM to a different reference (Ultima detected from its read group)
+wgsextract --input sample.hg19.bam --ref /refs/hs38.fa reads realign</code></pre>
+
+
+</section>
+<section id="storage">
+
+
+<h2>Clean up and store alignment files</h2>
+<p>Coordinate-sorted, indexed <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> is usually a better long-term storage format than <abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr> when you have the matching reference genome.</p>
+
+<p>Storage workflows are not just housekeeping. Sorting makes records usable by coordinate-based tools. Indexing enables fast region access. <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> conversion can save substantial disk space, but it makes the matching reference <abbr title="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> part of the file's long-term readability story.</p>
+<p>Before deleting a larger original file, make sure the converted file opens, indexes, and reports expected metadata. Preserve checksums and notes about the reference build, because future failures often come from not knowing which reference a compressed alignment expects.</p>
+
+
+<h3>Sort</h3>
+<pre><code>wgsextract --input sample.bam reads sort</code></pre>
+<p>Required by most variant callers and random-access tools. Writes <code>sample_sorted.bam</code> (or <code>_sorted.cram</code> for <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> input). Coordinate sorting is different from name sorting; use the one expected by your downstream command.</p>
+
+
+<h3>Index</h3>
+<pre><code>wgsextract --input sample_sorted.bam reads index</code></pre>
+<p>Creates <code>.bai</code> or <code>.crai</code> random-access indexes. Keep indexes beside the primary alignment file so tools can find them automatically.</p>
+
+
+<h3>Compress to <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr></h3>
+<pre><code>wgsextract --input sample_sorted.bam --ref /refs/hs38.fa reads convert --to cram</code></pre>
+<p>Smaller storage if the reference is preserved. Record the reference path, build, and checksum when possible.</p>
+
+
+
+</section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

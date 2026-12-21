@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/reads-region.html">
+  <title>wgsextract reads region | WGS Extract</title>
+  <meta name="description" content="wgsextract reads region">
+  <meta property="og:title" content="wgsextract reads region | WGS Extract">
+  <meta property="og:description" content="wgsextract reads region">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/reads-region.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract reads region</span></nav>
+      <article class="doc">
+<h1><code>wgsextract reads region</code></h1>
+<p class="doc-lede">Export mtDNA, chrY, both, or autosomes plus chrX as BAM, VCF or consensus FASTA.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract reads region [-h] --target {mt,y,ymt,autox} [--formats LIST] [--poz] [--y-scope SCOPE] [--ybrowse]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--target {mt, y, ymt, autox}</code></dt><dd>Region to extract: mt (chrM), y (chrY), ymt (chrY and chrM) or autox (autosomes and chrX).</dd>
+<dt><code>--formats FORMATS</code></dt><dd>Comma-separated formats to write: fasta (consensus sequence), bam (reads) and vcf (variant calls), e.g. bam,vcf.</dd>
+<dt><code>--poz</code></dt><dd>With --target y and the bam format: restrict the BAM&#x27;s Y reads to the bundled CombBED/McDonald/Poznik union (GRCh37, GRCh38 or T2T).</dd>
+<dt><code>--y-scope {primary, associated}</code></dt><dd>Y contigs: primary (chrY only) or associated (also Y-associated contigs).</dd>
+<dt><code>--ybrowse</code></dt><dd>With --target y and the vcf format: call installed, allele-annotated yBrowse SNP targets (GRCh38, or GRCh37 after data get ybrowse --grch37; no downloads) into &lt;input&gt;_Y_ybrowse.vcf.gz instead.</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract reads region --input sample.cram --target ymt --formats bam,vcf</code></pre>
+<pre><code>wgsextract reads region --input sample.cram --target mt --formats fasta</code></pre>
+<pre><code>wgsextract reads region --input sample.cram --target autox --formats vcf,fasta</code></pre>
+<h2>Output</h2><p>Per chosen format: &lt;input stem&gt;_mtDNA|Y|Y_MT|autosomes_X.bam (+ .bai), &lt;input stem&gt;_MT|Y|Y_MT|autosomes_X.vcf.gz (+ .tbi) and .fasta.</p>
+<h2>Required tools</h2><p>samtools</p>
+<h2>Optional tools</h2><p>bcftools, bgzip, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-reads-region">Tested</a>: Regional BAM and CRAM outputs checked on fixture alignments.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_region.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract reads region --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/health-panel-bed.html">
+  <title>wgsextract health panel bed | WGS Extract</title>
+  <meta name="description" content="wgsextract health panel bed">
+  <meta property="og:title" content="wgsextract health panel bed | WGS Extract">
+  <meta property="og:description" content="wgsextract health panel bed">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/health-panel-bed.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract health panel bed</span></nav>
+      <article class="doc">
+<h1><code>wgsextract health panel bed</code></h1>
+<p class="doc-lede">Export a gene BED for adaptive sampling or targeted analysis.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract health panel bed [-h] [--genes SYMBOLS] [--gene-file FILE] [--panel FILE] [--preset NAME] [--build {hg38,t2t,hg19}] [--pad-kb KB] [--no-merge] [--control-pool N] [--seed SEED] [--list-presets]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--genes GENES</code></dt><dd>Comma-separated gene symbols (repeatable).</dd>
+<dt><code>--gene-file GENE_FILE</code></dt><dd>Gene list file (# starts a comment).</dd>
+<dt><code>--panel PANEL</code></dt><dd>Research panel (wgsextract.panel/1, TOML or JSON).</dd>
+<dt><code>--preset {pharmacogenes, hla, autoimmune, acmg-sf, cardiac}</code></dt><dd>Gene preset (repeatable): pharmacogenes, hla, autoimmune, acmg-sf, cardiac</dd>
+<dt><code>--build {hg38, t2t, hg19}</code></dt><dd>Coordinate build (default: --ref, panel, then hg38).</dd>
+<dt><code>--pad-kb PAD_KB</code></dt><dd>Padding per side (100 kb by default; 0 with --no-merge).</dd>
+<dt><code>--no-merge</code></dt><dd>Keep exact, separate gene spans.</dd>
+<dt><code>--control-pool CONTROL_POOL</code></dt><dd>Add N unmasked autosomal controls (requires --no-merge).</dd>
+<dt><code>--seed SEED</code></dt><dd>Control selection seed (default: 0).</dd>
+<dt><code>--list-presets</code></dt><dd>List presets without writing a BED.</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract health panel bed --preset pharmacogenes --build hg38</code></pre>
+<pre><code>wgsextract health panel bed --genes BRCA1,BRCA2,CYP2D6 --pad-kb 50</code></pre>
+<h2>Output</h2><p>&lt;name&gt;.&lt;build&gt;.bed (merged gene BED, or exact spans with --no-merge).</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-health-panel-bed">Tested</a>: Panel coordinates, aliases and clipping checked on fixture references.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_panel.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract health panel bed --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

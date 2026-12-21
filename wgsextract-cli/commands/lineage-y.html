@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/lineage-y.html">
+  <title>wgsextract lineage y | WGS Extract</title>
+  <meta name="description" content="wgsextract lineage y">
+  <meta property="og:title" content="wgsextract lineage y | WGS Extract">
+  <meta property="og:description" content="wgsextract lineage y">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/lineage-y.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract lineage y</span></nav>
+      <article class="doc">
+<h1><code>wgsextract lineage y</code></h1>
+<p class="doc-lede">Predict paternal haplogroups with native Yleaf-derived analysis (BAM/CRAM/VCF).</p>
+<h2>Usage</h2><pre><code>usage: wgsextract lineage y [-h] [--download | --no-download] [--sample SAMPLE] [--force] [--build {hg19,hg38,t2t}] [--tree TREE] [--engine {yleaf,clade-finder}] [--ancient] [--tree-links] [--help-all]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>VCF sample name.</dd>
+<dt><code>--force</code></dt><dd>Run Y-DNA analysis even when the sample is declared or detected female.</dd>
+<dt><code>--build {hg19, hg38, t2t}</code></dt><dd>Override the detected reference build for this run.</dd>
+<dt><code>--tree TREE</code></dt><dd>Y tree(s): yfull (default/config), ftdna, isogg (frozen 2020), or [y_trees.&lt;id&gt;].</dd>
+<dt><code>--engine {yleaf, clade-finder}</code></dt><dd>Scoring engine (default: yleaf). clade-finder: terminal positives minus all path negatives; independent Clade Finder-style scoring, not YSEQ parity.</dd>
+<dt><code>--ancient</code></dt><dd>Use ancient-DNA marker tables for low-pass Y tree placement.</dd>
+<dt><code>--tree-links</code></dt><dd>Print YFull and FTDNA tree links.</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--pos-file POS_FILE</code></dt><dd>Yleaf position file (optional)</dd>
+<dt><code>--tree-file TREE_FILE</code></dt><dd>A Yleaf-format tree JSON to use instead of --tree, with its markers in --pos-file; QC1 backbone checks are skipped.</dd>
+<dt><code>--min-reads MIN_READS</code></dt><dd></dd>
+<dt><code>--base-quality BASE_QUALITY</code></dt><dd></dd>
+<dt><code>--base-majority BASE_MAJORITY</code></dt><dd></dd>
+<dt><code>--min-score MIN_SCORE</code></dt><dd></dd>
+<dt><code>--no-ref-inference</code></dt><dd>VCF: use explicit genotypes only; otherwise --ref supplies bases inside callable reference blocks, never at unassessed sites.</dd>
+<dt><code>--assume-reference</code></dt><dd>VCF: assume --ref at absent markers for upstream Yleaf parity.</dd>
+<dt><code>--qc-min-depth QC_MIN_DEPTH</code></dt><dd>Warn below mean depth (0 disables; default: config qc_min_*_depth).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract lineage y --input sample.cram</code></pre>
+<h2>Output</h2><p>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and tree version. --engine clade-finder: clade_finder/clade_finder.json, tied candidates and branch evidence.</p>
+<h2>Required tools</h2><p>bcftools, samtools</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-lineage-y">Tested</a>: Fixture lineage results compared across reference builds.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_lineage_chm13_parity.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract lineage y --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

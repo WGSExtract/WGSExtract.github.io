@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/learn/index.html">
+  <title>Understand your genome | WGS Extract</title>
+  <meta name="description" content="Eight short guides written for curious readers without a biology background. Start with the first, or jump to the one about the file on your screen.">
+  <meta property="og:title" content="Understand your genome | WGS Extract">
+  <meta property="og:description" content="Eight short guides written for curious readers without a biology background. Start with the first, or jump to the one about the file on your screen.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/learn/index.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="learn.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html" aria-current="page">Learn</a></li>
+        <li><a href="../docs.html">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap learn-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <span aria-current="page">Understand your genome</span></nav>
+<div class="learn"><!--[--><header class="v2-head"><div class="v2-head__text"><h1 tabindex="-1">Understand your genome</h1> <p class="v2-head__sub">Eight short guides written for curious readers without a biology background. Start with the first, or jump to the one about the file on your screen.</p></div> <a class="v2-btn v2-btn--sm" href="glossary.html">Glossary</a></header> <section class="v2-section"><div class="v2-section__head"><h2>Genomics basics</h2> <span class="v2-small v2-muted">In order, or jump to any one</span></div> <nav class="v2-lesson-list" aria-label="Genomics basics lessons"><!--[--><a href="dna.html"><strong><span class="v2-lesson-list__n">1</span>DNA &amp; genomes</strong> <span>Four chemical bases, chromosomes, genes and why two genomes differ.</span> <small>3 min</small></a><a href="sequencing.html"><strong><span class="v2-lesson-list__n">2</span>How sequencing works</strong> <span>Turning saliva or blood into hundreds of millions of overlapping reads.</span> <small>4 min</small></a><a href="files.html"><strong><span class="v2-lesson-list__n">3</span>Your file journey</strong> <span>From raw FASTQ reads to BAM, CRAM and VCF: file sizes and what to archive.</span> <small>4 min</small></a><a href="variants.html"><strong><span class="v2-lesson-list__n">4</span>Variants &amp; confidence</strong> <span>Reading 0/1 genotypes and telling solid read support from an unread gap.</span> <small>4 min</small></a><a href="reference.html"><strong><span class="v2-lesson-list__n">5</span>Reference genomes</strong> <span>GRCh37, GRCh38 and T2T-CHM13: why coordinates shift and why CRAM needs an exact match.</span> <small>3 min</small></a><a href="health.html"><strong><span class="v2-lesson-list__n">6</span>Interpreting health findings</strong> <span>ClinVar, gnomAD, drug-response genes and when to seek clinical testing.</span> <small>4 min</small></a><a href="ancestry.html"><strong><span class="v2-lesson-list__n">7</span>Ancestry &amp; relatives</strong> <span>Paternal and maternal haplogroups, ancestry percentages and family matching.</span> <small>3 min</small></a><a href="privacy.html"><strong><span class="v2-lesson-list__n">8</span>Privacy &amp; sharing</strong> <span>Local analysis, public reference downloads and sharing smaller slices.</span> <small>2 min</small></a><!--]--></nav></section> <aside class="learn-index-note"><p><strong>If you aren’t sure what kind of file the lab sent</strong></p> <p>Start with <a class="v2-link" href="files.html">Your file journey</a>. A <!--$s1--><span class="term-wrap svelte-1716mzl" role="presentation"><!--[-1--><a class="term-link svelte-1716mzl" href="glossary.html#term-bam" title="Compressed binary file holding sequencing reads, their base quality scores and where they aligned on a reference."><!--[-1-->BAM<!--]--></a><!--]--><!--[-1--><!--]--></span><!----> (Binary Alignment Map) keeps all <!--$s2--><span class="term-wrap svelte-1716mzl" role="presentation"><!--[-1--><a class="term-link svelte-1716mzl" href="glossary.html#term-align" title="Matching millions of raw reads onto their most likely chromosome coordinates along a reference genome."><!--[0--><!---->aligned<!----><!--]--></a><!--]--><!--[-1--><!--]--></span><!----> reads (~60–100 GB); a variant-only <!--$s3--><span class="term-wrap svelte-1716mzl" role="presentation"><!--[-1--><a class="term-link svelte-1716mzl" href="glossary.html#term-vcf" title="A text table of chromosome positions where a sample differs from the reference genome, along with the called genotype at each site."><!--[-1-->VCF<!--]--></a><!--]--><!--[-1--><!--]--></span><!----> (Variant Call Format) lists differences from the <!--$s4--><span class="term-wrap svelte-1716mzl" role="presentation"><!--[-1--><a class="term-link svelte-1716mzl" href="glossary.html#term-reference" title="Standardized assembly of chromosome sequences giving labs and tools a shared coordinate system."><!--[0--><!---->reference genome<!----><!--]--></a><!--]--><!--[-1--><!--]--></span><!----> (a few hundred MB). Both are research files, not clinical diagnoses.</p> <p><strong>Going further</strong></p> <p>The <a class="v2-link" href="https://h600.org/wiki/HomePage" rel="external noopener"><!---->H600 Project wiki<!----></a><!----> is kept by one of WGS Extract’s creators. It covers testing companies, file formats and genome builds in more detail than these lessons, and has a <a class="v2-link" href="https://h600.org/wiki/WGS+Extract" rel="external noopener"><!---->page on WGS Extract<!----></a><!----> itself.</p></aside><!--]--></div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

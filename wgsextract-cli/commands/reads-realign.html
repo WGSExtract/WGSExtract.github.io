@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/reads-realign.html">
+  <title>wgsextract reads realign | WGS Extract</title>
+  <meta name="description" content="wgsextract reads realign">
+  <meta property="og:title" content="wgsextract reads realign | WGS Extract">
+  <meta property="og:description" content="wgsextract reads realign">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/reads-realign.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract reads realign</span></nav>
+      <article class="doc">
+<h1><code>wgsextract reads realign</code></h1>
+<p class="doc-lede">Re-align an existing BAM/CRAM to a (possibly different) reference.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract reads realign [-h] [--r1 R1] [--r2 R2] [--aligner {auto,bwa,bwa-mem2,bwa-mem3,minimap2,pbmm2,bonefish}] [--fast] [--prefer-native-gpu | --no-prefer-native-gpu] [--dense-suffix-array | --no-dense-suffix-array] [--platform {illumina,dnbseq,ultima,pacbio,hifi,clr,ont,nanopore}] [--sample SAMPLE] [--format {BAM,CRAM}] [--output-profile {default,archive,calling,fast}] [--chunk-size CHUNK_SIZE] [--force] [--force-step STEP] [--dry-run] [--help-all]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--r1 R1</code></dt><dd>Read 1 FASTQ file</dd>
+<dt><code>--r2 R2</code></dt><dd>Read 2 FASTQ file (optional)</dd>
+<dt><code>--aligner {auto, bwa, bwa-mem2, bwa-mem3, minimap2, pbmm2, bonefish}</code></dt><dd>Aligner to use (matches &#x27;reads align&#x27;).</dd>
+<dt><code>--fast</code></dt><dd>bwa-mem3 --fast (~2x faster, implies --aligner bwa-mem3; records differ from BWA).</dd>
+<dt><code>--prefer-native-gpu, --no-prefer-native-gpu</code></dt><dd>Prefer native GPU alignment (automatic on Windows CUDA when it fits).</dd>
+<dt><code>--dense-suffix-array, --no-dense-suffix-array</code></dt><dd>Use wgse-bwa dense SA file (`ref index --dense-sa`) in RAM; default: config or off.</dd>
+<dt><code>--platform {illumina, dnbseq, ultima, pacbio, hifi, clr, ont, nanopore}</code></dt><dd>Sequencing platform (default: auto-detected, else illumina).</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>Sample name for read-group metadata.</dd>
+<dt><code>--format {BAM, CRAM}</code></dt><dd>Output format (default: BAM)</dd>
+<dt><code>--output-profile {default, archive, calling, fast}</code></dt><dd>CRAM profile (archive: ~3.7x decode CPU, ~10% less disk; docs/ont.md).</dd>
+<dt><code>--chunk-size CHUNK_SIZE</code></dt><dd>ONT/PacBio chunk size (K/M/G/T; 0: one pass; sorted indexed input + minimap2).</dd>
+<dt><code>--force, --no-resume</code></dt><dd>Rerun all steps, ignoring prior completions.</dd>
+<dt><code>--force-step {extract, align, index}</code></dt><dd>Rerun STEP and the steps that use its outputs (repeatable).</dd>
+<dt><code>--dry-run</code></dt><dd>Print planned/skipped steps and exit.</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--native-aligners {auto, off}</code></dt><dd>Use installed native aligners (auto) or upstream tools (off); see native/README.md.</dd>
+<dt><code>--gpu</code></dt><dd>NVIDIA/Parabricks GPU (Linux/Docker; docs/hardware.md).</dd>
+<dt><code>--no-gpu-memory-check</code></dt><dd>With --gpu, run despite too little GPU or host memory.</dd>
+<dt><code>--preset {sr, map-pb, map-hifi, map-ont, ccs, subread}</code></dt><dd>minimap2/pbmm2 preset.</dd>
+<dt><code>--input-ref INPUT_REF</code></dt><dd>FASTA decoding input CRAM (default: --ref if matching, else library).</dd>
+<dt><code>--long-read</code></dt><dd>Treat input as long-read data (PacBio/ONT).</dd>
+<dt><code>--keep-fastq</code></dt><dd>Keep extracted FASTQs instead of deleting them.</dd>
+<dt><code>--force-extract</code></dt><dd>Re-extract FASTQs even if a matching pair exists.</dd>
+<dt><code>--no-preflight</code></dt><dd>Run despite too little disk or RAM (not recommended).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract reads realign --input sample_hg19.bam --ref hs38.fa</code></pre>
+<pre><code>wgsextract reads realign --input sample_hg19.bam --ref hs38.fa --dry-run</code></pre>
+<h2>Output</h2><p>&lt;input stem&gt;_aligned.bam or .cram (+ index); with --keep-fastq, also &lt;input stem&gt;_R1/_R2.fastq.gz (single-end ONT/PacBio: &lt;input stem&gt;.fastq.gz). Completed steps are recorded in &lt;output&gt;.steps.json, so a rerun resumes after a crash.</p>
+<h2>Required tools</h2><p>samtools</p>
+<h2>Optional tools</h2><p>bcftools, bgzip, bonefish, bwa, bwa-mem2, bwa-mem3, gatk, minimap2, pbmm2, rgatk, sambamba, samblaster</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-reads-realign">Validated</a>: HG002 30× SNP/indel qualification and ONT CUDA parity on tested inputs. The optional bonefish backend is Experimental.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1121#issuecomment-7160085047">Test evidence</a>
+<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1122#issuecomment-7040247624">Test evidence</a>
+<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">Test evidence</a>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_realign.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract reads realign --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

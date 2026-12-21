@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/guides/desktop-app-history.html">
+  <title>WGS Extract CLI made GUI-for-CLI prove itself. | WGS Extract</title>
+  <meta name="description" content="WGSExtract v0.17.2 workflows and how the first real app shaped GUI-for-CLI.">
+  <meta property="og:title" content="WGS Extract CLI made GUI-for-CLI prove itself. | WGS Extract">
+  <meta property="og:description" content="WGSExtract v0.17.2 workflows and how the first real app shaped GUI-for-CLI.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/guides/desktop-app-history.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs.html#developers">For developers</a> / <span aria-current="page">WGS Extract CLI made GUI-for-CLI prove itself.</span></nav>
+      <article class="doc">
+<h1>WGS Extract CLI made GUI-for-CLI prove itself.</h1>
+<p class="doc-lede">The WGSExtract bundle is the first real application built through GUI-for-CLI. It pushed the project beyond demo controls into setup, command execution, data state, localization, and packaged releases.</p>
+<section>
+
+
+<h2>Why this bundle mattered</h2>
+<p>WGSExtract gave GUI-for-CLI a real target: a genomics workflow with long-running tools, user-selected files, setup state, reference data, and packaging expectations.</p>
+
+
+
+<h3>More than a launch button</h3>
+<p>The bundle needs setup steps, environment checks, external scripts, tool paths, and recoverable state before actions are safe to run.</p>
+
+
+<h3>Long-running process UX</h3>
+<p>Genome commands need terminal output, cancellation, exit code handling, path arguments, generated command previews, and clear disabled states.</p>
+
+
+<h3>Dynamic rows and config</h3>
+<p>WGSExtract exercises data sources, state-dependent actions, persisted settings, localization, icons, and workspace files.</p>
+
+
+
+</section>
+<section>
+
+<h2>What the app exposes</h2>
+<p>The desktop app bundles <strong>WGSExtract <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> v0.17.2</strong>. Basic mode keeps everyday controls up front. Advanced mode shows more options, but experimental bonefish alignment is available only from the <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr>. Hidden settings use their defaults in Basic mode. Nanopore reads work through the actions already in the app, and opt-in controls start blank or unchecked so automatic detection and <code>config.toml</code> defaults keep applying.</p>
+<h3>Oxford Nanopore in existing actions</h3>
+<p>Nanopore (<abbr title="ONT: Oxford Nanopore Technologies: a long-read sequencing platform; variant calling in WGS Extract is not yet validated.">ONT</abbr>) reads are detected from <code>PL:ONT</code> read groups or UUID read names.</p>
+<ul>
+<li><strong>Align and Realign:</strong> use <a class="term-link" href="https://github.com/lh3/minimap2">minimap2</a>'s <code>map-ont</code> preset and keep MM/ML methylation tags through alignment and sorting. Realign refuses its keep-FASTQ option for <abbr title="ONT: Oxford Nanopore Technologies: a long-read sequencing platform; variant calling in WGS Extract is not yet validated.">ONT</abbr> input rather than lose those tags. FASTQs renamed without platform metadata, such as SRA downloads, are treated as Illumina unless you set <strong>Sequencing platform</strong> in Advanced mode.</li>
+<li><strong><a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a>:</strong> selects the ONT_R104 model. It supports R10.4.1 chemistry only and needs x86-64, so <abbr title="ONT: Oxford Nanopore Technologies: a long-read sequencing platform; variant calling in WGS Extract is not yet validated.">ONT</abbr> calling is refused on Apple Silicon and <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr>. <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> itself is still a separate install.</li>
+<li><strong><abbr title="SV: Structural Variant: a larger genomic change such as a deletion, duplication, inversion, or rearrangement.">SV</abbr> Call:</strong> runs Sniffles2 instead of Delly. App setup does not install Sniffles; install it separately before running this action on <abbr title="ONT: Oxford Nanopore Technologies: a long-read sequencing platform; variant calling in WGS Extract is not yet validated.">ONT</abbr> data.</li>
+</ul>
+<h3>Improvements from <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> v0.6.6</h3>
+<ul>
+<li><strong><a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a>:</strong> <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> 3.1 input is converted to a temporary <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr> 3.0 copy, and whole-genome postprocessing memory is estimated and capped.</li>
+<li><strong>Realign:</strong> paired reads stream through collation at whole-genome scale, and single-end input is refused before extraction instead of being dropped.</li>
+<li><strong><abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr> Info:</strong> sex is inferred when chrX or chrY is missing, and depth binning is faster.</li>
+<li><strong>Microarray:</strong> coordinate projections and catalogues are cached for faster runs.</li>
+</ul>
+<h3>Opt-in controls from <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> v0.6.6</h3>
+<ul>
+<li><strong><a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a>:</strong> a model dropdown that defaults to automatic. Its ONT_R104 choice supports R10.4.1 chemistry only and needs x86-64. <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> does not run on native Windows.</li>
+<li><strong><abbr title="SV: Structural Variant: a larger genomic change such as a deletion, duplication, inversion, or rearrangement.">SV</abbr> Call:</strong> a long-read mode (Nanopore or any long-read data) and an optional tandem-repeat <abbr title="BED: Browser Extensible Data: a text format for genomic intervals such as regions, targets, or gene coordinates.">BED</abbr>. The caller stays automatic, and pbsv is not offered for Nanopore. Sniffles does not run on native Windows.</li>
+<li><strong>Clair3:</strong> an optional Nanopore caller with an optional model override, Clair3 2.0.6 on Linux (x86-64, <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr>) and Apple Silicon Macs. It is hidden on Windows, is not available on Intel Macs, and you install it separately.</li>
+<li><strong>Methylation Pileup:</strong> a bedMethyl table and summary from MM/ML-tagged reads, with optional context, 5hmC and strand overrides. It is hidden on Windows, and you install modkit separately.</li>
+<li><strong>Ancestry:</strong> Y-STR repeat counts with FamilyTreeDNA, PowerPlex Y23 and Yfiler Plus panels.</li>
+<li><strong>Annotate:</strong> a variant table as TSV plus an SQLite database to query.</li>
+<li><strong>Settings:</strong> preview a redacted <code>report-issue</code> bug report about the last action you ran in the app, or, after a confirmation, open it in your browser as a pre-filled <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> issue. The redacted report reaches <a class="term-link" href="https://github.com/WGSExtract/wgsextract-cli">GitHub</a> in the link, but no issue is created until you review and submit it there yourself.</li>
+</ul>
+<h3><abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> only for now</h3>
+<p>Native Linux <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr> <a class="term-link" href="https://github.com/google/deepvariant">DeepVariant</a> is <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> only, because Linux <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr> desktop installers are not published.</p>
+<h3>Controls from earlier releases</h3>
+<p>These came with <a href="https://github.com/theontho/gui-for-cli/pull/171" title="GUI: Graphical User Interface of windows with menus, buttons and pages to adjust settings before initiating a command to the back-end CLI.">GUI #171</a>. They start unchecked or blank, inheriting <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr>/config defaults rather than forcing them off.</p>
+<ul>
+<li><strong><abbr title="FASTQ: FASTQ read format: raw sequencing reads with per-base quality scores.">FASTQ</abbr>:</strong> aggregate existing <a class="term-link" href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a> reports into offline MultiQC <abbr title="HTML: HyperText Markup Language: the document format generated for the static website.">HTML</abbr>, with file and directory pickers and explicit report replacement. MultiQC must already be available; this action neither installs it nor runs <a class="term-link" href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a>.</li>
+<li><strong>Extract and Library:</strong> optional Poz Y-BAM regions (GRCh37/38), unmapped FASTQs, and allele-annotated yBrowse Y-SNP calling on matching indexed GRCh38. Install the pinned yBrowse resource explicitly from Library first.</li>
+<li><strong>Microarray:</strong> marker-only MyHeritage <abbr title="GSA: Global Screening Array: an Illumina microarray platform used by several consumer testing services.">GSA</abbr> and Ancestry layouts; <abbr title="AADR: Allen Ancient DNA Resource: curated research datasets and marker panels used in population genetics.">AADR</abbr> 1240K, <abbr title="HO: Human Origins: a research microarray marker panel included in AADR exports.">HO</abbr>, union, and opt-in v66.p1 2M PLINK/EIGENSTRAT research exports; quality/depth filtering, strand masking, historical rsIDs, no-call/reason reports, and a sequence-defined I/D manifest bound to one selected consumer format.</li>
+<li><strong><abbr title="BAM: Binary Alignment Map: a compressed binary file of sequencing reads aligned to a reference genome.">BAM</abbr> Info:</strong> streaming per-chromosome depth bins and optional retention of FASTQs extracted during realignment.</li>
+<li><strong><abbr title="VCF: Variant Call Format: a standard text format for variants and their annotations.">VCF</abbr>:</strong> opt-in Ultima flow-mode <a class="term-link" href="https://gatk.broadinstitute.org/" title="GATK: Genome Analysis Toolkit: a widely used suite of tools for variant discovery and genomics workflows.">GATK</a> scattering. It can change genotypes and annotations and needs 6 GiB <abbr title="RAM: Random Access Memory: working memory used by tools while processing large genomics files.">RAM</abbr> per worker; unscattered calling stays the default.</li>
+<li><strong>Ancestry and Settings:</strong> optional lineage-tree links, persistent logs, an existing temporary-workload volume, atomic main-output publication, and best-effort keep-awake.</li>
+</ul>
+<p><abbr title="AADR: Allen Ancient DNA Resource: curated research datasets and marker panels used in population genetics.">AADR</abbr> 2M is excluded from <code>all</code>: explicitly install its pinned metadata from Library first. It supports GRCh37/38 only; GRCh38 also needs an already-installed forward chain. It does not support <abbr title="CHM13: Complete hydatidiform mole 13: the cell line behind the T2T-CHM13 human reference assembly.">CHM13</abbr>/<abbr title="T2T: Telomere-to-Telomere: a newer reference approach that aims to represent chromosomes end to end.">T2T</abbr>, and extraction never downloads missing metadata or chains. Use non-identifying <abbr title="AADR: Allen Ancient DNA Resource: curated research datasets and marker panels used in population genetics.">AADR</abbr> sample labels.</p>
+<p><abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> setup is native on Windows, without <abbr title="WSL: Windows Subsystem for Linux: a Windows feature for running Linux environments.">WSL</abbr> or <a class="term-link" href="https://www.msys2.org/" title="MSYS2: Minimal SYStem 2: a Windows environment that provides Unix-like tools and package management.">MSYS2</a>, and <abbr title="GUI: Graphical User Interface of windows with menus, buttons and pages to adjust settings before initiating a command to the back-end CLI.">GUI</abbr> settings save real <abbr title="TOML: Tom&#x27;s Obvious Minimal Language: a human-readable configuration file format.">TOML</abbr> booleans and numbers, including <code>false</code>. Earlier <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> releases also fixed fresh Windows installation, added warnings for invalid configuration values, and improved alignment reproducibility, memory preflight, and native Windows full-genome validation. Tool and platform requirements still vary by workflow.</p>
+<p><a href="../get.html">Download v0.17.2</a>, read the <a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.17.2">v0.17.2 release notes</a> and <a href="../docs/ont.html" title="ONT: Oxford Nanopore Technologies: a long-read sequencing platform; variant calling in WGS Extract is not yet validated.">ONT limitations</a>, or see the <a href="../app/devdocs/wgsextract-post-v063.html">workflow details and prerequisites</a>.</p>
+
+</section>
+<section>
+
+<h2>What it forced into the platform</h2>
+<ul>
+<li>bundle loading from folders and archives;</li>
+<li><code>manifest.json</code> and page schema validation;</li>
+<li>setup dry-runs and setup execution;</li>
+<li>dynamic page controls and action state;</li>
+<li>terminal output panes and process lifecycle handling;</li>
+<li>app settings in platform-standard Application Support paths, and your own data in a visible <code>wgs-extract</code> folder in your home folder that you can move to another disk;</li>
+<li>localized strings and semantic icon maps;</li>
+<li>bundle-specific packaging and app identity.</li>
+</ul>
+<p>Those requirements are generic. The WGSExtract app is concrete, but the runtime behavior belongs to GUI-for-CLI so another <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> tool can reuse the same shell.</p>
+
+</section>
+<section>
+
+<h2>Why it shaped the frontend decision</h2>
+<p>A toy bundle can make any renderer look good. WGSExtract made the comparison harder: the frontend had to carry real commands, real setup, and real release packaging on Windows, macOS, and Linux. One TypeScript app packaged with Tauri was the surface that carried all of it with a single codebase, so it became the only frontend.</p>
+
+</section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

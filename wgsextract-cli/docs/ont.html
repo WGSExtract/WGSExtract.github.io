@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Oxford Nanopore | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/ont.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Oxford Nanopore</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/ont.html">
+  <title>Oxford Nanopore | WGS Extract</title>
+  <meta name="description" content="Oxford Nanopore">
+  <meta property="og:title" content="Oxford Nanopore | WGS Extract">
+  <meta property="og:description" content="Oxford Nanopore">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/ont.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Oxford Nanopore</span></nav>
+      <article class="doc">
 <h1 id="oxford-nanopore">Oxford Nanopore</h1>
 <p><code>reads align</code> and <code>reads realign</code> detect ONT from <code>@RG PL:ONT</code> or UUID read names in BAM/CRAM/FASTQ (including gzipped FASTQ). Read groups take precedence; mixed platforms are not assigned one platform. An explicit <code>--platform</code> overrides detection.</p>
 <p>For FASTQs with inconclusive names (including SRA-renamed reads), detection samples at most 4096 reads, 4 MiB compressed and 16 MiB decoded, including gzip/BGZF files. A median length below 1 kb keeps the previous short-read defaults, including renamed 301 bp Illumina and 400/600 bp Ion Torrent reads. FASTQ and compression are recognized by content, not filename; wrapped sequence and quality lines are supported. Named pipes are left untouched until alignment stages them. Longer reads use ONT header tags (<code>runid=</code>, <code>ch=</code>, <code>start_time=</code>, <code>basecall_model_version_id=</code>), or PacBio consensus tags (<code>rq=</code> of at least 0.99; otherwise <code>np=</code> of at least 2). Conflicting tags are not resolved by guessing. Without tags, a HiFi-like quality profile (mean Q30 or higher, at least 90% of bases Q30+, some qualities above ONT's Q50 cap) selects PacBio HiFi. A short-read tail does not disqualify an otherwise high-quality HiFi sample. These are conservative heuristics, not instrument identification: low-quality ONT and PacBio CLR can overlap. Ambiguous long reads are refused: pass <code>--platform ont</code>, <code>--platform hifi</code> or <code>--platform clr</code>. Both paired FASTQs are checked; conflicting evidence is refused. Explicit <code>--platform</code> still wins. For known short-read data above the conservative 1 kb cutoff, choose <code>--platform illumina</code> explicitly.</p>
@@ -458,13 +456,24 @@ wgsextract qc coverage --input run.bam --by panel_pharmacogenes_hla_hg38_pad100k
 </ul>
 <h2 id="cli-gui-contract">CLI / GUI contract<a class="heading-anchor" href="#cli-gui-contract" aria-label="Link to section">#</a></h2>
 <p>No new option is needed for detection. Leave <code>--platform</code> unset for automatic selection; explicitly sending <code>--platform illumina</code> disables it. The CLI logs the detected platform. <code>info</code> recognizes <code>PL:ONT</code> even when read names were renamed. BAM/CRAM variant callers share the same cached, file-revision-aware platform resolver; detection alone does not qualify short-read callers for ONT. GUI integrations should allow automatic platform selection and surface the tag-preservation limitations above. Expose <code>ONT_R104</code> and <code>--ont</code> for DeepVariant, preserve an unset model for automatic selection, and show its chemistry and architecture restrictions. For <code>call small --caller clair3</code>, expose <code>--model</code> (leave it unset for config or metadata selection) and hide the command on Windows. For <code>call sv</code>, expose <code>--ont</code>/<code>--long-read</code>, leave <code>--caller</code> unset for automatic Sniffles (ONT) or pbsv/Sniffles (PacBio) selection, and do not offer pbsv for ONT input. For <code>methylation pileup</code>, leave <code>--context</code>, <code>--5hmc</code> and <code>--combine-strands</code> unset so <code>config.toml</code> applies, hide the command on Windows, and show its bedMethyl and summary outputs. The GUI repository is separate; these CLI changes do not update it.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/ont.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ont.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ont.md">docs/ont.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

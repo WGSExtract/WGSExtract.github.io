@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/annotate-vep.html">
+  <title>wgsextract annotate vep | WGS Extract</title>
+  <meta name="description" content="wgsextract annotate vep">
+  <meta property="og:title" content="wgsextract annotate vep | WGS Extract">
+  <meta property="og:description" content="wgsextract annotate vep">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/annotate-vep.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract annotate vep</span></nav>
+      <article class="doc">
+<h1><code>wgsextract annotate vep</code></h1>
+<p class="doc-lede">Variant Effect Predictor, with vep-rs (default) or Ensembl VEP (--engine ensembl).</p>
+<h2>Usage</h2><pre><code>usage: wgsextract annotate vep [-h] [--engine {ensembl,vep-rs}] [--vep-cache VEP_CACHE] [--assembly {GRCh37,GRCh38,T2T-CHM13v2.0}] [--force] [--preset {everything,fast}] [--format {vcf,tab,json}] [-r REGION] [--help-all]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--engine {ensembl, vep-rs}</code></dt><dd>VEP engine: &#x27;vep-rs&#x27; (default) or &#x27;ensembl&#x27; (Linux/macOS); separate caches.</dd>
+<dt><code>--vep-cache VEP_CACHE</code></dt><dd>Path to VEP cache directory (e.g., $HOME/.vep)</dd>
+<dt><code>--assembly {GRCh37, GRCh38, T2T-CHM13v2.0}</code></dt><dd>Reference assembly for VEP (GRCh37, GRCh38 or T2T-CHM13v2.0)</dd>
+<dt><code>--force</code></dt><dd>Force re-run even if output exists</dd>
+<dt><code>--preset {everything, fast}</code></dt><dd>What VEP annotates: &#x27;everything&#x27; (default), or &#x27;fast&#x27; (about twice as fast: consequences, genes, MANE transcripts, SIFT and PolyPhen; no population frequencies, for which use &#x27;annotate gnomad&#x27;, and no HGVS)</dd>
+<dt><code>--format {vcf, tab, json}</code></dt><dd>Output format (default: vcf)</dd>
+<dt><code>-r, --region REGION</code></dt><dd>Chromosomal region (e.g. chrM, chrY:10000-20000)</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--vep-cache-version VEP_CACHE_VERSION</code></dt><dd>VEP cache version (default: 116)</dd>
+<dt><code>--vcf-type {auto, snp-indel, sv, cnv}</code></dt><dd>Type of variants (affects VEP args)</dd>
+<dt><code>--add-chr</code></dt><dd>Add &#x27;chr&#x27; prefix to chromosomes</dd>
+<dt><code>--vep-args VEP_ARGS</code></dt><dd>Additional raw arguments to pass to VEP (e.g., &#x27;--everything --pick&#x27;)</dd>
+<dt><code>--ploidy-file PLOIDY_FILE</code></dt><dd>File defining ploidy per chromosome (auto-resolved if possible)</dd>
+<dt><code>--ploidy PLOIDY</code></dt><dd>Predefined ploidy name or value (e.g., &#x27;human&#x27;)</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract annotate vep --input sample.vcf.gz</code></pre>
+<pre><code>wgsextract annotate vep --input sample.vcf.gz --assembly GRCh37 --format tab</code></pre>
+<h2>Output</h2><p>&lt;input stem&gt;_vep.vcf.gz (or .tsv/.json with --format), with VEP&#x27;s summary.</p>
+<h2>Required tools</h2><p>bcftools, tabix, vep-rs</p>
+<h2>Optional tools</h2><p>bgzip, samtools, vep</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-annotate-vep">Tested</a>: Fixture annotation output checked; not all engines and options are qualified.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vep_rs.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract annotate vep --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

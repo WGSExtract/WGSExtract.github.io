@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/reads-merge.html">
+  <title>wgsextract reads merge | WGS Extract</title>
+  <meta name="description" content="wgsextract reads merge">
+  <meta property="og:title" content="wgsextract reads merge | WGS Extract">
+  <meta property="og:description" content="wgsextract reads merge">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/reads-merge.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract reads merge</span></nav>
+      <article class="doc">
+<h1><code>wgsextract reads merge</code></h1>
+<p class="doc-lede">Merge coordinate-sorted BAM/CRAM files of one sample, or merge a sample&#x27;s FASTQs across lanes, runs and mates.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract reads merge [-h] [--output OUTPUT] [--cram] [--attach-rg] [--sample SAMPLE] [--merge-lanes] [--merge-runs] [--interleave] [FILE ...]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>FILE</code></dt><dd>Coordinate-sorted BAM/CRAM files aligned to the same reference, or any one of a sample&#x27;s FASTQ files.</dd>
+<dt><code>--output OUTPUT</code></dt><dd>Output file name or path for BAM/CRAM merging (a bare name goes in --outdir; default: merged.bam, or merged.cram with --cram).</dd>
+<dt><code>--cram</code></dt><dd>Write CRAM instead of BAM (BAM/CRAM merge).</dd>
+<dt><code>--attach-rg</code></dt><dd>Name every BAM/CRAM input&#x27;s read group after its file, even when all have @RG lines (inputs without them always get one).</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>Sample name (SM) for every BAM/CRAM read group; needed when the inputs name different samples, e.g. one person&#x27;s runs labelled differently (default: the inputs&#x27; sample name, else the output file name).</dd>
+<dt><code>--merge-lanes</code></dt><dd>Join a FASTQ run&#x27;s lanes into one file per mate.</dd>
+<dt><code>--merge-runs</code></dt><dd>Join different FASTQ sequencing runs (flowcells) too; kept apart otherwise.</dd>
+<dt><code>--interleave</code></dt><dd>Write each FASTQ pair&#x27;s R1 and R2 reads alternately into one file.</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract reads merge lane1.bam lane2.bam --output sample.bam</code></pre>
+<pre><code>wgsextract reads merge run1.bam run2.bam --sample HG002 --output HG002.bam</code></pre>
+<pre><code>wgsextract reads merge --input sample_S1_L001_R1_001.fastq.gz --merge-lanes</code></pre>
+<h2>Output</h2><p>BAM/CRAM: merged.bam or merged.cram (+ index), or --output, keeping each run&#x27;s read group under one sample name (SM). FASTQ: &lt;sample&gt;_R1/_R2.fastq.gz (or _interleaved, or single-end .fastq.gz), BGZF, without changing inputs.</p>
+<h2>Optional tools</h2><p>bcftools, bgzip, samtools</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-reads-merge">Tested</a>: BAM/CRAM merge and per-lane/per-run FASTQ merge checked on fixtures.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_merge_runs.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract reads merge --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/health-acmg.html">
+  <title>wgsextract health acmg | WGS Extract</title>
+  <meta name="description" content="wgsextract health acmg">
+  <meta property="og:title" content="wgsextract health acmg | WGS Extract">
+  <meta property="og:description" content="wgsextract health acmg">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/health-acmg.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract health acmg</span></nav>
+      <article class="doc">
+<h1><code>wgsextract health acmg</code></h1>
+<p class="doc-lede">Research-only ACMG/AMP classes with fastVEP (opt-in); not a diagnosis.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract health acmg [-h] [--vcf-input VCF_INPUT] [--research-acmg] [--sa-dir SA_DIR] [--gff3 GFF3] [--site-data {auto,library,per-run}]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--vcf-input VCF_INPUT</code></dt><dd>Optional override for VCF input file.</dd>
+<dt><code>--research-acmg</code></dt><dd>Required: confirm these automated classes are for research only, not a diagnosis.</dd>
+<dt><code>--sa-dir SA_DIR</code></dt><dd>Folder of fastVEP databases (fastvep sa-build): ClinVar, its protein index, gnomAD, gene constraint, ClinGen, REVEL, SpliceAI, phyloP.</dd>
+<dt><code>--gff3 GFF3</code></dt><dd>Ensembl GRCh38 GFF3 (Homo_sapiens.GRCh38.116.gff3.gz).</dd>
+<dt><code>--site-data {auto, library, per-run}</code></dt><dd>Where gnomAD and SpliceAI come from: library (the --sa-dir databases), per-run (only the input&#x27;s sites, read from gnomAD&#x27;s and Ensembl&#x27;s indexed files and cached in the folder&#x27;s sites/).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract health acmg --vcf-input sample_vep.vcf.gz --research-acmg --sa-dir acmg_sa --gff3 Homo_sapiens.GRCh38.116.gff3.gz</code></pre>
+<h2>Output</h2><p>acmg_annotated.vcf.gz (+ .tbi) with INFO ACMG_CLASS, ACMG_CRITERIA and ACMG_TRANSCRIPT, and acmg_summary.json; research only, not a diagnosis.</p>
+<h2>Required tools</h2><p>bcftools, bgzip, tabix, fastvep</p>
+<h2>Optional tools</h2><p>samtools</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-health-acmg">Experimental</a>: Research-only interpretation; no clinical classification is certified.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/acmg.md">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract health acmg --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

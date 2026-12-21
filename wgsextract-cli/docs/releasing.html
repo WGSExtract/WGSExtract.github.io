@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Releasing | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/releasing.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Releasing</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/releasing.html">
+  <title>Releasing | WGS Extract</title>
+  <meta name="description" content="Releasing">
+  <meta property="og:title" content="Releasing | WGS Extract">
+  <meta property="og:description" content="Releasing">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/releasing.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Releasing</span></nav>
+      <article class="doc">
 <h1 id="releasing">Releasing</h1>
 <p><code>pixi run package-smoke</code> builds a source distribution and a wheel from it, checks that both contain the compact CLI help index, and runs discovery from the installed wheel. Builds generate the index without changing the checkout.</p>
 <p>One <code>vX.Y.Z</code> release ships both the CLI and the WGS Extract desktop app (<code>gui/</code>), which bundles that same CLI release. Most of it is automated; this is the whole sequence, with what to check at each step.</p>
@@ -55,8 +53,8 @@
 <li><strong>Bump the version</strong> on a branch named <code>release-X.Y.Z</code>:</li>
 </ol>
 <pre><code class="language-bash">   python scripts/bump_version.py X.Y.Z</code></pre>
-<p>It sets the version in <code>pyproject.toml</code>, <code>pixi.toml</code> and <code>src/wgsextract_cli/__init__.py</code>, and points the app's bundle at the same release with <code>gui/scripts/bump-wgsextract-cli.py vX.Y.Z</code> (the tag file <code>gui/examples/WGSExtract/scripts/wgsextract-release-tag.txt</code>, the bundle version that names the installers). The release workflow checks all four versions against the tag. It does not update the public <a href="https://wgsextract.github.io/wgsextract-cli/" target="_blank" rel="noopener noreferrer">CLI site</a> (<code>site_src/index.md</code> and <code>install.md</code>), the install guide (<code>docs/installation.md</code>), or the <a href="https://wgsextract.github.io/wgsextract-cli/app/" target="_blank" rel="noopener noreferrer">app site</a> (<code>gui/site_src/index.md</code>, <code>docs.md</code>, <code>wgsextract.md</code>, and <code>gui/site/</code>): those pages keep pointing at the previous published release and its working download links until <code>release.yml</code> finishes preflight and publishes every asset. Once published, <code>release-watch</code> triggers <code>pages.yml</code> and <em>App release watch</em>, and <code>scripts/update_site_release.py --from-github --verify-urls --pin-to-verified</code> updates both public sites and the install guide using staged per-file replacement with best-effort rollback (and <code>wgsextract.github.io</code>'s v6 row via <code>scripts/update_main_site.py</code>) only after confirming the new release and all its installer and archive files are available.</p>
-<p>The current-release tag in <code>site_src/index.md</code> is the published-version source of truth, not the candidate version in <code>pyproject.toml</code>. <code>python scripts/validate_site_sources.py</code> checks current/published version claims, release links and installer filenames in both sites and the install guide against that tag, without network access. Promotion updates only managed current-release claims, links and filenames. Explicit historical lines starting with <code>Since v</code>, <code>Historical note:</code>, or <code>Releases v… and earlier</code> stay unchanged, including their links. Run this check after updating the published pin; do not bump individual pages by hand.</p>
+<p>It sets the version in <code>pyproject.toml</code>, <code>pixi.toml</code> and <code>src/wgsextract_cli/__init__.py</code>, and points the app's bundle at the same release with <code>gui/scripts/bump-wgsextract-cli.py vX.Y.Z</code> (the tag file <code>gui/examples/WGSExtract/scripts/wgsextract-release-tag.txt</code>, the bundle version that names the installers). The release workflow checks all four versions against the tag. It does not update the <a href="../index.html">website</a> (<code>site_src/get.html</code>, <code>install.md</code> and <code>wgsextract.md</code>) or the install guide (<code>docs/installation.md</code>): those pages keep pointing at the previous published release and its working download links until <code>release.yml</code> finishes preflight and publishes every asset. Once published, <code>release-watch</code> triggers <code>pages.yml</code> and <em>App release watch</em>, and <code>scripts/update_site_release.py --from-github --verify-urls --pin-to-verified</code> updates the public site and the install guide using staged per-file replacement with best-effort rollback (and <code>wgsextract.github.io</code>'s v6 row via <code>scripts/update_main_site.py</code>) only after confirming the new release and all its installer and archive files are available.</p>
+<p>The <code>published</code> tag in <code>site_src/get.html</code> is the published-version source of truth, not the candidate version in <code>pyproject.toml</code>. <code>python scripts/validate_site_sources.py</code> checks current/published version claims, release links and installer filenames on the site and the install guide against that tag, without network access. Promotion updates only managed current-release claims, links and filenames. Explicit historical lines starting with <code>Since v</code>, <code>Historical note:</code>, or <code>Releases v… and earlier</code> stay unchanged, including their links. Run this check after updating the published pin; do not bump individual pages by hand.</p>
 <ol>
 <li><strong>Write the release notes</strong> in <code>docs/release-notes/vX.Y.Z.md</code>, in the same PR: what users get, under <code>## Changed</code>, <code>## New</code> and <code>## Fixes</code>, plus <code>## Deprecated</code> when commands are deprecated, and <code>## Desktop app</code> for app changes, ending with a compare link (<code>.../compare/vPREVIOUS...vX.Y.Z</code>). PRs record CLI changes under <code>docs/release-notes/unreleased/</code> (deprecations must be announced there) and app changes under <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/docs/changelog/unreleased/README.md" target="_blank" rel="noopener noreferrer"><code>gui/docs/changelog/unreleased/</code></a>. Assemble both sets of fragments with</li>
 </ol>
@@ -96,7 +94,7 @@
 <p>The "Protect release tags" ruleset lets only admins, maintainers and deploy keys create <code>v*</code> tags, so the workflow pushes the tag with a deploy key: <code>RELEASE_TAG_DEPLOY_KEY</code>, a secret of the <code>release-tag</code> environment, which only <code>main</code> can use. To replace the key, add a new write deploy key and set the secret to its private key (<code>gh secret set RELEASE_TAG_DEPLOY_KEY --env release-tag &lt; key</code>), then delete the old deploy key.</p>
 <p>Without a notes file, even a green Release run leaves the draft with generated notes. <strong>Wait for the entire Release run to pass</strong> before editing and publishing it on GitHub. Don't mark an older version as latest. Do not push release tags by hand: old commits still have the workflow that published on tag pushes before preflight was introduced. Start or retry Release from <code>main</code>.</p>
 <ol>
-<li><strong>Pin the output-contract baseline</strong> once the tag exists, in a follow-up PR: <code>git fetch origin tag vX.Y.Z</code>, then <code>python scripts/output_contracts.py pin --release vX.Y.Z</code> writes <code>contracts/baselines/vX.Y.Z.json</code> (the tag, its commit and a digest) from the tag's own files, and the PR removes any <code>approved_breaks</code> entries the new baseline absorbed. After <code>vX.Y.Z</code> is published and all assets are live, you can also run <code>python scripts/update_site_release.py --from-github --verify-urls --rebuild-gui-site</code> in the same PR to bring the committed fallback copies in <code>site_src/</code>, <code>gui/site_src/</code>, <code>gui/site/</code> and <code>docs/installation.md</code> up to date (<code>pages.yml</code> already resolves the newest published complete release when deploying). Later changes are compared with the pinned baseline; see <a href="output-contracts.html">output contracts</a>.</li>
+<li><strong>Pin the output-contract baseline</strong> once the tag exists, in a follow-up PR: <code>git fetch origin tag vX.Y.Z</code>, then <code>python scripts/output_contracts.py pin --release vX.Y.Z</code> writes <code>contracts/baselines/vX.Y.Z.json</code> (the tag, its commit and a digest) from the tag's own files, and the PR removes any <code>approved_breaks</code> entries the new baseline absorbed. After <code>vX.Y.Z</code> is published and all assets are live, you can also run <code>python scripts/update_site_release.py --from-github --verify-urls</code> in the same PR to bring the committed fallback copies in <code>site_src/</code> and <code>docs/installation.md</code> up to date (<code>pages.yml</code> already resolves the newest published complete release when deploying). Later changes are compared with the pinned baseline; see <a href="output-contracts.html">output contracts</a>.</li>
 </ol>
 <h2 id="2-what-the-apps-release-needs">2. What the app's release needs<a class="heading-anchor" href="#2-what-the-apps-release-needs" aria-label="Link to section">#</a></h2>
 <ul>
@@ -125,13 +123,24 @@
 <li><strong>macOS DeepVariant</strong> (<code>macos-deepvariant-N</code>): Actions &gt; macOS DeepVariant &gt; Run workflow. It publishes the Apple Silicon <code>wgse-deepvariant</code> tarball built from <code>native/deepvariant/</code> and its WGS weights converted from Google's image, with a <code>SHA256SUMS</code> (see <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/native/deepvariant/README.md" target="_blank" rel="noopener noreferrer">native/deepvariant/README.md</a>). Bump <code>WGSE_DEEPVARIANT_VERSION</code> in <code>native/deepvariant/CMakeLists.txt</code> when the package changes.</li>
 <li><strong>Linux DeepVariant</strong> (<code>linux-deepvariant-N</code>): Actions &gt; Linux DeepVariant &gt; Run workflow. It publishes the Linux x86-64 <code>wgse-deepvariant</code> conda packages (CUDA and CPU-only call_variants) built from <code>native/deepvariant/</code> by <code>packaging/wgse-deepvariant</code>, and the WGS weights, with a <code>SHA256SUMS</code>. Bump <code>WGSE_DEEPVARIANT_VERSION</code> and the recipe's <code>version</code> together, then point pixi.toml's <code>deepvariant</code> feature at the new CUDA package's URL and sha256 and run <code>pixi lock</code>.</li>
 </ul>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/releasing.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/releasing.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/releasing.md">docs/releasing.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

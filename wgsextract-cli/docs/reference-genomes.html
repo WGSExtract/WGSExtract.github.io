@@ -1,47 +1,45 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Reference genomes: where they come from | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/reference-genomes.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Reference genomes: where they come from</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/reference-genomes.html">
+  <title>Reference genomes: where they come from | WGS Extract</title>
+  <meta name="description" content="Reference genomes: where they come from">
+  <meta property="og:title" content="Reference genomes: where they come from | WGS Extract">
+  <meta property="og:description" content="Reference genomes: where they come from">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/reference-genomes.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Reference genomes: where they come from</span></nav>
+      <article class="doc">
 <h1 id="reference-genomes-where-they-come-from">Reference genomes: where they come from</h1>
 <p><code>wgsextract ref get CODE</code> (and the app's Library page) downloads a genome from the first source in the catalog (<code>src/wgsextract_cli/assets/reference/seed_genomes.csv</code>) that works. For most genomes that is a copy in this repository's GitHub releases. The original source (NCBI, EBI, UCSC, AWS) is listed after it as an <code>-Alt</code> row, and the install falls back to it automatically. The original servers have been slow and unreliable, so the copies come first (#701).</p>
 <p>For annotation resources, gene maps and benchmark downloads, see <a href="resource-mirrors.html">download mirrors and source rights</a>. Their separate audit deliberately excludes restricted or unclear third-party data.</p>
 <h2 id="listing-the-library">Listing the library<a class="heading-anchor" href="#listing-the-library" aria-label="Link to section">#</a></h2>
-<p><code>wgsextract ref list</code> shows every catalog row (one per source) with its state in your library: installed (with its <code>.fai</code>), unindexed, incomplete (a <code>.partial</code> download) or missing, and its size on disk. <code>--json</code> prints it as the result manifest's <code>details</code> (fields in <a href="https://wgsextract.github.io/wgsextract-cli/api.html" target="_blank" rel="noopener noreferrer">api.md</a>, <code>library_list</code>). Each JSON row includes <code>terms</code>: the source-rights record's upstream source, licence or policy, terms URL, requested credit and known restrictions. For an unspecified grant, <code>reason</code> says what has not been established. <code>url</code> still names the actual download, which can be a mirror. See the <a href="data-source-rights.html">data source-rights inventory</a> for related assets.</p>
+<p><code>wgsextract ref list</code> shows every catalog row (one per source) with its state in your library: installed (with its <code>.fai</code>), unindexed, incomplete (a <code>.partial</code> download) or missing, and its size on disk. <code>--json</code> prints it as the result manifest's <code>details</code> (fields in <a href="../reference/api.html">api.md</a>, <code>library_list</code>). Each JSON row includes <code>terms</code>: the source-rights record's upstream source, licence or policy, terms URL, requested credit and known restrictions. For an unspecified grant, <code>reason</code> says what has not been established. <code>url</code> still names the actual download, which can be a mirror. See the <a href="data-source-rights.html">data source-rights inventory</a> for related assets.</p>
 <p><code>--remote-sizes</code> also looks up each genome's download size from its source (HTTP <code>HEAD</code>, FTP <code>SIZE</code>; each network wait times out after 4 s, and the lookup gives up after 8 s). Sizes found are kept for 30 days in the library's <code>.remote-sizes.json</code>, and later listings show them without going online.</p>
 <p>Use <code>--list --catalog-only</code> to see the shipped catalog without reading a local library. For a local inventory of genomes and annotation assets without opening FASTAs, use <code>wgsextract ref status --inventory-only</code>.</p>
 <h2 id="detecting-the-genome-build">Detecting the genome build<a class="heading-anchor" href="#detecting-the-genome-build" aria-label="Link to section">#</a></h2>
@@ -68,7 +66,7 @@ wgsextract data get cytobands --build hg38</code></pre>
 <h2 id="shared-library-permissions">Shared-library permissions<a class="heading-anchor" href="#shared-library-permissions" aria-label="Link to section">#</a></h2>
 <p>On POSIX systems, new <code>.lock</code> and <code>.guard</code> coordination files use <code>0666</code> filtered by the process umask. For a group-writable reference library, use a shared group, writable directories and a umask such as <code>0002</code> for every writer. Existing guards keep their permissions. If an older guard denies access, ask its owner or administrator to grant the shared users read/write access to the named file and access to its directory. Do not delete guards while any run may be using the library: replacing a guard can break locking between processes.</p>
 <h2 id="deleting-a-genome">Deleting a genome<a class="heading-anchor" href="#deleting-a-genome" aria-label="Link to section">#</a></h2>
-<p><code>wgsextract ref remove CODE</code> (or the file name, such as <code>hs38.fa.gz</code>) deletes a catalog genome from the library's genomes folder, as the app's Library page does: the FASTA, a partial download, its <code>.fai</code>, <code>.gzi</code> and <code>.dict</code>, the bwa and bwa-mem2 indexes, dense suffix-array files, their run manifests and an interrupted index build's staging folders. Its N counts stay, since the library bootstrap ships them for every catalog genome. Only files in the genomes folder itself are deleted; a link there is removed, not what it points to. While another run builds its bwa index or dense suffix array, the delete is refused. With <code>--json</code>, the result's <code>details</code> lists the deleted paths and the bytes freed (fields in <a href="https://wgsextract.github.io/wgsextract-cli/api.html" target="_blank" rel="noopener noreferrer">api.md</a>, <code>library_delete</code>).</p>
+<p><code>wgsextract ref remove CODE</code> (or the file name, such as <code>hs38.fa.gz</code>) deletes a catalog genome from the library's genomes folder, as the app's Library page does: the FASTA, a partial download, its <code>.fai</code>, <code>.gzi</code> and <code>.dict</code>, the bwa and bwa-mem2 indexes, dense suffix-array files, their run manifests and an interrupted index build's staging folders. Its N counts stay, since the library bootstrap ships them for every catalog genome. Only files in the genomes folder itself are deleted; a link there is removed, not what it points to. While another run builds its bwa index or dense suffix array, the delete is refused. With <code>--json</code>, the result's <code>details</code> lists the deleted paths and the bytes freed (fields in <a href="../reference/api.html">api.md</a>, <code>library_delete</code>).</p>
 <h2 id="how-a-copy-is-made-and-checked">How a copy is made and checked<a class="heading-anchor" href="#how-a-copy-is-made-and-checked" aria-label="Link to section">#</a></h2>
 <ul>
 <li><strong>Made like an install:</strong> the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/.github/workflows/mirror_reference_genomes.yml" target="_blank" rel="noopener noreferrer">Mirror reference genomes</a> workflow installs each genome from its original source exactly as a user's install does, using <code>scripts/mirror_reference_genomes.py</code>. It recompresses the file to BGZF, indexes it and checks its sequence-dictionary signature against the catalog's. Then it uploads the BGZF file under its catalog name to a <code>reference-genomes-N</code> release.</li>
@@ -101,13 +99,24 @@ wgsextract data get cytobands --build hg38</code></pre>
 <p>These download from their original source only.</p>
 <p><strong>hs38DH:</strong> <code>GRCh38_full_analysis_set_plus_decoy_hla</code> includes HLA sequences from IMGT/HLA, whose <a href="https://www.ebi.ac.uk/ipd/imgt/hla/licence/" target="_blank" rel="noopener noreferrer">licence</a> is CC BY-ND, explicitly asks people not to mirror the data, and requires permission to redistribute modified data. The composite FASTA is therefore excluded from the new benchmark mirrors (the coordinate-only <code>.fai</code> may be copied). Its copy in <code>v0.1.0</code> predates #701 (reference-genome mirrors) and remains under review there.</p>
 <p>GitHub limits each release file to 2 GiB. Every genome's BGZF file fits.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/reference-genomes.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/reference-genomes.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/reference-genomes.md">docs/reference-genomes.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

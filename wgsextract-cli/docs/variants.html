@@ -1,49 +1,47 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Calling, annotating and typing variants | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/variants.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Calling, annotating and typing variants</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/variants.html">
+  <title>Calling, annotating and typing variants | WGS Extract</title>
+  <meta name="description" content="Calling, annotating and typing variants">
+  <meta property="og:title" content="Calling, annotating and typing variants | WGS Extract">
+  <meta property="og:description" content="Calling, annotating and typing variants">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/variants.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Calling, annotating and typing variants</span></nav>
+      <article class="doc">
 <h1 id="calling-annotating-and-typing-variants">Calling, annotating and typing variants</h1>
-<p>Use the <a href="https://wgsextract.github.io/wgsextract-cli/commands.html" target="_blank" rel="noopener noreferrer">command reference</a> for all callers and options. <a href="variant-confidence.html">Confidence labels and caller accuracy</a> describe what the results can establish; research findings require clinical confirmation. For long reads, also read <a href="ont.html">ONT/PacBio support</a>. To count variants across samples without treating missing calls as reference, see <a href="cohort.html">local cohort summaries</a>.</p>
+<p>Use the <a href="../commands/index.html">command reference</a> for all callers and options. <a href="variant-confidence.html">Confidence labels and caller accuracy</a> describe what the results can establish; research findings require clinical confirmation. For long reads, also read <a href="ont.html">ONT/PacBio support</a>. To count variants across samples without treating missing calls as reference, see <a href="cohort.html">local cohort summaries</a>.</p>
 <h2 id="bcftools-calling-and-consensus">bcftools calling and consensus<a class="heading-anchor" href="#bcftools-calling-and-consensus" aria-label="Link to section">#</a></h2>
 <p><code>call small</code> and <code>call small --variants indel</code> call indexed whole-genome BAM/CRAM contigs in up to <code>--threads</code> workers when threads exceed 1. Sex/ploidy resolve once, and outputs concatenate in reference-index order before indexing. <code>--no-parallel</code>, <code>--threads 1</code>, explicit <code>--region</code>, unindexed inputs, multi-sample inputs or a different input/reference contig order use one stream.</p>
 <p>bcftools subsamples sites deeper than 255 bases with a per-process random stream. SNP calling finds deep stretches in worker pileups, recalls them in one process and splices those records in for exact single-stream parity. Indels never subsample (bcftools skips indel likelihoods above 250 reads), so workers already match. Indels omit INFO/BQBZ and INFO/MQSBZ because bcftools does not compute them for indels and otherwise repeats the previous SNP site's values.</p>
 <p><code>call small --variants indel</code> normalizes IUPAC reference codes to their first alphabetical base (<code>R</code> → <code>A</code>), as VCF requires, preventing full hs38DH calls aborting at ambiguous bases. Ordinary alleles are unchanged. <code>consensus apply</code> reconciles compatible ambiguity in temporary input, not exported VCFs or called ALTs. With <code>--uncalled auto</code>, a gVCF declared by WGS Extract's reference-evidence header or GATK-style reference confidence bands masks uncovered bases as <code>N</code>, even if there are no multi-base reference blocks. Without a declaration, the command checks the first records for reference blocks; for a variant-only VCF, it leaves uncovered positions as reference bases. Regional <code>consensus apply --uncalled n</code> reads only indexed overlapping records, including deletions/gVCF blocks beginning before the region; whole-genome masking is unchanged.</p>
-<p><code>--reference-evidence gvcf</code> (or <code>reference_evidence = &quot;gvcf&quot;</code>) adds <code>bcftools.g.vcf.gz</code> beside the unchanged SNP/indel variant VCF. Every assessed base distinguishes confident/low-quality reference, uncovered, filtered, no-call or ploidy-excluded states. The extra bcftools pass roughly doubles SNP time and adds ~0.4 GB per 30x genome; other callers are to follow. See <a href="reference-evidence.html">reference evidence</a>, <a href="caller-ploidy.html">ploidy</a> and the <a href="variant-confidence.html#opt-in-baq-in-vcf-snp-and-vcf-indel">BAQ/prior choices</a>. Callers and haplogroup commands share <a href="genotype-qc.html">low-depth warnings</a>; they do not change output.</p>
+<p><code>--reference-evidence gvcf</code> (or <code>reference_evidence = &quot;gvcf&quot;</code>) adds <code>bcftools.g.vcf.gz</code> beside the unchanged SNP/indel variant VCF. Every assessed base distinguishes confident/low-quality reference, uncovered, filtered, no-call or ploidy-excluded states. The extra bcftools pass roughly doubles SNP time and adds ~0.4 GB per 30x genome; other callers are to follow. See <a href="reference-evidence.html">reference evidence</a>, <a href="caller-ploidy.html">ploidy</a> and the <a href="variant-confidence.html#opt-in-baq-in-call-small-and-call-small---variants-indel">BAQ/prior choices</a>. Callers and haplogroup commands share <a href="genotype-qc.html">low-depth warnings</a>; they do not change output.</p>
 <h2 id="trios">Trios<a class="heading-anchor" href="#trios" aria-label="Link to section">#</a></h2>
 <p>For set comparisons across callers or family members instead of an inheritance analysis, see <a href="variant-comparison.html">Compare local VCFs</a>.</p>
 <p><code>vcf trio</code> accepts the proband's and parents' VCFs or BAM/CRAMs. <code>--proband</code> wins; otherwise normal <code>--vcf-input</code>/<code>--input</code> selection applies, including explicit <code>--input</code> over a configured VCF. Trio VCFs must have a common reference assembly, supported by matching recognized builds or matching lengths or MD5s on shared contigs. Conflicting builds, lengths, or MD5s are rejected before merge, including conflicts with the FASTA used for gVCF reference blocks. Mixed chr/no-chr names are normalized across primary, random, unplaced and ALT contigs.</p>
@@ -138,13 +136,24 @@ wgsextract health paralogs -i sample.cram --ref hs38.fa.gz --genes SMN1,PMS2,STR
 <p>The <code>&lt;stem&gt;.target-cnv.tsv</code> report includes mean read depth, GC fraction, the GC-matched baseline depth, and a copy-number class (<code>0</code>, <code>1</code>, <code>2</code>, or <code>3+</code>). It also reports the caller's exact GC and expected-coverage bin IDs; these are assigned before rounding the displayed fraction and depth. Use the table and its result manifest together for <a href="panel.html#optional-target-cnv-burden">research panel CNV calibration</a>. The estimate is twice the target-to-autosomal depth ratio. The baseline uses roughly 220 distributed 1 kb windows; reads and bases below quality 20, duplicates, secondary and supplementary alignments are excluded, and overlapping mates are counted once. BED targets cannot contribute their own depth to the baseline. A GC bin is five percentage points wide and needs at least five windows with coverage on at least 80% of their bases. The command refuses sparse baseline coverage or median depth below 10×; a target gets <code>no_call</code> if its GC bin lacks support or its autosome has no covered baseline window. Confidence depends on how far the estimate is from a class boundary relative to baseline depth variation; it is not a validated probability.</p>
 <p>The bundled GIAB v3.5 masks run offline on GRCh37, GRCh38, and T2T-CHM13v2.0. They round difficult intervals outward to 1 kb. Add <code>--download</code> to use the original mask boundaries; this fetches only two public BEDs for the assembly into the reference library, never sending any target or sample data. Masked intervals are usually withheld as <code>specialist_caller_required</code>. These rows report <code>gc_matched_depth</code> and <code>expected_coverage_bin</code> when a matching baseline bin exists, but leave <code>copy_number</code>, <code>confidence</code>, and <code>copy_number_estimate</code> blank. Panel audit excludes these rows from CNV scoring. The exception to withholding a call is an exact whole-gene RefSeq span for a curated deletion locus: GSTM1, GSTT1, UGT2B17, RHD, LCE3B or LCE3C, when present on that reference's primary assembly (for example, GSTT1 has no primary span in the bundled GRCh38 annotations). BED labels alone do not qualify an interval. Relative to GC-matched diploid depth, ratios ≤0.15, 0.35–0.65, and 0.85–1.25 give CN 0, 1, and 2 respectively, with <code>medium</code> confidence and reason <code>masked_region_curated_call</code>. Other ratios stay withheld. At supported loci, the <code>specialist</code> column points to <code>health smn</code>, <code>health cyp2d6</code>, long-read <code>health paralogs</code>, or external <a href="https://github.com/disonchang/RHtyper" target="_blank" rel="noopener noreferrer">RHtyper</a>. A depth call does not determine RHD alleles or blood type. The same recommendations appear in <a href="exon-callability.html">exon callability</a> for known specialist exons.</p>
 <p>The existing sex check supplies the expected CN for non-PAR X and Y targets. Unknown sex and pseudoautosomal targets are not called; a non-PAR Y target in a sample inferred or declared female is <code>not_applicable</code>, not a deletion. This is a screen, not a diagnosis. It does not find breakpoints, resolve paralogs, or distinguish alleles or mosaic states. It is not intended for panels or exomes.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/variants.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/variants.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/variants.md">docs/variants.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

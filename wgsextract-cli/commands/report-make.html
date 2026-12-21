@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/report-make.html">
+  <title>wgsextract report make | WGS Extract</title>
+  <meta name="description" content="wgsextract report make">
+  <meta property="og:title" content="wgsextract report make | WGS Extract">
+  <meta property="og:description" content="wgsextract report make">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/report-make.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract report make</span></nav>
+      <article class="doc">
+<h1><code>wgsextract report make</code></h1>
+<p class="doc-lede">Summarise a sample&#x27;s results (overview, QC, lineage, pharmacogenomics including HLA, ClinVar pathogenic calls in ACMG SF genes with carrier status, microarray files) as a local HTML, Markdown and JSON report with confidence-labelled findings.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract report make [-h] [--download | --no-download] [--workspace DIR] [--sample SAMPLE] [--results DIR] [--format {tsv,parquet}] [--gene-list LIST] [--pgx-context FILE]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
+<dt><code>--workspace WORKSPACE</code></dt><dd>Sample folder whose results are reported (default: the --genome folder, else the --input&#x27;s folder).</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>VCF sample name.</dd>
+<dt><code>--results RESULTS</code></dt><dd>Also read result manifests from this folder (repeatable); only runs on this sample&#x27;s files are used.</dd>
+<dt><code>--format {tsv, parquet}</code></dt><dd>Format of the findings table, &lt;sample&gt;_personal_report_findings.tsv or .parquet (needs pyarrow) (default: tsv)</dd>
+<dt><code>--gene-list GENE_LIST</code></dt><dd>Genes for the ClinVar section: a built-in list (acmg-sf-3.3, acmg-sf-3.2; missing lists need --download), or a TSV (column gene; optional hg19_/hg38_ or build-free chrom, start, end spans) or BED file (gene symbol in column 4) (default: config report_gene_list, else acmg-sf-3.3)</dd>
+<dt><code>--pgx-context PGX_CONTEXT</code></dt><dd>Review these medications against CPIC guidance: a local TOML file listing them (see docs/personal-report.md); it is never uploaded.</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract report make --genome HG002</code></pre>
+<pre><code>wgsextract report make --input sample.cram</code></pre>
+<pre><code>wgsextract report make --genome HG002 --gene-list acmg-sf-3.2</code></pre>
+<pre><code>wgsextract report make --genome HG002 --gene-list my_genes.bed</code></pre>
+<pre><code>wgsextract report make --workspace HG002 --results ~/wgs-out/HG002 --format parquet</code></pre>
+<h2>Output</h2><p>&lt;sample&gt;_personal_report.html, .md and .json and &lt;sample&gt;_personal_report_findings.tsv (or .parquet with --format parquet) in the sample folder (or --outdir); evidence links are relative to the sample folder.</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-report-make">Tested</a>: Report findings and limitations checked on fixture VCFs; not clinical validation.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_personal_report.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract report make --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

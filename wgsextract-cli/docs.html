@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs.html">
+  <title>Docs | WGS Extract</title>
+  <meta name="description" content="Guides for the WGS Extract desktop app and command line.">
+  <meta property="og:title" content="Docs | WGS Extract">
+  <meta property="og:description" content="Guides for the WGS Extract desktop app and command line.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html"><img src="logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="get.html">Get WGS Extract</a></li>
+        <li><a href="files.html">File types</a></li>
+        <li><a href="learn/index.html">Learn</a></li>
+        <li><a href="docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+<section class="page-head page-head-short">
+  <div class="wrap">
+    <h1>Docs</h1>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Guides</h2>
+    <div>
+      <ul class="choices">
+        <li><a href="app/docs/index.html"><span class="choice-title">Desktop app guide</span><span class="choice-detail">Set up the app, add a file, run a task and find your results.</span><svg class="choice-arrow" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg></a></li>
+        <li><a href="guides/command-line.html"><span class="choice-title">Command-line guide</span><span class="choice-detail">Install WGS Extract, look up a command or follow a worked example.</span><svg class="choice-arrow" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg></a></li>
+        <li><a href="guides/genome-files.html"><span class="choice-title">Understanding genome files</span><span class="choice-detail">Learn what your files contain and why coverage and reference genomes matter.</span><svg class="choice-arrow" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg></a></li>
+      </ul>
+      <ul class="link-list">
+        <li><a href="docs/index.html">Command-line topic guides, by task</a></li>
+        <li><a href="guides/install-command-line.html">Installing the command line</a></li>
+        <li><a href="guides/workflows.html">Worked examples</a></li>
+        <li><a href="commands/index.html">Command reference</a></li>
+        <li><a href="docs/migrating-from-v4.html">Moving from WGS Extract v4</a></li>
+        <li><a href="about.html">What changed from v4 and v5</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>When something goes wrong</h2>
+    <div>
+      <p>Most problems come from a missing tool, a file and reference that don’t match, or a job that needs more disk space or memory.</p>
+      <details>
+        <summary>Something is missing</summary>
+        <p>The app lists the tools or reference data the task needs. On the command line, check the requirements before running the task:</p>
+        <pre><code>wgsextract tools needs -- inspect --input sample.cram</code></pre>
+      </details>
+      <details>
+        <summary>A reference error</summary>
+        <p>Check that the reference genome is installed and matches the one used to create your file. Read the error for the reference name.</p>
+      </details>
+      <details>
+        <summary>A job is very slow</summary>
+        <p>If the task supports it, try one chromosome or a small region first. Whole-genome tasks can take hours. See the <a href="docs/hardware.html">hardware guide</a>.</p>
+      </details>
+      <ul class="link-list">
+        <li><a href="docs/error-codes.html">Error codes</a></li>
+        <li><a href="guides/reference.html#troubleshooting">Full troubleshooting checklist</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section split" id="report-a-problem">
+  <div class="wrap">
+    <h2>Report a problem</h2>
+    <div>
+      <p>In the desktop app, choose <strong>Report issue</strong> in the sidebar, then <strong>Preview report</strong>. On the command line, run:</p>
+      <pre><code>wgsextract report-issue --print</code></pre>
+      <p>Review the report before posting it. GitHub issues are public. Leave out genome files, personal details and screenshots that identify you or someone else.</p>
+      <p><a href="https://github.com/WGSExtract/wgsextract-cli/issues/new">Open a new issue on GitHub</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section split" id="reference">
+  <div class="wrap">
+    <h2>Reference</h2>
+    <ul class="link-list">
+      <li><a href="guides/reference.html">Glossary, file extensions and external tools</a></li>
+      <li><a href="docs/error-codes.html">Error codes</a></li>
+      <li><a href="reference/configuration.html">config.toml settings</a></li>
+      <li><a href="reference/api.html">Python API</a></li>
+      <li><a href="reference/certification.html">Command certification</a></li>
+      <li><a href="credits.html">Credits: the tools and data WGS Extract is built on</a></li>
+      <li><a href="guides/reference.html#licences">Data licences</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section split" id="developers">
+  <div class="wrap">
+    <h2>For developers</h2>
+    <ul class="link-list">
+      <li><a href="docs/developer_setup.html">Command-line developer setup</a></li>
+      <li><a href="app/devdocs/index.html">Desktop app developer docs</a></li>
+      <li><a href="guides/desktop-app-architecture.html">Desktop app architecture</a></li>
+      <li><a href="guides/desktop-app-history.html">How the desktop app came about</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Every page</h2>
+    <p><a href="all-pages.html">All documentation pages, A to Z</a></p>
+  </div>
+</section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="releases.html">Releases</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="credits.html">Credits</a></li>
+        <li><a href="history.html">History</a></li>
+        <li><a href="docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="copy.js"></script>
+</body>
+</html>

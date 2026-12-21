@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/vcf-compare.html">
+  <title>wgsextract vcf compare | WGS Extract</title>
+  <meta name="description" content="wgsextract vcf compare">
+  <meta property="og:title" content="wgsextract vcf compare | WGS Extract">
+  <meta property="og:description" content="wgsextract vcf compare">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/vcf-compare.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract vcf compare</span></nav>
+      <article class="doc">
+<h1><code>wgsextract vcf compare</code></h1>
+<p class="doc-lede">Compare normalized small alleles across local callsets.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract vcf compare [-h] --callset LABEL=PATH [--sample LABEL=SAMPLE] [--gvcf LABEL=PATH] [--mode {concordance,shared,unique}] [--include LABEL] [--exclude LABEL] [--reference-evidence {none,gvcf}] [--allow-unverified-build] [--atomize] [--bed BED | --region REGION] [--format {tsv,parquet}] [--emit-vcf] [--emit-partition-vcfs] [--emit-variants]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--callset CALLSET</code></dt><dd>Local VCF, gVCF or BCF (repeat for at least two labels).</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>Sample for a labelled input with multiple samples.</dd>
+<dt><code>--gvcf GVCF</code></dt><dd>Explicit local gVCF evidence for a labelled callset.</dd>
+<dt><code>--mode {concordance, shared, unique}</code></dt><dd>Report all pairs, or select alleles shared by an include group.</dd>
+<dt><code>--include INCLUDE</code></dt><dd>Required carrier in shared/unique mode; repeat.</dd>
+<dt><code>--exclude EXCLUDE</code></dt><dd>Required absence in shared/unique mode; repeat.</dd>
+<dt><code>--reference-evidence {none, gvcf}</code></dt><dd>Require callable gVCF evidence for strict exclusion (default: none).</dd>
+<dt><code>--allow-unverified-build</code></dt><dd>Allow unknown builds with a warning; never bypass a known mismatch.</dd>
+<dt><code>--atomize</code></dt><dd>Compare primitive sequence alleles instead of complex alleles; requires --ref.</dd>
+<dt><code>--bed BED</code></dt><dd>BED scope in normalized coordinates (zero-based, half-open).</dd>
+<dt><code>--region REGION</code></dt><dd>One contig or interval in normalized coordinates (one-based, inclusive).</dd>
+<dt><code>--format {tsv, parquet}</code></dt><dd>Concordance table format: tsv (default) or parquet (needs pyarrow).</dd>
+<dt><code>--emit-vcf</code></dt><dd>Write an indexed single-sample anchor VCF (first callset or first include).</dd>
+<dt><code>--emit-partition-vcfs</code></dt><dd>Write indexed shared, only_a and only_b VCFs for two-callset concordance.</dd>
+<dt><code>--emit-variants</code></dt><dd>Also write per-allele states in concordance mode (always on in family modes).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract vcf compare --callset a=a.vcf.gz --callset b=b.vcf.gz --ref GRCh38.fa</code></pre>
+<pre><code>wgsextract vcf compare --mode unique --callset c=c.vcf.gz --callset p=p.g.vcf.gz --include c --exclude p --emit-vcf</code></pre>
+<h2>Output</h2><p>compare.summary.json/.tsv (or .parquet) and optional per-allele/partition VCFs.</p>
+<h2>Required tools</h2><p>bcftools</p>
+<h2>Optional tools</h2><p>samtools, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-vcf-compare">Validated</a>: Normalized allele and gVCF comparison checked on a 12 kb HG002 slice; no whole-genome or inheritance claim.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1295#issuecomment-7160979567">Test evidence</a>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_compare.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract vcf compare --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

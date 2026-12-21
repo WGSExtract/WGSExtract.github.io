@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/call-all.html">
+  <title>wgsextract call all | WGS Extract</title>
+  <meta name="description" content="wgsextract call all">
+  <meta property="og:title" content="wgsextract call all | WGS Extract">
+  <meta property="og:description" content="wgsextract call all">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/call-all.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract call all</span></nav>
+      <article class="doc">
+<h1><code>wgsextract call all</code></h1>
+<p class="doc-lede">Call SNPs, indels, SVs and CNVs together.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract call all [-h] [-r REGION] [--types LIST] [--merge] [--reference-evidence {none,gvcf}] [--sv-caller {delly,pbsv,sniffles}] [--cnv-caller {delly,cnvpytor,spectre}] [--help-all]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>-r, --region REGION</code></dt><dd>One region, a comma-separated list, or BED (Delly/Sniffles without SNP/indel calling); pbsv: one region only.</dd>
+<dt><code>--types TYPES</code></dt><dd>Comma-separated variant types to call: snp and indel (bcftools), sv (as call sv picks the caller) and cnv (as call cnv picks the caller).</dd>
+<dt><code>--merge</code></dt><dd>Merge the called types into one variants.vcf.gz (+ .tbi), variants.g.vcf.gz with the gVCF, or variants_&lt;caller&gt;.vcf.gz for SV/CNV alone, in place of each type&#x27;s own VCF.</dd>
+<dt><code>--reference-evidence {none, gvcf}</code></dt><dd>gvcf: write SNPs and indels as one gVCF, bcftools.g.vcf.gz (+ .tbi), with reference blocks, in place of snps.vcf.gz and indels.vcf.gz; none: the variant VCFs.</dd>
+<dt><code>--sv-caller {delly, pbsv, sniffles}</code></dt><dd>SV caller (default: as call sv picks: sniffles for ONT or long reads, pbsv/sniffles for PacBio, else delly).</dd>
+<dt><code>--cnv-caller {delly, cnvpytor, spectre}</code></dt><dd>CNV caller (default: as call cnv picks: spectre for ONT, PacBio or long reads, else delly).</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--ploidy PLOIDY</code></dt><dd>SNP and indel ploidy name or value, as for call small.</dd>
+<dt><code>--cnv-ploidy CNV_PLOIDY</code></dt><dd>CNV baseline ploidy, as call cnv&#x27;s --ploidy (default: 2).</dd>
+<dt><code>--pacbio</code></dt><dd>PacBio HiFi/CCS data, as for call sv.</dd>
+<dt><code>--ont</code></dt><dd>Oxford Nanopore data, as for call sv.</dd>
+<dt><code>--long-read</code></dt><dd>Long-read data, as for call sv.</dd>
+<dt><code>--ccs</code></dt><dd>pbsv CCS/HiFi thresholds, as for call sv.</dd>
+<dt><code>--tandem-repeats TANDEM_REPEATS</code></dt><dd>Tandem-repeat BED for pbsv or Sniffles, as for call sv.</dd>
+<dt><code>--qc-min-depth QC_MIN_DEPTH</code></dt><dd>Warn below mean depth (0 disables; default: config qc_min_*_depth).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract call all --input sample.cram --types snp,indel --merge</code></pre>
+<pre><code>wgsextract call all --input sample.cram --types snp,indel,sv,cnv</code></pre>
+<h2>Output</h2><p>Each type&#x27;s own VCF (snps.vcf.gz, indels.vcf.gz, the SV caller&#x27;s VCF, cnv.vcf.gz), with --reference-evidence gvcf one bcftools.g.vcf.gz for SNPs and indels instead; --merge replaces them with variants.vcf.gz (variants.g.vcf.gz with the gVCF) (+ .tbi).</p>
+<h2>Required tools</h2><p>bcftools, samtools, tabix</p>
+<h2>Optional tools</h2><p>bgzip, cnvpytor, delly, mosdepth, pbsv, sniffles, spectre</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-call-all">Tested</a>: SNP/indel and gVCF orchestration checked on fixture alignments.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_call.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract call all --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Y-DNA and mitochondrial workflows | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/lineage.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Y-DNA and mitochondrial workflows</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/lineage.html">
+  <title>Y-DNA and mitochondrial workflows | WGS Extract</title>
+  <meta name="description" content="Y-DNA and mitochondrial workflows">
+  <meta property="og:title" content="Y-DNA and mitochondrial workflows | WGS Extract">
+  <meta property="og:description" content="Y-DNA and mitochondrial workflows">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/lineage.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Y-DNA and mitochondrial workflows</span></nav>
+      <article class="doc">
 <h1 id="y-dna-and-mitochondrial-workflows">Y-DNA and mitochondrial workflows</h1>
 <pre><code class="language-bash">wgsextract call mt --input sample.cram
 # First use: explicitly allow missing public trees/tables to be downloaded
@@ -109,7 +107,7 @@ wgsextract lineage y-private --input sample.cram --download
 # T2T, or a single-sample VCF/BCF with FORMAT/AD (DeepVariant, GATK, bcftools).
 wgsextract lineage y-private --input sample.vcf.gz --build t2t</code></pre>
 <ul>
-<li><strong>Novel</strong> means the call's alleles are in no installed marker set: on GRCh38 (primary) the <a href="#opt-in-ybrowse-y-snp-calling-grch38-only">YBrowse snapshot</a> and the <code>yfull-ybrowse-positions</code> module of the pinned YFull YTree; on T2T-CHM13v2.0 only the YFull positions, since the YBrowse snapshot is GRCh38 only (<code>known_markers_partial</code> warning). A call at a known site with other alleles is still a candidate, noted <code>known site, other allele</code>. GRCh37/hg19 and other Y assemblies are refused: realign first. The input must name one primary Y contig. With a contig length in the header, this can be <code>chrY</code>, <code>Y</code>, or the primary Y's RefSeq/GenBank accession.</li>
+<li><strong>Novel</strong> means the call's alleles are in no installed marker set: on GRCh38 (primary) the <a href="#opt-in-ybrowse-y-snp-calling-grch38-and-grch37-lifted-locally">YBrowse snapshot</a> and the <code>yfull-ybrowse-positions</code> module of the pinned YFull YTree; on T2T-CHM13v2.0 only the YFull positions, since the YBrowse snapshot is GRCh38 only (<code>known_markers_partial</code> warning). A call at a known site with other alleles is still a candidate, noted <code>known site, other allele</code>. GRCh37/hg19 and other Y assemblies are refused: realign first. The input must name one primary Y contig. With a contig length in the header, this can be <code>chrY</code>, <code>Y</code>, or the primary Y's RefSeq/GenBank accession.</li>
 <li><strong>Callable mask:</strong> calls are made, or read from a VCF, only inside the bundled Poz regions (the CombBED/McDonald/Poznik union, ~11.65 Mb on GRCh38, ~11.5 Mb on T2T). It leaves out both PARs and the Yq12 heterochromatin, and most ampliconic, palindromic and other low-mappability sequence; per-site structural classes are not labelled.</li>
 <li><strong>Filters</strong>, in order: FILTER PASS or missing, QUAL ≥ <code>--min-qual</code> (30), ALT reads ≥ <code>--min-alt-reads</code> (10), ALT fraction ≥ <code>--min-af</code> (0.9) of the reads of every allele in FORMAT/AD (a call missing any AD value fails). SNVs only. A BAM/CRAM is called haploid with bcftools, counting reads with MAPQ ≥ <code>--min-mapq</code> (20) and bases with quality ≥ <code>--base-quality</code> (20); a VCF's mapping filters are its caller's. The marker sets are read from the <code>--ref</code> library (or the library holding its FASTA) when it has them, else from the configured library.</li>
 <li><strong>QC:</strong> more than 50 candidates raises <code>y_private_excess</code>: suspect contamination, a mismatched reference, poor data or a marker set that misses the lineage. A female sample, or reads of several samples, are refused.</li>
@@ -172,13 +170,24 @@ wgsextract call y --ybrowse --input sample.b37.bam --ref /path/to/hs37d5.fa.gz -
 <p><code>wgsextract data get mitoleaf</code> explicitly downloads the 3.8 MB mitoLEAF Table S4 spreadsheet into the configured reference library. Like other <code>data get</code> operations, the command itself authorizes the public-data download; no sample data is sent. No lineage command downloads or uses this table yet. <code>data check mitoleaf</code> verifies the installed SHA-256 offline; <code>data list</code> shows its installation status and <code>data remove mitoleaf</code> removes it. Use <code>--ref /path/to/reference-library</code> to select another library.</p>
 <p>Credit: Nicole Huber, Noah Hurmer, Arne Dür and Walther Parson (2025), <em>mitoLEAF: mitochondrial DNA Lineage, Evolution, Annotation Framework</em>, <a href="https://doi.org/10.1093/nargab/lqaf079" target="_blank" rel="noopener noreferrer">NAR Genomics and Bioinformatics 7(2):lqaf079</a>. The unmodified table is <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. We pin the corrected 2026-04-28 version, <a href="https://doi.org/10.5281/zenodo.19845072" target="_blank" rel="noopener noreferrer">DOI 10.5281/zenodo.19845072</a> (<a href="https://doi.org/10.5281/zenodo.15124030" target="_blank" rel="noopener noreferrer">concept DOI 10.5281/zenodo.15124030</a>). It contains 61,295 published GenBank mitogenomes with accession, haplogroup and a filtered, difference-coded haplotype relative to rCRS.</p>
 <p>Closest-mitogenome ranking is not yet available. The table uses SAM2's phylogenetic indel placement and removes a published list of pathogenic variants. Comparisons must reconcile both conventions with sample calls and exclude positions without usable sample evidence before reporting a rank.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/lineage.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/lineage.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/lineage.md">docs/lineage.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

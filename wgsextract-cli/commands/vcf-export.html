@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/vcf-export.html">
+  <title>wgsextract vcf export | WGS Extract</title>
+  <meta name="description" content="wgsextract vcf export">
+  <meta property="og:title" content="wgsextract vcf export | WGS Extract">
+  <meta property="og:description" content="wgsextract vcf export">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/vcf-export.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract vcf export</span></nav>
+      <article class="doc">
+<h1><code>wgsextract vcf export</code></h1>
+<p class="doc-lede">Export one row per ALT with annotations and provenance to TSV, Parquet or SQLite.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract vcf export [-h] [--vcf-input VCF_INPUT] [--gene GENE] [--genes GENES] [--gene-file FILE] [--preset NAME] [--bed FILE] [--pad-kb PAD_KB] [-r REGION] [--sample SAMPLE] [--all-alleles] [--pharmcat-json FILE] [--no-sqlite] [--format {tsv,parquet}]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--vcf-input VCF_INPUT</code></dt><dd>Input VCF file path.</dd>
+<dt><code>--gene GENE</code></dt><dd>Keep a gene by symbol (repeatable).</dd>
+<dt><code>--genes GENES</code></dt><dd>Comma-separated gene symbols (repeatable).</dd>
+<dt><code>--gene-file GENE_FILE</code></dt><dd>File of gene symbols (whitespace or comma-separated; # starts a comment).</dd>
+<dt><code>--preset {pharmacogenes, hla, autoimmune, acmg-sf, cardiac}</code></dt><dd>Gene panel preset (repeatable): pharmacogenes, hla, autoimmune, acmg-sf, cardiac</dd>
+<dt><code>--bed BED</code></dt><dd>BED or BED.gz panel, unioned with the selected gene spans.</dd>
+<dt><code>--pad-kb PAD_KB</code></dt><dd>Padding on each side of a gene span, in kb (default: 0).</dd>
+<dt><code>-r, --region REGION</code></dt><dd>Chromosomal region(s); when a panel is given, restrict its union to these regions.</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>Sample whose genotypes to use (default: the first).</dd>
+<dt><code>--all-alleles</code></dt><dd>Also export ALT alleles the sample doesn&#x27;t carry (0/0 calls, no-calls, the other ALT of a 0/1 multi-allelic site).</dd>
+<dt><code>--pharmcat-json PHARMCAT_JSON</code></dt><dd>PharmCAT&#x27;s &lt;stem&gt;.phenotype.json (from &#x27;health pgx&#x27;), to add its diplotype and phenotype to rows in those genes.</dd>
+<dt><code>--no-sqlite</code></dt><dd>Write only the table file.</dd>
+<dt><code>--format {tsv, parquet}</code></dt><dd>Table file format: tsv, or parquet (needs pyarrow) (default: tsv)</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract vcf export --vcf-input sample.vcf.gz --bed targets.bed</code></pre>
+<pre><code>wgsextract vcf export --vcf-input sample.vcf.gz --preset acmg-sf --region chr17</code></pre>
+<pre><code>wgsextract vcf export --vcf-input clinvar_annotated.vcf.gz --format parquet</code></pre>
+<h2>Output</h2><p>&lt;input stem&gt;_variants.tsv (or .parquet with --format parquet) and &lt;input stem&gt;_variants.sqlite: one row per variant allele, with its annotations.</p>
+<h2>Required tools</h2><p>bcftools</p>
+<h2>Optional tools</h2><p>bgzip, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-vcf-export">Tested</a>: Tabular exports checked against fixture variant calls.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_table.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract vcf export --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

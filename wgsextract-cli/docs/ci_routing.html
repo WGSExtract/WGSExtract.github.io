@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CI routing and cache budget | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/ci_routing.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>CI routing and cache budget</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/ci_routing.html">
+  <title>CI routing and cache budget | WGS Extract</title>
+  <meta name="description" content="CI routing and cache budget">
+  <meta property="og:title" content="CI routing and cache budget | WGS Extract">
+  <meta property="og:description" content="CI routing and cache budget">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/ci_routing.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">CI routing and cache budget</span></nav>
+      <article class="doc">
 <h1 id="ci-routing-and-cache-budget">CI routing and cache budget</h1>
 <p>PR area checks diffs the PR's <strong>base...head</strong>, not just the latest commit. <code>--no-renames</code> includes deletions and both sides of moves. Unknown paths run the full CLI matrix; mixed PRs run the union of their areas.</p>
 <p>When moving modules, audit workflow <code>paths</code> filters as well as the import graph and ownership/review path lists. The remote-resource/real-chip concordance workflow covers <code>commands/microarray/**</code>, the remaining flat <code>core/microarray_*.py</code> modules, and <code>core/microarray/**</code>; Markdown exclusions still apply.</p>
@@ -266,7 +264,7 @@ just certify --remote macos-arm64 --remote-config /path/to/config.toml --platfor
 <li>routing/action-policy tests on CI scripts/workflows and test changes, not arbitrary prose mentioned by routing fixtures;</li>
 <li><code>scripts/validate_site_sources.py</code> (existing source/front-matter validation).</li>
 </ul>
-<p><code>DOCS_TEST_TARGETS</code> in <code>scripts/ci_test_dependencies.py</code> is the available target inventory, not an unconditional test batch. The router outputs <code>docs_tests</code> and <code>site_validation</code>. Prose outside <code>site_src/</code> and <code>gui/site_src/</code> selects only the repository guards; ordinary site prose also runs both source validators with system Python and no package installation. Reference page templates and the configuration guide also select the site generation test. Version/changelog prose does not run release-script tests.</p>
+<p><code>DOCS_TEST_TARGETS</code> in <code>scripts/ci_test_dependencies.py</code> is the available target inventory, not an unconditional test batch. The router outputs <code>docs_tests</code> and <code>site_validation</code>. Prose outside <code>site_src/</code> selects only the repository guards; ordinary site prose also runs the source validator with system Python and no package installation. Reference page templates and the configuration guide also select the site generation test. Version/changelog prose does not run release-script tests.</p>
 <p>When the CLI lane is selected, <code>docs_tests</code> is empty: affected freshness checks are collected through their imports and declared inputs in that selection. Freshness therefore runs in one lane, not both. CI-only policy checks likewise run in their dedicated job, not again in the documentation job. The same routing/output contract applies to PR and merge-queue diffs, and <code>required</code> still waits for the selected docs or CLI checks. For example, <code>site_src/cli.md</code> cannot bypass the generated-card freshness assertion, and <code>native/bench/power.py</code> runs its unit tests through CLI pytest.</p>
 <h4 id="repository-guards">Repository guards<a class="heading-anchor" href="#repository-guards" aria-label="Link to section">#</a></h4>
 <p>Declare <code>REPOSITORY_GUARD = True</code> at module level in a test that checks repository contents across diffs. The retired-command scan in <code>tests/test_command_renames.py</code> walks the whole repository, Markdown included. No import or path literal linked it to #2386 (a <code>gui/next/tests/*.ts</code>-only change listing retired op names), so that change skipped the scan and merged red main (#2425). The GUI locator guard below checks test locators against English UI text. Every non-empty diff selects these guards. They add no CLI lane, and a path read only by a guard doesn't start one. Alone they run in the documentation job (and in generic certification). A diff that touches CI paths runs them in the <code>ci-policy</code> job instead, because <code>ci_test_targets</code> selects them and <code>docs_tests</code> drops anything in <code>ci_tests</code>. With product changes the CLI lanes collect them, including pure-move PRs (<code>scripts/ci_moves.py</code> / <code>scripts/ci_changes.py</code>) and the Ubuntu symbol-mode impact gate (<code>scripts/ci_impact_gate.py</code>, which inherits <code>docs_test_targets</code> into its shared set). Smoke-only OS lanes (<code>os_selection</code> when <code>cli=false</code>) omit them because <code>docs_tests</code> or <code>ci_tests</code> runs them instead. In the merge queue the documentation or <code>ci-policy</code> job runs them for non-CLI entries, and the queue smoke suite runs them whenever it has runners, so CLI entries scan the merged tree too. The selector cannot import a guard's skip rules, so binary or ignored paths select it too.</p>
@@ -448,13 +446,24 @@ python scripts/ci_admission.py --since 2026-12-01T00:00:00Z --until 2026-12-15T0
 <p>The same report publishes one dated row per scheduled Ubuntu nightly in the previous completed UTC week, linking the nightly, replay artifact (when present) and confirmed misses' PR selection receipts. Counts are distinct failing files within a nightly, not deduplicated incidents across a rolling window. Missing, expired or legacy artifacts without a denominator are <strong>unavailable</strong>, not zero. Replay completion alone does not prove negative PR coverage: without complete verified receipts, 0/N is a partial lower bound, not a measured zero. A measured zero requires a nonzero failing-file denominator and verified inclusion for every observed failing case. Mixed confirmed escapes and verified non-escapes can also establish a measured rate when every failing file is resolved; N/N with confirmed receipts remains measured. Missing or incompatible coverage receipts retain lower-bound or unavailable states; 0/0 has no rate. The report links both escape and non-escape PR selection receipts. These figures do not change the nightly kill-switch calculation (confirmed files / observed failing files, compared unrounded with the same threshold).</p>
 <p>Reproduce the previous completed week's full report with <code>python -m scripts.ci_efficiency_report --repository WGSExtract/wgsextract-cli --as-of 2026-12-19</code>. The date fixes the window, not GitHub artifact retention or later comment edits. On 2026-12-19 the 2026-12-07–2026-12-14 window contained seven scheduled Ubuntu runs: two had legacy receipt lists without denominators and five had no available replay report. The attributable rate for that window is <strong>unavailable</strong>, not a measured zero. The <a href="https://github.com/WGSExtract/wgsextract-cli/actions/runs/47928829398/artifacts/16112151315" target="_blank" rel="noopener noreferrer">first nightly's artifact</a> and <a href="https://github.com/WGSExtract/wgsextract-cli/actions/runs/49044651266/artifacts/16647811112" target="_blank" rel="noopener noreferrer">second legacy artifact</a> are the denominator-less receipts. The four advisory omissions in 215 historical selection receipts ran under legacy fallback and are <strong>not confirmed escapes</strong>; see the <a href="https://github.com/WGSExtract/wgsextract-cli/issues/2786#issuecomment-7828512241" target="_blank" rel="noopener noreferrer">parent reconciliation</a>.</p>
 <p>CI-1 hosted timing, recorded 2026-12-19: the successful <a href="https://github.com/WGSExtract/wgsextract-cli/actions/runs/50449772026/job/155665004365" target="_blank" rel="noopener noreferrer">PR routing step</a> ran from 05:37:08 to 05:37:33 UTC (<strong>25 seconds</strong>, GitHub step timestamps). This is one hosted observation, not a before/after savings measurement. The router's <code>Route time</code> summary is instrumentation; local unit-test durations do not establish hosted speedup.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/ci_routing.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ci_routing.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ci_routing.md">docs/ci_routing.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

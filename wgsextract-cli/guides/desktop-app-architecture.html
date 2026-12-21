@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/guides/desktop-app-architecture.html">
+  <title>One TypeScript app, three desktops. | WGS Extract</title>
+  <meta name="description" content="WGS Extract GUI is one TypeScript app, packaged with Tauri for Windows, macOS, and Linux.">
+  <meta property="og:title" content="One TypeScript app, three desktops. | WGS Extract">
+  <meta property="og:description" content="WGS Extract GUI is one TypeScript app, packaged with Tauri for Windows, macOS, and Linux.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/guides/desktop-app-architecture.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs.html#developers">For developers</a> / <span aria-current="page">One TypeScript app, three desktops.</span></nav>
+      <article class="doc">
+<h1>One TypeScript app, three desktops.</h1>
+<p class="doc-lede"><abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract <abbr title="GUI: Graphical User Interface of windows with menus, buttons and pages to adjust settings before initiating a command to the back-end CLI.">GUI</abbr> renders a CLI-tool bundle with a TypeScript Web UI and a local Node backend, and Tauri packages both as a native desktop app for Windows, macOS, and Linux.</p>
+<section>
+
+
+
+<h2>Shared TypeScript</h2>
+<p>Bundle loading, localization, rendering, setup state, configuration, and command execution live in one TypeScript codebase.</p>
+
+
+<h2>Local Node server</h2>
+<p>A Node server runs bundle actions and platform-specific setup scripts, streams terminal output, and serves the Web UI on a loopback port behind a per-launch token. Packaged apps include Node; users do not need a separate Node installation.</p>
+
+
+<h2>Tauri shell</h2>
+<p>Tauri wraps the Web UI in a native window, bundles the Node runtime, and adds native menus, file pickers, installers, and signed self-updates.</p>
+
+
+
+</section>
+<section>
+
+<h2>From bundle to desktop</h2>
+<ul>
+<li><code>app/shared</code> holds shared rendering, localization, and types; <code>app/web/src/client</code> is the browser UI and <code>app/web/src/server</code> owns loading, setup, actions, and config.</li>
+<li>Every bundle load validates its manifest and pages. <strong>Load Bundle...</strong> opens a <code>manifest.json</code> or a <code>.zip</code>, <code>.tar</code>, <code>.tar.gz</code>/<code>.tgz</code>, or gzipped manifest archive on all three platforms.</li>
+<li>Bundle scripts resolve by host platform, with distro-specific Linux folders and a POSIX fallback. The WGSExtract <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> runs natively on Windows without <abbr title="WSL: Windows Subsystem for Linux: a Windows feature for running Linux environments.">WSL</abbr> or <a class="term-link" href="https://www.msys2.org/" title="MSYS2: Minimal SYStem 2: a Windows environment that provides Unix-like tools and package management.">MSYS2</a>.</li>
+<li>Configuration and workspaces stay in platform-standard app data directories. WGSExtract settings preserve <abbr title="TOML: Tom&#x27;s Obvious Minimal Language: a human-readable configuration file format.">TOML</abbr> boolean and numeric types; invalid saved types warn and use defaults without rewriting the file.</li>
+<li><code>app/web/packagers/tauri</code> supplies the Rust desktop shell. Installers take their app name and version from the embedded bundle; the WGSExtract app's version is the release tag of the <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> it bundles.</li>
+</ul>
+<p>Tagged releases build on Windows, macOS, and Linux with a signed Tauri updater feed. macOS has separate signed, notarized Apple Silicon and Intel builds, not a universal DMG. Windows and Linux packages are x64; native <abbr title="ARM64: 64-bit ARM architecture: the native processor architecture used by Apple Silicon and many Linux servers.">ARM64</abbr> packaging for those platforms is still a follow-up.</p>
+<p><a href="../app/devdocs/distribution.html">Distribution details</a> cover packaging, signing, updates, and uninstall hooks. Earlier SwiftUI, Sparkle, and Electron implementations are not part of the current app.</p>
+
+</section>
+<section>
+
+<h2>Privacy and network boundary</h2>
+<p><abbr title="WGS: Whole Genome Sequencing: sequencing that reads across nearly all of the genome for reusable analysis.">WGS</abbr> Extract separates two different user needs across two layers:</p>
+<ul>
+<li><strong><abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> back-end (<code>wgsextract</code>):</strong> Strictly offline by default. Ordinary analysis, inspection, and reporting commands never initiate network traffic, never check for updates, and never install tools or reference files silently. Network access happens only through explicit install/download subcommands or explicit opt-in flags (<code>--download</code>, <code>--online</code>, <code>--remote-sizes</code>, or <code>allow_reference_downloads = true</code>).</li>
+<li><strong>Desktop <abbr title="GUI: Graphical User Interface of windows with menus, buttons and pages to adjust settings before initiating a command to the back-end CLI.">GUI</abbr> front-end:</strong> Makes no outbound requests before the first-launch network choice. <strong>OK</strong> starts setup if needed in <strong>Full</strong> mode and enables <strong>Check for updates at launch</strong>, which is off by default. <strong>Not now</strong> opens <strong>Settings → Network &amp; Privacy</strong> without connecting. <strong>Low</strong> defers large automatic downloads, <strong>Off</strong> blocks outbound operations, and <strong>Privacy mode</strong> pauses automatic connections. Missing public data can be installed from a prompt or an explicit download action; remote features that send sample-derived data, such as the remote Genome Viewer, require separate per-action consent.</li>
+</ul>
+<p>Read the full contract in <a href="../app/devdocs/architecture.html#privacy-and-network-boundary" title="GUI: Graphical User Interface of windows with menus, buttons and pages to adjust settings before initiating a command to the back-end CLI.">GUI Architecture (privacy boundary)</a> and the user-facing <a href="../app/docs/privacy.html">Desktop App Privacy guide</a>.</p>
+
+</section>
+<section>
+
+<h2>Running it</h2>
+<pre><code>make setup    # user-level tools, locked dependencies, hooks, smoke check
+make run      # Web UI in a browser
+make tauri    # desktop app in dev mode
+make package  # installers for this host</code></pre>
+<p>On Windows, use <code>powershell -ExecutionPolicy Bypass -File .\make.ps1 &lt;target&gt;</code> with the same target names. Setup never elevates or installs system packages; see <a href="../app/devdocs/developer_setup.html">developer setup</a> for <abbr title="OS: Operating System: the platform running the application, such as macOS, Linux, or Windows.">OS</abbr> prerequisites.</p>
+
+</section>
+<section>
+
+<h2>Earlier experiments</h2>
+<p>Before settling on one app, the project prototyped native SwiftUI and AppKit apps, a Swift <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr>, Electron, and renderers in Rust, Go, C++, .NET, Dart, Kotlin, <a class="term-link" href="https://www.python.org/">Python</a>, and Mojo, with benchmarks across all of them. That work is preserved on the <a href="https://github.com/theontho/gui-for-cli/tree/old-experimental"><code>old-experimental</code></a> branch.</p>
+
+</section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

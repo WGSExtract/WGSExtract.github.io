@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/lineage-y-str.html">
+  <title>wgsextract lineage y-str | WGS Extract</title>
+  <meta name="description" content="wgsextract lineage y-str">
+  <meta property="og:title" content="wgsextract lineage y-str | WGS Extract">
+  <meta property="og:description" content="wgsextract lineage y-str">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/lineage-y-str.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract lineage y-str</span></nav>
+      <article class="doc">
+<h1><code>wgsextract lineage y-str</code></h1>
+<p class="doc-lede">Count Y-STR repeats (FamilyTreeDNA Y-12 to Y-111, PowerPlex Y23, Yfiler Plus) from a BAM/CRAM for genealogy matching.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract lineage y-str [-h] [--force] [--panel {Y-12,Y-25,Y-37,Y-67,Y-111,PPY23,YfilerPlus,extended,all}] [--build {hg19,hg38,t2t}] [--compare FTDNA_CSV] [--help-all]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--force</code></dt><dd>Run Y-DNA analysis even when the sample is declared or detected female.</dd>
+<dt><code>--panel {Y-12, Y-25, Y-37, Y-67, Y-111, PPY23, YfilerPlus, extended, all}</code></dt><dd>Marker panel: FamilyTreeDNA Y-12 to Y-111, PowerPlex Y23, Yfiler Plus, extended (uncalibrated HipSTR additions), or all (default: Y-111).</dd>
+<dt><code>--build {hg19, hg38, t2t}</code></dt><dd>Override the detected reference build for this run.</dd>
+<dt><code>--compare COMPARE</code></dt><dd>Local FamilyTreeDNA Y-STR CSV export to compare calls against (writes concordance TSV and JSON beside the usual outputs).</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--min-reads MIN_READS</code></dt><dd>Spanning reads needed to support a repeat count (default: 2).</dd>
+<dt><code>--min-fraction MIN_FRACTION</code></dt><dd>Share of spanning reads that must agree (default: 0.6).</dd>
+<dt><code>--min-mapq MIN_MAPQ</code></dt><dd>Minimum mapping quality for single-copy markers (default: 20).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract lineage y-str --input sample.cram --panel Y-37</code></pre>
+<pre><code>wgsextract lineage y-str --input sample.cram --compare ftdna.csv</code></pre>
+<h2>Output</h2><p>ystr/: &lt;sample&gt;.ystr.tsv, &lt;sample&gt;.ftdna.csv (FTDNA marker order) and run.json; with --compare, also &lt;sample&gt;.ystr.concordance.tsv and .json.</p>
+<h2>Required tools</h2><p>samtools</p>
+<h2>Optional tools</h2><p>bcftools</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-lineage-y-str">Tested</a>: Fixture Y-STR outputs and no-call cases.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ystr.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract lineage y-str --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

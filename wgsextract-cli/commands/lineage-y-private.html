@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/lineage-y-private.html">
+  <title>wgsextract lineage y-private | WGS Extract</title>
+  <meta name="description" content="wgsextract lineage y-private">
+  <meta property="og:title" content="wgsextract lineage y-private | WGS Extract">
+  <meta property="og:description" content="wgsextract lineage y-private">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/lineage-y-private.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract lineage y-private</span></nav>
+      <article class="doc">
+<h1><code>wgsextract lineage y-private</code></h1>
+<p class="doc-lede">List candidate private (novel) Y SNPs: calls absent from the installed YBrowse/YFull marker sets, in callable regions, passing strict filters.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract lineage y-private [-h] [--download | --no-download] [--sample SAMPLE] [--force] [--help-all]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
+<dt><code>--sample SAMPLE</code></dt><dd>VCF sample name.</dd>
+<dt><code>--force</code></dt><dd>Run Y-DNA analysis even when the sample is declared or detected female.</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--build {hg38, t2t}</code></dt><dd>Y build of a VCF whose header has no chrY length: hg38 or t2t.</dd>
+<dt><code>--min-af MIN_AF</code></dt><dd>Lowest share of reads (FORMAT/AD) carrying the ALT allele (default: 0.9).</dd>
+<dt><code>--min-alt-reads MIN_ALT_READS</code></dt><dd>Fewest reads carrying the ALT allele (default: 10).</dd>
+<dt><code>--min-qual MIN_QUAL</code></dt><dd>Lowest variant QUAL (default: 30).</dd>
+<dt><code>--min-mapq MIN_MAPQ</code></dt><dd>BAM/CRAM: lowest read mapping quality counted (default: 20).</dd>
+<dt><code>--base-quality BASE_QUALITY</code></dt><dd>BAM/CRAM: lowest base quality counted (default: 20).</dd>
+<dt><code>--qc-min-depth QC_MIN_DEPTH</code></dt><dd>Warn below mean depth (0 disables; default: config qc_min_*_depth).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract lineage y-private --input sample.cram</code></pre>
+<pre><code>wgsextract lineage y-private --input sample.vcf.gz --build t2t --download</code></pre>
+<h2>Output</h2><p>y_private/: &lt;sample&gt;.y_private.tsv (candidates, with the marker sets, callable mask and filters in its header) and &lt;sample&gt;.y_private.vcf.gz (+ .tbi).</p>
+<h2>Required tools</h2><p>bcftools, bgzip, samtools, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-lineage-y-private">Experimental</a>: Private Y variants are research evidence, not confirmed novel lineage markers.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_y_private.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract lineage y-private --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

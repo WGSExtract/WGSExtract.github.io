@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/serve.html">
+  <title>wgsextract serve | WGS Extract</title>
+  <meta name="description" content="wgsextract serve">
+  <meta property="og:title" content="wgsextract serve | WGS Extract">
+  <meta property="og:description" content="wgsextract serve">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/serve.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract serve</span></nav>
+      <article class="doc">
+<h1><code>wgsextract serve</code></h1>
+<p class="doc-lede">Local HTTP/JSON and MCP server for apps and AI agents.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract serve [-h] [--listen ADDRESS[:PORT]] [--port PORT] [--allow DIR] [--max-jobs MAX_JOBS] [--max-downloads MAX_DOWNLOADS] [--job-history-min-jobs COUNT] [--job-history-max-bytes BYTES] [--mcp] [--mcp-transport {http}] [--allow-jobs] [--allow-destructive] [--ready-json] [--openapi]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--listen LISTEN</code></dt><dd>HTTP/JSON loopback numeric address[:port] (server.listen; 127.0.0.1 or [::1]).</dd>
+<dt><code>--port PORT</code></dt><dd>Override the listen port (server_port or server_mcp_port).</dd>
+<dt><code>--allow ALLOW</code></dt><dd>Allow access inside DIR (repeatable).</dd>
+<dt><code>--max-jobs MAX_JOBS</code></dt><dd>Concurrent analysis jobs (server_max_jobs); quick queries never wait.</dd>
+<dt><code>--max-downloads MAX_DOWNLOADS</code></dt><dd>Concurrent downloads (server_max_downloads).</dd>
+<dt><code>--job-history-min-jobs JOB_HISTORY_MIN_JOBS</code></dt><dd>Keep at least this many finished HTTP jobs with their logs (default: server_job_history_min_jobs, else 100).</dd>
+<dt><code>--job-history-max-bytes JOB_HISTORY_MAX_BYTES</code></dt><dd>Soft limit for saved HTTP job history (default: server_job_history_max_bytes, else 64 MiB).</dd>
+<dt><code>--mcp</code></dt><dd>Serve MCP over streamable HTTP instead of the HTTP/JSON API.</dd>
+<dt><code>--mcp-transport {http}</code></dt><dd>Implies --mcp (streamable HTTP on loopback).</dd>
+<dt><code>--allow-jobs</code></dt><dd>Allow MCP writes; otherwise queries only.</dd>
+<dt><code>--allow-destructive</code></dt><dd>Allow jobs that delete existing user data; see docs/server.md.</dd>
+<dt><code>--ready-json</code></dt><dd>Print one JSON line (url, token, pid) on startup.</dd>
+<dt><code>--openapi</code></dt><dd>Print HTTP API OpenAPI JSON and exit.</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract serve --allow ~/wgs</code></pre>
+<pre><code>wgsextract serve --port 8765 --max-jobs 2</code></pre>
+<pre><code>wgsextract serve --mcp --allow ~/wgs</code></pre>
+<pre><code>wgsextract serve --openapi</code></pre>
+<h2>Output</h2><p>Address and token in state/server/server.json (state_directory); job logs in state/server/jobs. Jobs write their usual outputs and manifests.</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-serve">Tested</a>: Native Go wgsextractd HTTP/MCP server and Python worker jobs checked on fixture inputs.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_serve_go_engine.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract serve --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

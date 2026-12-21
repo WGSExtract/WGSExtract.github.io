@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/qc-coverage.html">
+  <title>wgsextract qc coverage | WGS Extract</title>
+  <meta name="description" content="wgsextract qc coverage">
+  <meta property="og:title" content="wgsextract qc coverage | WGS Extract">
+  <meta property="og:description" content="wgsextract qc coverage">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/qc-coverage.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract qc coverage</span></nav>
+      <article class="doc">
+<h1><code>wgsextract qc coverage</code></h1>
+<p class="doc-lede">Calculate per-chromosome breadth and depth of coverage (exact with samtools coverage, or sampled estimate with --quick).</p>
+<h2>Usage</h2><pre><code>usage: wgsextract qc coverage [-h] [-r REGION] [--quick] [--bins] [--with-bins] [--by BED] [--wes] [--min-depth N] [--format {tsv,parquet}] [--status] [--csv]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>-r, --region REGION</code></dt><dd>Chromosomal region (e.g. chrM, chrY:10000-20000); sets assessed scope with --by</dd>
+<dt><code>--quick</code></dt><dd>Fast breadth estimate from ~1,000 sampled 1 kb windows.</dd>
+<dt><code>--bins</code></dt><dd>Report exact per-contig depth 0, 1-3, 4-7 and 8+ breadth.</dd>
+<dt><code>--with-bins</code></dt><dd>Include --bins breadth table; reuses current whole-file reports.</dd>
+<dt><code>--by BY</code></dt><dd>Per-target depth and enrichment for this BED (e.g. from &#x27;health panel bed&#x27;).</dd>
+<dt><code>--wes</code></dt><dd>Per-target depth for reference exome (WES) regions (GRCh37/GRCh38).</dd>
+<dt><code>--min-depth MIN_DEPTH</code></dt><dd>Flag --by/--wes targets below this mean depth (default: 30).</dd>
+<dt><code>--format {tsv, parquet}</code></dt><dd>Table format (tsv/parquet; applies to --bins/--by/--wes if set).</dd>
+<dt><code>--status</code></dt><dd>Check whether --with-bins reports in --outdir are current.</dd>
+<dt><code>--csv</code></dt><dd>Output the table as CSV instead of formatted text</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract qc coverage --input sample.cram</code></pre>
+<pre><code>wgsextract qc coverage --input sample.cram --quick</code></pre>
+<pre><code>wgsextract qc coverage --input sample.bam --by panel.bed --min-depth 20</code></pre>
+<h2>Output</h2><p>&lt;input&gt;_coverage.tsv (--quick: _samplecvg.json; --bins/--with-bins: _coverage_bins.tsv; --by/--wes: target coverage and summary; --status: none).</p>
+<h2>Required tools</h2><p>samtools</p>
+<h2>Optional tools</h2><p>bcftools</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-qc-coverage">Tested</a>: Exact, sampled (--quick), binned and target depth and enrichment checked on fixture alignments.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info_targets.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract qc coverage --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

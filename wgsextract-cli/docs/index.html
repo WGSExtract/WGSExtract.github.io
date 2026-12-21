@@ -1,48 +1,46 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>WGS Extract CLI documentation | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/index.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>WGS Extract CLI documentation</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/index.html">
+  <title>WGS Extract CLI documentation | WGS Extract</title>
+  <meta name="description" content="WGS Extract CLI documentation">
+  <meta property="og:title" content="WGS Extract CLI documentation | WGS Extract">
+  <meta property="og:description" content="WGS Extract CLI documentation">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/index.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <span aria-current="page">WGS Extract CLI documentation</span></nav>
+      <article class="doc">
 <h1 id="wgs-extract-cli-documentation">WGS Extract CLI documentation</h1>
 <blockquote>
 <p><strong>Scope:</strong> This <code>docs/</code> folder documents <strong>WGS Extract CLI</strong> — the command-line back-end, Python API and local server.</p>
-<p>Looking for the desktop app (GUI front-end)? See the <strong><a href="../app/docs/index.html">desktop app user guides</a></strong> (<a href="https://wgse.bio/wgsextract-cli/app/docs/index.html" target="_blank" rel="noopener noreferrer">rendered web docs</a>) or the <a href="../app/devdocs/index.html">desktop app developer docs</a>.</p>
+<p>Looking for the desktop app (GUI front-end)? See the <strong><a href="../app/docs/index.html">desktop app user guides</a></strong> (<a href="../app/docs/index.html">rendered web docs</a>) or the <a href="../app/devdocs/index.html">desktop app developer docs</a>.</p>
 </blockquote>
-<p>Start with the <a href="../readme.html#quick-start">README quick start</a>, the <a href="https://wgse.bio/wgsextract-cli/" target="_blank" rel="noopener noreferrer">CLI documentation site</a>, or <code>wgsextract help --all</code>. This index lists every top-level CLI guide; the <a href="https://wgse.bio/wgsextract-cli/commands.html" target="_blank" rel="noopener noreferrer">command reference</a>, <a href="https://wgse.bio/wgsextract-cli/api.html" target="_blank" rel="noopener noreferrer">API</a> and <a href="https://wgse.bio/wgsextract-cli/configuration.html" target="_blank" rel="noopener noreferrer">configuration reference</a> are generated from their sources.</p>
+<p>Start with the <a href="../readme.html#quick-start">README quick start</a>, the <a href="../index.html">CLI documentation site</a>, or <code>wgsextract help --all</code>. This index lists every top-level CLI guide; the <a href="../commands/index.html">command reference</a>, <a href="../reference/api.html">API</a> and <a href="../reference/configuration.html">configuration reference</a> are generated from their sources.</p>
 <h2 id="set-up-and-run">Set up and run<a class="heading-anchor" href="#set-up-and-run" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Guide</th><th>Task</th></tr></thead>
@@ -57,7 +55,7 @@
 <tr><td><a href="hardware.html">Hardware</a></td><td>Choose CPU/native/GPU acceleration and align safely</td></tr>
 <tr><td><a href="resource_estimates.html">Resource estimates</a></td><td>Plan RAM/disk and benchmark workflows</td></tr>
 <tr><td><a href="apple-silicon-16gb.html">Apple Silicon 16 GB</a></td><td>Read constrained-memory measurements</td></tr>
-<tr><td><a href="https://wgsextract.github.io/wgsextract-cli/configuration.html" target="_blank" rel="noopener noreferrer">Configuration</a></td><td>Set paths, resources, temp placement and keep-awake</td></tr>
+<tr><td><a href="../reference/configuration.html">Configuration</a></td><td>Set paths, resources, temp placement and keep-awake</td></tr>
 <tr><td><a href="sample-workspace.html">Sample workspace</a></td><td>Organise the dataset library, example genomes and sample facts</td></tr>
 <tr><td><a href="mygenomes.html">My Genomes library</a></td><td>Catalog each tester's lab results, Microarray Singlets and outputs</td></tr>
 <tr><td><a href="reference-genomes.html">Reference genomes</a></td><td>List, install, verify and delete references; inspect source rights</td></tr>
@@ -70,7 +68,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Guide</th><th>Task</th></tr></thead>
 <tbody>
-<tr><td><a href="https://wgsextract.github.io/wgsextract-cli/commands.html" target="_blank" rel="noopener noreferrer">Commands</a></td><td>Find a command starting from your input</td></tr>
+<tr><td><a href="../commands/index.html">Commands</a></td><td>Find a command starting from your input</td></tr>
 <tr><td><a href="fastq-archive.html">FASTQ archives</a></td><td>Compress and restore reads offline without changing FASTQ bytes</td></tr>
 <tr><td><a href="haploid-consensus-fasta.html">Haploid consensus FASTA</a></td><td>Generate and inspect coordinate-preserving mtDNA and chrY consensus files</td></tr>
 <tr><td><a href="fastq-merge-split.html">Merging and splitting FASTQs</a></td><td>Join a vendor's per-lane or per-run FASTQs, or split one by mate, lane or run</td></tr>
@@ -116,7 +114,7 @@
 <thead><tr><th>Guide</th><th>Task</th></tr></thead>
 <tbody>
 <tr><td><a href="interop.html">Professional pipelines / MultiQC</a></td><td>Hand off BAM/CRAM, bring back VCFs and combine QC</td></tr>
-<tr><td><a href="https://wgsextract.github.io/wgsextract-cli/api.html" target="_blank" rel="noopener noreferrer">Python API</a></td><td>Call typed operations from Python</td></tr>
+<tr><td><a href="../reference/api.html">Python API</a></td><td>Call typed operations from Python</td></tr>
 <tr><td><a href="server.html">Local server</a></td><td>Use HTTP/JSON or MCP with allowed-path restrictions</td></tr>
 <tr><td><a href="result-manifest.html">Result manifest</a></td><td>Consume structured results, warnings and provenance</td></tr>
 <tr><td><a href="output-contracts.html">Output contracts</a></td><td>Know which output fields are stable, experimental or internal</td></tr>
@@ -144,13 +142,23 @@
 </tbody>
 </table></div>
 <p>Release notes: <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/README.md" target="_blank" rel="noopener noreferrer">unreleased</a>, <a href="release-notes/v0.12.0.html">v0.12.0</a>, <a href="release-notes/v0.9.0.html">v0.9.0</a>, <a href="release-notes/v0.8.10.html">v0.8.10</a>, <a href="release-notes/v0.8.9.html">v0.8.9</a>, <a href="release-notes/v0.8.8.html">v0.8.8</a>, <a href="release-notes/v0.8.7.html">v0.8.7</a>, <a href="release-notes/v0.8.6.html">v0.8.6</a>. Documentation inputs under <code>data/</code> include the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/data/configuration-guide.md" target="_blank" rel="noopener noreferrer">configuration guide source</a> (rendered into <code>configuration.md</code>) and the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/data/ont_hg002_manifest.json" target="_blank" rel="noopener noreferrer">ONT HG002 manifest</a>. Desktop app user guides start at <a href="../app/docs/index.html">gui/docs/README.md</a>; developer documentation is in <a href="../app/devdocs/index.html">gui/devdocs/README.md</a> and <a href="../app/readme.html">gui/README.md</a>.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/README.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/README.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/README.md">docs/README.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
 </html>

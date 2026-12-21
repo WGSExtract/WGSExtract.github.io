@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/files.html">
+  <title>What can I do with my file? | WGS Extract</title>
+  <meta name="description" content="What WGS Extract can do with a BAM, CRAM, FASTQ, VCF or microarray file.">
+  <meta property="og:title" content="What can I do with my file? | WGS Extract">
+  <meta property="og:description" content="What WGS Extract can do with a BAM, CRAM, FASTQ, VCF or microarray file.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/files.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html"><img src="logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="get.html">Get WGS Extract</a></li>
+        <li><a href="files.html" aria-current="page">File types</a></li>
+        <li><a href="learn/index.html">Learn</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+<section class="page-head">
+  <div class="wrap">
+    <h1>What can I do with my file?</h1>
+    <ul class="jump" aria-label="File types on this page">
+      <li><a href="#bam"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 4.5h18"/>
+  <path d="M7 3v3"/>
+  <path d="M17 3v3"/>
+  <path d="M3 9.5h8"/>
+  <path d="M14 9.5h7"/>
+  <path d="M5 14h11"/>
+  <path d="M3 18.5h6"/>
+  <path d="M12 18.5h9"/>
+</svg>BAM or CRAM</a> <span class="ext">.bam .cram</span></li>
+      <li><a href="#fastq"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6.5l7-2.5"/>
+  <path d="M14 4l7 3.5"/>
+  <path d="M3.5 13l7.5 2"/>
+  <path d="M13.5 13l7.5-2"/>
+  <path d="M6 20l9-2.5"/>
+</svg>FASTQ</a> <span class="ext">.fastq .fq .fastq.gz .fq.gz</span></li>
+      <li><a href="#vcf"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 21h18"/>
+  <path d="M8 21v-7"/>
+  <circle cx="8" cy="11" r="3"/>
+  <path d="M16 21v-11"/>
+  <circle cx="16" cy="7" r="3"/>
+</svg>VCF</a> <span class="ext">.vcf .vcf.gz</span></li>
+      <li><a href="#microarray"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 8.5h.01M11 8.5h.01M19 8.5h2"/>
+  <path d="M7 8.5h.01M15 8.5h.01"/>
+  <path d="M3 15.5h3M14 15.5h.01M21 15.5h.01"/>
+  <path d="M10 15.5h.01M18 15.5h.01"/>
+</svg>Microarray file</a> <span class="ext-note">a raw data download, often <span class="ext">.txt .csv .zip</span></span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <article class="file-type" id="bam">
+      <header>
+        <h2 class="with-icon"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 4.5h18"/>
+  <path d="M7 3v3"/>
+  <path d="M17 3v3"/>
+  <path d="M3 9.5h8"/>
+  <path d="M14 9.5h7"/>
+  <path d="M5 14h11"/>
+  <path d="M3 18.5h6"/>
+  <path d="M12 18.5h9"/>
+</svg>BAM or CRAM</h2>
+        <p>Ends in <span class="ext">.bam</span> or <span class="ext">.cram</span>. Your whole genome from a sequencing company, with each read placed on a reference genome.</p>
+      </header>
+      <ul>
+        <li>Check the reference genome, coverage and common file problems.</li>
+        <li>Make microarray files in formats used by genealogy services. Check which files your chosen service accepts.</li>
+        <li>Find your mtDNA haplogroup and, if the sample contains Y-DNA, your Y-DNA haplogroup.</li>
+        <li>Estimate your Ancestral Roots (Admixture).</li>
+        <li>Compare two genome files to estimate how closely the people are related.</li>
+        <li>Call your variants into a VCF file.</li>
+        <li>Save disk space by converting BAM to CRAM.</li>
+      </ul>
+      <details>
+        <summary>What you’ll need</summary>
+        <ul>
+          <li>Some tasks need the exact reference genome used to create your file. WGS Extract can identify many common references.</li>
+          <li>Free disk space. Whole-genome tasks write large files.</li>
+          <li>Time: minutes to check a file, hours for whole-genome tasks such as variant calling.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>More tasks for specialists</summary>
+        <ul>
+          <li>Structural variant and copy-number calls.</li>
+          <li>Pharmacogenomic typing, including CYP2D6 and HLA.</li>
+          <li>CpG methylation from Nanopore reads with base-modification data.</li>
+          <li>Y-STR repeat counts for FamilyTreeDNA, PowerPlex Y23 and Yfiler Plus panels.</li>
+          <li>Re-aligning to a different reference genome.</li>
+        </ul>
+      </details>
+      <p class="file-next"><a class="text-link" href="get.html">Get WGS Extract</a></p>
+    </article>
+
+    <article class="file-type" id="fastq">
+      <header>
+        <h2 class="with-icon"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6.5l7-2.5"/>
+  <path d="M14 4l7 3.5"/>
+  <path d="M3.5 13l7.5 2"/>
+  <path d="M13.5 13l7.5-2"/>
+  <path d="M6 20l9-2.5"/>
+</svg>FASTQ</h2>
+        <p>Ends in <span class="ext">.fastq</span>, <span class="ext">.fq</span>, <span class="ext">.fastq.gz</span> or <span class="ext">.fq.gz</span>, often in pairs. The raw reads from the sequencer, not yet placed on a reference genome.</p>
+      </header>
+      <p>Check read quality, then align the reads to make a BAM or CRAM file. The analyses you can run next depend on the sequencing method and which information the reads contain.</p>
+      <p>Aligning a whole genome takes many hours and a lot of free disk space.</p>
+      <p class="file-next"><a class="text-link" href="guides/workflows.html#fastq">Read the alignment guide</a></p>
+    </article>
+
+    <article class="file-type" id="vcf">
+      <header>
+        <h2 class="with-icon"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 21h18"/>
+  <path d="M8 21v-7"/>
+  <circle cx="8" cy="11" r="3"/>
+  <path d="M16 21v-11"/>
+  <circle cx="16" cy="7" r="3"/>
+</svg>VCF</h2>
+        <p>Ends in <span class="ext">.vcf</span> or <span class="ext">.vcf.gz</span>. A list of the places where your genome differs from the reference.</p>
+      </header>
+      <ul>
+        <li>Find gene names and reported effects where information is available.</li>
+        <li>Filter variants down to the ones you care about.</li>
+        <li>Save them as a table you can open in a spreadsheet.</li>
+      </ul>
+      <details>
+        <summary>What annotations mean</summary>
+        <p>Annotations come from public research databases. They’re not a diagnosis. Confirm anything medical with a doctor and a clinical lab.</p>
+      </details>
+      <p class="file-next"><a class="text-link" href="get.html">Get WGS Extract</a></p>
+    </article>
+
+    <article class="file-type" id="microarray">
+      <header>
+        <h2 class="with-icon"><svg class="icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 8.5h.01M11 8.5h.01M19 8.5h2"/>
+  <path d="M7 8.5h.01M15 8.5h.01"/>
+  <path d="M3 15.5h3M14 15.5h.01M21 15.5h.01"/>
+  <path d="M10 15.5h.01M18 15.5h.01"/>
+</svg>Microarray file</h2>
+        <p>The raw data you download from a microarray test such as 23andMe, AncestryDNA, MyHeritage or FamilyTreeDNA, often a <span class="ext">.txt</span>, <span class="ext">.csv</span> or <span class="ext">.zip</span> file. It covers a small part of a whole genome.</p>
+      </header>
+      <ul>
+        <li>Estimate your Ancestral Roots (Admixture).</li>
+        <li>Estimate likely genotypes at positions your test didn’t measure (genotype imputation). These are estimates, not measured results.</li>
+      </ul>
+      <details>
+        <summary>What you’ll need</summary>
+        <p>Ancestral Roots (Admixture) uses the Ancestral Roots Reference. Genotype imputation needs a separate, larger reference panel. Both analyses run locally once their reference data is installed.</p>
+      </details>
+      <p class="file-next"><a class="text-link" href="get.html">Get WGS Extract</a></p>
+    </article>
+  </div>
+</section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="releases.html">Releases</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="credits.html">Credits</a></li>
+        <li><a href="history.html">History</a></li>
+        <li><a href="docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

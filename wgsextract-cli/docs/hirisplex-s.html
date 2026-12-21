@@ -1,42 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Export genotypes for the HIrisPlex-S calculator | WGS Extract CLI</title>
-    <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/hirisplex-s.html" />
-    <link rel="stylesheet" href="../assets/site.css" />
-    <style>.doc-breadcrumb { font-size: 0.9rem; color: var(--muted, #8a97a8); margin-bottom: 1rem; }
-.doc-breadcrumb a { color: inherit; text-decoration: none; }
-.doc-breadcrumb a:hover { text-decoration: underline; }
-.doc-article { padding: 2.2rem 0 3.5rem; }
-.doc-article h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); margin: 0 0 1.25rem; line-height: 1.2; }
-.doc-article h2 { margin-top: 2.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); }
-.doc-article h3 { margin-top: 1.6rem; }
-.doc-article h4, .doc-article h5, .doc-article h6 { margin-top: 1.25rem; }
-.doc-article p, .doc-article li { line-height: 1.65; }
-.doc-article ul, .doc-article ol { padding-left: 1.5rem; margin: 0.75rem 0 1rem; }
-.doc-article li + li { margin-top: 0.35rem; }
-.doc-article blockquote { margin: 1.1rem 0; padding: 0.85rem 1.15rem; border-left: 3px solid var(--accent, #38bdf8); background: rgba(127, 150, 180, 0.08); border-radius: 0 8px 8px 0; }
-.doc-article blockquote > :first-child { margin-top: 0; }
-.doc-article blockquote > :last-child { margin-bottom: 0; }
-.doc-article pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 10px; }
-.doc-article img { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
-.doc-article hr { border: 0; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); margin: 2rem 0; }
-.doc-article .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
-.doc-article .heading-anchor { opacity: 0; margin-left: 0.4rem; text-decoration: none; font-weight: 400; font-size: 0.85em; }
-.doc-article h2:hover .heading-anchor, .doc-article h3:hover .heading-anchor, .doc-article h4:hover .heading-anchor { opacity: 0.65; }</style>
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract CLI</span></a>
-        <div class="nav-links"><a href="../index.html">Home</a><a href="../install.html">Install CLI</a><a href="../gui.html">GUI</a><a href="../cli.html">CLI</a><a href="../workflows.html">Workflows</a><a href="../wgs-guide.html">WGS guide</a><a href="../reference.html">Reference</a><a class="active" href="index.html">Docs</a><a href="../app/mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main class="doc-article">
-      <div class="wrap">
-        <nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">WGS Extract CLI</a> / <a href="index.html">CLI Docs</a> / <span>Export genotypes for the HIrisPlex-S calculator</span></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/hirisplex-s.html">
+  <title>Export genotypes for the HIrisPlex-S calculator | WGS Extract</title>
+  <meta name="description" content="Export genotypes for the HIrisPlex-S calculator">
+  <meta property="og:title" content="Export genotypes for the HIrisPlex-S calculator | WGS Extract">
+  <meta property="og:description" content="Export genotypes for the HIrisPlex-S calculator">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/hirisplex-s.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Export genotypes for the HIrisPlex-S calculator</span></nav>
+      <article class="doc">
 <h1 id="export-genotypes-for-the-hirisplex-s-calculator">Export genotypes for the HIrisPlex-S calculator</h1>
 <p><code>wgsextract report hirisplex-s</code> writes a CSV for the <a href="https://hirisplex.erasmusmc.nl/" target="_blank" rel="noopener noreferrer">third-party HIrisPlex-S calculator</a>, run by Erasmus MC. <strong>WGS Extract makes no eye, hair or skin colour prediction. It sends nothing and does not open the website.</strong> If you choose to open the website and upload the CSV, you send the genotypes in the file to Erasmus MC. Read their terms before uploading. The CSV has no personal name or path inside; it uses the same <code>sample</code> identifier for everyone. The filename may still identify the sample, so rename the file before sharing it if needed. Share only the CSV, not the local result manifest.</p>
 <pre><code class="language-sh">wgsextract report hirisplex-s --input sample.vcf.gz
@@ -52,13 +50,24 @@ wgsextract report hirisplex-s --input microarray.txt.gz --build GRCh37</code></p
 <li>The panel has 40 SNPs plus the MC1R single-A insertion, <code>rs312262906</code> (N29insA, <a href="https://www.ncbi.nlm.nih.gov/snp/rs796296176" target="_blank" rel="noopener noreferrer">merged into rs796296176</a>). In VCF/BCF, the record must include an allele matching this insertion, or explicitly call homozygous reference across the entire repeat and both flanks (for example, a covering gVCF reference block or a spanning all-sites record). SNP-only records and unrelated indels cannot establish a zero dosage. For a BAM/CRAM zero dosage, usable reads from at least <code>--min-dp</code> distinct fragments (and at least one even with <code>--min-dp 0</code>) must span and match the repeat and both flanks without an indel there. Coverage at individual bases is not enough. A generic microarray <code>I/D</code> genotype cannot identify which repeat allele was measured, so that marker is <code>NA</code> for microarray files.</li>
 </ul>
 <p>The Python API is <code>api.report.hirisplex_s</code>; the local server advertises it as <code>report/hirisplex-s</code>. Neither provides a prediction or an upload operation.</p>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>WGS Extract CLI</strong><p>Rendered from <code>docs/hirisplex-s.md</code>.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hirisplex-s.md" target="_blank" rel="noopener noreferrer">View Markdown source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hirisplex-s.md">docs/hirisplex-s.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
 </html>

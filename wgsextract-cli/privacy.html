@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/privacy.html">
+  <title>Privacy | WGS Extract</title>
+  <meta name="description" content="What WGS Extract keeps on your computer and when it goes online.">
+  <meta property="og:title" content="Privacy | WGS Extract">
+  <meta property="og:description" content="What WGS Extract keeps on your computer and when it goes online.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/privacy.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="index.html"><img src="logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="get.html">Get WGS Extract</a></li>
+        <li><a href="files.html">File types</a></li>
+        <li><a href="learn/index.html">Learn</a></li>
+        <li><a href="docs.html">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+<section class="page-head">
+  <div class="wrap">
+    <h1>Privacy</h1>
+    <p class="lede">WGS Extract runs on your computer, and your genome files aren’t uploaded. It has been a desktop program since its first release in 2019.</p>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>What stays on your computer</h2>
+    <div>
+      <p>Your BAM, CRAM, FASTQ, VCF and microarray files, and everything WGS Extract makes from them, stay on your computer. The analysis tools run there too.</p>
+      <p>WGS Extract doesn’t track how you use it, and this website has no analytics or trackers.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>When WGS Extract goes online</h2>
+    <div>
+      <p>These connections download public files or check for updates. None of them send your genome files, genotypes or results.</p>
+      <ul>
+        <li><strong>The first time you open the desktop app</strong>, it asks before going online. Until you choose, it makes no connections.</li>
+        <li><strong>Setup</strong> downloads the analysis programs from GitHub and public package servers.</li>
+        <li><strong>Update checks</strong>, if you allow them, ask GitHub whether there is a newer version.</li>
+        <li><strong>Reference data</strong>, such as reference genomes, haplogroup trees and variant databases, is downloaded only when you choose it. These downloads fetch public data only.</li>
+      </ul>
+      <p>The command line works offline by default. It downloads reference data only when you ask, with a download command or the <code>--download</code> option.</p>
+      <details>
+        <summary>What a download server can see</summary>
+        <p>Like any website, the server can see your IP address, the time and which public file or release you asked for. Downloads don’t include your file names, paths or genetic data.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section split" id="sample-information">
+  <div class="wrap">
+    <h2>The few times something about your sample is sent</h2>
+    <div>
+      <p>A few features send a small piece of information about your sample to another website. Each one starts only when you choose it, and it’s labelled where you use it. Your files aren’t sent.</p>
+      <ul>
+        <li><strong>gene.iobio.io.</strong> The Gene page can open a gene in <a href="https://gene.iobio.io/">gene.iobio</a>, a gene viewer from the <a href="https://iobio.io/">iobio project</a> at the University of Utah. The app shows a notice and asks each time. The link contains the gene name and reference build, for example BRCA1 on GRCh38, and nothing from your files. gene.iobio may pass the link to its analytics provider. It’s a separate website: if you then load your own files there, they may pass through iobio’s servers.</li>
+        <li><strong>Haplogroup links.</strong> On a Y-DNA or mtDNA result, the links to YFull, HRAS, FamilyTreeDNA or TheYtree open that site in your browser with the haplogroup name, for example R-M269, in the address. Nothing is sent unless you click one.</li>
+        <li><strong>Problem reports.</strong> You preview a redacted report first. Nothing is posted until you submit it on GitHub yourself.</li>
+      </ul>
+      <p>The genome viewer is <a href="credits.html#igv">igv.js</a>, built into the app. Viewing your files in it stays on your computer.</p>
+      <details>
+        <summary>Features for your own server</summary>
+        <ul>
+          <li><strong>Remote files.</strong> The remote genome viewer and realigning a remote <code>https://</code> file read the parts of the file you ask for from the server you enter.</li>
+          <li><strong>Another device on your network.</strong> If you turn on remote access and open the app from another device, files you view travel from your computer to that browser. Use a private connection.</li>
+        </ul>
+        <p><a href="app/docs/privacy.html">Desktop app network guide</a> · <a href="docs/privacy.html">Command-line network guide</a></p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>How to stay offline</h2>
+    <div>
+      <p>The first time you open the desktop app, choose <strong>Stay offline</strong>. To go offline later, open <strong>Settings</strong>, find <strong>Network and privacy</strong>, and set <strong>Network mode</strong> to <strong>Off</strong>. Install the tools and reference data you need first: analysis works offline once they’re installed.</p>
+      <p>On the command line, use <code>--network off</code> to prevent outbound requests for that run.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Before you share a file</h2>
+    <div>
+      <p>WGS Extract doesn’t share your files, but you may want to upload one to a genealogy or health service. Even a small file made from your genome, such as a microarray file or a filtered VCF, can identify you and your relatives.</p>
+      <ul>
+        <li>Check whether a service lets you delete your data before uploading.</li>
+        <li>Keep a backup of your original files. They can be expensive or impossible to replace.</li>
+        <li>To report a problem, share the <a href="docs.html#report-a-problem">problem report</a>, not genome files.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section split">
+  <div class="wrap">
+    <h2>Not medical advice</h2>
+    <p>Results from WGS Extract are for personal interest and research. Confirm anything medical with a doctor and a clinical lab.</p>
+  </div>
+</section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="releases.html">Releases</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="credits.html">Credits</a></li>
+        <li><a href="history.html">History</a></li>
+        <li><a href="docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="privacy.html" aria-current="page">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

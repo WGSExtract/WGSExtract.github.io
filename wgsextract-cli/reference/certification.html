@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/reference/certification.html">
+  <title>Command certification | WGS Extract</title>
+  <meta name="description" content="Testing and real-data validation evidence for every runnable command.">
+  <meta property="og:title" content="Command certification | WGS Extract">
+  <meta property="og:description" content="Testing and real-data validation evidence for every runnable command.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/reference/certification.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs.html#reference">Reference</a> / <span aria-current="page">Command certification</span></nav>
+      <article class="doc">
+<h1>Command certification</h1>
+<p class="doc-lede">See what each command has been checked against, on which platforms, and where the evidence stops.</p>
+<h2>What the levels mean</h2>
+<ul>
+<li><strong>Certified:</strong> Real-data truth or upstream parity on Linux, macOS and Windows, real-tool regression tests, and production use without open correctness bugs.</li>
+<li><strong>Validated:</strong> Real-data validation on at least one platform, real-tool tests and documented limits.</li>
+<li><strong>Tested:</strong> Fixture or fake-genome tests exercise the real tools or built-in operation.</li>
+<li><strong>Experimental:</strong> Coverage is partial or unverified, or the command is research-only. Use with care.</li>
+</ul>
+<p>A level applies to the evidence listed, not to every input, option or backend. Research features can remain Experimental even when their mechanics have been tested. Platform entries describe the linked qualification; a missing entry is not an unsupported-platform claim.</p>
+<p>Running a Tested or Experimental operation logs a notice; asking for help does not run the operation. Set <code>certification_notices = false</code> in <code>config.toml</code> to hide it without changing the level recorded in results. The notice is not a run warning.</p>
+<h2>Promoting a command</h2>
+<p>Open a pull request with evidence that meets the new level's criteria. Link the validation reports and regression tests, identify the platforms and inputs covered, and document the limits. Update the command's <code>CERTIFICATION</code> entry in <code>src/wgsextract_cli/cli/registration/</code> with the new level, evidence links and review date.</p>
+<p>For reviewed changes to the original inventory, also update <code>tests/fixtures/certification_inventory_1596.tsv</code>. Regenerate the desktop badge data with <code>python scripts/gen_server_openapi.py --gui</code>. Lower the level if later evidence invalidates the qualification.</p>
+<h2>Evidence by command</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Tier</th>
+<th>Level</th>
+<th>Evidence</th>
+<th>Platforms</th>
+<th>Reviewed</th>
+</tr>
+</thead>
+<tbody>
+<tr id="command-inspect">
+<td><code>inspect</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>BAM/CRAM, FASTQ, VCF/gVCF/BCF and cFASTA inspection checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-inspect-build">
+<td><code>inspect build</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Build identification checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-microarray-make">
+<td><code>microarray make</code></td>
+<td>core</td>
+<td>Validated</td>
+<td>HG00096 GRCh38 and CHM13 vendor exports compared with independent chip truth in sampled windows, not at every chip site. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/microarray-benchmarks.md">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/install_testing.md#what-one-run-covers">2</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_chm13_integration.py">3</a></td>
+<td>Linux</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-microarray-identify">
+<td><code>microarray identify</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Chip revision identification and listing checked on fixture microarray files. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_revisions.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-microarray-compare">
+<td><code>microarray compare</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Pairwise RAW file comparison, XY PAR reconciliation, and haploid/diploid X matching checked on fixture and full-chip exports. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_compare.py">1</a></td>
+<td>—</td>
+<td>2026-11-30</td>
+</tr>
+<tr id="command-microarray-merge">
+<td><code>microarray merge</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Multi-file RAW merge (2-10 files), conflict policies, XY PAR reconciliation, and vendor template projection checked on fixtures and full-chip exports. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_merge.py">1</a></td>
+<td>—</td>
+<td>2026-11-30</td>
+</tr>
+<tr id="command-microarray-liftover">
+<td><code>microarray liftover</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>RAW build liftover with fixture chains: positions, dropped and colliding markers, inverted-region complements, vendor layout and header rewrite, chain availability and refusals. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_liftover.py">1</a></td>
+<td>—</td>
+<td>2026-12-01</td>
+</tr>
+<tr id="command-microarray-to-vcf">
+<td><code>microarray to-vcf</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Fixture SNP exports checked with bcftools REF validation, indexed queries, conservative masking and vendor archives. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_to_vcf.py">1</a></td>
+<td>—</td>
+<td>2026-12-19</td>
+</tr>
+<tr id="command-lineage-y">
+<td><code>lineage y</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Fixture lineage results compared across reference builds. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_lineage_chm13_parity.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-lineage-y-str">
+<td><code>lineage y-str</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Fixture Y-STR outputs and no-call cases. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ystr.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-lineage-mt">
+<td><code>lineage mt</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Fixture mitochondrial input and lineage checks. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_lineage_haplogroups.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-align">
+<td><code>reads align</code></td>
+<td>core</td>
+<td>Validated</td>
+<td>CPU/CUDA decoded-record parity on 5 million HG002 Illumina read pairs (human). Dog/cat alignment (--species dog</td>
+<td>cat) is Tested on fixture FASTQs; the optional bonefish backend is Experimental. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/windows.md#wgse-bwa-and-optional-nvidia-cuda">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_alignment_commands.py">2</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_pet_align.py">3</a></td>
+<td>Windows</td>
+</tr>
+<tr id="command-reads-realign">
+<td><code>reads realign</code></td>
+<td>core</td>
+<td>Validated</td>
+<td>HG002 30× SNP/indel qualification and ONT CUDA parity on tested inputs. The optional bonefish backend is Experimental. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1121#issuecomment-7160085047">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1122#issuecomment-7040247624">2</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">3</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_realign.py">4</a></td>
+<td>Linux, Windows</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-convert">
+<td><code>reads convert</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>CRAM, BAM, FASTQ and unaligned BAM conversions checked on fixture alignments and FASTQs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-region">
+<td><code>reads region</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Regional BAM and CRAM outputs checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_region.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-call-small">
+<td><code>call small</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Caller dispatch and VCF outputs tested on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_callers.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-call-all">
+<td><code>call all</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>SNP/indel and gVCF orchestration checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_call.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-call-mt">
+<td><code>call mt</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Haploid mitochondrial calling checked against a planted SNP. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-call-y">
+<td><code>call y</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Haploid Y calling checked against a planted SNP. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-consensus-mt">
+<td><code>consensus mt</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Mitochondrial consensus checked against a planted SNP. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-custom">
+<td><code>annotate custom</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Annotation field copying checked with real bcftools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_basic.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-clinvar">
+<td><code>annotate clinvar</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Allele matching checked against local ClinVar fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_clinvar_matching.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-revel">
+<td><code>annotate revel</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>REVEL score annotation checked on fixture alleles. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_annotations.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-gnomad">
+<td><code>annotate gnomad</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Frequency annotation checked on fixture alleles. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_gnomad_af.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-gnomad-sv">
+<td><code>annotate gnomad-sv</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Structural-variant frequency matching checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sv_frequency.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-pharmgkb">
+<td><code>annotate pharmgkb</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>PharmGKB annotations checked on fixture variants. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_pharmgkb.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-regulatory">
+<td><code>annotate regulatory</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Per-ALT SCREEN overlap checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_regulatory.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-gtex">
+<td><code>annotate gtex</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Exact-ALT GTEx associations checked on fixtures and HG002 GRCh38. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_gtex.py">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1662#issuecomment-7234989350">2</a></td>
+<td>—</td>
+<td>2026-11-27</td>
+</tr>
+<tr id="command-annotate-vep">
+<td><code>annotate vep</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Fixture annotation output checked; not all engines and options are qualified. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vep_rs.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-filter">
+<td><code>vcf filter</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Filtering of fixture variants checked with bcftools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-export">
+<td><code>vcf export</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Tabular exports checked against fixture variant calls. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_table.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-repair">
+<td><code>vcf repair</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Normalization, indexing and legacy FTDNA FILTER repair checked on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_prepare.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-compare">
+<td><code>vcf compare</code></td>
+<td>core</td>
+<td>Validated</td>
+<td>Normalized allele and gVCF comparison checked on a 12 kb HG002 slice; no whole-genome or inheritance claim. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1295#issuecomment-7160979567">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_compare.py">2</a></td>
+<td>Linux</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-site-evidence">
+<td><code>vcf site-evidence</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Conservative SNP evidence on synthetic reads; no genotype or whole-genome performance claim. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_site_evidence.py">1</a></td>
+<td>—</td>
+<td>2026-12-19</td>
+</tr>
+<tr id="command-vcf-index">
+<td><code>vcf index</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Tabix and CSI indexes of fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-unindex">
+<td><code>vcf unindex</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Index removal on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-compress">
+<td><code>vcf compress</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Gzip and plain fixture VCFs recompressed as BGZF, content unchanged. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-sort">
+<td><code>vcf sort</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Unsorted and sorted fixture VCFs coordinate-sorted into indexed BGZF VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-convert">
+<td><code>vcf convert</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Variant calls of fixture GATK and bcftools gVCFs checked with bcftools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_info.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-merge">
+<td><code>vcf merge</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Fixture SNP, indel and SV VCFs merged and checked with bcftools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_call.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-report-make">
+<td><code>report make</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>Report findings and limitations checked on fixture VCFs; not clinical validation. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_personal_report.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-report-hirisplex-s">
+<td><code>report hirisplex-s</code></td>
+<td>core</td>
+<td>Tested</td>
+<td>HIrisPlex-S allele counts and no-calls checked on synthetic inputs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_hirisplex.py">1</a></td>
+<td>—</td>
+<td>2026-12-09</td>
+</tr>
+<tr id="command-ref-list">
+<td><code>ref list</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Local reference inventory and resource state checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-status">
+<td><code>ref status</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Resource inventory checked in a local fixture library. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_status.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-get">
+<td><code>ref get</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Catalog genome downloads and direct URL downloads checked against a local HTTP server. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-check">
+<td><code>ref check</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Reference checks and N-run counts exercised with real faidx and fixture FASTAs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-index">
+<td><code>ref index</code></td>
+<td>setup</td>
+<td>Validated</td>
+<td>Canonical hs38 BWA index used in the HG002 30× Windows qualification; other indexes and --dense-sa were not part of that run. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1024#issuecomment-7046241211">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">2</a></td>
+<td>Windows</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ref-remove">
+<td><code>ref remove</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Catalog reference genome removal checked in fixture libraries. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-data-list">
+<td><code>data list</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Managed annotation and analysis dataset listing checked on fixture libraries. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_status.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-status">
+<td><code>data status</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Annotation and analysis dataset inventory checked on fixture libraries. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_status.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-get">
+<td><code>data get</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Managed dataset download, build and import checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_annotation_downloads.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-check">
+<td><code>data check</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Offline dataset and VEP cache verification checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_status.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-remove">
+<td><code>data remove</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Managed dataset and VEP cache removal checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_library_deletes.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+<tr id="command-data-recheck">
+<td><code>data recheck</code></td>
+<td>setup</td>
+<td>Experimental</td>
+<td>Release comparison fixtures do not establish real-data correctness. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_release_recheck_delta.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-tools-check">
+<td><code>tools check</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Local dependency probes checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_dependency_probes.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-tools-list">
+<td><code>tools list</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Local dependency inventory checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deps_manage.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-tools-ready">
+<td><code>tools ready</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Local dependency readiness checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deps_ready.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-tools-needs">
+<td><code>tools needs</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Offline readiness checked against fixture resource states. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_needs.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-tools-install">
+<td><code>tools install</code></td>
+<td>setup</td>
+<td>Experimental</td>
+<td>External installers are mocked in fixture tests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deps_manage.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-tools-remove">
+<td><code>tools remove</code></td>
+<td>setup</td>
+<td>Experimental</td>
+<td>External uninstallers are mocked in fixture tests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deps_manage.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-tools-model-clair3-onnx">
+<td><code>tools model clair3-onnx</code></td>
+<td>setup</td>
+<td>Experimental</td>
+<td>Linux x64 export for the pinned Clair3 SUP v400 checkpoints only. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1120">1</a></td>
+<td>—</td>
+<td>2026-12-01</td>
+</tr>
+<tr id="command-library-list">
+<td><code>library list</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Library listing checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
+<td>—</td>
+<td>2026-12-03</td>
+</tr>
+<tr id="command-library-show">
+<td><code>library show</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Entry file listing checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
+<td>—</td>
+<td>2026-12-03</td>
+</tr>
+<tr id="command-library-scan">
+<td><code>library scan</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Grouping of lab folders checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
+<td>—</td>
+<td>2026-12-03</td>
+</tr>
+<tr id="command-library-import">
+<td><code>library import</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Applying edited plans checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
+<td>—</td>
+<td>2026-12-03</td>
+</tr>
+<tr id="command-library-add">
+<td><code>library add</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Adding files and entries checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
+<td>—</td>
+<td>2026-12-03</td>
+</tr>
+<tr id="command-library-remove">
+<td><code>library remove</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Removing files and entries checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
+<td>—</td>
+<td>2026-12-03</td>
+</tr>
+<tr id="command-library-set">
+<td><code>library set</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Entry changes checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
+<td>—</td>
+<td>2026-12-03</td>
+</tr>
+<tr id="command-library-migrate">
+<td><code>library migrate</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>One-time manifest and job-record migration checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_mygenomes.py">1</a></td>
+<td>—</td>
+<td>2026-12-03</td>
+</tr>
+<tr id="command-library-facts">
+<td><code>library facts</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Local sample metadata lookup checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_workspace.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-library-facts-set">
+<td><code>library facts set</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Local sample metadata updates checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_workspace.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-library-facts-unset">
+<td><code>library facts unset</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Local sample metadata removal checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_workspace.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-library-facts-detect-sex">
+<td><code>library facts detect-sex</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Fast local sex detection across BAM/CRAM, VCF, microarray raw and cFASTA checked. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_detect_sex.py">1</a></td>
+<td>—</td>
+<td>2026-12-16</td>
+</tr>
+<tr id="command-library-examples">
+<td><code>library examples</code></td>
+<td>setup</td>
+<td>Experimental</td>
+<td>Catalog listing, test-genome install/removal and local HTTP download resume are exercised locally, but public example sources and all transports are not qualified. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-config">
+<td><code>config</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Local CLI configuration tests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_core_cli.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-report-issue">
+<td><code>report-issue</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>Report content and redaction checked against fixture logs and manifests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_report_issue.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-help">
+<td><code>help</code></td>
+<td>setup</td>
+<td>Tested</td>
+<td>CLI discovery and help tests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_cli_help.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-lineage-y-private">
+<td><code>lineage y-private</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Private Y variants are research evidence, not confirmed novel lineage markers. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_y_private.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-basecall">
+<td><code>reads basecall</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Dorado integration fixtures do not qualify basecalling accuracy. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_basecall.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-sort">
+<td><code>reads sort</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Sort order checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-unsort">
+<td><code>reads unsort</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>BAM and CRAM sort-order headers are relabeled without changing any records. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-index">
+<td><code>reads index</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Index creation checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-unindex">
+<td><code>reads unindex</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Index removal checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-merge">
+<td><code>reads merge</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>BAM/CRAM merge and per-lane/per-run FASTQ merge checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_bam_merge_runs.py">1</a></td>
+<td>—</td>
+<td>2026-11-29</td>
+</tr>
+<tr id="command-reads-split">
+<td><code>reads split</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Interleaved and mixed-run fixture FASTQs split by mate, lane and run. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fastq_sets.py">1</a></td>
+<td>—</td>
+<td>2026-11-29</td>
+</tr>
+<tr id="command-reads-extract">
+<td><code>reads extract</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Preset, coordinate and BED extraction checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-subset">
+<td><code>reads subset</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Read fraction and output checked on fixture BAMs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_extract_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-repair">
+<td><code>reads repair</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>BAM repair checked on fixture records. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_repair_ftdna.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-archive">
+<td><code>reads archive</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Byte-preserving FASTQ archive round trips on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fastq_archive.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-reads-restore">
+<td><code>reads restore</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Archive integrity and byte-exact FASTQ restoration on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fastq_archive.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-call-cnv">
+<td><code>call cnv</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Integration fixtures do not qualify CNV accuracy. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_structural.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-call-sv">
+<td><code>call sv</code></td>
+<td>advanced</td>
+<td>Validated</td>
+<td>HG002 ONT Sniffles calls scored against GIAB SV truth; does not qualify Delly or other read types. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ont.md#validation-on-giab-hg002">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ont_hg002.py">2</a></td>
+<td>Linux</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-call-clair3-onnx">
+<td><code>call clair3-onnx</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Checks inference only; not a native Windows BAM-to-VCF pipeline. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1120">1</a></td>
+<td>—</td>
+<td>2026-12-01</td>
+</tr>
+<tr id="command-call-phase">
+<td><code>call phase</code></td>
+<td>advanced</td>
+<td>Validated</td>
+<td>LongPhase and WhatsHap scored against GIAB phasing on HG002 chr20 ONT and a HiFi slice; no whole-genome claim. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ont.md#phasing">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_phasing.py">2</a></td>
+<td>Linux</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-call-impute">
+<td><code>call impute</code></td>
+<td>advanced</td>
+<td>Validated</td>
+<td>HG002 ~1× GLIMPSE2 chr21/22 pilot cross-checked against GIAB; not all depths, ancestries or imputation engines. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1118#issuecomment-7172655613">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_imputation.py">2</a></td>
+<td>macOS</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-consensus-apply">
+<td><code>consensus apply</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Consensus sequence checked on fixture variants and references. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_consensus.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-consensus-cfasta">
+<td id="command-consensus-dfasta"><code>consensus cfasta</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>gVCF-to-.cfa conversion covering IUPAC het SNVs, BDHV het deletions, homozygous deletions, insertion contigs, ref-N vs unread '.', and header M5/LN checked on synthetic and multi-contig fake genomes. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_diploid_fasta.py">1</a></td>
+<td>—</td>
+<td>2026-11-30</td>
+</tr>
+<tr id="command-consensus-hfasta">
+<td><code>consensus hfasta</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Guaranteed-haploid single-contig .hfna/.hfna.gz generation for chrM and chrY from BAM, gVCF/VCF, and cFASTA covering SNVs, deletions, anchored insertions, female chrY safeguards, and inspect metadata. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_hfasta.py">1</a></td>
+<td>—</td>
+<td>2026-12-16</td>
+</tr>
+<tr id="command-consensus-to-gvcf">
+<td><code>consensus to-gvcf</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Diploid .cfa-to-gVCF reconstruction, M5/LN verification, haploid contig support, and full round-trip fidelity checked on synthetic and multi-contig fake genomes. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_diploid_fasta.py">1</a></td>
+<td>—</td>
+<td>2026-11-30</td>
+</tr>
+<tr id="command-consensus-compare">
+<td><code>consensus compare</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Pairwise cFASTA-vs-cFASTA (SNVs, deletions, insertion contigs, regions) and cFASTA-vs-microarray concordance and mismatch reporting checked on synthetic fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_cfasta_compare.py">1</a></td>
+<td>—</td>
+<td>2026-12-07</td>
+</tr>
+<tr id="command-consensus-phase">
+<td><code>consensus phase</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Mendelian trio and duo phasing of child .cfa into maternal and paternal .hfna.gz across autosomes, deletions, insertion contigs, chrM, chrY, and male chrX. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_raw_cfasta_phase.py">1</a></td>
+<td>—</td>
+<td>2026-12-07</td>
+</tr>
+<tr id="command-annotate-phylop">
+<td><code>annotate phylop</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>phyloP annotation checked on fixture score tracks. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_bigwig_scores.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-cadd">
+<td><code>annotate cadd</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>CADD score annotation checked on fixture alleles. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_annotations.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-gerp">
+<td><code>annotate gerp</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>GERP annotation checked on fixture score tracks. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_bigwig_scores.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-spliceai">
+<td><code>annotate spliceai</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>SpliceAI scores checked on fixture variants. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_annotations.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-alphamissense">
+<td><code>annotate alphamissense</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>AlphaMissense scores checked on fixture variants. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_annotations.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-annotate-chain">
+<td><code>annotate chain</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Local annotation chains checked against fixture variants and artifacts. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_vcf_chain.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-vcf-trio">
+<td><code>vcf trio</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Trio sample and inheritance states checked on fixture variants. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_trio_vcfs.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-report-diff">
+<td><code>report diff</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Differences checked on paired fixture reports. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_release_recheck_delta.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ancestry-admixture">
+<td><code>ancestry admixture</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Reference-dependent ancestry estimates are not clinical classifications. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_ancestry.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ancestry-relate">
+<td><code>ancestry relate</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Relatedness inputs and output checked on fixture genotypes. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_somalier_relate.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-ancestry-roh">
+<td><code>ancestry roh</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>ROH calls and abstention checked on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_roh.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-acmg">
+<td><code>health acmg</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Research-only interpretation; no clinical classification is certified. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/acmg.md">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-pgx">
+<td><code>health pgx</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Research pharmacogenomics; fixture workflow tests do not qualify medical recommendations. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_pharmcat.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-callability">
+<td><code>health callability</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Reference and no-call evidence checked on fixture gVCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_reference_evidence.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-cyp2d6">
+<td><code>health cyp2d6</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Caller integration fixtures do not qualify CYP2D6 results. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_genotyping.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-hla">
+<td><code>health hla</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Caller integration fixtures do not qualify HLA results. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_genotyping.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-paralogs">
+<td><code>health paralogs</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Integration fixtures do not qualify Paraphase calls. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_typing_paraphase.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-smn">
+<td><code>health smn</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Caller integration fixtures do not qualify SMN results. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_genotyping.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-repeats">
+<td><code>health repeats</code></td>
+<td>advanced</td>
+<td>Validated</td>
+<td>HG002 ONT repeats compared with GIAB and PacBio PureTarget expansions; long or weakly supported alleles remain uncertain. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/ont.md#repeat-expansions">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_typing_str_long_reads.py">2</a></td>
+<td>Linux</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-target-cnv">
+<td><code>health target-cnv</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Target-depth and callability checks on fixture alignments; not a clinical validation. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_typing_target_cnv.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-pgs">
+<td><code>health pgs</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Research-only polygenic scores; fixture checks are not clinical calibration. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_pgs.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-panel-bed">
+<td><code>health panel bed</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Panel coordinates, aliases and clipping checked on fixture references. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_panel.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-panel-check">
+<td><code>health panel check</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Panel inputs and interpretation checked against fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_panel_spec.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-health-panel-audit">
+<td><code>health panel audit</code></td>
+<td>advanced</td>
+<td>Experimental</td>
+<td>Capability checks are not a validation of diagnostic completeness. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_panel_expected_counts.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-qc-segments">
+<td><code>qc segments</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Fixed-panel VCF comparisons checked on synthetic pairs; physical Mb only, no Chromato parity or real-pair qualification. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_segments.py">1</a></td>
+<td>—</td>
+<td>2026-12-19</td>
+</tr>
+<tr id="command-qc-coverage">
+<td><code>qc coverage</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Exact, sampled (--quick), binned and target depth and enrichment checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_info_targets.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-qc-fastp">
+<td><code>qc fastp</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>FASTQ processing checked on fixtures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-qc-fastqc">
+<td><code>qc fastqc</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>FastQC reports checked on fixtures when installed. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-qc-multiqc">
+<td><code>qc multiqc</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>MultiQC reports checked on fixtures when installed; --metrics-only custom content checked against fixture manifests. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_multiqc_metrics.py">2</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-qc-vcf">
+<td><code>qc vcf</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>bcftools statistics and alternate engine dispatch checked on fixtures; not all report metrics are qualified. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-qc-contamination">
+<td><code>qc contamination</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Fixture contamination workflow and report checks. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_contamination.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-cohort-summarize">
+<td><code>cohort summarize</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Disclosure thresholds and summaries checked on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_cohort.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-cohort-export-beacon">
+<td><code>cohort export-beacon</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Aggregate disclosure and Beacon v2 schemas checked on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_cohort.py">1</a></td>
+<td>—</td>
+<td>2026-12-01</td>
+</tr>
+<tr id="command-cohort-export-burden">
+<td><code>cohort export-burden</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Private burden genotype, set and covariate files checked on fixture VCFs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_cohort_burden.py">1</a></td>
+<td>—</td>
+<td>2026-12-01</td>
+</tr>
+<tr id="command-workflow-run">
+<td><code>workflow run</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Fixture workflow checks; external backends are not all qualified. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_analyze_comprehensive.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-workflow-batch">
+<td><code>workflow batch</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Local batch generation with fixture inputs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_analyze_batch.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-methylation-pileup">
+<td><code>methylation pileup</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>modkit output and tag handling checked on fixture reads. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_methylation.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-methylation-regions">
+<td><code>methylation regions</code></td>
+<td>advanced</td>
+<td>Validated</td>
+<td>HG002 promoter/island BGZF–Parquet parity and chr21 HP checks; not whole-genome read-level phasing validation. <a href="https://github.com/WGSExtract/wgsextract-cli/issues/1293#issuecomment-7169747432">1</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_methylation_regions.py">2</a></td>
+<td>macOS</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-sign-create">
+<td><code>sign create</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Fixture signatures created and checked with ssh-keygen. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sign.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-sign-verify">
+<td><code>sign verify</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Verification and tamper detection checked on fixture signatures. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sign.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-lookup-variant">
+<td><code>lookup variant</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Site evidence states checked on fixtures, including real bcftools gVCF output. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_lookup.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-lookup-gene">
+<td><code>lookup gene</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Exon coverage and callability checked on fixture alignments. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_exon_callability.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-dev-fake-data">
+<td><code>dev fake-data</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Generated fixture alignments and variants checked with real tools. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_fake_data_generation.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-dev-benchmark">
+<td><code>dev benchmark</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Benchmark orchestration and outputs checked on fixture inputs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_benchmark.py">1</a></td>
+<td>—</td>
+<td>2026-11-25</td>
+</tr>
+<tr id="command-serve">
+<td><code>serve</code></td>
+<td>advanced</td>
+<td>Tested</td>
+<td>Native Go wgsextractd HTTP/MCP server and Python worker jobs checked on fixture inputs. <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_serve_go_engine.py">1</a></td>
+<td>—</td>
+<td>2026-12-12</td>
+</tr>
+</tbody>
+</table></div>
+
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/index.html">
+  <title>Command reference | WGS Extract</title>
+  <meta name="description" content="Every WGS Extract command, with its purpose, outputs, requirements and an example.">
+  <meta property="og:title" content="Command reference | WGS Extract">
+  <meta property="og:description" content="Every WGS Extract command, with its purpose, outputs, requirements and an example.">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/index.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <span aria-current="page">Command reference</span></nav>
+      <article class="doc">
+<h1>Command reference</h1>
+<p class="doc-lede">Every <code>wgsextract</code> command, grouped the way <code>wgsextract --help</code> groups them.</p>
+<h2>Start here, in this order</h2>
+<details><summary><code>inspect</code> · 2 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="inspect.html"><code>inspect</code></a></th><td>Inspect BAM/CRAM, FASTQ, VCF/BCF, cFASTA or hFASTA files.</td></tr>
+<tr><th scope="row"><a href="inspect-build.html"><code>inspect build</code></a></th><td>Identify the reference genome a BAM/CRAM was aligned to from its header (reads only the header; --header prints the full SAM header).</td></tr>
+</tbody></table></details>
+<details><summary><code>microarray</code> · 6 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="microarray-make.html"><code>microarray make</code></a></th><td>Simulate a consumer microarray (23andMe, AncestryDNA, ...) from WGS data.</td></tr>
+<tr><th scope="row"><a href="microarray-identify.html"><code>microarray identify</code></a></th><td>Identify a microarray file&#x27;s vendor, chip and revision with confidence and matching --formats template.</td></tr>
+<tr><th scope="row"><a href="microarray-compare.html"><code>microarray compare</code></a></th><td>Compare two microarray RAW files.</td></tr>
+<tr><th scope="row"><a href="microarray-merge.html"><code>microarray merge</code></a></th><td>Merge 2 to 10 microarray RAW files into a superkit.</td></tr>
+<tr><th scope="row"><a href="microarray-liftover.html"><code>microarray liftover</code></a></th><td>Change a microarray RAW file&#x27;s reference build.</td></tr>
+<tr><th scope="row"><a href="microarray-to-vcf.html"><code>microarray to-vcf</code></a></th><td>Export a build-checked SNP VCF and site audit offline.</td></tr>
+</tbody></table></details>
+<details><summary><code>lineage</code> · 3 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="lineage-y.html"><code>lineage y</code></a></th><td>Predict paternal haplogroups with native Yleaf-derived analysis (BAM/CRAM/VCF).</td></tr>
+<tr><th scope="row"><a href="lineage-y-str.html"><code>lineage y-str</code></a></th><td>Count Y-STR repeats (FamilyTreeDNA Y-12 to Y-111, PowerPlex Y23, Yfiler Plus) from a BAM/CRAM for genealogy matching.</td></tr>
+<tr><th scope="row"><a href="lineage-mt.html"><code>lineage mt</code></a></th><td>Predict your maternal haplogroup using Haplogrep 3, optionally checking mtDNA contamination with haplocheck.</td></tr>
+</tbody></table></details>
+<details><summary><code>reads</code> · 4 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="reads-align.html"><code>reads align</code></a></th><td>Map raw FASTQ reads to a reference genome.</td></tr>
+<tr><th scope="row"><a href="reads-realign.html"><code>reads realign</code></a></th><td>Re-align an existing BAM/CRAM to a (possibly different) reference.</td></tr>
+<tr><th scope="row"><a href="reads-convert.html"><code>reads convert</code></a></th><td>Convert reads between CRAM, BAM, paired FASTQ, and queryname-sorted unaligned BAM (uBAM).</td></tr>
+<tr><th scope="row"><a href="reads-region.html"><code>reads region</code></a></th><td>Export mtDNA, chrY, both, or autosomes plus chrX as BAM, VCF or consensus FASTA.</td></tr>
+</tbody></table></details>
+<details><summary><code>call</code> · 4 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="call-small.html"><code>call small</code></a></th><td>Call small variants from aligned reads.</td></tr>
+<tr><th scope="row"><a href="call-all.html"><code>call all</code></a></th><td>Call SNPs, indels, SVs and CNVs together.</td></tr>
+<tr><th scope="row"><a href="call-mt.html"><code>call mt</code></a></th><td>Call mitochondrial variants.</td></tr>
+<tr><th scope="row"><a href="call-y.html"><code>call y</code></a></th><td>Call chrY variants.</td></tr>
+</tbody></table></details>
+<details><summary><code>consensus</code> · 1 command</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="consensus-mt.html"><code>consensus mt</code></a></th><td>Write the chrM consensus FASTA.</td></tr>
+</tbody></table></details>
+<details><summary><code>annotate</code> · 9 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="annotate-custom.html"><code>annotate custom</code></a></th><td>Add external metadata (like population frequencies or disease risk) to your VCF file.</td></tr>
+<tr><th scope="row"><a href="annotate-clinvar.html"><code>annotate clinvar</code></a></th><td>Annotate VCF with ClinVar pathogenicity data.</td></tr>
+<tr><th scope="row"><a href="annotate-revel.html"><code>annotate revel</code></a></th><td>Annotate VCF with REVEL pathogenicity scores.</td></tr>
+<tr><th scope="row"><a href="annotate-gnomad.html"><code>annotate gnomad</code></a></th><td>Annotate VCF with gnomAD population frequencies.</td></tr>
+<tr><th scope="row"><a href="annotate-gnomad-sv.html"><code>annotate gnomad-sv</code></a></th><td>Annotate SVs with gnomAD-SV/gnomAD-LR frequencies.</td></tr>
+<tr><th scope="row"><a href="annotate-pharmgkb.html"><code>annotate pharmgkb</code></a></th><td>Annotate VCF with PharmGKB drug metabolism data.</td></tr>
+<tr><th scope="row"><a href="annotate-regulatory.html"><code>annotate regulatory</code></a></th><td>Annotate GRCh38 variants with offline SCREEN cCRE overlap (research only).</td></tr>
+<tr><th scope="row"><a href="annotate-gtex.html"><code>annotate gtex</code></a></th><td>Write exact-ALT GRCh38 GTEx v10 eQTL matches.</td></tr>
+<tr><th scope="row"><a href="annotate-vep.html"><code>annotate vep</code></a></th><td>Variant Effect Predictor, with vep-rs (default) or Ensembl VEP (--engine ensembl).</td></tr>
+</tbody></table></details>
+<details><summary><code>vcf</code> · 11 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="vcf-filter.html"><code>vcf filter</code></a></th><td>Filter your results.</td></tr>
+<tr><th scope="row"><a href="vcf-export.html"><code>vcf export</code></a></th><td>Export one row per ALT with annotations and provenance to TSV, Parquet or SQLite.</td></tr>
+<tr><th scope="row"><a href="vcf-repair.html"><code>vcf repair</code></a></th><td>Repair and index a sequencing-service VCF.</td></tr>
+<tr><th scope="row"><a href="vcf-compare.html"><code>vcf compare</code></a></th><td>Compare normalized small alleles across local callsets.</td></tr>
+<tr><th scope="row"><a href="vcf-site-evidence.html"><code>vcf site-evidence</code></a></th><td>Report SNP read support, not genotypes.</td></tr>
+<tr><th scope="row"><a href="vcf-index.html"><code>vcf index</code></a></th><td>Index a bgzipped VCF (.tbi) or a BCF (.csi) in place.</td></tr>
+<tr><th scope="row"><a href="vcf-unindex.html"><code>vcf unindex</code></a></th><td>Delete a VCF&#x27;s index files (.tbi, .csi).</td></tr>
+<tr><th scope="row"><a href="vcf-compress.html"><code>vcf compress</code></a></th><td>Recompress a VCF as BGZF and index it.</td></tr>
+<tr><th scope="row"><a href="vcf-sort.html"><code>vcf sort</code></a></th><td>Coordinate-sort a VCF as BGZF and index it.</td></tr>
+<tr><th scope="row"><a href="vcf-convert.html"><code>vcf convert</code></a></th><td>Convert a gVCF&#x27;s variant calls to VCF (--to vcf).</td></tr>
+<tr><th scope="row"><a href="vcf-merge.html"><code>vcf merge</code></a></th><td>Merge one sample&#x27;s VCFs into one.</td></tr>
+</tbody></table></details>
+<details><summary><code>report</code> · 2 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="report-make.html"><code>report make</code></a></th><td>Summarise a sample&#x27;s results (overview, QC, lineage, pharmacogenomics including HLA, ClinVar pathogenic calls in ACMG SF genes with carrier status, microarray files) as a local HTML, Markdown and JSON report with confidence-labelled findings.</td></tr>
+<tr><th scope="row"><a href="report-hirisplex-s.html"><code>report hirisplex-s</code></a></th><td>Export eye, hair and skin colour SNPs for HIrisPlex-S.</td></tr>
+</tbody></table></details>
+<h2>Setup</h2>
+<details><summary><code>ref</code> · 6 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="ref-list.html"><code>ref list</code></a></th><td>List catalog reference genomes and their local library status.</td></tr>
+<tr><th scope="row"><a href="ref-status.html"><code>ref status</code></a></th><td>Report reference library status.</td></tr>
+<tr><th scope="row"><a href="ref-get.html"><code>ref get</code></a></th><td>Download a catalog reference genome, or a FASTA from --url to --out.</td></tr>
+<tr><th scope="row"><a href="ref-check.html"><code>ref check</code></a></th><td>Verify a reference FASTA and indexes, or count N bases (--count-ns).</td></tr>
+<tr><th scope="row"><a href="ref-index.html"><code>ref index</code></a></th><td>Index a FASTA (.fai, .dict, aligner index), or manage --dense-sa files.</td></tr>
+<tr><th scope="row"><a href="ref-remove.html"><code>ref remove</code></a></th><td>Delete a catalog reference genome and its indexes from the library.</td></tr>
+</tbody></table></details>
+<details><summary><code>data</code> · 6 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="data-list.html"><code>data list</code></a></th><td>List all known managed datasets and their installed status.</td></tr>
+<tr><th scope="row"><a href="data-status.html"><code>data status</code></a></th><td>Report status of installed annotation and analysis datasets.</td></tr>
+<tr><th scope="row"><a href="data-get.html"><code>data get</code></a></th><td>Download, build or import a managed annotation or analysis dataset.</td></tr>
+<tr><th scope="row"><a href="data-check.html"><code>data check</code></a></th><td>Verify an installed annotation or analysis dataset offline.</td></tr>
+<tr><th scope="row"><a href="data-remove.html"><code>data remove</code></a></th><td>Remove an installed annotation or analysis dataset from the library.</td></tr>
+<tr><th scope="row"><a href="data-recheck.html"><code>data recheck</code></a></th><td>Compare the resource releases result manifests recorded with the newest (--answers FILE or --online).</td></tr>
+</tbody></table></details>
+<details><summary><code>tools</code> · 7 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="tools-check.html"><code>tools check</code></a></th><td>Verify that all required bioinformatics tools (samtools, bcftools, etc.) are installed and accessible in your system path.</td></tr>
+<tr><th scope="row"><a href="tools-list.html"><code>tools list</code></a></th><td>List every mandatory and optional tool with its status, and whether &#x27;tools install&#x27; or &#x27;tools remove&#x27; can act on it.</td></tr>
+<tr><th scope="row"><a href="tools-ready.html"><code>tools ready</code></a></th><td>Report whether a command line can run on this computer without the network: its tools, images, GPUs, model weights, input, reference genome and indexes, checked offline without installing or downloading anything.</td></tr>
+<tr><th scope="row"><a href="tools-needs.html"><code>tools needs</code></a></th><td>Report the reference genome, annotation data or optional tools a command line needs that aren&#x27;t installed, and how to install them.</td></tr>
+<tr><th scope="row"><a href="tools-install.html"><code>tools install</code></a></th><td>Download and install the Pixi environment that provides an optional tool (e.g. gatk).</td></tr>
+<tr><th scope="row"><a href="tools-remove.html"><code>tools remove</code></a></th><td>Remove the Pixi environment that provides an optional tool, and the other tools in it.</td></tr>
+<tr><th scope="row"><a href="tools-model-clair3-onnx.html"><code>tools model clair3-onnx</code></a></th><td>Export a pinned local Clair3 checkpoint to ONNX on Linux x64.</td></tr>
+</tbody></table></details>
+<details><summary><code>library</code> · 13 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="library-list.html"><code>library list</code></a></th><td>List entries with their files, size and result kinds.</td></tr>
+<tr><th scope="row"><a href="library-show.html"><code>library show</code></a></th><td>Show an entry&#x27;s files.</td></tr>
+<tr><th scope="row"><a href="library-scan.html"><code>library scan</code></a></th><td>Propose entries for lab result folders.</td></tr>
+<tr><th scope="row"><a href="library-import.html"><code>library import</code></a></th><td>Add what a scan plan proposes.</td></tr>
+<tr><th scope="row"><a href="library-add.html"><code>library add</code></a></th><td>Add results or an empty entry.</td></tr>
+<tr><th scope="row"><a href="library-remove.html"><code>library remove</code></a></th><td>Remove an entry or some of its files.</td></tr>
+<tr><th scope="row"><a href="library-set.html"><code>library set</code></a></th><td>Change an entry&#x27;s details.</td></tr>
+<tr><th scope="row"><a href="library-migrate.html"><code>library migrate</code></a></th><td>Migrate retired command names in manifests and job records.</td></tr>
+<tr><th scope="row"><a href="library-facts.html"><code>library facts</code></a></th><td>Show recorded sample facts (sex, sequencing platform, build, depth) and overrides in wgsextract.sample.toml.</td></tr>
+<tr><th scope="row"><a href="library-facts-set.html"><code>library facts set</code></a></th><td>Set an override (--sex, --platform) that commands use instead of what they detect: a sex for the whole genome folder, else for --input alone.</td></tr>
+<tr><th scope="row"><a href="library-facts-unset.html"><code>library facts unset</code></a></th><td>Remove an override so commands detect that fact again: the folder-wide one and, with --input, that file&#x27;s own.</td></tr>
+<tr><th scope="row"><a href="library-facts-detect-sex.html"><code>library facts detect-sex</code></a></th><td>Detect sample sex quickly from an indexed BAM/CRAM, indexed single-sample VCF, microarray raw file or consensus FASTA without building indexes or overriding declarations.</td></tr>
+<tr><th scope="row"><a href="library-examples.html"><code>library examples</code></a></th><td>List or download curated 1000 Genomes example datasets, or manage the small hg19 benchmark test genome.</td></tr>
+</tbody></table></details>
+<details><summary><code>config</code> · 1 command</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="config.html"><code>config</code></a></th><td>Show the settings in use and the config.toml path.</td></tr>
+</tbody></table></details>
+<details><summary><code>report-issue</code> · 1 command</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="report-issue.html"><code>report-issue</code></a></th><td>Report a problem: a redacted, pre-filled GitHub bug report.</td></tr>
+</tbody></table></details>
+<details><summary><code>help</code> · 1 command</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="help.html"><code>help</code></a></th><td>List every command, or explain one: &#x27;help call small&#x27;.</td></tr>
+</tbody></table></details>
+<h2>Advanced</h2>
+<details><summary><code>lineage</code> · 1 command</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="lineage-y-private.html"><code>lineage y-private</code></a></th><td>List candidate private (novel) Y SNPs: calls absent from the installed YBrowse/YFull marker sets, in callable regions, passing strict filters.</td></tr>
+</tbody></table></details>
+<details><summary><code>reads</code> · 12 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="reads-basecall.html"><code>reads basecall</code></a></th><td>Basecall Nanopore POD5 signal with ONT&#x27;s Dorado (optional; install it yourself) into an unaligned BAM that keeps the MM/ML methylation tags and feeds `reads align --r1`.</td></tr>
+<tr><th scope="row"><a href="reads-sort.html"><code>reads sort</code></a></th><td>Sort alignments by genomic coordinates.</td></tr>
+<tr><th scope="row"><a href="reads-unsort.html"><code>reads unsort</code></a></th><td>Mark the file as &#x27;unsorted&#x27; in the header.</td></tr>
+<tr><th scope="row"><a href="reads-index.html"><code>reads index</code></a></th><td>Create a random-access index (.bai/.crai) for your file.</td></tr>
+<tr><th scope="row"><a href="reads-unindex.html"><code>reads unindex</code></a></th><td>Remove the index file associated with your BAM/CRAM.</td></tr>
+<tr><th scope="row"><a href="reads-merge.html"><code>reads merge</code></a></th><td>Merge coordinate-sorted BAM/CRAM files of one sample, or merge a sample&#x27;s FASTQs across lanes, runs and mates.</td></tr>
+<tr><th scope="row"><a href="reads-split.html"><code>reads split</code></a></th><td>Split a FASTQ by mate, lane or run.</td></tr>
+<tr><th scope="row"><a href="reads-extract.html"><code>reads extract</code></a></th><td>Extract reads by preset, region, BED or gene.</td></tr>
+<tr><th scope="row"><a href="reads-subset.html"><code>reads subset</code></a></th><td>Create a smaller version of your BAM file using a random fraction of reads (e.g. 0.1 for 10%), the reads in the exome (WES) regions, or both.</td></tr>
+<tr><th scope="row"><a href="reads-repair.html"><code>reads repair</code></a></th><td>Fix formatting errors specific to Family Tree DNA (FTDNA) BAM files that cause them to fail in standard tools like GATK.</td></tr>
+<tr><th scope="row"><a href="reads-archive.html"><code>reads archive</code></a></th><td>Compress one or two FASTQ files into a byte-exact archive.</td></tr>
+<tr><th scope="row"><a href="reads-restore.html"><code>reads restore</code></a></th><td>Restore and verify plain FASTQ bytes from an archive.</td></tr>
+</tbody></table></details>
+<details><summary><code>call</code> · 5 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="call-cnv.html"><code>call cnv</code></a></th><td>Call Copy Number Variants (CNVs) using Delly.</td></tr>
+<tr><th scope="row"><a href="call-sv.html"><code>call sv</code></a></th><td>Call structural variants from short or long reads.</td></tr>
+<tr><th scope="row"><a href="call-clair3-onnx.html"><code>call clair3-onnx</code></a></th><td>Predict Clair3 probabilities from precomputed tensors with ONNX Runtime CPU.</td></tr>
+<tr><th scope="row"><a href="call-phase.html"><code>call phase</code></a></th><td>Phase heterozygous calls with sequencing reads.</td></tr>
+<tr><th scope="row"><a href="call-impute.html"><code>call impute</code></a></th><td>Impute GRCh38 genotypes using the 1000 Genomes 30x panel.</td></tr>
+</tbody></table></details>
+<details><summary><code>consensus</code> · 6 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="consensus-apply.html"><code>consensus apply</code></a></th><td>Apply variants to a reference FASTA to build a consensus.</td></tr>
+<tr><th scope="row"><a href="consensus-cfasta.html"><code>consensus cfasta</code></a></th><td>Convert gVCF/VCF or BAM/CRAM to consensus FASTA (.cfa.gz).</td></tr>
+<tr><th scope="row"><a href="consensus-hfasta.html"><code>consensus hfasta</code></a></th><td>Build guaranteed-haploid consensus FASTA (.hfna.gz) for chrM or chrY.</td></tr>
+<tr><th scope="row"><a href="consensus-to-gvcf.html"><code>consensus to-gvcf</code></a></th><td>Convert consensus FASTA (.cfa) to gVCF.</td></tr>
+<tr><th scope="row"><a href="consensus-compare.html"><code>consensus compare</code></a></th><td>Compare two .cfa files, or a .cfa against a microarray RAW file.</td></tr>
+<tr><th scope="row"><a href="consensus-phase.html"><code>consensus phase</code></a></th><td>Phase a child .cfa into maternal and paternal haploid FASTAs.</td></tr>
+</tbody></table></details>
+<details><summary><code>annotate</code> · 6 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="annotate-phylop.html"><code>annotate phylop</code></a></th><td>Annotate VCF with PhyloP conservation scores.</td></tr>
+<tr><th scope="row"><a href="annotate-cadd.html"><code>annotate cadd</code></a></th><td>Annotate VCF with CADD deleteriousness scores (CADD_RAW, CADD_PHRED).</td></tr>
+<tr><th scope="row"><a href="annotate-gerp.html"><code>annotate gerp</code></a></th><td>Annotate VCF with GERP++ conservation scores (GERP).</td></tr>
+<tr><th scope="row"><a href="annotate-spliceai.html"><code>annotate spliceai</code></a></th><td>Annotate VCF with SpliceAI splicing scores.</td></tr>
+<tr><th scope="row"><a href="annotate-alphamissense.html"><code>annotate alphamissense</code></a></th><td>Annotate VCF with AlphaMissense pathogenicity scores.</td></tr>
+<tr><th scope="row"><a href="annotate-chain.html"><code>annotate chain</code></a></th><td>Apply annotation tracks to a VCF in order.</td></tr>
+</tbody></table></details>
+<details><summary><code>vcf</code> · 1 command</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="vcf-trio.html"><code>vcf trio</code></a></th><td>Find de novo and inherited variants in a trio.</td></tr>
+</tbody></table></details>
+<details><summary><code>report</code> · 1 command</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="report-diff.html"><code>report diff</code></a></th><td>Compare two runs&#x27; result manifests: findings added, removed or reclassified, changed releases, failed sections.</td></tr>
+</tbody></table></details>
+<details><summary><code>ancestry</code> · 3 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="ancestry-admixture.html"><code>ancestry admixture</code></a></th><td>Estimate Ancestral Roots (Admixture, HGDP+1KG) from BAM/CRAM, VCF or microarray.</td></tr>
+<tr><th scope="row"><a href="ancestry-relate.html"><code>ancestry relate</code></a></th><td>Check sex, kinship and continental ancestry with somalier.</td></tr>
+<tr><th scope="row"><a href="ancestry-roh.html"><code>ancestry roh</code></a></th><td>Find runs of homozygosity in a VCF with bcftools roh and local AFs.</td></tr>
+</tbody></table></details>
+<details><summary><code>health</code> · 13 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="health-acmg.html"><code>health acmg</code></a></th><td>Research-only ACMG/AMP classes with fastVEP (opt-in); not a diagnosis.</td></tr>
+<tr><th scope="row"><a href="health-pgx.html"><code>health pgx</code></a></th><td>Call star alleles and drug-response phenotypes with PharmCAT (research only).</td></tr>
+<tr><th scope="row"><a href="health-callability.html"><code>health callability</code></a></th><td>Report coding-exon callability of a gene list from a gVCF (ACMG SF by default).</td></tr>
+<tr><th scope="row"><a href="health-cyp2d6.html"><code>health cyp2d6</code></a></th><td>Call CYP2D6 star alleles and copy number with Cyrius for PharmCAT.</td></tr>
+<tr><th scope="row"><a href="health-hla.html"><code>health hla</code></a></th><td>Call HLA class I/II alleles with T1K and write a PharmCAT outside call.</td></tr>
+<tr><th scope="row"><a href="health-paralogs.html"><code>health paralogs</code></a></th><td>Type paralogous loci and copy number with Paraphase (HiFi; experimental ONT).</td></tr>
+<tr><th scope="row"><a href="health-smn.html"><code>health smn</code></a></th><td>Call SMN1/SMN2 copy number with SMNCopyNumberCaller (research only).</td></tr>
+<tr><th scope="row"><a href="health-repeats.html"><code>health repeats</code></a></th><td>Size disease-causing repeats with ExpansionHunter or LongTR (STRchive ranges).</td></tr>
+<tr><th scope="row"><a href="health-target-cnv.html"><code>health target-cnv</code></a></th><td>Screen BED targets for GC-normalized copy number from short-read WGS.</td></tr>
+<tr><th scope="row"><a href="health-pgs.html"><code>health pgs</code></a></th><td>Score a PGS Catalog or custom polygenic score locally (research only).</td></tr>
+<tr><th scope="row"><a href="health-panel-bed.html"><code>health panel bed</code></a></th><td>Export a gene BED for adaptive sampling or targeted analysis.</td></tr>
+<tr><th scope="row"><a href="health-panel-check.html"><code>health panel check</code></a></th><td>Validate a research panel and resolve its genes.</td></tr>
+<tr><th scope="row"><a href="health-panel-audit.html"><code>health panel audit</code></a></th><td>Audit a genome against a research panel offline (research only).</td></tr>
+</tbody></table></details>
+<details><summary><code>qc</code> · 7 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="qc-segments.html"><code>qc segments</code></a></th><td>Find shared autosomal segments in two VCFs on local SNP sites.</td></tr>
+<tr><th scope="row"><a href="qc-coverage.html"><code>qc coverage</code></a></th><td>Calculate per-chromosome breadth and depth of coverage (exact with samtools coverage, or sampled estimate with --quick).</td></tr>
+<tr><th scope="row"><a href="qc-fastp.html"><code>qc fastp</code></a></th><td>An ultra-fast all-in-one pre-processor.</td></tr>
+<tr><th scope="row"><a href="qc-fastqc.html"><code>qc fastqc</code></a></th><td>The industry-standard quality check for raw reads.</td></tr>
+<tr><th scope="row"><a href="qc-multiqc.html"><code>qc multiqc</code></a></th><td>Combine existing FastQC reports, bcftools stats and WGS Extract result manifests into one local HTML report, or write only custom-content files with --metrics-only.</td></tr>
+<tr><th scope="row"><a href="qc-vcf.html"><code>qc vcf</code></a></th><td>Report variant quality metrics for a VCF.</td></tr>
+<tr><th scope="row"><a href="qc-contamination.html"><code>qc contamination</code></a></th><td>Estimate how much of a GRCh37/38 BAM/CRAM&#x27;s DNA comes from another person (VerifyBamID2 FREEMIX).</td></tr>
+</tbody></table></details>
+<details><summary><code>cohort</code> · 3 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="cohort-summarize.html"><code>cohort summarize</code></a></th><td>Summarize autosomal SNVs from a local cohort manifest and matched gVCFs.</td></tr>
+<tr><th scope="row"><a href="cohort-export-beacon.html"><code>cohort export-beacon</code></a></th><td>Write a local Beacon v2 allele frequency snapshot above disclosure minimums.</td></tr>
+<tr><th scope="row"><a href="cohort-export-burden.html"><code>cohort export-burden</code></a></th><td>Write private, ancestry-adjusted burden test inputs for local REGENIE.</td></tr>
+</tbody></table></details>
+<details><summary><code>workflow</code> · 2 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="workflow-run.html"><code>workflow run</code></a></th><td>Run a full-chain analysis: QC, lineage, variant calling, annotation, and significant variant filtering.</td></tr>
+<tr><th scope="row"><a href="workflow-batch.html"><code>workflow batch</code></a></th><td>Generate a batch configuration file from a directory of genomes.</td></tr>
+</tbody></table></details>
+<details><summary><code>methylation</code> · 2 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="methylation-pileup.html"><code>methylation pileup</code></a></th><td>Tabulate 5mC (and optionally 5hmC) per CpG with modkit into a bedMethyl file and summary.</td></tr>
+<tr><th scope="row"><a href="methylation-regions.html"><code>methylation regions</code></a></th><td>Summarize CpG calls over promoters, CpG islands or imprinted DMRs.</td></tr>
+</tbody></table></details>
+<details><summary><code>sign</code> · 2 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="sign-create.html"><code>sign create</code></a></th><td>Hash files or directories into a sha256sum-compatible SHA256SUMS manifest, signed with ssh-keygen when a key is given.</td></tr>
+<tr><th scope="row"><a href="sign-verify.html"><code>sign verify</code></a></th><td>Check a SHA256SUMS manifest&#x27;s OpenSSH signature against a trusted key, then re-hash every listed file.</td></tr>
+</tbody></table></details>
+<details><summary><code>lookup</code> · 2 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="lookup-variant.html"><code>lookup variant</code></a></th><td>Genotype and evidence at an rsID, locus or gene, with report findings.</td></tr>
+<tr><th scope="row"><a href="lookup-gene.html"><code>lookup gene</code></a></th><td>Show local gene models, variants and exon coverage.</td></tr>
+</tbody></table></details>
+<details><summary><code>dev</code> · 2 commands</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="dev-fake-data.html"><code>dev fake-data</code></a></th><td>Generate fake BAM, CRAM, VCF, and FASTQ files for testing.</td></tr>
+<tr><th scope="row"><a href="dev-benchmark.html"><code>dev benchmark</code></a></th><td>Benchmark the main CLI workflows using a deterministic generated BAM foundation.</td></tr>
+</tbody></table></details>
+<details><summary><code>serve</code> · 1 command</summary><table class="commands"><tbody>
+<tr><th scope="row"><a href="serve.html"><code>serve</code></a></th><td>Local HTTP/JSON and MCP server for apps and AI agents.</td></tr>
+</tbody></table></details>
+<h2 id="global">Global options</h2><p>Accepted before or after any command. <code>wgsextract --help</code> lists them all.</p>
+<dl class="options"><dt><code>--input, -i INPUT</code></dt><dd>Path to the input BAM/CRAM, FASTQ, or VCF file.</dd>
+<dt><code>--outdir, -o OUTDIR</code></dt><dd>Destination directory for outputs.</dd>
+<dt><code>--genome GENOME</code></dt><dd>Genome ID: a folder in the My Genomes library, such as joe or test-1000genomes/&lt;id&gt;.</dd>
+<dt><code>--ref REF</code></dt><dd>Path to the reference genome FASTA.</dd>
+<dt><code>--threads, -t THREADS</code></dt><dd>CPU threads to use: a positive integer, or &#x27;auto&#x27; (default).</dd>
+<dt><code>--memory, -m MEMORY</code></dt><dd>Memory per thread, e.g. &#x27;2G&#x27; (sorts: at most half the RAM in all).</dd>
+<dt><code>--tmp-dir TMP_DIR</code></dt><dd>Existing writable scratch directory (overrides temp_directory).</dd>
+<dt><code>--working-copies {auto, always, never}</code></dt><dd>SSD copy mode.</dd>
+<dt><code>--working-copy-dir WORKING_COPY_DIR</code></dt><dd>SSD cache parent.</dd>
+<dt><code>--working-copy-max-size WORKING_COPY_MAX_SIZE</code></dt><dd>SSD cache cap (GiB).</dd>
+<dt><code>--working-copy-idle-hours WORKING_COPY_IDLE_HOURS</code></dt><dd>SSD cache idle hours.</dd>
+<dt><code>--json</code></dt><dd>Print the result manifest (wgsextract.result/1) as JSON on stdout instead of human-readable output; logs stay on stderr.</dd>
+<dt><code>--card, --no-card</code></dt><dd>Also write &lt;name&gt;.card.html beside the result manifest: a self-contained page of the result, versions and input to view, print or share (overrides result_card).</dd>
+<dt><code>--quiet</code></dt><dd>Suppress all informational logs.</dd>
+<dt><code>--debug</code></dt><dd>Enable verbose debug logging.</dd>
+<dt><code>--log-file LOG_FILE</code></dt><dd>Write a DEBUG run log and companion provenance JSON (must be a new file).</dd>
+<dt><code>--keep-awake, --no-keep-awake</code></dt><dd>Best-effort idle/sleep inhibition during this command; --no-keep-awake disables it.</dd>
+<dt><code>--atomic-output, --no-atomic-output</code></dt><dd>Opt in to atomic publication (align always uses it, even with --no-atomic-output); staged tool provenance paths may differ.</dd>
+<dt><code>--config CONFIG_PATH</code></dt><dd>Read and save settings in this config.toml instead of the per-user one.</dd>
+<dt><code>--network {full, low, off}</code></dt><dd>Override config.toml network_mode: full keeps existing opt-ins, low requires confirmation for bulk transfers, off blocks outbound access.</dd>
+<dt><code>--allow-large-download</code></dt><dd>Confirm bulk transfers in low network mode; does not replace other opt-ins.</dd>
+<dt><code>--allow-online-only ALLOW_ONLINE_ONLY</code></dt><dd>Allow downloading this exact online-only reference file for this run (repeatable).</dd>
+<dt><code>--result-file _RESULT_FILE</code></dt><dd>==SUPPRESS==</dd>
+<dt><code>--parent-run _PARENT_RUN</code></dt><dd>==SUPPRESS==</dd>
+<dt><code>--root-run _ROOT_RUN</code></dt><dd>==SUPPRESS==</dd>
+<dt><code>--run-step _RUN_STEP</code></dt><dd>==SUPPRESS==</dd>
+<dt><code>--read-scope _READ_SCOPE</code></dt><dd>==SUPPRESS==</dd>
+<dt><code>--parent-pid PARENT_PID</code></dt><dd>Parent Process ID to monitor.</dd></dl>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

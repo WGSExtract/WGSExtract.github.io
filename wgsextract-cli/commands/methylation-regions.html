@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/methylation-regions.html">
+  <title>wgsextract methylation regions | WGS Extract</title>
+  <meta name="description" content="wgsextract methylation regions">
+  <meta property="og:title" content="wgsextract methylation regions | WGS Extract">
+  <meta property="og:description" content="wgsextract methylation regions">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/methylation-regions.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract methylation regions</span></nav>
+      <article class="doc">
+<h1><code>wgsextract methylation regions</code></h1>
+<p class="doc-lede">Summarize CpG calls over promoters, CpG islands or imprinted DMRs.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract methylation regions [-h] --build {hg38,t2t} --preset {promoters,cpg-islands,imprinted-dmrs} [--upstream UPSTREAM] [--downstream DOWNSTREAM] [--min-valid-calls MIN_VALID_CALLS] [--min-cpgs MIN_CPGS] [--partition-hp] [--phase-blocks PHASE_BLOCKS] [--5hmc] [--download] [--format {tsv,parquet}]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--build {hg38, t2t}</code></dt><dd>Assembly of both input and FASTA.</dd>
+<dt><code>--preset {promoters, cpg-islands, imprinted-dmrs}</code></dt><dd>RefSeq promoters, UCSC masked CpG islands, or research-only imprinted DMRs (hg38 only).</dd>
+<dt><code>--upstream UPSTREAM</code></dt><dd>Promoter bases upstream of the TSS (default: 2000).</dd>
+<dt><code>--downstream DOWNSTREAM</code></dt><dd>Promoter bases on the transcribed side (default: 500).</dd>
+<dt><code>--min-valid-calls MIN_VALID_CALLS</code></dt><dd>Minimum valid calls per CpG (default: 5).</dd>
+<dt><code>--min-cpgs MIN_CPGS</code></dt><dd>Minimum qualifying CpGs per region (default: 3).</dd>
+<dt><code>--partition-hp</code></dt><dd>Split CpG calls from HP-tagged BAM/CRAM (needs modkit on Linux or macOS).</dd>
+<dt><code>--phase-blocks PHASE_BLOCKS</code></dt><dd>Matching phased.blocks.tsv from call phase; require region containment in one block.</dd>
+<dt><code>--5hmc</code></dt><dd>Also report 5hmC: declares the input was generated with a 5hmC-capable model.</dd>
+<dt><code>--download</code></dt><dd>Fetch the missing pinned hg38 CpG island table from UCSC.</dd>
+<dt><code>--format {tsv, parquet}</code></dt><dd>Output table: tsv (default) or parquet (needs pyarrow).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract methylation regions -i ont.cpg.bedmethyl.gz --ref hg38.fa --build hg38 --preset promoters</code></pre>
+<pre><code>wgsextract methylation regions -i ont.cpg.bedmethyl.gz --ref hg38.fa --build hg38 --preset imprinted-dmrs</code></pre>
+<pre><code>wgsextract methylation regions -i haplotagged.bam --ref hg38.fa --build hg38 --preset promoters --partition-hp --phase-blocks phased.blocks.tsv</code></pre>
+<h2>Output</h2><p>&lt;input stem&gt;.&lt;build&gt;.&lt;preset&gt;.methylation.tsv (or .parquet) and its run manifest. With --partition-hp, writes .methylation.hp.tsv (or .parquet) instead.</p>
+<h2>Required tools</h2><p>samtools</p>
+<h2>Optional tools</h2><p>modkit</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-methylation-regions">Validated</a>: HG002 promoter/island BGZF–Parquet parity and chr21 HP checks; not whole-genome read-level phasing validation.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1293#issuecomment-7169747432">Test evidence</a>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_methylation_regions.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract methylation regions --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

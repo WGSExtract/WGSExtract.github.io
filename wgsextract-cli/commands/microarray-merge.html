@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/microarray-merge.html">
+  <title>wgsextract microarray merge | WGS Extract</title>
+  <meta name="description" content="wgsextract microarray merge">
+  <meta property="og:title" content="wgsextract microarray merge | WGS Extract">
+  <meta property="og:description" content="wgsextract microarray merge">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/microarray-merge.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract microarray merge</span></nav>
+      <article class="doc">
+<h1><code>wgsextract microarray merge</code></h1>
+<p class="doc-lede">Merge 2 to 10 microarray RAW files into a superkit.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract microarray merge [-h] [--conflict {nocall,priority,majority}] [--formats FORMATS] [--output OUTPUT] [--html | --no-html] FILE [FILE ...]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>FILE</code></dt><dd>Two to ten consumer microarray RAW files (plain text, .gz, or .zip) on the same reference build, ordered by priority.</dd>
+<dt><code>--conflict {nocall, priority, majority}</code></dt><dd>How to resolve genotype disagreements across files: nocall emits &#x27;--&#x27; (default), priority keeps the earliest file&#x27;s call, majority keeps a strict majority consensus (over half of called files, falling back to &#x27;--&#x27;).</dd>
+<dt><code>--formats FORMATS</code></dt><dd>Optional comma-separated vendor styles (23andme, ancestry, ftdna, myheritage) or specific chip templates to export from the merged superkit.</dd>
+<dt><code>--output OUTPUT</code></dt><dd>Output superkit name or path (a bare name goes in --outdir; default: &lt;first_stem&gt;_merged.txt).</dd>
+<dt><code>--html, --no-html</code></dt><dd>Save the standalone HTML merge report (&lt;stem&gt;_merge.html) alongside the merged superkit and conflicts TSV (default: on).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract microarray merge ancestry.txt 23andme.zip ftdna.csv</code></pre>
+<pre><code>wgsextract microarray merge --conflict priority --formats 23andme_v3,ancestry_v2 file1.txt file2.txt</code></pre>
+<h2>Output</h2><p>Merges 2–10 same-build microarray RAW files into &lt;first_stem&gt;_merged.txt, &lt;stem&gt;_conflicts.tsv, _merge.html (unless --no-html), and optional --formats vendor exports.</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-microarray-merge">Tested</a>: Multi-file RAW merge (2-10 files), conflict policies, XY PAR reconciliation, and vendor template projection checked on fixtures and full-chip exports.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_microarray_merge.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract microarray merge --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/qc-vcf.html">
+  <title>wgsextract qc vcf | WGS Extract</title>
+  <meta name="description" content="wgsextract qc vcf">
+  <meta property="og:title" content="wgsextract qc vcf | WGS Extract">
+  <meta property="og:description" content="wgsextract qc vcf">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/qc-vcf.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract qc vcf</span></nav>
+      <article class="doc">
+<h1><code>wgsextract qc vcf</code></h1>
+<p class="doc-lede">Report variant quality metrics for a VCF.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract qc vcf [-h] [--vcf-input VCF_INPUT] [--engine {bcftools,variantqc,granite}] [--extra-vcf FILE] [--pedigree FILE] [--discvrseq-jar FILE] [--samples SAMPLES] [--trio-errors] [--granite-path FILE]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>--vcf-input VCF_INPUT</code></dt><dd>Input VCF file path.</dd>
+<dt><code>--engine {bcftools, variantqc, granite}</code></dt><dd>Report format: bcftools text, VariantQC HTML or granite JSON.</dd>
+<dt><code>--extra-vcf EXTRA_VCF</code></dt><dd>Extra VCF for VariantQC (repeatable).</dd>
+<dt><code>--pedigree PEDIGREE</code></dt><dd>Pedigree: VariantQC takes .ped; granite takes JSON.</dd>
+<dt><code>--discvrseq-jar DISCVRSEQ_JAR</code></dt><dd>VariantQC JAR (default: discvrseq_jar or jar_directory).</dd>
+<dt><code>--samples SAMPLES</code></dt><dd>Granite sample IDs (comma-separated; default: all).</dd>
+<dt><code>--trio-errors</code></dt><dd>Count Mendelian errors; needs a pedigree with parents.</dd>
+<dt><code>--granite-path GRANITE_PATH</code></dt><dd>Granite executable (default: granite_executable or PATH).</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract qc vcf --vcf-input sample.vcf.gz</code></pre>
+<pre><code>wgsextract qc vcf --vcf-input sample.vcf.gz --engine variantqc</code></pre>
+<pre><code>wgsextract qc vcf --vcf-input sample.vcf.gz --engine granite</code></pre>
+<h2>Output</h2><p>&lt;input file name&gt;.vcfstats.txt by default, &lt;stem&gt;.variantqc.html with variantqc, or &lt;stem&gt;.granite_qc.json with granite.</p>
+<h2>Required tools</h2><p>bcftools</p>
+<h2>Optional tools</h2><p>bgzip, discvrseq, granite, java17, samtools, tabix</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-qc-vcf">Tested</a>: bcftools statistics and alternate engine dispatch checked on fixtures; not all report metrics are qualified.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_qc_commands.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract qc vcf --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

@@ -1,71 +1,12 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="The major changes between WGSExtract v4/v5 and the v6 desktop app and CLI." />
-    <title>WGSExtract v4/5 to v6 Major Changes</title>
-    <meta property="og:site_name" content="WGS Extract GUI" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="WGSExtract v4/5 to v6 Major Changes" />
-    <meta property="og:description" content="The major changes between WGSExtract v4/v5 and the v6 desktop app and CLI." />
-    <meta property="og:url" content="https://wgsextract.github.io/wgsextract-cli/app/whats-different.html" />
-    <meta property="og:image" content="https://wgsextract.github.io/wgsextract-cli/app/assets/social-preview.webp" />
-    <meta property="og:image:secure_url" content="https://wgsextract.github.io/wgsextract-cli/app/assets/social-preview.webp" />
-    <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="WGSExtract social preview showing the desktop app screenshot." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://wgsextract.github.io/wgsextract-cli/app/assets/social-preview.webp" />
-    <meta name="twitter:image:alt" content="WGSExtract social preview showing the desktop app screenshot." />
-    <link rel="canonical" href="https://wgsextract.github.io/wgsextract-cli/app/whats-different.html" />
-    <link rel="image_src" href="https://wgsextract.github.io/wgsextract-cli/app/assets/social-preview.webp" />
-    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".82em" font-size="84">%E2%8C%98</text></svg>' />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-    <link rel="stylesheet" href="assets/site.css" />
-  </head>
-  <body>
-    <nav class="nav" aria-label="Primary navigation">
-      <div class="wrap nav-inner">
-        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>WGS Extract GUI</span></a>
-        <div class="nav-links"><a href="index.html">Home</a><a href="architecture.html">GUI Architecture</a><a href="wgsextract.html">WGSExtract</a><a href="docs.html">Docs</a><a href="https://wgsextract.github.io/wgsextract-cli/">WGSExtract CLI</a><a class="active" href="whats-different.html">What's Different</a><a href="mockups/preview/v2/index.html">UI mockups</a><a href="https://github.com/WGSExtract/wgsextract-cli" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-      </div>
-    </nav>
-    <main>
-      <header class="page-hero">
-        <div class="wrap">
-          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> What's Different</p>
-          <h1>WGSExtract v4/5 to v6 Major Changes</h1>
-          <p class="lede">What changed between the WGSExtract v4 and v5 releases and the new v6 desktop app and CLI.</p>
-          <div class="actions"><a class="btn primary" href="index.html">Download v6</a><a class="btn" href="https://wgsextract.github.io/wgsextract-cli/">WGSExtract CLI</a></div>
-        </div>
-      </header>
-<section>
-<div class="wrap">
-<h2>What we did</h2>
-<p>Key is, we started with the application that we all know and love since 2019. And greatly extended it for the better in many ways.</p>
-<p>First, we polished off the CLI interface from the old program.  Something we have been wanting to do for years so the tool could be run on a server driven by scripts. Then we stripped out and rebuilt the GUI; which we had been slowly pulling apart. Finally, we used coding tools to rewrite the tool, check it into GitHub for revision control, and add test cases to verify everything was working.  Outputs were changed to JSON files in addition to writing HTML files for the GUI, for convenience.  This CLI-only backend is still called "wgsextract". The new front-end is the App.</p>
-<p>Next, we did experimentation with different front-ends and universal installers.  Settling on using WebUI and Tauri for the GUI and Pixi to replace the various package managers and environments on the different platforms (Macports, Homebrew, Bioconda, etc) for the backend. The GUI is now consistent, modern and full featured. But that was not enough.  We started exploring different styles and focus parameters and developed multiple GUI candidates.  One was eventually picked.  Now a Classic and Modern are available for the time being; switchable between during the run.</p>
-<p>As part of this, we overhauled the installer scripts to handle the change.  And split them into a CLI installer and GUI App installer.  The GUI App installer checks if the CLI is already installed. If not, it installs that as well. This provides dedicated installers for each platform as opposed to downloading a common .zip and learning how to start the installer script for your platform. Full uninstallers still exist as well.  Now the the two features are split and the programs installed in standard locations, we moved the default large data folders to the users home. Allowing the user to more easily track and relocate them to network or fast SSD drives; as appropriate.</p>
-<p>Then we started going "hog wild" as they say.  Doing VR* coding to greatly expand the features available. Adding lots of new transformations and tools to the platform.  In some cases as alternate methods. In others to support new sequencers like Ultima Genomics. As part of this, the AI agents were trained to figure out how to optimize many of the common bioinformatic tools on the various platforms. Gaining significant performance with no change in behavior. Adding graphical engine accelerators for those with Nvidia graphic cards or Apple M* processors with built in neural engines. As a result, the features available vary a lot by platform now.  A Linux / Unix platform for the CLI is now more "the best" than before. We tried to make all platforms the same but had to break this rule to enable some exciting, new features.  For example, Ensembl VEP runs only on Linux and macOS, while the new default vep-rs engine also runs on Windows after our port.</p>
-<p>As all these new tools and options really crowded the GUI, we added a Basic and Advanced mode to the GUI.  In Basic, you are back to the tool you knew and loved. With many automatic, behind the scene features to enable what seem like simple tasks as before. A few new items were actually in v5 that was never really released.  Otherwise, we kept changes to a minimum there.  Changing to Advanced mode exposes all the new features -- new options to refine behavior as well as new features added to the tool.  It is complete with regard to the CLI capabilities.</p>
-<p>A big, still unique feature of this tool is checking the validity of the files you received from the testing lab. That continues and expands as the need is found. And the tool continues to automatically adapt to the different nuances of the different labs, sequencing equipment, and back-end processing tools.</p>
-<p>The Microarray file generator is the next most used feature that is still mostly unique.  Still so much of the market works off those files and not the expanded WGS results. We did a lot of cleanup there and expanded targets while improving the quality.  More is coming.  But key is files generated should better match actual chip microarray tests coming back from the lab. We actually better match the labs mistakes to more truthfully represent what the lab delivers than what "should be" correct.  A genetic accurate mode is coming to better support accurate documentation of the results.</p>
-<p>We also raised the Microarray files to an equal partner in the tool. Providing analysis, characterization, and more manipulation.  Of both existing files from labs and generated ones here. In that spirit, we took our spec written some five years ago and finally implemented it -- a diploid, consensus multi-FASTA.  Think of it like a compact Microarray file for 30x WGS results -- where all the processing has been done and you are left with the final, easily determined results.  Still mapped to a reference genome for best use.  But a lot easier to use as an interchange format to other outside tools.  We hope the market recognizes this and adopts it as well.</p>
-<p>Because almost all sites accepting microarray files for genetic genealogy have closed up, we have started supporting more genetic genealogy features natively. Including a new Ancestral Roots (admixture) tool and others.</p>
-<p>Probably the biggest operational change is we removed the blocking in the GUI.  Preventing the need to start multiple copies of the software to do multiple things in parallel. You can now execute commands in parallel directly.  Each firing off the CLI back-end separately and in parallel. We also removed the need to have the separate, continuous scroll command window showing the scripts of what is executing. Instead, each action in the GUI creates its own scroll window capture. These are hidden by default but easily brought back into view.  When there is a problem, the Settings pane now has an ability to easily report a problem. It can capture the command screen and generate a GitHub issue directly. There are now AI agents watching and continuously working on the Github Issues page in the background.</p>
-<p>Coming from v4? The <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/migrating-from-v4.md">migration guide</a> maps each v4 button to its new page and command, and lists the changed defaults and the few v4 features that are not yet equivalent.</p>
-<p>*VR is Vibe Coding with Rigour. Meaning, we have as much work and effort going into verification as we do in new functionality.  We are not just slapping tools together. We are verifying against known, published standards as well as against our own previous work. We are programmers who happened to be turned into program managers with a team of experts at our disposal to direct and manage.</p>
-<p>A final acknowledgement.  Many have, over the years, gone in to refactor the old code.  It grew from the initial 1,500 lines of v1 to over 25,000 in the last release before this rewrite.  Like mushrooms, we never knew where the growth would come; but tried to architect, manage, and re-architect it along the way.  Most of the rewrite attempts failed as they did not understand the intricacies of the code base covering so many edge cases and nuance differences.  Only when Mac came along and worked hard to honor that embedded knowledge did we start to see something useful come about.  And then when he could add features we had been working toward for years in just hours to days, the writing was on the wall of which code base to work from.  Mac had a small bioinformatic startup before joining the AI industry full time and working on this code base to satisfy his still simmering needs in this space. We continue to be ecstatic to join forces with him.</p>
-</div>
-</section>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <div><strong>What's Different</strong><p>Major changes from WGSExtract v4/5 to v6.</p></div>
-        <p><a href="https://github.com/WGSExtract/wgsextract-cli">Source on GitHub</a></p>
-      </div>
-    </footer>
-  </body>
-</html>
+<html lang="en"><head><meta charset="utf-8">
+<title>WGS Extract</title>
+<link rel="canonical" href="https://wgse.bio/wgsextract-cli/about.html">
+<script>
+const destination = new URL("../about.html", location.href);
+destination.search = location.search;
+if (location.hash) destination.hash = location.hash;
+location.replace(destination.href);
+</script>
+<meta http-equiv="refresh" content="0; url=../about.html">
+</head><body><a href="../about.html">Continue to WGS Extract</a></body></html>
