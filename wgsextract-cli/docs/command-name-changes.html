@@ -36,7 +36,7 @@
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Command name changes</span></nav>
       <article class="doc">
 <h1 id="command-name-changes">Command name changes</h1>
-<p>This is the complete historical crosswalk for the 181 commands in <a href="https://github.com/WGSExtract/wgsextract-cli/issues/2181" target="_blank" rel="noopener noreferrer">#2181 (task-based command organisation)</a>, plus commands added or reconciled during implementation. It records <strong>shipped names</strong>, not the original proposal. Unchanged commands are included so that no original entry is omitted. Alternatives separated by semicolons are distinct resource actions, not aliases; replace placeholders with your own values.</p>
+<p>This is the complete historical crosswalk for the 181 commands in <a href="https://github.com/WGSExtract/wgsextract-cli/issues/2181" target="_blank" rel="noopener noreferrer">#2181 (task-based command organisation)</a>, plus commands added or reconciled during implementation. It records <strong>shipped names</strong>, not the original proposal. Unchanged commands are included so that no original entry is omitted. Alternatives separated by semicolons select different actions or inputs, not aliases; replace placeholders with your own values.</p>
 <p>Only current names are accepted by the CLI and public Python/HTTP APIs. There are no retired-name aliases or read-time fallbacks. Existing saved results and jobs are rewritten once on disk by <code>core/command_migration.py</code>; that module is the only runtime source of old-to-current names. This document is a historical reference, not another runtime registry. HTTP operation names follow current command paths with <code>/</code> separators; Python operations live in task-named API modules.</p>
 <h2 id="shipped-phases-and-reconciliations">Shipped phases and reconciliations<a class="heading-anchor" href="#shipped-phases-and-reconciliations" aria-label="Link to section">#</a></h2>
 <ul>
@@ -48,208 +48,203 @@
 <li>For resource rows, choose <code>get</code>, <code>check</code> or <code>remove</code> according to the former download/install, verification or delete action. These verbs do not imply that every dataset supports every action; <code>data &lt;verb&gt; --help</code> documents dataset-specific requirements. Library destination options formerly named <code>--target-root</code>, <code>--dataset-library</code> or <code>--genome-library</code> now use <code>--library</code>.</li>
 </ul>
 <p>Internal runner ownership is tracked in the <a href="internal-command-modules.html#split-mixed-domain-implementations">task-module inventory</a>. Regional extraction runners now live under <code>commands/reads/extract.py</code> and <code>commands/reads/region.py</code>, mitochondrial/Y calls under <code>commands/call/extract.py</code> and mitochondrial consensus under <code>commands/consensus/mt.py</code>, with shared mechanics in <code>commands/_extract_common.py</code> and <code>_extract_helpers.py</code>. Read-name repair now lives under <code>commands/reads/repair.py</code>; FTDNA VCF repair lives under <code>commands/vcf/repair_ftdna.py</code>, alongside generic VCF repair. Report creation, comparison and HIrisPlex-S export now live under <code>commands/report/make.py</code>, <code>diff.py</code> and <code>hirisplex.py</code>, respectively. Clair3 ONNX inference lives under <code>commands/call/clair3_onnx.py</code>; local model export lives under <code>commands/tools/model_clair3_onnx.py</code>, with shared worker support in <code>commands/_clair3_onnx_common.py</code>. Developer benchmark runners and supporting mechanics live under <code>commands/dev/benchmark/</code>, matching the shipped <code>dev benchmark</code> task. Private extraction parameters now follow <code>api/_specs/reads/extract.py</code>, <code>api/_specs/call.py</code> and <code>api/_specs/consensus.py</code>; Clair3 ONNX parameters follow <code>api/_specs/call_clair3_onnx.py</code> and <code>api/_specs/tools_model_clair3_onnx.py</code>, preserving evaluated annotations. Private variant-calling parameters now live in <code>api/_specs/call_variants.py</code>, including imputation; annotation parameters live in <code>api/_specs/annotate.py</code>, including custom annotations. VCF consensus application parameters live in <code>api/_specs/consensus.py</code>. Shared fields remain in private common modules and <code>api/vcf_specs/shared.py</code>; the remaining VCF specs describe file-format operations. These internal splits do not change the invocations below or the public API.</p>
-<h2 id="original-181-commands">Original 181 commands<a class="heading-anchor" href="#original-181-commands" aria-label="Link to section">#</a></h2>
+<h2 id="all-command-names">All command names<a class="heading-anchor" href="#all-command-names" aria-label="Link to section">#</a></h2>
+<p>The <strong>Origin</strong> column distinguishes the original 181 entries from the 11 later saved-name mappings. Every changed row links its phase notes. Phase notes are historical: this table resolves intermediate names to the current invocation.</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Old command</th><th>Current invocation</th><th>Notes</th></tr></thead>
+<thead><tr><th>Old command</th><th>Current invocation</th><th>Origin</th><th>Shipped phase</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td><code>info</code></td><td><code>inspect</code></td><td>Input format is detected by inspect.</td></tr>
-<tr><td><code>info calculate-coverage</code></td><td><code>qc coverage</code></td><td></td></tr>
-<tr><td><code>info coverage-sample</code></td><td><code>qc coverage --quick</code></td><td></td></tr>
-<tr><td><code>info gene</code></td><td><code>lookup gene</code></td><td></td></tr>
-<tr><td><code>info chip</code></td><td><code>microarray identify</code></td><td></td></tr>
-<tr><td><code>microarray</code></td><td><code>microarray make</code></td><td></td></tr>
-<tr><td><code>microarray compare</code></td><td><code>microarray compare</code></td><td>Unchanged.</td></tr>
-<tr><td><code>microarray merge</code></td><td><code>microarray merge</code></td><td>Unchanged.</td></tr>
-<tr><td><code>microarray liftover</code></td><td><code>microarray liftover</code></td><td>Unchanged.</td></tr>
-<tr><td><code>lineage y-haplogroup</code></td><td><code>lineage y</code></td><td></td></tr>
-<tr><td><code>lineage y-str</code></td><td><code>lineage y-str</code></td><td>Unchanged.</td></tr>
-<tr><td><code>lineage mt-haplogroup</code></td><td><code>lineage mt</code></td><td></td></tr>
-<tr><td><code>extract mito-fasta</code></td><td><code>consensus mt</code></td><td></td></tr>
-<tr><td><code>extract mito-vcf</code></td><td><code>call mt</code></td><td></td></tr>
-<tr><td><code>extract mt-bam</code></td><td><code>reads extract --region mt</code></td><td></td></tr>
-<tr><td><code>extract ydna-bam</code></td><td><code>reads extract --region y</code></td><td></td></tr>
-<tr><td><code>extract ydna-vcf</code></td><td><code>call y</code></td><td></td></tr>
-<tr><td><code>extract y-mt-extract</code></td><td><code>reads extract --region ymt</code></td><td></td></tr>
-<tr><td><code>extract unmapped</code></td><td><code>reads extract --region unmapped</code></td><td></td></tr>
-<tr><td><code>extract custom</code></td><td><code>reads extract --region LOCUS / --gene GENE / --literal-region LOCUS</code></td><td>Choose the selector matching the input; literal regions bypass gene lookup.</td></tr>
-<tr><td><code>extract region</code></td><td><code>reads region</code></td><td>Later approved destination, not the original proposed split; retains the regional workflow.</td></tr>
-<tr><td><code>realign</code></td><td><code>reads realign</code></td><td></td></tr>
-<tr><td><code>align</code></td><td><code>reads align</code></td><td></td></tr>
-<tr><td><code>vcf snp</code></td><td><code>call small --caller bcftools --variants snp</code></td><td></td></tr>
-<tr><td><code>vcf indel</code></td><td><code>call small --caller bcftools --variants indel</code></td><td></td></tr>
-<tr><td><code>vcf call</code></td><td><code>call all</code></td><td></td></tr>
-<tr><td><code>vcf annotate</code></td><td><code>annotate custom</code></td><td></td></tr>
-<tr><td><code>vcf filter</code></td><td><code>vcf filter</code></td><td>Unchanged.</td></tr>
-<tr><td><code>vcf table</code></td><td><code>vcf export</code></td><td></td></tr>
-<tr><td><code>vcf prepare</code></td><td><code>vcf repair</code></td><td></td></tr>
-<tr><td><code>vcf compare</code></td><td><code>vcf compare</code></td><td>Unchanged.</td></tr>
-<tr><td><code>vcf clinvar</code></td><td><code>annotate clinvar</code></td><td></td></tr>
-<tr><td><code>vcf revel</code></td><td><code>annotate revel</code></td><td></td></tr>
-<tr><td><code>vcf gnomad</code></td><td><code>annotate gnomad</code></td><td></td></tr>
-<tr><td><code>vcf sv-freq</code></td><td><code>annotate gnomad-sv</code></td><td></td></tr>
-<tr><td><code>vcf pharmgkb</code></td><td><code>annotate pharmgkb</code></td><td></td></tr>
-<tr><td><code>vcf regulatory</code></td><td><code>annotate regulatory</code></td><td></td></tr>
-<tr><td><code>vcf gtex</code></td><td><code>annotate gtex</code></td><td></td></tr>
-<tr><td><code>vcf info</code></td><td><code>inspect</code></td><td>Input format is detected by inspect.</td></tr>
-<tr><td><code>vcf index</code></td><td><code>vcf index</code></td><td>Unchanged.</td></tr>
-<tr><td><code>vcf unindex</code></td><td><code>vcf unindex</code></td><td>Unchanged.</td></tr>
-<tr><td><code>vcf bgzf</code></td><td><code>vcf compress</code></td><td></td></tr>
-<tr><td><code>vcf gvcf-to-vcf</code></td><td><code>vcf convert --to vcf</code></td><td></td></tr>
-<tr><td><code>vcf merge</code></td><td><code>vcf merge</code></td><td>Unchanged.</td></tr>
-<tr><td><code>vcf variantqc</code></td><td><code>qc vcf --engine variantqc</code></td><td></td></tr>
-<tr><td><code>vcf granite-qc</code></td><td><code>qc vcf --engine granite</code></td><td></td></tr>
-<tr><td><code>vep download</code></td><td><code>data get vep</code></td><td></td></tr>
-<tr><td><code>vep verify</code></td><td><code>data check vep</code></td><td></td></tr>
-<tr><td><code>vep delete</code></td><td><code>data remove vep</code></td><td></td></tr>
-<tr><td><code>vep run</code></td><td><code>annotate vep</code></td><td></td></tr>
-<tr><td><code>report</code></td><td><code>report make</code></td><td></td></tr>
-<tr><td><code>ref aadr</code></td><td><code>data get aadr; data check aadr; data remove aadr</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref ybrowse</code></td><td><code>data get ybrowse; data check ybrowse; data remove ybrowse</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref somalier</code></td><td><code>data get somalier; data check somalier; data remove somalier</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref ancestry</code></td><td><code>data get ancestry; data check ancestry; data remove ancestry</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref gnomad-sv</code></td><td><code>data get gnomad-sv; data check gnomad-sv; data remove gnomad-sv</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref imputation</code></td><td><code>data get imputation; data check imputation; data remove imputation</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref download</code></td><td><code>ref get --url URL</code></td><td></td></tr>
-<tr><td><code>ref index</code></td><td><code>ref index</code></td><td>Unchanged.</td></tr>
-<tr><td><code>ref clair3-onnx</code></td><td><code>tools model clair3-onnx</code></td><td></td></tr>
-<tr><td><code>ref dense-sa</code></td><td><code>ref index --dense-sa</code></td><td></td></tr>
-<tr><td><code>ref count-ns</code></td><td><code>ref check --count-ns</code></td><td></td></tr>
-<tr><td><code>ref verify</code></td><td><code>ref check</code></td><td></td></tr>
-<tr><td><code>ref library</code></td><td><code>ref list; ref get; ref remove</code></td><td>Choose the verb matching the former list/get/delete action.</td></tr>
-<tr><td><code>ref status</code></td><td><code>ref status</code></td><td>Unchanged.</td></tr>
-<tr><td><code>ref recheck</code></td><td><code>data recheck</code></td><td>Rechecks annotation and analysis datasets.</td></tr>
-<tr><td><code>ref test-genome</code></td><td><code>library examples --test-genome</code></td><td></td></tr>
-<tr><td><code>ref needs</code></td><td><code>tools needs</code></td><td></td></tr>
-<tr><td><code>ref gene-map</code></td><td><code>data get gene-map; data check gene-map; data remove gene-map</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref cytobands</code></td><td><code>data get cytobands; data check cytobands; data remove cytobands</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref regulatory</code></td><td><code>data get regulatory; data check regulatory; data remove regulatory</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref gtex</code></td><td><code>data get gtex; data check gtex</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref clinvar</code></td><td><code>data get clinvar; data check clinvar; data remove clinvar</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref dbsnp</code></td><td><code>data get dbsnp; data check dbsnp; data remove dbsnp</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref revel</code></td><td><code>data get revel; data check revel; data remove revel</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref phylop</code></td><td><code>data get phylop; data check phylop; data remove phylop</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref gnomad</code></td><td><code>data get gnomad; data check gnomad; data remove gnomad</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref spliceai</code></td><td><code>data get spliceai; data check spliceai; data remove spliceai</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref alphamissense</code></td><td><code>data get alphamissense; data check alphamissense; data remove alphamissense</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref pharmgkb</code></td><td><code>data get pharmgkb; data check pharmgkb; data remove pharmgkb</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref cadd</code></td><td><code>data get cadd; data check cadd; data remove cadd</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref gerp</code></td><td><code>data get gerp; data check gerp; data remove gerp</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref bootstrap</code></td><td><code>data get bootstrap</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref acmg-data</code></td><td><code>data get acmg-data; data check acmg-data; data remove acmg-data</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref microarray-targets</code></td><td><code>data check microarray-targets; data remove microarray-targets</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>deps check</code></td><td><code>tools check</code></td><td></td></tr>
-<tr><td><code>deps list</code></td><td><code>tools list</code></td><td></td></tr>
-<tr><td><code>deps ready</code></td><td><code>tools ready</code></td><td></td></tr>
-<tr><td><code>deps install</code></td><td><code>tools install</code></td><td></td></tr>
-<tr><td><code>deps uninstall</code></td><td><code>tools remove</code></td><td></td></tr>
-<tr><td><code>example-genome list</code></td><td><code>library examples</code></td><td></td></tr>
-<tr><td><code>example-genome download</code></td><td><code>library examples --download</code></td><td></td></tr>
-<tr><td><code>mygenomes list</code></td><td><code>library list</code></td><td></td></tr>
-<tr><td><code>mygenomes show</code></td><td><code>library show</code></td><td></td></tr>
-<tr><td><code>mygenomes scan</code></td><td><code>library scan</code></td><td></td></tr>
-<tr><td><code>mygenomes import</code></td><td><code>library import</code></td><td></td></tr>
-<tr><td><code>mygenomes add</code></td><td><code>library add</code></td><td></td></tr>
-<tr><td><code>mygenomes remove</code></td><td><code>library remove</code></td><td></td></tr>
-<tr><td><code>mygenomes set</code></td><td><code>library set</code></td><td></td></tr>
-<tr><td><code>sample show</code></td><td><code>library facts</code></td><td></td></tr>
-<tr><td><code>sample set</code></td><td><code>library facts set</code></td><td></td></tr>
-<tr><td><code>sample unset</code></td><td><code>library facts unset</code></td><td></td></tr>
-<tr><td><code>config</code></td><td><code>config</code></td><td>Unchanged.</td></tr>
-<tr><td><code>report-issue</code></td><td><code>report-issue</code></td><td>Unchanged.</td></tr>
-<tr><td><code>help</code></td><td><code>help</code></td><td>Unchanged.</td></tr>
-<tr><td><code>lineage y-private</code></td><td><code>lineage y-private</code></td><td>Unchanged.</td></tr>
-<tr><td><code>extract bam-subset</code></td><td><code>reads subset</code></td><td></td></tr>
-<tr><td><code>vcf callability</code></td><td><code>health callability</code></td><td></td></tr>
-<tr><td><code>vcf to-fasta</code></td><td><code>consensus apply</code></td><td></td></tr>
-<tr><td><code>vcf trio</code></td><td><code>vcf trio</code></td><td>Unchanged.</td></tr>
-<tr><td><code>vcf cnv</code></td><td><code>call cnv</code></td><td></td></tr>
-<tr><td><code>vcf sv</code></td><td><code>call sv</code></td><td></td></tr>
-<tr><td><code>vcf freebayes</code></td><td><code>call small --caller freebayes</code></td><td></td></tr>
-<tr><td><code>vcf gatk</code></td><td><code>call small --caller gatk</code></td><td></td></tr>
-<tr><td><code>vcf deepvariant</code></td><td><code>call small --caller deepvariant</code></td><td></td></tr>
-<tr><td><code>vcf clair3</code></td><td><code>call small --caller clair3</code></td><td></td></tr>
-<tr><td><code>vcf clair3-onnx</code></td><td><code>call clair3-onnx</code></td><td>Later approved standalone ONNX workflow, not a call small caller or a dev command.</td></tr>
-<tr><td><code>vcf phase</code></td><td><code>call phase</code></td><td></td></tr>
-<tr><td><code>vcf impute</code></td><td><code>call impute</code></td><td></td></tr>
-<tr><td><code>vcf phylop</code></td><td><code>annotate phylop</code></td><td></td></tr>
-<tr><td><code>vcf cadd</code></td><td><code>annotate cadd</code></td><td></td></tr>
-<tr><td><code>vcf gerp</code></td><td><code>annotate gerp</code></td><td></td></tr>
-<tr><td><code>vcf spliceai</code></td><td><code>annotate spliceai</code></td><td></td></tr>
-<tr><td><code>vcf alphamissense</code></td><td><code>annotate alphamissense</code></td><td></td></tr>
-<tr><td><code>vcf acmg</code></td><td><code>health acmg</code></td><td></td></tr>
-<tr><td><code>vcf pharmcat</code></td><td><code>health pgx</code></td><td></td></tr>
-<tr><td><code>vcf chain-annotate</code></td><td><code>annotate chain</code></td><td></td></tr>
-<tr><td><code>bam sort</code></td><td><code>reads sort</code></td><td></td></tr>
-<tr><td><code>bam index</code></td><td><code>reads index</code></td><td></td></tr>
-<tr><td><code>bam unindex</code></td><td><code>reads unindex</code></td><td></td></tr>
-<tr><td><code>bam unsort</code></td><td><code>reads unsort</code></td><td></td></tr>
-<tr><td><code>bam to-cram</code></td><td><code>reads convert --to cram</code></td><td></td></tr>
-<tr><td><code>bam to-bam</code></td><td><code>reads convert --to bam</code></td><td></td></tr>
-<tr><td><code>bam unalign</code></td><td><code>reads convert --to fastq</code></td><td></td></tr>
-<tr><td><code>bam identify</code></td><td><code>inspect build</code></td><td></td></tr>
-<tr><td><code>bam merge</code></td><td><code>reads merge</code></td><td></td></tr>
-<tr><td><code>bam to-ubam</code></td><td><code>reads convert --to ubam</code></td><td></td></tr>
-<tr><td><code>qc fastp</code></td><td><code>qc fastp</code></td><td>Unchanged.</td></tr>
-<tr><td><code>qc fastqc</code></td><td><code>qc fastqc</code></td><td>Unchanged.</td></tr>
-<tr><td><code>qc multiqc</code></td><td><code>qc multiqc</code></td><td>Unchanged.</td></tr>
-<tr><td><code>qc multiqc-metrics</code></td><td><code>qc multiqc --metrics-only</code></td><td></td></tr>
-<tr><td><code>qc vcf</code></td><td><code>qc vcf</code></td><td>Unchanged.</td></tr>
-<tr><td><code>qc relate</code></td><td><code>ancestry relate</code></td><td></td></tr>
-<tr><td><code>qc ancestry</code></td><td><code>ancestry admixture</code></td><td></td></tr>
-<tr><td><code>qc contamination</code></td><td><code>qc contamination</code></td><td>Unchanged.</td></tr>
-<tr><td><code>qc roh</code></td><td><code>ancestry roh</code></td><td></td></tr>
-<tr><td><code>qc fake-data</code></td><td><code>dev fake-data</code></td><td></td></tr>
-<tr><td><code>fastq info</code></td><td><code>inspect</code></td><td>Input format is detected by inspect.</td></tr>
-<tr><td><code>fastq archive</code></td><td><code>reads archive</code></td><td></td></tr>
-<tr><td><code>fastq restore</code></td><td><code>reads restore</code></td><td></td></tr>
-<tr><td><code>fastq merge</code></td><td><code>reads merge</code></td><td></td></tr>
-<tr><td><code>fastq split</code></td><td><code>reads split</code></td><td></td></tr>
-<tr><td><code>raw to-fasta</code></td><td><code>consensus cfasta</code></td><td></td></tr>
-<tr><td><code>raw from-fasta</code></td><td><code>consensus to-gvcf</code></td><td></td></tr>
-<tr><td><code>cohort summarize</code></td><td><code>cohort summarize</code></td><td>Unchanged.</td></tr>
-<tr><td><code>cohort export-beacon</code></td><td><code>cohort export-beacon</code></td><td>Unchanged.</td></tr>
-<tr><td><code>cohort export-burden</code></td><td><code>cohort export-burden</code></td><td>Unchanged.</td></tr>
-<tr><td><code>repair ftdna-bam</code></td><td><code>reads repair</code></td><td></td></tr>
-<tr><td><code>repair ftdna-vcf</code></td><td><code>vcf repair --source ftdna</code></td><td></td></tr>
-<tr><td><code>analyze comprehensive</code></td><td><code>workflow run</code></td><td></td></tr>
-<tr><td><code>analyze batch-gen</code></td><td><code>workflow batch</code></td><td></td></tr>
-<tr><td><code>typing cyp2d6</code></td><td><code>health cyp2d6</code></td><td></td></tr>
-<tr><td><code>typing hla</code></td><td><code>health hla</code></td><td></td></tr>
-<tr><td><code>typing paraphase</code></td><td><code>health paralogs</code></td><td></td></tr>
-<tr><td><code>typing smn</code></td><td><code>health smn</code></td><td></td></tr>
-<tr><td><code>typing str</code></td><td><code>health repeats</code></td><td></td></tr>
-<tr><td><code>typing target-cnv</code></td><td><code>health target-cnv</code></td><td></td></tr>
-<tr><td><code>methylation pileup</code></td><td><code>methylation pileup</code></td><td>Unchanged.</td></tr>
-<tr><td><code>methylation regions</code></td><td><code>methylation regions</code></td><td>Unchanged.</td></tr>
-<tr><td><code>basecall</code></td><td><code>reads basecall</code></td><td></td></tr>
-<tr><td><code>panel bed</code></td><td><code>health panel bed</code></td><td></td></tr>
-<tr><td><code>panel check</code></td><td><code>health panel check</code></td><td></td></tr>
-<tr><td><code>panel audit</code></td><td><code>health panel audit</code></td><td></td></tr>
-<tr><td><code>pet-align</code></td><td><code>reads align --species cat/dog</code></td><td></td></tr>
-<tr><td><code>sign create</code></td><td><code>sign create</code></td><td>Unchanged.</td></tr>
-<tr><td><code>sign verify</code></td><td><code>sign verify</code></td><td>Unchanged.</td></tr>
-<tr><td><code>score pgs</code></td><td><code>health pgs</code></td><td></td></tr>
-<tr><td><code>lookup</code></td><td><code>lookup variant</code></td><td></td></tr>
-<tr><td><code>report-delta</code></td><td><code>report diff</code></td><td></td></tr>
-<tr><td><code>benchmark</code></td><td><code>dev benchmark</code></td><td></td></tr>
-<tr><td><code>serve</code></td><td><code>serve</code></td><td>Unchanged.</td></tr>
-</tbody>
-</table></div>
-<h2 id="later-commands-and-saved-name-mappings">Later commands and saved-name mappings<a class="heading-anchor" href="#later-commands-and-saved-name-mappings" aria-label="Link to section">#</a></h2>
-<div class="table-wrap"><table>
-<thead><tr><th>Old command</th><th>Current invocation</th><th>Notes</th></tr></thead>
-<tbody>
-<tr><td><code>consensus dfasta</code></td><td><code>consensus cfasta</code></td><td></td></tr>
-<tr><td><code>extract hirisplex-s</code></td><td><code>report hirisplex-s</code></td><td></td></tr>
-<tr><td><code>mygenomes migrate</code></td><td><code>library migrate</code></td><td></td></tr>
-<tr><td><code>raw compare</code></td><td><code>consensus compare</code></td><td></td></tr>
-<tr><td><code>raw info</code></td><td><code>inspect</code></td><td>Input format is detected by inspect.</td></tr>
-<tr><td><code>raw phase</code></td><td><code>consensus phase</code></td><td></td></tr>
-<tr><td><code>ref haplogrep</code></td><td><code>data get haplogrep; data check haplogrep; data remove haplogrep</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>ref library-delete</code></td><td><code>ref remove</code></td><td></td></tr>
-<tr><td><code>ref library-list</code></td><td><code>ref list</code></td><td></td></tr>
-<tr><td><code>ref yleaf</code></td><td><code>data get yleaf; data check yleaf; data remove yleaf</code></td><td>Use the resource verb for the former download/check/delete action.</td></tr>
-<tr><td><code>sample detect-sex</code></td><td><code>library facts detect-sex</code></td><td></td></tr>
+<tr><td><code>info</code></td><td><code>inspect</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>Input format is detected by inspect.</td></tr>
+<tr><td><code>info calculate-coverage</code></td><td><code>qc coverage</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>info coverage-sample</code></td><td><code>qc coverage --quick</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>info gene</code></td><td><code>lookup gene</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>info chip</code></td><td><code>microarray identify</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>microarray</code></td><td><code>microarray make</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>microarray compare</code></td><td><code>microarray compare</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>microarray merge</code></td><td><code>microarray merge</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>microarray liftover</code></td><td><code>microarray liftover</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>lineage y-haplogroup</code></td><td><code>lineage y</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>lineage y-str</code></td><td><code>lineage y-str</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>lineage mt-haplogroup</code></td><td><code>lineage mt</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>extract mito-fasta</code></td><td><code>consensus mt</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>extract mito-vcf</code></td><td><code>call mt</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>extract mt-bam</code></td><td><code>reads extract --region mt</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>extract ydna-bam</code></td><td><code>reads extract --region y</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>extract ydna-vcf</code></td><td><code>call y</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>extract y-mt-extract</code></td><td><code>reads extract --region ymt</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>extract unmapped</code></td><td><code>reads extract --region unmapped</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>extract custom</code></td><td><code>reads extract --region LOCUS; reads extract --gene GENE; reads extract --literal-region LOCUS</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>Choose the selector matching the input; literal regions bypass gene lookup.</td></tr>
+<tr><td><code>extract region</code></td><td><code>reads region</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>Later approved destination, not the original proposed split; retains the regional workflow.</td></tr>
+<tr><td><code>realign</code></td><td><code>reads realign</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>align</code></td><td><code>reads align</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>vcf snp</code></td><td><code>call small --caller bcftools --variants snp</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf indel</code></td><td><code>call small --caller bcftools --variants indel</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf call</code></td><td><code>call all</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf annotate</code></td><td><code>annotate custom</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf filter</code></td><td><code>vcf filter</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>vcf table</code></td><td><code>vcf export</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf prepare</code></td><td><code>vcf repair</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf compare</code></td><td><code>vcf compare</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>vcf clinvar</code></td><td><code>annotate clinvar</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf revel</code></td><td><code>annotate revel</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf gnomad</code></td><td><code>annotate gnomad</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf sv-freq</code></td><td><code>annotate gnomad-sv</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf pharmgkb</code></td><td><code>annotate pharmgkb</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf regulatory</code></td><td><code>annotate regulatory</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf gtex</code></td><td><code>annotate gtex</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf info</code></td><td><code>inspect</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>Input format is detected by inspect.</td></tr>
+<tr><td><code>vcf index</code></td><td><code>vcf index</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>vcf unindex</code></td><td><code>vcf unindex</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>vcf bgzf</code></td><td><code>vcf compress</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf gvcf-to-vcf</code></td><td><code>vcf convert --to vcf</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf merge</code></td><td><code>vcf merge</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>vcf variantqc</code></td><td><code>qc vcf --engine variantqc</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf granite-qc</code></td><td><code>qc vcf --engine granite</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vep download</code></td><td><code>data get vep</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>vep verify</code></td><td><code>data check vep</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>vep delete</code></td><td><code>data remove vep</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>vep run</code></td><td><code>annotate vep</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>report</code></td><td><code>report make</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref aadr</code></td><td><code>data get aadr; data check aadr; data remove aadr</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref ybrowse</code></td><td><code>data get ybrowse; data check ybrowse; data remove ybrowse</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref somalier</code></td><td><code>data get somalier; data check somalier; data remove somalier</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref ancestry</code></td><td><code>data get ancestry; data check ancestry; data remove ancestry</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref gnomad-sv</code></td><td><code>data get gnomad-sv; data check gnomad-sv; data remove gnomad-sv</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref imputation</code></td><td><code>data get imputation; data check imputation; data remove imputation</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref download</code></td><td><code>ref get --url URL</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref index</code></td><td><code>ref index</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>ref clair3-onnx</code></td><td><code>tools model clair3-onnx</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref dense-sa</code></td><td><code>ref index --dense-sa</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref count-ns</code></td><td><code>ref check --count-ns</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref verify</code></td><td><code>ref check</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref library</code></td><td><code>ref list; ref get; ref remove</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>Choose the verb matching the former list/get/delete action.</td></tr>
+<tr><td><code>ref status</code></td><td><code>ref status</code></td><td>Original</td><td>Unchanged</td><td>Ordinary genome status is unchanged. Dataset verification uses <code>data check DATASET</code>; see the status-option reconciliation above.</td></tr>
+<tr><td><code>ref recheck</code></td><td><code>data recheck</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Rechecks annotation and analysis datasets.</td></tr>
+<tr><td><code>ref test-genome</code></td><td><code>library examples --test-genome</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref needs</code></td><td><code>tools needs</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref gene-map</code></td><td><code>data get gene-map; data check gene-map; data remove gene-map</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref cytobands</code></td><td><code>data get cytobands; data check cytobands; data remove cytobands</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref regulatory</code></td><td><code>data get regulatory; data check regulatory; data remove regulatory</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref gtex</code></td><td><code>data get gtex; data check gtex</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref clinvar</code></td><td><code>data get clinvar; data check clinvar; data remove clinvar</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref dbsnp</code></td><td><code>data get dbsnp; data check dbsnp; data remove dbsnp</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref revel</code></td><td><code>data get revel; data check revel; data remove revel</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref phylop</code></td><td><code>data get phylop; data check phylop; data remove phylop</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref gnomad</code></td><td><code>data get gnomad; data check gnomad; data remove gnomad</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref spliceai</code></td><td><code>data get spliceai; data check spliceai; data remove spliceai</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref alphamissense</code></td><td><code>data get alphamissense; data check alphamissense; data remove alphamissense</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref pharmgkb</code></td><td><code>data get pharmgkb; data check pharmgkb; data remove pharmgkb</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref cadd</code></td><td><code>data get cadd; data check cadd; data remove cadd</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref gerp</code></td><td><code>data get gerp; data check gerp; data remove gerp</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref bootstrap</code></td><td><code>data get bootstrap</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref acmg-data</code></td><td><code>data get acmg-data; data check acmg-data; data remove acmg-data</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref microarray-targets</code></td><td><code>data check microarray-targets; data remove microarray-targets</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>deps check</code></td><td><code>tools check</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>deps list</code></td><td><code>tools list</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>deps ready</code></td><td><code>tools ready</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>deps install</code></td><td><code>tools install</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>deps uninstall</code></td><td><code>tools remove</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>example-genome list</code></td><td><code>library examples</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>example-genome download</code></td><td><code>library examples --download</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>mygenomes list</code></td><td><code>library list</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>mygenomes show</code></td><td><code>library show</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>mygenomes scan</code></td><td><code>library scan</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>mygenomes import</code></td><td><code>library import</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>mygenomes add</code></td><td><code>library add</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>mygenomes remove</code></td><td><code>library remove</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>mygenomes set</code></td><td><code>library set</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>sample show</code></td><td><code>library facts</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>sample set</code></td><td><code>library facts set</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>sample unset</code></td><td><code>library facts unset</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>config</code></td><td><code>config</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>report-issue</code></td><td><code>report-issue</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>help</code></td><td><code>help</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>lineage y-private</code></td><td><code>lineage y-private</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>extract bam-subset</code></td><td><code>reads subset</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>vcf callability</code></td><td><code>health callability</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>vcf to-fasta</code></td><td><code>consensus apply</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf trio</code></td><td><code>vcf trio</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>vcf cnv</code></td><td><code>call cnv</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf sv</code></td><td><code>call sv</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf freebayes</code></td><td><code>call small --caller freebayes</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf gatk</code></td><td><code>call small --caller gatk</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf deepvariant</code></td><td><code>call small --caller deepvariant</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf clair3</code></td><td><code>call small --caller clair3</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf clair3-onnx</code></td><td><code>call clair3-onnx</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>Later approved standalone ONNX workflow, not a call small caller or a dev command.</td></tr>
+<tr><td><code>vcf phase</code></td><td><code>call phase</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf impute</code></td><td><code>call impute</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf phylop</code></td><td><code>annotate phylop</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf cadd</code></td><td><code>annotate cadd</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf gerp</code></td><td><code>annotate gerp</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf spliceai</code></td><td><code>annotate spliceai</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf alphamissense</code></td><td><code>annotate alphamissense</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>vcf acmg</code></td><td><code>health acmg</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>vcf pharmcat</code></td><td><code>health pgx</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>vcf chain-annotate</code></td><td><code>annotate chain</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>bam sort</code></td><td><code>reads sort</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>bam index</code></td><td><code>reads index</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>bam unindex</code></td><td><code>reads unindex</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>bam unsort</code></td><td><code>reads unsort</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>bam to-cram</code></td><td><code>reads convert --to cram</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>bam to-bam</code></td><td><code>reads convert --to bam</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>bam unalign</code></td><td><code>reads convert --to fastq</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>bam identify</code></td><td><code>inspect build</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>bam merge</code></td><td><code>reads merge</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>bam to-ubam</code></td><td><code>reads convert --to ubam</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>qc fastp</code></td><td><code>qc fastp</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>qc fastqc</code></td><td><code>qc fastqc</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>qc multiqc</code></td><td><code>qc multiqc</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>qc multiqc-metrics</code></td><td><code>qc multiqc --metrics-only</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>qc vcf</code></td><td><code>qc vcf</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>qc relate</code></td><td><code>ancestry relate</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>qc ancestry</code></td><td><code>ancestry admixture</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>qc contamination</code></td><td><code>qc contamination</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>qc roh</code></td><td><code>ancestry roh</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>qc fake-data</code></td><td><code>dev fake-data</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>fastq info</code></td><td><code>inspect</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>Input format is detected by inspect.</td></tr>
+<tr><td><code>fastq archive</code></td><td><code>reads archive</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>fastq restore</code></td><td><code>reads restore</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>fastq merge</code></td><td><code>reads merge</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>fastq split</code></td><td><code>reads split</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>raw to-fasta</code></td><td><code>consensus cfasta</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>The 0.17.0 name was consensus dfasta; the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2883-cfasta-part-1.md" target="_blank" rel="noopener noreferrer">cFASTA notes</a> record the current name.</td></tr>
+<tr><td><code>raw from-fasta</code></td><td><code>consensus to-gvcf</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>cohort summarize</code></td><td><code>cohort summarize</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>cohort export-beacon</code></td><td><code>cohort export-beacon</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>cohort export-burden</code></td><td><code>cohort export-burden</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>repair ftdna-bam</code></td><td><code>reads repair</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>repair ftdna-vcf</code></td><td><code>vcf repair --source ftdna</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>analyze comprehensive</code></td><td><code>workflow run</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>analyze batch-gen</code></td><td><code>workflow batch</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>typing cyp2d6</code></td><td><code>health cyp2d6</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>typing hla</code></td><td><code>health hla</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>typing paraphase</code></td><td><code>health paralogs</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>typing smn</code></td><td><code>health smn</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>typing str</code></td><td><code>health repeats</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>typing target-cnv</code></td><td><code>health target-cnv</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>methylation pileup</code></td><td><code>methylation pileup</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>methylation regions</code></td><td><code>methylation regions</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>basecall</code></td><td><code>reads basecall</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>panel bed</code></td><td><code>health panel bed</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>panel check</code></td><td><code>health panel check</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>panel audit</code></td><td><code>health panel audit</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>pet-align</code></td><td><code>reads align --species cat; reads align --species dog</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>sign create</code></td><td><code>sign create</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>sign verify</code></td><td><code>sign verify</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>score pgs</code></td><td><code>health pgs</code></td><td>Original</td><td><a href="release-notes/v0.15.0.html#changed">0.15.0</a></td><td></td></tr>
+<tr><td><code>lookup</code></td><td><code>lookup variant</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>report-delta</code></td><td><code>report diff</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>benchmark</code></td><td><code>dev benchmark</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>serve</code></td><td><code>serve</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
+<tr><td><code>consensus dfasta</code></td><td><code>consensus cfasta</code></td><td>Later</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2883-cfasta-part-1.md" target="_blank" rel="noopener noreferrer">cFASTA</a></td><td>Renamed from diploid FASTA to consensus FASTA.</td></tr>
+<tr><td><code>extract hirisplex-s</code></td><td><code>report hirisplex-s</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>mygenomes migrate</code></td><td><code>library migrate</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>raw compare</code></td><td><code>consensus compare</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>raw info</code></td><td><code>inspect</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>Input format is detected by inspect.</td></tr>
+<tr><td><code>raw phase</code></td><td><code>consensus phase</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref haplogrep</code></td><td><code>data get haplogrep; data check haplogrep; data remove haplogrep</code></td><td>Later</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>ref library-delete</code></td><td><code>ref remove</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref library-list</code></td><td><code>ref list</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref yleaf</code></td><td><code>data get yleaf; data check yleaf; data remove yleaf</code></td><td>Later</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
+<tr><td><code>sample detect-sex</code></td><td><code>library facts detect-sex</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 </tbody>
 </table></div>
 <p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/command-name-changes.md">docs/command-name-changes.md</a></p>
