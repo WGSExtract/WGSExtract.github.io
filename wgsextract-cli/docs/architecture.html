@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/architecture.html">
+  <title>WGS Extract Architecture | WGS Extract</title>
+  <meta name="description" content="WGS Extract Architecture">
+  <meta property="og:title" content="WGS Extract Architecture | WGS Extract">
+  <meta property="og:description" content="WGS Extract Architecture">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/architecture.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">WGS Extract Architecture</span></nav>
+      <article class="doc">
+<h1 id="wgs-extract-architecture">WGS Extract Architecture</h1>
+<p>This document records the system-wide structure, runtime boundaries, and key design decisions of WGS Extract. It is the architectural companion to <a href="terminology.html">Terminology rules</a> and the <a href="ai-isms.html">AI-isms ban list</a>.</p>
+<p>Detailed guides for individual subsystems live alongside their code: <a href="../app/devdocs/architecture.html">GUI Architecture</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/next/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Next UI Architecture</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/policy/README.md" target="_blank" rel="noopener noreferrer">Central Policy Group</a>, <a href="server.html">Server mode</a>, <a href="output-contracts.html">Output contracts</a>, and <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/native/README.md" target="_blank" rel="noopener noreferrer">Native aligner rebuilds</a>.</p>
+<h2 id="system-overview">System overview<a class="heading-anchor" href="#system-overview" aria-label="Link to section">#</a></h2>
+<p>WGS Extract is a local-first genomics analysis platform packaged in one repository. Every interface — command line, Python API, local HTTP/MCP server, and desktop app — executes through the same offline-by-default Python engine and the same central policy rules.</p>
+<pre><code class="language-text">+-----------------------------------------------------------------------------+
+|  Desktop Shell (Tauri / Rust)               gui/app/web/packagers/tauri/    |
+|  Native window, menus, OS pickers, network-cost probes, signed updater      |
++--------------------------------------+--------------------------------------+
+                                       | embeds / launches
+                                       v
++-----------------------------------------------------------------------------+
+|  Web Frontends                                                              |
+|  - New UI (default): Svelte 5 + Vite (/next/)         gui/next/             |
+|  - Classic UI: bundle-driven Web UI (/classic/)       gui/app/web/src/client|
+|  - Shared TS: types, i18n, policy bundle, contracts   gui/app/shared/       |
++--------------------------------------+--------------------------------------+
+                                       | same-origin HTTP + SSE (shell token)
+                                       v
++-----------------------------------------------------------------------------+
+|  Desktop Daemon (wgsextractd / Go)                    daemon/               |
+|  Serves UI assets, supervises CLI job server, manages library &amp; viewer,     |
+|  enforces path confinement, network-cost checks, and central policy         |
++--------------------------------------+--------------------------------------+
+                                       | loopback HTTP + bearer token (in memory)
+                                       v
++-----------------------------------------------------------------------------+
+|  Core Engine &amp; CLI (wgsextract / Python)              src/wgsextract_cli/   |
+|  - CLI parser &amp; dispatcher (cli/, commands/)                                |
+|  - Typed Python API &amp; operation specs (api/)                                |
+|  - Local HTTP/JSON &amp; MCP server (server/)                                   |
+|  - Domain logic, manifests, step resume, path/output resolvers (core/)      |
++--------------------------------------+--------------------------------------+
+                                       | subprocesses (locked Pixi --no-install --frozen)
+                                       v
++-----------------------------------------------------------------------------+
+|  Bioinformatics Tools &amp; Native Rebuilds               pixi.toml, native/    |
+|  samtools, bcftools, minimap2, bwa, GATK, DeepVariant, VEP, Clair3, etc.    |
+|  Optional exact-parity native rebuilds (wgse-bwa*, wgse-minimap2, CUDA/Metal)|
++-----------------------------------------------------------------------------+
+
+Cross-cutting contracts:
+  policy/     Canonical safety, clinical, licence, privacy &amp; limit rules
+              (embedded identically in Python, Go, and TypeScript)
+  contracts/  Output contract tiers and immutable release baselines</code></pre>
+<h2 id="runtime-layers">Runtime layers<a class="heading-anchor" href="#runtime-layers" aria-label="Link to section">#</a></h2>
+<ol>
+<li><strong>Core engine, CLI, and local server (<code>src/wgsextract_cli/</code>):</strong> Python package exposing the <code>wgsextract</code> CLI, typed Python API, and <code>wgsextract serve</code> (loopback HTTP/JSON and MCP). All scientific pipelines, reference lookups, workspace management, step journals, and structured result manifests are implemented here.</li>
+<li><strong>Bioinformatics toolchain and native rebuilds (<code>pixi.toml</code>, <code>native/</code>, <code>packaging/</code>):</strong> External tools are pinned in <code>pixi.lock</code> and invoked without implicit network resolution. Optional native rebuilds in <code>native/</code> (<code>wgse-bwa</code>, <code>wgse-bwa-mem2</code>, <code>wgse-bwa-mem3</code>, <code>wgse-minimap2</code>, <code>wgse-deepvariant</code>, and CUDA/NEON PairHMM sidecars) accelerate alignment and calling while preserving exact output parity with their pinned upstream versions.</li>
+<li><strong>Desktop daemon (<code>daemon/</code>, binary <code>wgsextractd</code>):</strong> A Go HTTP backend that replaced the earlier Node server. It serves the New UI and Classic UI assets, supervises the Python CLI job server, exposes local library, disk-inventory, and genome-viewer endpoints, enforces path confinement and OS network-cost policies, and keeps the CLI bearer token out of the browser layer.</li>
+<li><strong>Desktop web frontends (<code>gui/next/</code>, <code>gui/app/</code>):</strong>
+<ul>
+<li><strong>New UI (<code>gui/next/</code>):</strong> Svelte 5 + Vite application served under <code>/next/</code> (the default UI unless the saved setting selects <code>classic</code>). It organizes work around the Library, builds forms from the CLI's JSON Schema operation specs, and tracks jobs through the daemon bridge.</li>
+<li><strong>Classic UI (<code>gui/app/web/src/client/</code>):</strong> Legacy bundle/page-driven Web UI served under <code>/classic/</code>, sharing common TypeScript modules in <code>gui/app/shared/</code>.</li>
+</ul></li>
+<li><strong>Desktop shell (<code>gui/app/web/packagers/tauri/</code>):</strong> Rust/Tauri wrapper responsible for native windows, application menus, OS file/folder pickers, trash/uninstall helpers, OS metered-network checks, and signed self-updates. Reusable application logic stays in the Go daemon, shared TypeScript, or Python engine rather than in Rust.</li>
+</ol>
+<h2 id="repository-layout">Repository layout<a class="heading-anchor" href="#repository-layout" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Path</th><th>Language / format</th><th>Responsibility</th></tr></thead>
+<tbody>
+<tr><td><code>src/wgsextract_cli/</code></td><td>Python</td><td>Core CLI, typed Python API, local HTTP/MCP server, domain pipelines, and bundled schemas/assets</td></tr>
+<tr><td><code>daemon/</code></td><td>Go</td><td><code>wgsextractd</code> local backend for the desktop app (UI serving, job server supervision, library, viewer, auth, confinement, policy)</td></tr>
+<tr><td><code>gui/next/</code></td><td>TypeScript / Svelte 5</td><td>Default New UI web application</td></tr>
+<tr><td><code>gui/app/</code></td><td>TypeScript / Rust</td><td>Classic UI client, shared TypeScript (<code>shared/</code>), and Tauri desktop shell (<code>web/packagers/tauri/</code>)</td></tr>
+<tr><td><code>native/</code></td><td>C / C++ / CUDA / Metal</td><td>Exact-parity native aligner/caller rebuilds and upstream source pin manifest (<code>upstream.toml</code>)</td></tr>
+<tr><td><code>policy/</code></td><td>JSON / JSON Schema</td><td>Single source of truth for safety, clinical, licence, consent, privacy-redaction, and limit rules</td></tr>
+<tr><td><code>contracts/</code></td><td>JSON</td><td>Output contract tier registry (<code>output-contracts.json</code>) and immutable release baselines (<code>baselines/</code>)</td></tr>
+<tr><td><code>packaging/</code></td><td>Conda / Pixi / scripts</td><td>Platform-specific tool recipes (Windows x86-64, Linux ARM64, GKL/PairHMM, installers)</td></tr>
+<tr><td><code>docs/</code></td><td>Markdown</td><td>CLI, API, server, workflow, and contributor documentation</td></tr>
+<tr><td><code>site_src/</code></td><td>Markdown / TOML</td><td>Static website sources rendered by <code>scripts/build_site.py</code> into gitignored <code>site/</code></td></tr>
+<tr><td><code>scripts/</code></td><td>Python</td><td>Build, code generation, contract verification, terminology/policy lints, and CI routing utilities</td></tr>
+<tr><td><code>tests/</code></td><td>Python</td><td>Unit, integration, contract, and regression test suites</td></tr>
+</tbody>
+</table></div>
+<h3 id="python-package-structure-srcwgsextract_cli">Python package structure (<code>src/wgsextract_cli/</code>)<a class="heading-anchor" href="#python-package-structure-srcwgsextract_cli" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Package</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>main.py</code></td><td>Process entrypoint: file-descriptor limits, stdio encoding, workspace lease, config load, lazy parser setup, signal/parent monitoring, run logging</td></tr>
+<tr><td><code>cli/</code></td><td>Argument parsing (<code>parser.py</code>), command dispatch (<code>dispatch.py</code>), help rendering, exit-code mapping, and online-only preflight hooks</td></tr>
+<tr><td><code>commands/</code></td><td>CLI subcommand implementations grouped by domain (<code>reads</code>/alignment, <code>call</code>, <code>vcf</code>, <code>annotate</code>, <code>microarray</code>, <code>lineage</code>, <code>ancestry</code>, <code>health</code>, <code>qc</code>, <code>consensus</code>, <code>cohort</code>, <code>ref</code>, <code>library</code>, <code>report</code>, <code>serve</code>, <code>workflow</code>)</td></tr>
+<tr><td><code>api/</code></td><td>Typed Python API (<code>*Params</code> dataclasses, operation specs, UI schema annotations, and shared runtime helpers) consumed directly by Python callers and exposed by <code>server/</code></td></tr>
+<tr><td><code>core/</code></td><td>Reusable domain services: configuration (<code>config.py</code>), structured results (<code>results.py</code>, <code>result_schema.py</code>), output location resolver (<code>output_location.py</code>), step journals, sample workspace, genome library, reference library, resource budgets, process registry, atomic writes, and network policy</td></tr>
+<tr><td><code>server/</code></td><td>Loopback HTTP/JSON and MCP server (<code>wgsextract serve</code>), path guard (<code>path_guard.py</code>), preflight checks, OpenAPI/op discovery, job lifecycle, and download-plan approval</td></tr>
+<tr><td><code>policy/</code></td><td>Python loader and typed helpers for the Central Policy Group</td></tr>
+<tr><td><code>ydna/</code></td><td>Y-DNA haplogroup tree, yBrowse, and Y-STR domain modules</td></tr>
+<tr><td><code>assets/</code></td><td>Generated JSON Schemas (<code>assets/schemas/</code>), bundled policy files, and static runtime data shipped in the wheel</td></tr>
+</tbody>
+</table></div>
+<h3 id="go-daemon-structure-daemoninternal">Go daemon structure (<code>daemon/internal/</code>)<a class="heading-anchor" href="#go-daemon-structure-daemoninternal" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Package</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>server/</code></td><td>HTTP router, UI asset serving (<code>/next/</code>, <code>/classic/</code>), API bridges, artifact saving, probe caching, and remote-listener guards</td></tr>
+<tr><td><code>jobs/</code>, <code>jobserver/</code>, <code>runner/</code></td><td>Python CLI job-server supervision (<code>wgsextract --parent-pid PID serve --ready-json</code>), job tracking, log streaming, and fallback execution</td></tr>
+<tr><td><code>library/</code></td><td>My Genomes catalog scanning, person/file indexing, coverage summaries, and workspace operations</td></tr>
+<tr><td><code>viewer/</code>, <code>hts/</code></td><td>Local indexed BAM/CRAM/VCF byte-range serving and consented remote viewer proxying for the built-in genome viewer</td></tr>
+<tr><td><code>auth/</code>, <code>confined/</code></td><td>Per-launch token authentication, origin checks, and confined filesystem access</td></tr>
+<tr><td><code>policy/</code></td><td>Go loader and embedded mirror (<code>policy/embedded/</code>) of the Central Policy Group with zero untyped <code>map[string]any</code></td></tr>
+<tr><td><code>dataless/</code></td><td>OS detection of cloud-placeholder / online-only files (macOS/Windows) to avoid triggering silent downloads</td></tr>
+<tr><td><code>netcost/</code></td><td>OS metered/constrained network detection</td></tr>
+<tr><td><code>mcp/</code>, <code>classic/</code>, <code>opener/</code></td><td>MCP integration, Classic bundle localization/compat, and local file/folder opening</td></tr>
+</tbody>
+</table></div>
+<h2 id="key-design-decisions">Key design decisions<a class="heading-anchor" href="#key-design-decisions" aria-label="Link to section">#</a></h2>
+<h3 id="1-single-typed-operation-surface-across-cli-python-api-http-and-mcp">1. Single typed operation surface across CLI, Python API, HTTP, and MCP<a class="heading-anchor" href="#1-single-typed-operation-surface-across-cli-python-api-http-and-mcp" aria-label="Link to section">#</a></h3>
+<p>Every supported operation is defined once with typed parameters (<code>*Params</code>) and structured metadata in <code>src/wgsextract_cli/api/</code>. The CLI dispatcher, Python API, HTTP/JSON endpoints (<code>POST /v1/ops/{op}</code>), MCP tool definitions, and New UI schema-driven forms (<code>GET /v1/ops[/{op}]</code>) all derive from this single definition.</p>
+<ul>
+<li><strong>Why:</strong> Prevents parameter, default, and validation drift across interfaces. UI layout hints (<code>x-ui-group</code>, <code>x-ui-advanced</code>) stay presentational and never alter CLI validation or scientific defaults.</li>
+<li><strong>Details:</strong> <a href="server.html">Server mode</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/next/ARCHITECTURE.md#forms-routes-and-locale" target="_blank" rel="noopener noreferrer">Next UI Architecture</a>.</li>
+</ul>
+<h3 id="2-offline-by-default-engine-with-a-two-layer-consent-boundary">2. Offline-by-default engine with a two-layer consent boundary<a class="heading-anchor" href="#2-offline-by-default-engine-with-a-two-layer-consent-boundary" aria-label="Link to section">#</a></h3>
+<p>WGS Extract serves both air-gapped/automated CLI users and casual desktop users without weakening offline guarantees:</p>
+<ul>
+<li><strong>Layer 1 (CLI, Python API, local server):</strong> Strictly offline by default. Analysis, inspection, and reporting commands never open outbound sockets, never check for updates, and never install tools or data implicitly. Pixi subprocesses always run with <code>--no-install --frozen</code>. Network access requires an explicit download/install subcommand or an explicit opt-in flag/setting (<code>--download</code>, <code>--network</code>, etc.). Downloading public reference data is gated separately from sending any sample-derived information.</li>
+<li><strong>Layer 2 (Desktop app):</strong> Makes zero outbound requests before the user's first-launch network choice. Afterward it separates network activity into four tiers — automatic checks (gated by <code>network_mode</code> and the update toggle), interactive missing-prerequisite offers (offline preflight followed by explicit click), explicit management actions, and per-action confirmed sample-derived operations naming both the destination host and transmitted data.</li>
+<li><strong>Details:</strong> <a href="privacy.html">Privacy and network access</a>, <a href="../app/devdocs/architecture.html#privacy-and-network-boundary">GUI Architecture — Privacy and network boundary</a>.</li>
+</ul>
+<h3 id="3-central-policy-group-with-cross-layer-parity">3. Central Policy Group with cross-layer parity<a class="heading-anchor" href="#3-central-policy-group-with-cross-layer-parity" aria-label="Link to section">#</a></h3>
+<p>All safety, clinical disclaimer, licence, consent-version, network-allowlist, privacy-redaction, and resource-limit rules live in one canonical directory (<code>policy/</code>) validated by <code>policy/schemas/policy.1.schema.json</code>. Feature code must not scatter policy strings, disclaimers, or limits across individual modules.</p>
+<ul>
+<li><strong>Deterministic offline resolution:</strong> Every runtime resolves <code>(region, locale)</code> from <code>policy/defaults/*.json</code> -&gt; <code>policy/regions/&lt;region&gt;.json</code> -&gt; <code>policy/locales/&lt;locale&gt;.json</code> using explicit <code>policy_region</code> or the local OS locale tag (never GeoIP).</li>
+<li><strong>Verified parity:</strong> Python (<code>src/wgsextract_cli/policy/</code>), Go (<code>daemon/internal/policy/</code>), and TypeScript (<code>gui/app/shared/policy.ts</code>) compute an RFC 8785 / JCS canonical SHA-256 digest of the resolved snapshot and verify byte-for-byte agreement in tests.</li>
+<li><strong>Enforcement:</strong> <code>scripts/check_policy_scatter.py</code> fails CI if new policy patterns are introduced outside the central group. Substantive policy changes require explicit owner review.</li>
+<li><strong>Details:</strong> <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/policy/README.md" target="_blank" rel="noopener noreferrer">Central Policy Group</a>.</li>
+</ul>
+<h3 id="4-output-location-rules-and-lab-original-immutability">4. Output location rules and lab-original immutability<a class="heading-anchor" href="#4-output-location-rules-and-lab-original-immutability" aria-label="Link to section">#</a></h3>
+<p>Lab originals are treated as read-only inputs and are never overwritten or moved (only required sidecar indexes such as <code>.bai</code>, <code>.crai</code>, or <code>.tbi</code> may be created beside them).</p>
+<ul>
+<li><strong>Default destination:</strong> With no explicit output folder, results go into <code>WGSEv6/</code> inside the folder holding the primary input (reusing an existing <code>WGSEv6/</code> or legacy <code>wgse/</code>). Explicit <code>--outdir</code> overrides Settings <code>output_directory</code>, which overrides the default. All interfaces use the shared resolver in <code>src/wgsextract_cli/core/output_location.py</code>.</li>
+<li><strong>Refusal over silent diversion:</strong> If the destination is unwritable or outside the server's allowed folders, the run fails with a structured error (<code>path_not_allowed</code> or <code>output_not_writable</code>) rather than silently redirecting outputs into a workspace directory.</li>
+<li><strong>Workspace separation:</strong> The desktop app separates the movable <code>{{usersWorkspace}}</code> (shared with the CLI: <code>config.toml</code>, <code>mygenomes/</code>, reference data and genomes, temp/logs) from the OS-managed <code>{{bundleWorkspace}}</code> (app state and run logs).</li>
+<li><strong>Details:</strong> <a href="standards/output-locations.html">Output location rules</a>.</li>
+</ul>
+<h3 id="5-versioned-result-manifests-and-three-tier-output-contracts">5. Versioned result manifests and three-tier output contracts<a class="heading-anchor" href="#5-versioned-result-manifests-and-three-tier-output-contracts" aria-label="Link to section">#</a></h3>
+<p>Commands describe every run in a structured <code>wgsextract.result/1</code> JSON document (written atomically to <code>manifests/&lt;output&gt;.manifest.json</code>, printed via <code>--json</code>, or written to <code>--result-file</code>) so downstream scripts, the desktop app, and MCP clients never scrape terminal logs.</p>
+<ul>
+<li><strong>Single writer source:</strong> The JSON Schema (<code>src/wgsextract_cli/assets/schemas/wgsextract.result.1.schema.json</code>) and the TypeScript record definitions (<code>gui/app/shared/generated/result-records.ts</code>) are generated directly from the Python writer dataclasses in <code>src/wgsextract_cli/core/results.py</code>.</li>
+<li><strong>Three stability tiers:</strong> <code>contracts/output-contracts.json</code> classifies every document, field, and output role as <code>stable</code>, <code>experimental</code>, or <code>internal</code>, checked offline against immutable release baselines in <code>contracts/baselines/</code>. Scientific fields (haplogroups, sex, ancestry, confidence labels) cannot be promoted to <code>stable</code> without linked validation evidence in the repository.</li>
+<li><strong>Details:</strong> <a href="result-manifest.html">Result manifests</a>, <a href="output-contracts.html">Output contracts</a>.</li>
+</ul>
+<h3 id="6-step-level-resumability-with-integrity-journaling">6. Step-level resumability with integrity journaling<a class="heading-anchor" href="#6-step-level-resumability-with-integrity-journaling" aria-label="Link to section">#</a></h3>
+<p>Multi-hour pipelines (<code>reads realign</code>, <code>call small --caller deepvariant</code>, <code>workflow run</code>, <code>annotate chain</code>) record each completed step in an internal JSON journal (<code>wgsextract.steps/1</code>).</p>
+<ul>
+<li>Each step key hashes output-affecting settings, tool versions, and step version while excluding non-semantic execution parameters (<code>--threads</code>, memory limits) so runs can resume cleanly with different hardware budgets.</li>
+<li>A step is skipped on rerun only when its key, all inputs (verified by size and full or sampled digest), and all outputs match; otherwise that step and its downstream dependents re-execute.</li>
+<li><strong>Details:</strong> <a href="step-resume.html">Resuming long workflows</a>.</li>
+</ul>
+<h3 id="7-sample-workspace-my-genomes-catalog-and-online-only-protection">7. Sample workspace, My Genomes catalog, and online-only protection<a class="heading-anchor" href="#7-sample-workspace-my-genomes-catalog-and-online-only-protection" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>Catalog by reference:</strong> <code>mygenomes/</code> stores one subfolder per person (<code>genome-config.toml</code> for primary files and file lists, <code>wgsextract.sample.toml</code> for cached sample facts such as sex, sequencing platform, reference build, and read depth with provenance). Lab files remain in their original locations.</li>
+<li><strong>No accidental cloud hydration:</strong> Library scans and CLI preflight checks inspect filesystem metadata (<code>daemon/internal/dataless/</code>, <code>src/wgsextract_cli/cli/online_only.py</code>) and refuse or skip cloud-placeholder files on macOS and Windows rather than triggering silent downloads.</li>
+<li><strong>Details:</strong> <a href="mygenomes.html">My Genomes library</a>, <a href="sample-workspace.html">Sample workspace</a>.</li>
+</ul>
+<h3 id="8-local-security-model-and-credential-isolation">8. Local security model and credential isolation<a class="heading-anchor" href="#8-local-security-model-and-credential-isolation" aria-label="Link to section">#</a></h3>
+<p>Because WGS Extract runs local analyses with the user's filesystem permissions, all local servers are hardened against browser-based and path-traversal attacks:</p>
+<ul>
+<li><strong>Loopback &amp; token auth:</strong> <code>wgsextract serve</code> and <code>wgsextractd</code> bind to loopback (<code>127.0.0.1</code>) by default, issue fresh per-launch bearer tokens, write discovery files atomically with mode <code>0600</code>, and validate <code>Host</code> and <code>Origin</code> headers to block DNS rebinding and cross-site requests.</li>
+<li><strong>Credential boundary:</strong> In desktop mode, <code>wgsextractd</code> holds the Python CLI bearer token strictly in memory and forwards allowlisted requests over a same-origin bridge. The webview never receives the CLI token; genome-viewer byte streaming uses a separate restricted session.</li>
+<li><strong>Path confinement &amp; destructive opt-in:</strong> Server path guards require absolute paths, reject <code>..</code> traversal, network/UNC/device paths (<code>\\host\share</code>, <code>//host/share</code>, <code>\\?\...</code>), and symlinks resolving outside allowed folders, and re-check destinations before execution. Commands that delete user or reference data require explicit <code>--allow-destructive</code> opt-in.</li>
+<li><strong>Details:</strong> <a href="server.html#security">Server mode — Security</a>.</li>
+</ul>
+<h3 id="9-configuration-locked-toolchains-and-exact-parity-native-rebuilds">9. Configuration, locked toolchains, and exact-parity native rebuilds<a class="heading-anchor" href="#9-configuration-locked-toolchains-and-exact-parity-native-rebuilds" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>Configuration model:</strong> Persistent settings live in <code>config.toml</code>; per-run overrides use CLI flags rather than new environment variables. Basic mode in the desktop app ignores Advanced-only overrides without mutating saved <code>config.toml</code> defaults.</li>
+<li><strong>Locked environments:</strong> Runtime tools are locked in <code>pixi.toml</code> / <code>pixi.lock</code>. External tools are validated in place without silently installing them for users.</li>
+<li><strong>Native acceleration with upstream parity:</strong> Custom builds in <code>native/</code> (<code>wgse-bwa</code>, <code>wgse-bwa-mem2</code>, <code>wgse-bwa-mem3</code>, <code>wgse-minimap2</code>, <code>wgse-deepvariant</code>, PairHMM sidecars) pin exact upstream sources in <code>native/upstream.toml</code> and preserve identical alignment outputs (recording only <code>-wgse-&lt;version&gt;</code> in <code>@PG</code>).</li>
+<li><strong>Details:</strong> <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/native/README.md" target="_blank" rel="noopener noreferrer">Native aligner rebuilds</a>, <a href="hardware.html">Hardware and acceleration</a>.</li>
+</ul>
+<h3 id="10-exact-reference-genome-identity">10. Exact reference-genome identity<a class="heading-anchor" href="#10-exact-reference-genome-identity" aria-label="Link to section">#</a></h3>
+<p>Reference models are tracked by four distinct parts — major build, minor class, mitochondrial model, and chromosome naming convention — rather than treating distinct assemblies such as GRCh37 and hg19 (or GRCh38 and hg38) as synonyms. See <a href="terminology.html#reference-genomes">Terminology rules — Reference genomes</a> and <a href="reference-genomes.html">Reference genomes</a>.</p>
+<h2 id="primary-execution-flows">Primary execution flows<a class="heading-anchor" href="#primary-execution-flows" aria-label="Link to section">#</a></h2>
+<h3 id="cli-invocation">CLI invocation<a class="heading-anchor" href="#cli-invocation" aria-label="Link to section">#</a></h3>
+<pre><code class="language-text">wgsextract &lt;command&gt; [flags]
+  -&gt; main.py: raise fd limits, acquire workspace lease, load config.toml
+  -&gt; cli/parser.py: lazy subcommand parse
+  -&gt; cli/dispatch.py:
+       1. resolve --genome / sample workspace &amp; output location
+       2. check platform support, online-only files, network mode, and policy
+       3. execute command via api/ + core/ + Pixi/native tools
+       4. write atomic outputs, wgsextract.result/1 manifest, and run log</code></pre>
+<h3 id="desktop-app-job-submission">Desktop app job submission<a class="heading-anchor" href="#desktop-app-job-submission" aria-label="Link to section">#</a></h3>
+<pre><code class="language-text">User action in New UI (/next/) or Classic UI (/classic/)
+  -&gt; desktopFetch() with per-launch shell credential (same-origin)
+  -&gt; wgsextractd (Go daemon):
+       1. verify auth, origin, confined paths, and network-cost policy
+       2. ensure supervised `wgsextract --parent-pid PID serve --ready-json` is running
+       3. attach in-memory CLI bearer token and POST /v1/ops/{op} on loopback
+  -&gt; Python server worker executes operation, emits SSE progress &amp; result manifest
+  -&gt; wgsextractd streams events/logs back to UI and refreshes library snapshots</code></pre>
+<h2 id="architectural-verification-checks">Architectural verification checks<a class="heading-anchor" href="#architectural-verification-checks" aria-label="Link to section">#</a></h2>
+<p>The repository enforces its architectural boundaries with offline automated checks run in pre-commit and CI:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Check</th><th>Command</th><th>Enforces</th></tr></thead>
+<tbody>
+<tr><td>Output contracts</td><td><code>python scripts/output_contracts.py check</code></td><td>Schema/role compatibility against pinned release baselines and scientific validation links</td></tr>
+<tr><td>Generated schemas &amp; TS contracts</td><td><code>python scripts/gen_output_schemas.py --check</code> and <code>python scripts/gen_server_contracts.py --check</code></td><td>No drift between <code>core/results.py</code>, bundled JSON Schemas, and <code>gui/app/shared/generated/</code></td></tr>
+<tr><td>Central policy parity &amp; scatter</td><td><code>python scripts/check_policy_scatter.py</code> and <code>node gui/app/scripts/build-policy-bundle.mjs --check</code></td><td>Policy rules stay inside <code>policy/</code> and stay synced across Python, Go, and TypeScript</td></tr>
+<tr><td>Terminology &amp; AI-isms</td><td><code>python scripts/check_terminology.py</code></td><td>Enforces <a href="terminology.html">Terminology rules</a> and <a href="ai-isms.html">AI-isms ban list</a> across GUI, CLI, docs, and site</td></tr>
+<tr><td>Native upstream pins</td><td><code>python scripts/ci_native_upstream.py</code></td><td><code>native/upstream.toml</code> matches platform build recipes</td></tr>
+<tr><td>Documentation &amp; site sources</td><td><code>python scripts/validate_site_sources.py</code></td><td>Valid site front matter, abbreviations, and doc links</td></tr>
+</tbody>
+</table></div>
+<h2 id="related-documentation">Related documentation<a class="heading-anchor" href="#related-documentation" aria-label="Link to section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Document</th><th>Focus</th></tr></thead>
+<tbody>
+<tr><td><a href="terminology.html">Terminology rules</a></td><td>User-facing vocabulary and reference-genome naming</td></tr>
+<tr><td><a href="ai-isms.html">AI-isms ban list</a></td><td>Banned phrasing and UI anti-patterns</td></tr>
+<tr><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/policy/README.md" target="_blank" rel="noopener noreferrer">Central Policy Group</a></td><td>Policy JSON layout, resolution cascade, and owner-approval gate</td></tr>
+<tr><td><a href="standards/output-locations.html">Output location rules</a></td><td>Default <code>WGSEv6/</code> placement, overrides, and refusal rules</td></tr>
+<tr><td><a href="output-contracts.html">Output contracts</a></td><td>Three-tier stability guarantees and baseline pinning</td></tr>
+<tr><td><a href="result-manifest.html">Result manifests</a></td><td><code>wgsextract.result/1</code> schema, <code>--json</code>, and exit codes</td></tr>
+<tr><td><a href="privacy.html">Privacy and network access</a></td><td>CLI offline guarantees, <code>network_mode</code>, and opt-in flags</td></tr>
+<tr><td><a href="server.html">Server mode</a></td><td>HTTP/JSON API, MCP, and local security model</td></tr>
+<tr><td><a href="step-resume.html">Resuming long workflows</a></td><td><code>wgsextract.steps/1</code> journaling and integrity checks</td></tr>
+<tr><td><a href="mygenomes.html">My Genomes library</a> &amp; <a href="sample-workspace.html">Sample workspace</a></td><td>Tester catalog and cached sample facts</td></tr>
+<tr><td><a href="../app/devdocs/architecture.html">GUI Architecture</a> &amp; <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/next/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Next UI Architecture</a></td><td>Desktop frontend layers, privacy tiers, and Svelte 5 design</td></tr>
+<tr><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/native/README.md" target="_blank" rel="noopener noreferrer">Native aligner rebuilds</a></td><td>Native ARM64/CUDA/Metal tool builds and parity guarantees</td></tr>
+</tbody>
+</table></div>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/architecture.md">docs/architecture.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>
