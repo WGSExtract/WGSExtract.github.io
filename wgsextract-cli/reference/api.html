@@ -11070,7 +11070,14 @@ files beside its BWA index.</p>
 <td><code>str</code></td>
 <td><code>'bwa'</code></td>
 <td><code>--aligner</code></td>
-<td>Aligner index to make (bwa or bwa-mem2; --download fetches hs38DH's bwa-mem2). One of: <code>bwa</code>, <code>bwa-mem2</code></td>
+<td>Aligner index to make. --download fetches only hs38DH's bwa-mem2 index. One of: <code>bwa</code>, <code>bwa-mem2</code>, <code>minimap2</code></td>
+</tr>
+<tr>
+<td><code>preset</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--preset</code></td>
+<td>Required for minimap2. Each human index takes about 6–7 GB on disk and about 13 GB of RAM to build. One of: <code>map-ont</code>, <code>map-pb</code>, <code>map-hifi</code></td>
 </tr>
 <tr>
 <td><code>dense_sa</code></td>
