@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/data-catalog.html">
+  <title>Remote data catalog (data-catalog.json) | WGS Extract</title>
+  <meta name="description" content="Remote data catalog (data-catalog.json)">
+  <meta property="og:title" content="Remote data catalog (data-catalog.json) | WGS Extract">
+  <meta property="og:description" content="Remote data catalog (data-catalog.json)">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/data-catalog.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Remote data catalog (data-catalog.json)</span></nav>
+      <article class="doc">
+<h1 id="remote-data-catalog-data-catalogjson">Remote data catalog (<code>data-catalog.json</code>)</h1>
+<p>WGS Extract supports an optional, cached <code>data-catalog.json</code> manifest so data packs and the reference genome catalog (<code>src/wgsextract_cli/assets/reference/seed_genomes.csv</code>) can announce updates between full application releases. Tools stay locked to <code>pixi.lock</code> per application release and are never updated through this catalog.</p>
+<h2 id="offline-defaults-and-opt-in-refresh">Offline defaults and opt-in refresh<a class="heading-anchor" href="#offline-defaults-and-opt-in-refresh" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Inspecting the catalog (<code>wgsextract ref list</code>, <code>wgsextract ref status</code>, and <code>get_available_genomes()</code>) only reads a previously validated local cache and never contacts the network.</li>
+<li>Refreshing from <code>DATA_CATALOG_URL</code> (<code>https://github.com/WGSExtract/wgsextract-cli/releases/download/data-catalog/data-catalog.json</code>, with automatic fallback to <code>releases/latest/download/data-catalog.json</code> if the rolling <code>data-catalog</code> release does not exist yet) requires both explicit opt-in (<code>allow_update_checks=True</code>) and an allowed network mode (<code>network_mode != &quot;off&quot;</code>).</li>
+<li>In the desktop app (Classic and Next UI), the startup update check triggers <code>POST /api/data-catalog/refresh</code> quietly alongside <code>gfc_update_check</code>. The daemon (<code>wgsextractd</code>) re-checks <code>NetworkActivityStartupUpdate</code> policy before running <code>python -m wgsextract_cli.core.data_catalog --allow-update-checks</code> and invalidates the references probe cache when an update is saved.</li>
+<li>Validated catalogs are written atomically to <code>&lt;reference_library&gt;/.data-catalog.json</code> when a library path is used, or to <code>&lt;app_data_root&gt;/state/data-catalog.json</code> otherwise. When both exist, the library cache takes precedence.</li>
+<li>Any missing, symlinked, oversized (&gt; 4 MiB), malformed, or incompatible cache or remote response is ignored; the last validated cache is preserved and the bundled defaults continue to work.</li>
+</ul>
+<h2 id="schema-schema_version-1">Schema (<code>schema_version = 1</code>)<a class="heading-anchor" href="#schema-schema_version-1" aria-label="Link to section">#</a></h2>
+<p>The formal JSON Schema lives at <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/src/wgsextract_cli/assets/schemas/wgsextract.data-catalog.1.schema.json" target="_blank" rel="noopener noreferrer"><code>src/wgsextract_cli/assets/schemas/wgsextract.data-catalog.1.schema.json</code></a>.</p>
+<p>Top-level fields:</p>
+<ul>
+<li><code>schema_version</code> (required): integer <code>1</code>. Older app versions reject unknown schema versions and fall back to bundled defaults.</li>
+<li><code>catalog_version</code> (optional): non-empty string identifying the publication (for example <code>2026.12.22</code>).</li>
+<li><code>generated_at</code> (optional): ISO-8601 UTC timestamp string.</li>
+<li><code>data_packs</code> (required): object keyed by pack ID (for example <code>bootstrap</code>, <code>microarray-targets</code>, <code>aadr</code>, <code>ancestry</code>, <code>yleaf</code>, <code>haplogrep</code>, <code>mitoleaf</code>, <code>gene-map</code>, <code>cytobands-hg38</code>, <code>dbsnp-hg38</code>, <code>clinvar-hg38</code>).</li>
+<li><code>genomes</code> (required): array of reference genome catalog additions or mirror/checksum updates.</li>
+</ul>
+<p>Each <code>data_packs</code> entry requires:</p>
+<ul>
+<li><code>version</code>: version string (dotted numeric such as <code>1.0.4</code>, patch tag such as <code>v66.p2</code>, or ISO date <code>YYYY-MM-DD</code>).</li>
+<li><code>min_app_version</code>: minimum compatible app version (<code>max_app_version</code> is optional). Incompatible entries are ignored by older or newer app versions.</li>
+<li><code>url</code>: <code>https://</code> download URL.</li>
+<li><code>sha256</code>: 64-character lowercase hex SHA-256 checksum.</li>
+<li>Optional: <code>size</code>, <code>parts</code> (mirror parts whose sizes must sum to <code>size</code>), <code>build</code>, <code>notes</code>, <code>redistributable</code>, <code>licence</code>, <code>licence_url</code>, <code>attribution</code>, and <code>reason</code>.</li>
+</ul>
+<p>Each <code>genomes</code> entry requires:</p>
+<ul>
+<li><code>code</code>, <code>source</code>, <code>label</code>, <code>url</code> (<code>https://</code> or <code>ftp://</code>), <code>sha256</code> (64-character lowercase hex), and <code>min_app_version</code> (<code>max_app_version</code> is optional).</li>
+<li><code>final</code>: plain filename with no path separators, drive specifiers, Windows filename metacharacters, reserved device names, or <code>..</code>.</li>
+<li>Optional: <code>tag</code>, <code>description</code>, <code>sn_count</code>, <code>md5</code> (32-char lowercase hex sequence-dictionary signature), <code>size</code>, <code>y_par_masked</code>, <code>revision</code> (positive integer, default <code>1</code>, used by <code>sync-release</code> so app releases preserve newer out-of-band mirror/checksum updates), and <code>terms</code>.</li>
+</ul>
+<h2 id="merge-and-update-rules">Merge and update rules<a class="heading-anchor" href="#merge-and-update-rules" aria-label="Link to section">#</a></h2>
+<ul>
+<li><strong>Data packs:</strong> <code>wgsextract ref status</code>, Classic UI Reference Data, and Next UI Reference Data compare installed versions against the newest compatible version from bundled defaults and the cached catalog. Outdated installed packs report <code>Update available</code>. <code>data get bootstrap</code> adopts compatible newer same-major remote bootstrap pins directly; wiring remaining per-pack installers with custom versioned layouts (such as AADR and Ancestry) to consume remote pins is tracked as follow-up work.</li>
+<li><strong>Reference genomes:</strong> <code>merge_genome_catalog()</code> updates an existing <code>(code, source)</code> row in place only when its <code>final</code> filename matches the bundled row, preserving catalog order and leaving locally installed genomes untouched. New mirrors are grouped beside their code; new assemblies are appended and appear immediately in <code>wgsextract ref list</code>, Classic UI, and Next UI Reference Genomes.</li>
+</ul>
+<h2 id="app-release-integration-and-publishing-workflow">App release integration and publishing workflow<a class="heading-anchor" href="#app-release-integration-and-publishing-workflow" aria-label="Link to section">#</a></h2>
+<p>Every app release (<code>vX.Y.Z</code> in <code>.github/workflows/release.yml</code>) resolves its <code>data-catalog.json</code> via <code>scripts/data_catalog.py sync-release</code>:</p>
+<ul>
+<li><strong>Reuse existing latest:</strong> If the existing published <code>data-catalog</code> release already covers every data pack and pinned reference genome in the app release at equal or newer compatible versions, the app release reuses that exact <code>data-catalog.json</code> without churning the rolling <code>data-catalog</code> tag.</li>
+<li><strong>Create new catalog:</strong> If no published catalog exists yet, or the app release introduces new or updated data packs, reference genomes, or pins, a new <code>data-catalog.json</code> is generated (preserving any strictly newer out-of-band entries), validated, and uploaded to the rolling <code>data-catalog</code> release when the app release is published.</li>
+<li><strong>Release reference assets:</strong> Every app release attaches <code>data-catalog.json</code>, <code>data-catalog.json.sha256</code>, and <code>data-catalog-ref.json</code> (recording <code>action</code>, <code>catalog_version</code>, <code>sha256</code>, and URLs) so each release explicitly references its exact catalog.</li>
+</ul>
+<p>For standalone out-of-band updates between app releases:</p>
+<ol>
+<li>Upload every referenced artifact and verify its exact byte size and SHA-256.</li>
+<li>Author or generate <code>data-catalog.json</code> with <code>python scripts/data_catalog.py build --output out/data-catalog.json</code> (or edit an existing catalog) with accurate <code>min_app_version</code> bounds and <code>terms</code> for any new genome assembly.</li>
+<li>Validate with <code>python scripts/data_catalog.py validate out/data-catalog.json</code>.</li>
+<li>Upload <code>data-catalog.json</code> and <code>data-catalog.json.sha256</code> to the <code>data-catalog</code> GitHub release tag.</li>
+</ol>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/data-catalog.md">docs/data-catalog.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
