@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/memory-profile-16gb.html">
+  <title>Memory by step on a 16 GB computer | WGS Extract</title>
+  <meta name="description" content="Memory by step on a 16 GB computer">
+  <meta property="og:title" content="Memory by step on a 16 GB computer | WGS Extract">
+  <meta property="og:description" content="Memory by step on a 16 GB computer">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/memory-profile-16gb.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Memory by step on a 16 GB computer</span></nav>
+      <article class="doc">
+<h1 id="memory-by-step-on-a-16-gb-computer">Memory by step on a 16 GB computer</h1>
+<p>With 8–10 GB free, start with an aligned BAM or CRAM if you have one. Sorting, bcftools calling, ClinVar annotation and reporting fit on the public slice below. <strong>Alignment is the main gap.</strong> A small sort buffer leaves the reference index and the duplicate table in memory. No run here establishes that a complete 30× genome fits without swapping.</p>
+<h2 id="measurements-on-arm-linux-and-apple-silicon">Measurements on ARM Linux and Apple silicon<a class="heading-anchor" href="#measurements-on-arm-linux-and-apple-silicon" aria-label="Link to section">#</a></h2>
+<p>On 2026-12-23 we ran the CLI at <code>50b22ad38</code> with locked samtools and bcftools 1.25. We used the public <a href="https://storage.googleapis.com/deepvariant/case-study-testdata/HG002.novaseq.pcr-free.35x.dedup.grch38_no_alt.chr20.bam" target="_blank" rel="noopener noreferrer">DeepVariant case study</a> HG002 NovaSeq PCR-free 35× BAM, extracting 521,904 records overlapping <code>chr20:10000001-12000000</code> with <code>samtools view -b</code> and indexing the result. We kept the full <a href="https://storage.googleapis.com/deepvariant/case-study-testdata/GCA_000001405.15_GRCh38_no_alt_analysis_set.fa.gz" target="_blank" rel="noopener noreferrer">hs38 FASTA</a> and its <code>.fai</code> and <code>.gzi</code> (195 sequences, 3,099,922,541 bases).</p>
+<p>Both hosts declined 8 and 6 GiB leases. Linux enforced a <strong>3 GiB</strong> cgroup v2 limit (<code>memory.max = 3221225472</code>). On the 16 GB Mac mini, the scheduler reserved 3 GiB but macOS did <strong>not</strong> enforce a cap. We kept the default memory settings with <code>-t 4</code> to respect the CPU leases, then used <code>-t 1</code> and, for sorting, <code>-m 1M</code>. These runs do not test unrestricted automatic core counts.</p>
+<p>Each cell gives <strong>peak process RSS / peak tree RSS in MiB, then wall seconds</strong>, first at four threads, then at one. <code>scripts/longrun.py</code> recorded <code>wait4</code> maximum RSS and wall per CLI invocation. We sampled the sum of the CLI and its children every 20 ms. This can miss short peaks and count shared pages twice. Times include startup, exclude downloads and come from one run per setting on shared machines. Preflight estimates are in GiB.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Step and tool</th><th>ARM Linux</th><th>Mac</th><th>App estimate</th><th>With 8–10 GB free</th></tr></thead>
+<tbody>
+<tr><td><code>reads convert --to fastq</code>, samtools collate and fastq, automatic memory</td><td>51/77, 2.17 → 53/70, 2.25</td><td>60/81, 1.35 → 60/78, 1.54</td><td>No standalone RAM row</td><td>Slice fits. See collation below for realignment.</td></tr>
+<tr><td>Same extraction, <code>-t 1 -m 1M</code></td><td>51/90, 2.64</td><td>74/105, 1.82</td><td>No standalone RAM row</td><td>No saving here. Changes pair order.</td></tr>
+<tr><td><code>reads sort</code>, samtools</td><td>251/299, 1.24 → 79/131, 3.50</td><td>251/308, 1.36 → 60/102, 2.44</td><td>Linux 1.19 → 0.25; Mac 3.28 → 0.25</td><td>Fits. Smaller buffers cost time and scratch space.</td></tr>
+<tr><td><code>reads convert --to cram</code>, samtools</td><td>246/293, 7.20 → 247/293, 7.75</td><td>367/424, 6.10 → 360/417, 6.50</td><td>0.56 → 0.38</td><td>Fits. The one-thread Mac tree exceeded 384 MiB; the largest process did not.</td></tr>
+<tr><td><code>reads convert --to bam</code>, samtools</td><td>180/225, 1.10 → 112/159, 2.51</td><td>222/286, 1.06 → 133/192, 2.02</td><td>0.56 → 0.38</td><td>Fits.</td></tr>
+<tr><td><code>call small</code>, bcftools SNPs</td><td>103/171, 3.71 → 103/169, 3.63</td><td>103/180, 3.30 → 103/180, 3.22</td><td>1.25 both</td><td>One stream fits.</td></tr>
+<tr><td><code>call small --variants indel</code>, bcftools</td><td>105/187, 3.98 → 106/188, 4.24</td><td>117/205, 3.75 → 117/200, 3.51</td><td>1.25 both</td><td>One stream fits.</td></tr>
+<tr><td><code>annotate clinvar</code>, bcftools, first use</td><td>685/738, 67.67 → 684/737, 74.64</td><td>691/757, 56.38 → 692/758, 55.97</td><td>No RAM row</td><td>Fits including resource normalization.</td></tr>
+<tr><td><code>annotate clinvar</code>, bcftools, normalized resource cached</td><td>57/77, 6.66 → 57/77, 6.54</td><td>73/89, 6.31 → 65/81, 6.21</td><td>No RAM row</td><td>Slice fits.</td></tr>
+<tr><td><code>report make</code>, local manifests, same settings twice</td><td>45/45, 0.49 → 46/47, 0.49</td><td>67/67, 0.43 → 65/65, 0.41</td><td>No RAM row</td><td>Fits. No separate low-memory mode.</td></tr>
+</tbody>
+</table></div>
+<p><code>core/_resource_budget.py</code> divides a quarter of effective RAM among sort threads. <code>core/alignment/samtools_commands.py</code> caps the total at half of effective RAM and limits each buffer to what the input could fill. Here Linux used 192M per thread and the Mac reduced 1G to 621M. For a standalone sort the estimate is 1.25 times all buffers plus 256 MiB. For a large input at four threads on an uncapped 16 GiB host that gives 5.25 GiB. A 1M buffer tests the minimum and causes spills; do not use that timing to predict whole-genome throughput. The conversion allowance is 64 MiB × (threads + 1) plus 256 MiB. Windows CRAM encoding can add the whole reference, another 2.89 GiB here.</p>
+<p>For calling we supplied the same autosomal <code>--region</code> in both runs. There are no X or Y reads for sex inference. An explicit region uses one stream. On indexed whole genomes <a href="variants.html#bcftools-calling-and-consensus">bcftools</a> can run contigs in parallel: allow 1 GiB per active worker plus 256 MiB. Four workers budget 4.25 GiB; eight already budget 8.25 GiB. Use <code>--no-parallel</code> or <code>-t 1</code> if needed. The earlier <a href="apple-silicon-16gb.html">35× M1 run</a> peaked at 0.514 GiB for SNPs in 27.04 min and 0.305 GiB for indels in 31.16 min (largest process). We compared ordered records without headers across settings and hosts: all 521,904 sorted alignments, 2,877 SNPs and 604 indels matched. The FASTQs with automatic memory and the BAMs decoded from CRAM also matched their counterparts across the two settings. In contrast, <code>-t 1 -m 1M</code> changed FASTQ collation from 64 to 200 buckets. We found the same 259,084 read pairs in a different order on both hosts. Do not apply the minimum sort budget to extraction if you need to reproduce an alignment.</p>
+<p>For annotation we used the SNP VCF and the <a href="https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/" target="_blank" rel="noopener noreferrer">NCBI ClinVar GRCh38 release</a> dated 2026-12-21 (4,628,437 records). We used a fresh normalization cache at each thread count for the first-use comparison. Normalization excluded 51 resource records on sequences missing from hs38 and no sample records. All 2,879 annotated VCF records matched across hosts and settings. We ran <code>report make --input</code> on the slice with <code>--results</code> pointing at the run folders. A report with more completed analyses can use more memory.</p>
+<h2 id="alignment-and-realignment">Alignment and realignment<a class="heading-anchor" href="#alignment-and-realignment" aria-label="Link to section">#</a></h2>
+<p>The next tables use <strong>earlier runs</strong>, not new capped measurements. Neither host could admit even the short-read mapping estimate. Measured peaks and wall times refer to the named input, whereas the app estimates below use whole-genome workloads. GB means decimal GB; 8–10 GB is about 7.45–9.31 GiB. Do not scale a small slice's RSS by read count.</p>
+<p>For paired reads we used <code>estimate_mapping_memory</code> with hs38 lengths, no local BWA index files, 679,639,896 individual 150 bp reads, samblaster and four threads. The comparison uses 256M per sort thread unless noted, then one thread and 1M. We used these fixed settings to separate mapper costs from the automatic sort budget. For long reads we used a full batch, mean 20 kb and no samblaster. The <a href="resource_estimates.html">memory model</a> distinguishes a warning about available memory from a refusal below a one-thread minimum based on total capacity, including cgroup or VM limits where applicable.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Step and tool</th><th>Default or lower-memory option</th><th>Earlier peak and wall</th><th>App estimate (GiB)</th><th>With 8–10 GB free</th></tr></thead>
+<tbody>
+<tr><td>Paired <code>reads align</code>, bwa</td><td>Auto usually picks bwa. With samtools ≥1.17, automatic CPU sort can drop to 64M.</td><td><a href="hardware.html">5M pairs, 16 threads</a>: 6.6 GiB, 287–295 s on ARM</td><td>17.32; 16.38 at 64M → 16.07 at one thread</td><td>The aligner alone may fit. The 30× pipeline exceeds budget even with 1M sort.</td></tr>
+<tr><td>bwa-mem2</td><td>Auto needs an installed tool, compatible index and room for the pipeline. Sort caps at 256M.</td><td>Same test: 18.7 GiB, 243–245 s</td><td>28.14 → 26.89; native build without <code>.0123</code> 22.37 → 21.12</td><td>No. The upstream index alone takes about 17 GB; building it needs 28 bytes/base. Choosing bwa can change records.</td></tr>
+<tr><td>bwa-mem3</td><td>Automatic replacement for bwa only when it fits; explicit <code>--fast</code> is separate.</td><td>Same test: 14.7 GiB, 51–52 s</td><td>23.60 → 22.35</td><td>No. Compact experiment below.</td></tr>
+<tr><td>Paired <code>reads realign</code>, CPU bwa</td><td>Stream only if collation fits too; otherwise extract FASTQs first.</td><td><a href="apple-silicon-16gb.html#whole-genome-validation-of-the-ram-adaptive-fallback">35× M1, four threads, 256M</a>: 7.60 GiB largest process, 817.65 min after extraction, 47.87 GiB swap-out</td><td>19.22 for that run</td><td>Completion required swapping. Extraction does not shrink the mapping peak.</td></tr>
+<tr><td>Paired <code>wgse-bwa</code> on Metal</td><td>Reduce concurrent sort to 256M, then try separate mapping and postprocessing if memory and disk allow.</td><td><a href="apple-silicon-16gb.html#defaults-for-16-gb">Staged M1, 35×</a>: 6.44 h including verification, 0.073 GiB swap-out; no stage RSS in that table</td><td>About 11.9 at 30× with 256M sort</td><td>Best tested Mac option, still above target. Allow about 230 GiB scratch and output.</td></tr>
+<tr><td><code>ref index --aligner minimap2</code></td><td>Build once, or copy a <a href="reference-genomes.html#save-a-minimap2-index-for-long-reads">matching verified pair</a>.</td><td><a href="resource_estimates.html#minimap2-long-reads">Upstream hs38</a>: 11.17 GiB build; separate native build 15.74 GiB, 51.1 s</td><td>12.48 to save an index; 11.90 ONT in-memory build floor including overhead</td><td>No. Fewer reads do not reduce this peak.</td></tr>
+<tr><td>ONT <code>reads align</code> or <code>reads realign</code>, minimap2 <code>map-ont</code></td><td>Reuse a saved index. Reduce threads and sort memory.</td><td><a href="resource_estimates.html#linux-native-ont-qualification">93,328 reads, upstream, four threads</a>: mapper 10.80 GiB, 449.9 s; <a href="ont.html">chr20 pipeline</a> 14.8 GB, 40 min at 512M</td><td>17.53 → 12.80; one-thread essential floor 11.90 → 10.63 with saved index</td><td>No. Loading alone peaked at 8.92 GB private memory; mapping still needs batches, decoding and sorting.</td></tr>
+<tr><td>PacBio minimap2 <code>map-pb</code> / <code>map-hifi</code></td><td>Saved CLR index helps startup. HiFi loading exceeded a 9 GiB cap.</td><td>CLR load 6.81 GB private; no comparable pipeline timing</td><td>CLR 15.84 → 11.12; HiFi 15.97 → 11.90</td><td>Neither full pipeline fits the estimate. These numbers do not apply to pbmm2.</td></tr>
+</tbody>
+</table></div>
+<p>On a 16 GiB host, four threads with automatic 1G sort would put full-batch ONT at 23.30 GiB. Paired CPU bwa can reduce its automatic 1G sort to 64M, but even its one-thread essential estimate is 7.55 GiB before counting samblaster, sorting or transient buffers. The CLI warns when these buffers do not fit. An explicit bwa-mem2 request instead requires available RAM for the selected pipeline.</p>
+<p><code>commands/alignment/selection.py</code> resolves platform and preset first. Eligible PacBio FASTQ can use pbmm2. <code>short_reads.py</code> checks the BWA family against the actual index files when present. The GPU budget uses physical memory less 2 GiB; streaming realignment also checks available memory. Windows CUDA selection also checks commit headroom for the host and device copies. <code>commands/realignment/steps.py</code> adds the largest expected collate bucket before deciding whether to stream. Keep the bucket plan: changing pair order can change the alignments. Samblaster alone budgets 19 bytes per pair (about 6 GiB here). The staged model takes the larger of mapping and postprocessing rather than adding both peaks.</p>
+<p>For indexed long-read BAM/CRAM, <code>core/chunked_alignment.py</code> splits the <strong>input</strong> into 4G chunks by default, then sorts groups for final assembly. It still needs the whole reference index. <code>core/alignment/minimap2_index.py</code> checks 4.3 bytes/base plus 64 MiB of available RAM for a saved build and 5 bytes/base plus 64 MiB of Windows commit. A saved index does not change the full-batch mapping estimates above.</p>
+<p>The opt-in compact bwa-mem3 prototype on <code>topic/climb-align</code> (evidence <code>1415944d8</code>) ran on Linux x86-64 under WSL. For 5M HG002 pairs on hs38 with <code>--compat=bwa-mem -K 100000000</code>, four threads used 12.54 → 7.56 GiB and 159.89 → 206.39 s; twelve used 13.19 → 8.16 GiB and 113.13 → 159.40 s. All 10,062,598 ordered SAM records matched, excluding <code>@PG</code>. These are aligner-only peaks. The released app has no compact mode or estimate.</p>
+<h2 id="other-callers-and-annotation">Other callers and annotation<a class="heading-anchor" href="#other-callers-and-annotation" aria-label="Link to section">#</a></h2>
+<p>These are also earlier measurements. Changing callers, engines or annotation data can change results. Use a lower worker count or smaller batch within the chosen engine when possible.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Step</th><th>Default and lower-memory settings</th><th>Earlier peak and wall</th><th>App estimate</th><th>With 8–10 GB free</th></tr></thead>
+<tbody>
+<tr><td><a href="hardware.html">GATK HaplotypeCaller</a>, CPU</td><td>Scatter only as far as available RAM allows. Use one worker.</td><td>HG00096, standalone GKL, one worker: 1,808 MiB sampled, 17.98 h</td><td>6 GiB per worker, including 4 GiB Java heap</td><td>One worker fits the budget.</td></tr>
+<tr><td><a href="apple-silicon-16gb.html#native-deepvariant">Native DeepVariant</a>, WGS</td><td>Batch 512 on a 16 GiB Mac, 256 on supported Linux x64. Smaller positive <code>--batch-size</code> accepted.</td><td>M1 v0.1.1 chr20: 2.244 GB inference RSS, <strong>6.557 GB footprint</strong>, 172.30 s inference, 408.93 s total</td><td>Whole hs38, four threads: 8 GiB at 512, 6.05 GiB at 256 down to 1</td><td>Tight. Postprocessing sets the lower bound here. Adding gVCF costs about 5 bytes per called base more.</td></tr>
+<tr><td><a href="deepvariant-arm64.html#resident-memory-diagnosis-and-optional-mitigation">Docker DeepVariant</a>, ARM64</td><td>Batch 1024 → 256. Lower <code>-t</code> too.</td><td>chr20: 25.72 → 7.61 GiB inference RSS; 539.25 → 537.12 s pipeline, identical VCF body</td><td>Inference plus driver 33 → 10.5 GiB; allow 2 GiB per concurrent shard plus driver</td><td>Default does not fit. Batch 256 alone still exceeds the target estimate.</td></tr>
+<tr><td><a href="resource_estimates.html#clair3-on-the-gpu">Clair3</a>, ONT</td><td>CPU or Apple MPS, four threads → one. CUDA is separate.</td><td>32 GiB M1 Pro, serial primary contigs with gVCF: CPU 8.47 GiB tree, 687 min; MPS 8.46 GiB, 501 min. CUDA whole genome: 15.2 GiB host, 2.5 h</td><td>16 GiB warning on all paths, from CUDA</td><td>Marginal even per contig. No proof of fit for a single CPU or MPS invocation. CUDA exceeds target.</td></tr>
+<tr><td><a href="vep-engines.html#speed-memory-and-disk">VEP cache build</a>, GRCh38</td><td>vep-rs with known variants → <code>--no-variations</code></td><td>11 GB, 80 min → 8.5 GB, 2 min after downloads</td><td>12 GiB either way</td><td>Full build exceeds target. Reuse a compatible cache. Omitting variants changes the data.</td></tr>
+<tr><td><code>annotate vep</code></td><td>vep-rs → fewer forks; Ensembl is a different engine</td><td>HG002 5.3M calls, six threads: 7.5 GB, 8.8 min; Ensembl: 1.4 GB, 214 min</td><td>8 GiB / 1.5 GiB</td><td>Little margin for vep-rs. Lowering forks does not unload earlier chromosomes.</td></tr>
+</tbody>
+</table></div>
+<p><code>core/_resource_callers.py</code> takes the largest DeepVariant stage plus 1 GiB, including postprocessing. Docker inference on x64 budgets 14 instead of 30 GiB per 1,024 examples plus a 2 GiB base. The CLI can split partitions and reduce postprocessing workers to fit available RAM and the Docker VM. The admission check uses one thread and at most batch 256. The <a href="resource_estimates.html">Parabricks</a> GPU low-memory options do not solve host RAM limits: the whole-genome allowances for mapping, DeepVariant and HaplotypeCaller are 41, 25 and 18 GiB respectively.</p>
+<p>For <a href="imputation.html#resources">low-depth imputation</a>, outside this 30× workload, GLIMPSE2 schedules chunks against 80% of available RAM, with at least one chunk running. On an earlier chr20 test, four concurrent chunks used 5.8 GB in 277 s; one used 2.6 GB in 958 s with identical genotypes, dosages and probabilities.</p>
+<h2 id="what-still-needs-testing">What still needs testing<a class="heading-anchor" href="#what-still-needs-testing" aria-label="Link to section">#</a></h2>
+<p>The 3 GiB jobs could not cover whole-reference mapping, GATK's 6 GiB worker budget, DeepVariant, Clair3 or the full vep-rs cache build. The Linux account lacked Docker access, and the development build of native ARM Linux DeepVariant is not a selectable engine at this revision. ClinVar measurements do not predict VEP use. We left estimates and scientific defaults unchanged.</p>
+<p>Follow-ups to <a href="https://github.com/WGSExtract/wgsextract-cli/issues/2976" target="_blank" rel="noopener noreferrer">#2976 (16 GB qualification)</a>:</p>
+<ul>
+<li><a href="https://github.com/WGSExtract/wgsextract-cli/issues/3042" target="_blank" rel="noopener noreferrer">#3042: stage CPU mapping, duplicate marking and sorting</a>.</li>
+<li><a href="https://github.com/WGSExtract/wgsextract-cli/issues/3040" target="_blank" rel="noopener noreferrer">#3040: bound minimap2 mapping buffers with a saved index</a>.</li>
+<li><a href="https://github.com/WGSExtract/wgsextract-cli/issues/3043" target="_blank" rel="noopener noreferrer">#3043: qualify a smaller ARM64 DeepVariant batch</a>.</li>
+<li><a href="https://github.com/WGSExtract/wgsextract-cli/issues/3041" target="_blank" rel="noopener noreferrer">#3041: build the full VEP cache within budget</a>.</li>
+</ul>
+<p>Repeat at 8 and 10 GiB with automatic thread selection, recording whole-job memory, memory pressure and swap traffic. Compare decoded output with the current defaults on a slice before a full 30× run.</p>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/memory-profile-16gb.md">docs/memory-profile-16gb.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
