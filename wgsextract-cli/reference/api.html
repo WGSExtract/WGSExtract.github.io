@@ -13479,7 +13479,8 @@ with <code>dataclasses.replace</code> and call <code>issue_url</code> for a new 
 installation finds, where, and in what version; <code>tools ready</code> and
 <code>tools needs</code>: offline readiness and missing prerequisites for a command
 line; <code>tools install</code> and <code>tools remove</code>: add or remove an optional tool;
-<code>tools model clair3-onnx</code>: export a verified Clair3 checkpoint to ONNX.</p>
+<code>tools model clair3-onnx</code>: export a verified Clair3 checkpoint to ONNX;
+<code>tools model deepvariant</code>: convert Google's DeepVariant WGS model.</p>
 <p><code>check</code> without <code>tool</code> lists every mandatory and optional tool. The
 result's <code>details</code> hold <code>mandatory</code> and <code>optional</code>: one
 <code>{name, path, runtime, version, alt_env}</code> per tool (<code>path</code> is <code>None</code> for
@@ -13527,7 +13528,9 @@ Dorado's licence allows research use only: install refuses (usage error) until
 <code>accept_license</code> is given. Tools that come with the CLI itself, or that you
 install yourself, are refused with how to get them.</p>
 <p><code>model_clair3_onnx</code> exports a verified local Clair3 ONT checkpoint to ONNX
-on Linux x64.</p>
+on Linux x64. <code>model_deepvariant</code> converts Google's published DeepVariant
+1.10.0 WGS model, already downloaded, to the weights wgse-deepvariant calls
+with; the inputs and the result are checked against pinned SHA-256 digests.</p>
 <h3><code>api.tools.check(ToolsCheckParams)</code></h3>
 <p>CLI: <code>wgsextract tools check</code>.
 Certification: Tested. Local dependency probes checked.</p>
@@ -13826,6 +13829,52 @@ Certification: Experimental. Linux x64 export for the pinned Clair3 SUP v400 che
 <td>required</td>
 <td><code>--output</code></td>
 <td>Destination ONNX graph.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.tools.model_deepvariant(ToolsModelDeepvariantParams)</code></h3>
+<p>CLI: <code>wgsextract tools model deepvariant</code>.
+Certification: Tested. Reads TensorFlow's checkpoint format; every result is checked against pinned hashes.</p>
+<p>Convert Google's DeepVariant WGS model (see <code>ToolsModelDeepvariantParams</code>).</p>
+<p><code>ToolsModelDeepvariantParams</code>: Convert Google's DeepVariant 1.10.0 WGS model for wgse-deepvariant.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--source</code></td>
+<td>Folder with Google's variables.index, variables.data-00000-of-00001 and model.keras.</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>Path</code></td>
+<td>required</td>
+<td><code>--output</code></td>
+<td>New or empty folder for the converted weights.</td>
 </tr>
 </tbody>
 </table></div>

@@ -594,7 +594,7 @@ other operation-specific consent. See
 <td><code>native_aligners</code></td>
 <td><code>auto</code> or <code>off</code></td>
 <td>unset</td>
-<td>Apple Silicon: <code>align</code>/<code>realign</code> use wgse-bwa, wgse-bwa-mem2, wgse-bwa-mem3 and wgse-minimap2 when installed (auto, the default) or never (off); Linux: Bioconda's bwa-mem3 in place of bwa/bwa-mem2; Windows x86-64: use wgse-bwa and wgse-minimap2 when installed</td>
+<td>Apple Silicon: <code>align</code>/<code>realign</code> use wgse-bwa, wgse-bwa-mem2, wgse-bwa-mem3 and wgse-minimap2 when installed (auto, the default) or never (off); Linux: Bioconda's bwa-mem3 in place of bwa; Windows x86-64: use wgse-bwa and wgse-minimap2 when installed</td>
 </tr>
 <tr>
 <td><code>wgse_bwa_path</code></td>
@@ -720,13 +720,13 @@ other operation-specific consent. See
 <td><code>deepvariant_native</code></td>
 <td><code>auto</code> or <code>off</code></td>
 <td>unset</td>
-<td><code>call small --caller deepvariant</code> runs wgse-deepvariant (Apple Silicon, Linux x86-64) when it is on PATH (auto, the default) or never (off)</td>
+<td><code>call small --caller deepvariant</code> runs wgse-deepvariant (Apple Silicon, Linux x86-64, Windows x64) when it is on PATH (auto, the default) or never (off)</td>
 </tr>
 <tr>
 <td><code>deepvariant_weights</code></td>
 <td>string, path (<code>~</code> expands)</td>
 <td>unset</td>
-<td>Folder of the weights wgse-deepvariant calls with (from its macos-deepvariant or linux-deepvariant release)</td>
+<td>Folder of the weights wgse-deepvariant calls with (from its macos-deepvariant or linux-deepvariant release; on Windows, written by <code>tools model deepvariant</code>)</td>
 </tr>
 <tr>
 <td><code>deepvariant_ultima_image</code></td>

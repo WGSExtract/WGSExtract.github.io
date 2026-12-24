@@ -76,6 +76,19 @@ wgsextract annotate vep --engine ensembl --input sample.vcf.gz</code></pre>
 </tbody>
 </table></div>
 <p>vep-rs keeps each chromosome's transcripts in memory once it has read them, so memory grows to the 7.5 GB above over a whole genome, whatever <code>--fork</code>; one chromosome's VCF needs about 1 GB. A 16 GB computer runs a whole genome; 8 GB is not enough. <code>data get vep</code> refuses a cache folder without room for the build, and <code>data get vep</code> and <code>annotate vep</code> report a memory preflight.</p>
+<h3 id="building-the-full-grch38-cache-with-8-gib-free">Building the full GRCh38 cache with 8 GiB free<a class="heading-anchor" href="#building-the-full-grch38-cache-with-8-gib-free" aria-label="Link to section">#</a></h3>
+<p>When less than 12 GiB is available, <code>data get vep</code> budgets 8 GiB for the human GRCh38 vep-rs cache with known variants. It builds transcripts for groups of chromosomes, then adds known variants in a separate process. On Windows, the budget uses the lowest available reading for free RAM and the remaining commit limits for the system, job and process. With less than 8 GiB, preflight warns that memory is low. With 12 GiB or more, or if available memory is unknown, it keeps the single pass and 12 GiB budget. <code>--no-variations</code> still omits known variants.</p>
+<p>Full Ensembl 116 builds on Linux x64, two CPUs per build, no swap. The builds shared a host. Times include cache verification but exclude downloads. Peak disk includes staged inputs and the output cache.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Build</th><th>Memory cap and cgroup peak</th><th>Peak anonymous memory</th><th>Peak disk</th><th>Wall time</th></tr></thead>
+<tbody>
+<tr><td>Single pass</td><td>8 GiB</td><td>7.41 GiB</td><td>23.41 GiB</td><td>Stopped at 2 min 59 s while loading ClinVar</td></tr>
+<tr><td>Single pass</td><td>10 GiB</td><td>9.12 GiB</td><td>34.00 GiB</td><td>71 min 33 s</td></tr>
+<tr><td>Staged</td><td>8 GiB</td><td>4.92 GiB</td><td>34.00 GiB</td><td>74 min 49 s</td></tr>
+<tr><td>Staged</td><td>10 GiB</td><td>4.92 GiB</td><td>34.00 GiB</td><td>73 min 41 s</td></tr>
+</tbody>
+</table></div>
+<p>The cgroup peak includes the filesystem cache. We sampled anonymous memory once per second. All three completed caches had identical checksums for all 3,016 files. Offline annotation with the single-pass and staged caches gave identical decoded VCF records for 519 HG002 calls and for all 4,048,342 records in the HG002 GIAB v4.2.1 GRCh38 benchmark.</p>
 <h2 id="the-vep-rs-cache">The vep-rs cache<a class="heading-anchor" href="#the-vep-rs-cache" aria-label="Link to section">#</a></h2>
 <p><code>data get vep</code> (engine vep-rs) downloads Ensembl's GFF3 gene set, protein and genome FASTA and table dumps for the release and, unless <code>--no-variations</code>, its variation VCFs, several files at a time. It checks each against Ensembl's <code>CHECKSUMS</code> and builds the cache with vep-rs's <code>vep-cache-builder</code> in <code>&lt;vep cache&gt;/vep-rs/homo_sapiens/&lt;release&gt;_&lt;assembly&gt;</code>, beside any Ensembl VEP cache. An interrupted download resumes; the old cache is replaced only once the new one is complete. <code>data check vep</code> checks every file against the checksums the builder wrote, and <code>data remove vep</code> removes the cache and any unfinished download.</p>
 <h2 id="t2t-chm13v20">T2T-CHM13v2.0<a class="heading-anchor" href="#t2t-chm13v20" aria-label="Link to section">#</a></h2>
