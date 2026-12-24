@@ -119,7 +119,7 @@
 <tr><td><code>ref library</code></td><td><code>ref list; ref get; ref remove</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>Choose the verb matching the former list/get/delete action.</td></tr>
 <tr><td><code>ref status</code></td><td><code>ref status</code></td><td>Original</td><td>Unchanged</td><td>Ordinary genome status is unchanged. Dataset verification uses <code>data check DATASET</code>; see the status-option reconciliation above.</td></tr>
 <tr><td><code>ref recheck</code></td><td><code>data recheck</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Rechecks annotation and analysis datasets.</td></tr>
-<tr><td><code>ref test-genome</code></td><td><code>library examples --test-genome</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>ref test-genome</code></td><td><code>library examples list --test-genome</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>The 0.17.0 name was a flag of <code>library examples</code>; use <code>get</code> or <code>remove</code> for its install and delete modes.</td></tr>
 <tr><td><code>ref needs</code></td><td><code>tools needs</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>ref gene-map</code></td><td><code>data get gene-map; data check gene-map; data remove gene-map</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
 <tr><td><code>ref cytobands</code></td><td><code>data get cytobands; data check cytobands; data remove cytobands</code></td><td>Original</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
@@ -141,10 +141,10 @@
 <tr><td><code>deps check</code></td><td><code>tools check</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>deps list</code></td><td><code>tools list</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>deps ready</code></td><td><code>tools ready</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
-<tr><td><code>deps install</code></td><td><code>tools install</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>deps install</code></td><td><code>tools get</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>The 0.17.0 name was <code>tools install</code>.</td></tr>
 <tr><td><code>deps uninstall</code></td><td><code>tools remove</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
-<tr><td><code>example-genome list</code></td><td><code>library examples</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
-<tr><td><code>example-genome download</code></td><td><code>library examples --download</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>example-genome list</code></td><td><code>library examples list</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>The 0.17.0 name was <code>library examples</code>.</td></tr>
+<tr><td><code>example-genome download</code></td><td><code>library examples get</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>The 0.17.0 name was a flag of <code>library examples</code>.</td></tr>
 <tr><td><code>mygenomes list</code></td><td><code>library list</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>mygenomes show</code></td><td><code>library show</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>mygenomes scan</code></td><td><code>library scan</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
@@ -152,7 +152,7 @@
 <tr><td><code>mygenomes add</code></td><td><code>library add</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>mygenomes remove</code></td><td><code>library remove</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>mygenomes set</code></td><td><code>library set</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
-<tr><td><code>sample show</code></td><td><code>library facts</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>sample show</code></td><td><code>library facts show</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td>The 0.17.0 name was <code>library facts</code>.</td></tr>
 <tr><td><code>sample set</code></td><td><code>library facts set</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>sample unset</code></td><td><code>library facts unset</code></td><td>Original</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>config</code></td><td><code>config</code></td><td>Original</td><td>Unchanged</td><td>Unchanged.</td></tr>
@@ -245,6 +245,9 @@
 <tr><td><code>ref library-list</code></td><td><code>ref list</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
 <tr><td><code>ref yleaf</code></td><td><code>data get yleaf; data check yleaf; data remove yleaf</code></td><td>Later</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/2181-data-group.md" target="_blank" rel="noopener noreferrer">Data</a></td><td>Choose the verb matching the former action; only supported actions are listed.</td></tr>
 <tr><td><code>sample detect-sex</code></td><td><code>library facts detect-sex</code></td><td>Later</td><td><a href="release-notes/v0.17.0.html#changed">0.17.0</a></td><td></td></tr>
+<tr><td><code>library examples</code></td><td><code>library examples list</code></td><td>Later</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/3074-command-spellings.md" target="_blank" rel="noopener noreferrer">Get and remove</a></td><td>Use <code>library examples get</code> for <code>--download</code> and <code>library examples remove</code> for <code>--test-genome --delete</code>.</td></tr>
+<tr><td><code>library facts</code></td><td><code>library facts show</code></td><td>Later</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/3074-command-spellings.md" target="_blank" rel="noopener noreferrer">Get and remove</a></td><td></td></tr>
+<tr><td><code>tools install</code></td><td><code>tools get</code></td><td>Later</td><td><a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/unreleased/3074-command-spellings.md" target="_blank" rel="noopener noreferrer">Get and remove</a></td><td></td></tr>
 </tbody>
 </table></div>
 <p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/command-name-changes.md">docs/command-name-changes.md</a></p>

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/tools-install.html">
-  <title>wgsextract tools install | WGS Extract</title>
-  <meta name="description" content="wgsextract tools install">
-  <meta property="og:title" content="wgsextract tools install | WGS Extract">
-  <meta property="og:description" content="wgsextract tools install">
-  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/tools-install.html">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/tools-get.html">
+  <title>wgsextract tools get | WGS Extract</title>
+  <meta name="description" content="wgsextract tools get">
+  <meta property="og:title" content="wgsextract tools get | WGS Extract">
+  <meta property="og:description" content="wgsextract tools get">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/tools-get.html">
   <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../logo.svg" type="image/svg+xml">
@@ -33,23 +33,23 @@
   </header>
   <main id="main">
     <div class="wrap doc-wrap">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract tools install</span></nav>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract tools get</span></nav>
       <article class="doc">
-<h1><code>wgsextract tools install</code></h1>
+<h1><code>wgsextract tools get</code></h1>
 <p class="doc-lede">Download and install the Pixi environment that provides an optional tool (e.g. gatk).</p>
-<h2>Usage</h2><pre><code>usage: wgsextract tools install [-h] [--accept-license] TOOL</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract tools get [-h] [--accept-license] TOOL</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>TOOL</code></dt><dd>The optional tool, as &#x27;tools list&#x27; names it (e.g. gatk).</dd>
 <dt><code>--accept-license</code></dt><dd>Accept the tool&#x27;s licence (dorado: research use only).</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
-<pre><code>wgsextract tools install gatk</code></pre>
-<pre><code>wgsextract tools install dorado --accept-license</code></pre>
+<pre><code>wgsextract tools get gatk</code></pre>
+<pre><code>wgsextract tools get dorado --accept-license</code></pre>
 <h2>Output</h2><p>Installs the tool&#x27;s Pixi environment or pinned release.</p>
 <h2>Optional tools</h2><p>java, java17</p>
-<h2>Certification</h2><p><a href="../reference/certification.html#command-tools-install">Experimental</a>: External installers are mocked in fixture tests.</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-tools-get">Experimental</a>: External installers are mocked in fixture tests.</p>
 <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_deps_manage.py">Test evidence</a>
-<p class="doc-source">Generated from <code>wgsextract tools install --help</code>.</p>
+<p class="doc-source">Generated from <code>wgsextract tools get --help</code>.</p>
       </article>
     </div>
   </main>

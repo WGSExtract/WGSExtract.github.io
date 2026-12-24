@@ -50,14 +50,13 @@ res.outputs, res.metrics, res.warnings
 called with <code>check=False</code>. They accept a <code>progress</code> callback and a
 <code>CancelToken</code>. Operations that write files or run long run one at a time
 per process; quick read-only ones (<code>inspect</code>, <code>microarray identify</code>, <code>lookup variant</code>,
-<code>library facts</code>, <code>library list</code>, <code>library show</code>, <code>library scan</code>,
-<code>library examples</code>, <code>ref status</code>, <code>ref list</code>, <code>data status</code>,
+<code>library facts show</code>, <code>library list</code>, <code>library show</code>, <code>library scan</code>,
+<code>library examples list</code>, <code>ref status</code>, <code>ref list</code>, <code>data status</code>,
 <code>data list</code>, <code>data recheck</code>, <code>report diff</code>, <code>tools check</code>,
 <code>tools list</code>)
 may run on several threads at once, each call with its own result, progress,
 cancellation and settings, unless asked to save files (<code>inspect</code> with
-<code>detailed</code> or <code>table_format</code>, <code>library examples</code> with <code>download</code>,
-<code>install</code> or <code>delete</code>, <code>ref list</code> with <code>remote_sizes</code>,
+<code>detailed</code> or <code>table_format</code>, <code>ref list</code> with <code>remote_sizes</code>,
 <code>data recheck</code> with <code>online</code>),
 which makes them one at a time too. They write the same
 output files and manifests as the CLI but print nothing to stdout: the
@@ -2730,7 +2729,7 @@ Certification: Validated. CPU/CUDA decoded-record parity on 5 million HG002 Illu
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>output_profile</code>)</td>
 <td><code>--output-profile</code></td>
-<td>CRAM profile (archive: ~3.7x decode CPU, ~10% less disk; docs/ont.md). One of: <code>default</code>, <code>archive</code>, <code>calling</code>, <code>fast</code></td>
+<td>CRAM profile (archive: 3.1x write time, 9.4% smaller on HG002; docs/ont.md). One of: <code>default</code>, <code>archive</code>, <code>calling</code>, <code>fast</code></td>
 </tr>
 <tr>
 <td><code>input</code></td>
@@ -2940,7 +2939,7 @@ and records completed steps (extract, align, index) in
 <td><code>str | None</code></td>
 <td><code>None</code> (config <code>output_profile</code>)</td>
 <td><code>--output-profile</code></td>
-<td>CRAM profile (archive: ~3.7x decode CPU, ~10% less disk; docs/ont.md). One of: <code>default</code>, <code>archive</code>, <code>calling</code>, <code>fast</code></td>
+<td>CRAM profile (archive: 3.1x write time, 9.4% smaller on HG002; docs/ont.md). One of: <code>default</code>, <code>archive</code>, <code>calling</code>, <code>fast</code></td>
 </tr>
 <tr>
 <td><code>keep_fastq</code></td>
@@ -10780,7 +10779,8 @@ Certification: Tested. Local reference inventory and resource state checked.</p>
 <p>List the library's catalog genomes with their status, size and N counts.</p>
 <p><code>RefListParams</code>: List the catalog's genomes with their status in the library (installed,
 unindexed, incomplete or missing), size, N counts and VEP cache, then the
-gene maps and annotation data it holds.</p>
+gene maps and annotation data it holds; or with <code>--dense-sa</code> a FASTA's
+dense suffix-array files.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -10826,6 +10826,13 @@ gene maps and annotation data it holds.</p>
 <td><code>False</code></td>
 <td><code>--catalog-only</code></td>
 <td>List the shipped catalog, not local inventory.</td>
+</tr>
+<tr>
+<td><code>dense_sa</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--dense-sa</code></td>
+<td>List the dense suffix-array files of the FASTA --ref names.</td>
 </tr>
 </tbody>
 </table></div>
@@ -11022,10 +11029,10 @@ with <code>--count-ns</code> count N runs into <code>&lt;ref&gt;_ncnt.csv</code>
 <p>CLI: <code>wgsextract ref index</code>.
 Certification: Validated. Canonical hs38 BWA index used in the HG002 30× Windows qualification; other indexes and --dense-sa were not part of that run.</p>
 <p>Index the FASTA (output role <code>reference_index</code> for each file written),
-or with <code>dense_sa=True</code> build, list or delete dense suffix-array files.</p>
+or with <code>dense_sa=True</code> build a dense suffix-array file.</p>
 <p><code>RefIndexParams</code>: Index a FASTA (<code>.fai</code>, <code>.gzi</code>, <code>.dict</code> and aligner index), or with
-<code>--dense-sa</code> build, list or delete wgse-bwa's optional dense suffix-array
-files beside its BWA index.</p>
+<code>--dense-sa</code> build wgse-bwa's optional dense suffix-array file beside its
+BWA index.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -11084,7 +11091,7 @@ files beside its BWA index.</p>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--dense-sa</code></td>
-<td>Build, --list or --delete wgse-bwa's dense suffix-array file.</td>
+<td>Build wgse-bwa's optional dense suffix-array file.</td>
 </tr>
 <tr>
 <td><code>interval</code></td>
@@ -11092,20 +11099,6 @@ files beside its BWA index.</p>
 <td><code>None</code></td>
 <td><code>--interval</code></td>
 <td>Dense-SA row stride (with --dense-sa; default 16). One of: <code>2</code>, <code>4</code>, <code>8</code>, <code>16</code></td>
-</tr>
-<tr>
-<td><code>list_files</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--list</code></td>
-<td>With --dense-sa, list dense suffix-array files.</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>With --dense-sa, delete dense suffix-array files.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
@@ -11124,7 +11117,8 @@ has <code>library</code>, <code>genomes_dir</code>, the genome's <code>code</cod
 <code>deleted</code> (the paths deleted, the FASTA first) and <code>bytes_freed</code>.</p>
 <p><code>RefRemoveParams</code>: Delete a catalog genome from the library's genomes folder: its FASTA,
 a partial download, its indexes and sequence dictionary. Its N counts,
-which never change, stay.</p>
+which never change, stay. With <code>--dense-sa</code>, delete only the dense
+suffix-array files beside the FASTA <code>--ref</code> names.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -11152,10 +11146,10 @@ which never change, stay.</p>
 </tr>
 <tr>
 <td><code>genome</code></td>
-<td><code>str</code></td>
-<td>required</td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
 <td><code>GENOME</code></td>
-<td>The genome's catalog code (e.g. hs38) or file name (e.g. hs38.fa.gz) (required).</td>
+<td>The genome's catalog code (e.g. hs38) or file name (e.g. hs38.fa.gz) (required unless --dense-sa is given).</td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -11170,6 +11164,13 @@ which never change, stay.</p>
 <td><code>None</code></td>
 <td><code>--expected</code></td>
 <td>Removal token from ref/list (required with server.allow_reference_removal).</td>
+</tr>
+<tr>
+<td><code>dense_sa</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--dense-sa</code></td>
+<td>Remove only the dense suffix-array files of the FASTA --ref names.</td>
 </tr>
 </tbody>
 </table></div>
@@ -12787,7 +12788,7 @@ Certification: Tested. Removing files and entries checked.</p>
 <p><code>LibraryRemoveParams</code>: Remove an entry, or with <code>file</code> only those files, from the library.
 Lab files are never deleted: removing one only stops listing it. Removing
 an entry deletes its catalog; the outputs made in its folder are deleted
-only with <code>delete_outputs</code>. With the Microarray Singlets as the entry,
+only with <code>remove_outputs</code>. With the Microarray Singlets as the entry,
 each <code>file</code> leaves its own tester's entry.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -12836,10 +12837,10 @@ each <code>file</code> leaves its own tester's entry.</p>
 <td>Take only these files out of the entry. May be repeated.</td>
 </tr>
 <tr>
-<td><code>delete_outputs</code></td>
+<td><code>remove_outputs</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
-<td><code>--delete-outputs</code></td>
+<td><code>--remove-outputs</code></td>
 <td>Also delete the files WGS Extract made in the entry's folder.</td>
 </tr>
 </tbody>
@@ -12992,8 +12993,8 @@ repeatedly; foreign files and already-migrated manifests are left untouched.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.library.facts(LibraryFactsParams)</code></h3>
-<p>CLI: <code>wgsextract library facts</code>.
+<h3><code>api.library.facts_show(LibraryFactsShowParams)</code></h3>
+<p>CLI: <code>wgsextract library facts show</code>.
 Certification: Tested. Local sample metadata lookup checked.</p>
 <p>Read the sample workspace. <code>details</code> holds <code>genome_folder</code>, the
 folder-wide <code>overrides</code>, <code>files</code> (each recorded file's <code>status</code> —
@@ -13001,7 +13002,7 @@ current, changed or missing — its detected <code>facts</code> and its own
 <code>overrides</code> with their <code>status</code> and <code>values</code>), <code>outputs</code> and,
 with an input, <code>effective</code>: the facts in effect for it, each with its
 <code>source</code> (override or detected).</p>
-<p><code>LibraryFactsParams</code>: Show a sample's overrides, the facts recorded for each of its files and
+<p><code>LibraryFactsShowParams</code>: Show a sample's overrides, the facts recorded for each of its files and
 the result manifests indexed in its workspace.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -13047,7 +13048,7 @@ the result manifests indexed in its workspace.</p>
 <h3><code>api.library.facts_set(LibraryFactsSetParams)</code></h3>
 <p>CLI: <code>wgsextract library facts set</code>.
 Certification: Tested. Local sample metadata updates checked.</p>
-<p>Set sample overrides; <code>details</code> is the workspace afterwards, as <code>facts</code>.</p>
+<p>Set sample overrides; <code>details</code> is the workspace afterwards, as <code>facts_show</code>.</p>
 <p><code>LibraryFactsSetParams</code>: Set overrides: facts commands use instead of what they detect. A sex
 override is folder-wide in a genome folder (one person's files); anything
 else, and every platform override, is for the <code>input</code> file alone and
@@ -13111,7 +13112,7 @@ cheaply and warn when the reads disagree.</p>
 <h3><code>api.library.facts_unset(LibraryFactsUnsetParams)</code></h3>
 <p>CLI: <code>wgsextract library facts unset</code>.
 Certification: Tested. Local sample metadata removal checked.</p>
-<p>Remove sample overrides; <code>details</code> is the workspace afterwards, as <code>facts</code>.</p>
+<p>Remove sample overrides; <code>details</code> is the workspace afterwards, as <code>facts_show</code>.</p>
 <p><code>LibraryFactsUnsetParams</code>: Remove overrides, so commands detect those facts again: the
 folder-wide one and, with <code>input</code>, that file's own.</p>
 <div class="table-wrap"><table>
@@ -13227,14 +13228,13 @@ overrides manual declarations.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.library.examples(LibraryExamplesParams)</code></h3>
-<p>CLI: <code>wgsextract library examples</code>.
+<h3><code>api.library.examples_list(LibraryExamplesListParams)</code></h3>
+<p>CLI: <code>wgsextract library examples list</code>.
 Certification: Experimental. Catalog listing, test-genome install/removal and local HTTP download resume are exercised locally, but public example sources and all transports are not qualified.</p>
-<p>List or download curated 1000 Genomes example datasets, or report,
-install or delete the small hg19 benchmark test genome.</p>
-<p><code>LibraryExamplesParams</code>: List or download curated 1000 Genomes example datasets, or report,
-install or delete the small hg19 benchmark test genome (1000 Genomes
-HG00096) in the library.</p>
+<p>List curated 1000 Genomes example datasets, or report the small hg19
+benchmark test genome.</p>
+<p><code>LibraryExamplesListParams</code>: List curated 1000 Genomes example datasets, or report the small hg19
+benchmark test genome (1000 Genomes HG00096) in the library.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -13261,39 +13261,18 @@ HG00096) in the library.</p>
 <td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
 </tr>
 <tr>
-<td><code>example_ids</code></td>
-<td><code>tuple[str, ...]</code></td>
-<td><code>[]</code></td>
-<td><code>EXAMPLE_ID</code></td>
-<td>With download: example ids, as listing gives them; not with tag or all.</td>
+<td><code>mygenomes_library</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--mygenomes-library</code></td>
+<td>My Genomes library folder (default: config mygenomes_library or workspace mygenomes/).</td>
 </tr>
 <tr>
-<td><code>download</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--download</code></td>
-<td>Download curated examples into the library (default: small starter set).</td>
-</tr>
-<tr>
-<td><code>test_genome</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--test-genome</code></td>
-<td>Report, install or delete the small hg19 benchmark test genome.</td>
-</tr>
-<tr>
-<td><code>install</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--install</code></td>
-<td>With --test-genome: download and unpack the test genome (84 MB).</td>
-</tr>
-<tr>
-<td><code>delete</code></td>
-<td><code>bool</code></td>
-<td><code>False</code></td>
-<td><code>--delete</code></td>
-<td>With --test-genome: delete the test genome and its download.</td>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--ref</code></td>
+<td>Reference library folder or FASTA (default: configured library).</td>
 </tr>
 <tr>
 <td><code>tag</code></td>
@@ -13303,25 +13282,45 @@ HG00096) in the library.</p>
 <td>Only examples carrying every one of these tags.</td>
 </tr>
 <tr>
-<td><code>all</code></td>
+<td><code>test_genome</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
-<td><code>--all</code></td>
-<td>With --download: download all curated examples.</td>
+<td><code>--test-genome</code></td>
+<td>Report the small hg19 benchmark test genome instead.</td>
 </tr>
+</tbody>
+</table></div>
+<h3><code>api.library.examples_get(LibraryExamplesGetParams)</code></h3>
+<p>CLI: <code>wgsextract library examples get</code>.
+Certification: Experimental. Catalog listing, test-genome install/removal and local HTTP download resume are exercised locally, but public example sources and all transports are not qualified.</p>
+<p>Download curated 1000 Genomes example datasets, or the small hg19
+benchmark test genome.</p>
+<p><code>LibraryExamplesGetParams</code>: Download curated 1000 Genomes example datasets, or the small hg19
+benchmark test genome (1000 Genomes HG00096), into the library.</p>
+<div class="table-wrap"><table>
+<thead>
 <tr>
-<td><code>method</code></td>
-<td><code>str</code></td>
-<td><code>'auto'</code></td>
-<td><code>--method</code></td>
-<td>With --download: transfer method (auto uses HTTPS; pass aspera explicitly). One of: <code>auto</code>, <code>https</code>, <code>aspera</code></td>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td><code>aspera_key</code></td>
-<td><code>Path | None</code></td>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
 <td><code>None</code></td>
-<td><code>--aspera-key</code></td>
-<td>Aspera private key (default: Aspera Connect key if installed).</td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
 </tr>
 <tr>
 <td><code>mygenomes_library</code></td>
@@ -13338,18 +13337,121 @@ HG00096) in the library.</p>
 <td>Reference library folder or FASTA (default: configured library).</td>
 </tr>
 <tr>
+<td><code>example_ids</code></td>
+<td><code>tuple[str, ...]</code></td>
+<td><code>[]</code></td>
+<td><code>EXAMPLE_ID</code></td>
+<td>Example ids, as library/examples/list gives them; not with tag, all, starter or test_genome.</td>
+</tr>
+<tr>
+<td><code>starter</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--starter</code></td>
+<td>Download the small starter set.</td>
+</tr>
+<tr>
+<td><code>tag</code></td>
+<td><code>tuple[str, ...] | None</code></td>
+<td><code>None</code></td>
+<td><code>--tag</code></td>
+<td>Only examples carrying every one of these tags.</td>
+</tr>
+<tr>
+<td><code>all</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--all</code></td>
+<td>Download all curated examples.</td>
+</tr>
+<tr>
+<td><code>test_genome</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--test-genome</code></td>
+<td>Download and unpack the hg19 benchmark test genome (84 MB).</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td><code>str</code></td>
+<td><code>'auto'</code></td>
+<td><code>--method</code></td>
+<td>Transfer method (auto uses HTTPS; pass aspera explicitly). One of: <code>auto</code>, <code>https</code>, <code>aspera</code></td>
+</tr>
+<tr>
+<td><code>aspera_key</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--aspera-key</code></td>
+<td>Aspera private key (default: Aspera Connect key if installed).</td>
+</tr>
+<tr>
 <td><code>force</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--force</code></td>
-<td>With --download: redownload existing/partial files instead of resuming.</td>
+<td>Redownload existing/partial files instead of resuming.</td>
 </tr>
 <tr>
 <td><code>dry_run</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--dry-run</code></td>
-<td>With --download: print planned downloads without writing files.</td>
+<td>Print planned downloads without writing files.</td>
+</tr>
+</tbody>
+</table></div>
+<h3><code>api.library.examples_remove(LibraryExamplesRemoveParams)</code></h3>
+<p>CLI: <code>wgsextract library examples remove</code>.
+Certification: Experimental. Catalog listing, test-genome install/removal and local HTTP download resume are exercised locally, but public example sources and all transports are not qualified.</p>
+<p>Remove the small hg19 benchmark test genome from the library.</p>
+<p><code>LibraryExamplesRemoveParams</code>: Remove the small hg19 benchmark test genome and its download from the
+library. <code>library remove</code> removes other entries.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>CLI</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--network</code></td>
+<td>Outbound network mode; server jobs cannot relax the server's mode. One of: <code>full</code>, <code>low</code>, <code>off</code></td>
+</tr>
+<tr>
+<td><code>allow_large_download</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--allow-large-download</code></td>
+<td>Confirm bulk transfers in low network mode; other opt-ins still apply.</td>
+</tr>
+<tr>
+<td><code>mygenomes_library</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--mygenomes-library</code></td>
+<td>My Genomes library folder (default: config mygenomes_library or workspace mygenomes/).</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--ref</code></td>
+<td>Reference library folder or FASTA (default: configured library).</td>
+</tr>
+<tr>
+<td><code>test_genome</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--test-genome</code></td>
+<td>Remove the hg19 benchmark test genome and its download.</td>
 </tr>
 </tbody>
 </table></div>
@@ -13478,7 +13580,7 @@ with <code>dataclasses.replace</code> and call <code>issue_url</code> for a new 
 <p><code>tools check</code> and <code>tools list</code>: which bioinformatics tools this
 installation finds, where, and in what version; <code>tools ready</code> and
 <code>tools needs</code>: offline readiness and missing prerequisites for a command
-line; <code>tools install</code> and <code>tools remove</code>: add or remove an optional tool;
+line; <code>tools get</code> and <code>tools remove</code>: add or remove an optional tool;
 <code>tools model clair3-onnx</code>: export a verified Clair3 checkpoint to ONNX;
 <code>tools model deepvariant</code>: convert Google's DeepVariant WGS model.</p>
 <p><code>check</code> without <code>tool</code> lists every mandatory and optional tool. The
@@ -13499,7 +13601,7 @@ own), a <code>note</code> (how to install it yourself, or why it can't be had), 
 <code>used_by</code>, the commands whose runs need or may use it. A tool installed
 from its official release carries its <code>license</code> (<code>name</code>, <code>terms</code>,
 <code>url</code>) when it has a restrictive one, and <code>license_acceptance_required</code>
-while install needs <code>accept_license</code>. <code>details[&quot;host&quot;]</code> describes this
+while <code>get</code> needs <code>accept_license</code>. <code>details[&quot;host&quot;]</code> describes this
 computer: <code>os</code>, <code>architecture</code>, <code>cpu_threads</code>, <code>cpu_cores</code>,
 <code>memory_total</code> and <code>memory_available</code> (bytes), and <code>disks</code>, each with
 the WGS Extract folders it holds (<code>used_for</code>) and its <code>free</code> and
@@ -13519,12 +13621,12 @@ pulls and downloads nothing. The server doesn't offer it: the command line
 names host paths its folder checks can't vet.</p>
 <p><code>needs</code> reports the reference genome, annotation data or optional tools a
 command line needs that aren't installed, and the command that installs each.</p>
-<p><code>install</code> downloads and installs the Pixi environment that provides an
+<p><code>get</code> downloads and installs the Pixi environment that provides an
 optional tool (<code>pixi install --locked -e &lt;env&gt;</code>); <code>remove</code> removes it
 (<code>pixi clean -e &lt;env&gt;</code>), and with it the other tools in that environment.
 DISCVRSeq installs as one verified JAR, and PLINK 2 on Windows and Dorado from
 their pinned, verified official releases, into the managed tools folder.
-Dorado's licence allows research use only: install refuses (usage error) until
+Dorado's licence allows research use only: <code>get</code> refuses (usage error) until
 <code>accept_license</code> is given. Tools that come with the CLI itself, or that you
 install yourself, are refused with how to get them.</p>
 <p><code>model_clair3_onnx</code> exports a verified local Clair3 ONT checkpoint to ONNX
@@ -13694,11 +13796,11 @@ Certification: Tested. Offline readiness checked against fixture resource states
 </tr>
 </tbody>
 </table></div>
-<h3><code>api.tools.install(ToolsInstallParams)</code></h3>
-<p>CLI: <code>wgsextract tools install</code>.
+<h3><code>api.tools.get(ToolsGetParams)</code></h3>
+<p>CLI: <code>wgsextract tools get</code>.
 Certification: Experimental. External installers are mocked in fixture tests.</p>
-<p>Install an optional tool's Pixi environment (see <code>ToolsInstallParams</code>).</p>
-<p><code>ToolsInstallParams</code>: Download and install an optional tool.</p>
+<p>Install an optional tool's Pixi environment (see <code>ToolsGetParams</code>).</p>
+<p><code>ToolsGetParams</code>: Download and install an optional tool.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>

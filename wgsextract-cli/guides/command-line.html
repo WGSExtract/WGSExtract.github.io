@@ -69,7 +69,7 @@
 <li><code>tools check</code>: check that the external tools are installed</li>
 <li><code>data list</code>: list bootstrap and annotation datasets to install</li>
 <li><code>ref get</code>: download a reference genome</li>
-<li><code>library examples</code>: list or download a public example genome to practise on</li>
+<li><code>library examples get</code>: download a public example genome to practise on</li>
 </ul>
 
 
@@ -185,7 +185,7 @@ wgsextract tools needs -- microarray make --input sample.cram --formats 23andme_
 wgsextract tools ready -- call small --input sample.cram
 
 # Try the public example genome or manage your saved genome library
-wgsextract library examples --test-genome --install
+wgsextract library examples get --test-genome
 wgsextract library list
 
 # Run an end-to-end analysis workflow and build a personal report

@@ -123,6 +123,7 @@ powershell -ExecutionPolicy Bypass -File .\make.ps1 test</code></pre>
 <tr><td>Copy/paste detection, including <code>.svelte</code></td><td><code>npx --prefix app jscpd --config .jscpd.json --reporters console .</code></td></tr>
 </tbody>
 </table></div>
+<p>The New UI uses TypeScript 6 because <code>svelte-check</code> and type-aware ESLint need the JavaScript compiler API. Classic uses TypeScript 7 for its <code>tsc</code> build. Both extend <code>gui/tsconfig.base.json</code>.</p>
 <p>The duplication check looks for matching blocks of at least 25 lines and 70 tokens, with a 0.5% GUI-wide duplication budget.</p>
 <p>To omit the one-time formatting commit from blame locally, run <code>git config blame.ignoreRevsFile .git-blame-ignore-revs</code> from the repository root.</p>
 <p>For adjacent additions to <code>resources/BuiltinStrings</code>, use the optional local <a href="../../docs/developer_setup.html#merging-builtinstrings-locale-tables-locally">key-aware locale merge driver</a> registered by the root <code>just setup</code>. This does not change how the app loads translations or how CI validates them.</p>

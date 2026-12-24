@@ -42,8 +42,8 @@
 
 <h2>Check prerequisites, run a workflow, and build a personal report</h2>
 <p>Start by inspecting your file and asking <code>tools needs</code> what references or optional tools are missing. Use <code>workflow run</code> to run repeatable multi-step analyses and <code>report make</code> to compile a local <abbr title="HTML: HyperText Markup Language: the document format generated for the static website.">HTML</abbr>/JSON personal report from the results.</p>
-<p><code>tools needs</code> inspects a command line without running it and prints the exact <code>wgsextract ref get</code>, <code>data get</code>, or <code>tools install</code> lines for anything missing (add <code>--check</code> in scripts to exit 3 when anything is missing). <code>tools ready</code> confirms offline readiness before starting a long job.</p>
-<p>Use <code>library</code> to register your sample folders so later commands can select a genome by name (<code>--genome</code>), or run <code>library examples</code> to install a small public test genome before touching real files. For a <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr>, replace <code>/path/to/matching.fa</code> with the exact reference <abbr title="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> used to create your file.</p>
+<p><code>tools needs</code> inspects a command line without running it and prints the exact <code>wgsextract ref get</code>, <code>data get</code>, or <code>tools get</code> lines for anything missing (add <code>--check</code> in scripts to exit 3 when anything is missing). <code>tools ready</code> confirms offline readiness before starting a long job.</p>
+<p>Use <code>library</code> to register your sample folders so later commands can select a genome by name (<code>--genome</code>), or run <code>library examples get --test-genome</code> to install a small public test genome before touching real files. For a <abbr title="CRAM: Compressed Reference-oriented Alignment Map: a space-saving alignment format that depends on a matching reference genome.">CRAM</abbr>, replace <code>/path/to/matching.fa</code> with the exact reference <abbr title="FASTA: FASTA sequence format: a plain-text format for reference genomes or other biological sequences.">FASTA</abbr> used to create your file.</p>
 
 
 <pre><code># 1. Inspect the file and check what your command needs
@@ -57,7 +57,7 @@ wgsextract report make --input sample.cram --outdir out/sample
 
 # 3. Manage saved genomes or try the public example genome
 wgsextract library list
-wgsextract library examples --test-genome --install</code></pre>
+wgsextract library examples get --test-genome</code></pre>
 
 
 </section>

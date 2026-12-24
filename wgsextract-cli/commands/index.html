@@ -101,12 +101,12 @@
 </tbody></table></details>
 <h2>Setup</h2>
 <details><summary><code>ref</code> · 6 commands</summary><table class="commands"><tbody>
-<tr><th scope="row"><a href="ref-list.html"><code>ref list</code></a></th><td>List catalog reference genomes and their local library status.</td></tr>
+<tr><th scope="row"><a href="ref-list.html"><code>ref list</code></a></th><td>List catalog reference genomes and their local library status, or a FASTA&#x27;s --dense-sa files.</td></tr>
 <tr><th scope="row"><a href="ref-status.html"><code>ref status</code></a></th><td>Report reference library status.</td></tr>
 <tr><th scope="row"><a href="ref-get.html"><code>ref get</code></a></th><td>Download a catalog reference genome, or a FASTA from --url to --out.</td></tr>
 <tr><th scope="row"><a href="ref-check.html"><code>ref check</code></a></th><td>Verify a reference FASTA and indexes, or count N bases (--count-ns).</td></tr>
-<tr><th scope="row"><a href="ref-index.html"><code>ref index</code></a></th><td>Index a FASTA (.fai, .dict, aligner index), or manage --dense-sa files.</td></tr>
-<tr><th scope="row"><a href="ref-remove.html"><code>ref remove</code></a></th><td>Delete a catalog reference genome and its indexes from the library.</td></tr>
+<tr><th scope="row"><a href="ref-index.html"><code>ref index</code></a></th><td>Index a FASTA (.fai, .dict, aligner index), or build its --dense-sa file.</td></tr>
+<tr><th scope="row"><a href="ref-remove.html"><code>ref remove</code></a></th><td>Remove a catalog reference genome and its indexes from the library, or only a FASTA&#x27;s --dense-sa files.</td></tr>
 </tbody></table></details>
 <details><summary><code>data</code> · 6 commands</summary><table class="commands"><tbody>
 <tr><th scope="row"><a href="data-list.html"><code>data list</code></a></th><td>List all known managed datasets and their installed status.</td></tr>
@@ -118,15 +118,15 @@
 </tbody></table></details>
 <details><summary><code>tools</code> · 8 commands</summary><table class="commands"><tbody>
 <tr><th scope="row"><a href="tools-check.html"><code>tools check</code></a></th><td>Verify that all required bioinformatics tools (samtools, bcftools, etc.) are installed and accessible in your system path.</td></tr>
-<tr><th scope="row"><a href="tools-list.html"><code>tools list</code></a></th><td>List every mandatory and optional tool with its status, and whether &#x27;tools install&#x27; or &#x27;tools remove&#x27; can act on it.</td></tr>
+<tr><th scope="row"><a href="tools-list.html"><code>tools list</code></a></th><td>List every mandatory and optional tool with its status, and whether &#x27;tools get&#x27; or &#x27;tools remove&#x27; can act on it.</td></tr>
 <tr><th scope="row"><a href="tools-ready.html"><code>tools ready</code></a></th><td>Report whether a command line can run on this computer without the network: its tools, images, GPUs, model weights, input, reference genome and indexes, checked offline without installing or downloading anything.</td></tr>
 <tr><th scope="row"><a href="tools-needs.html"><code>tools needs</code></a></th><td>Report the reference genome, annotation data or optional tools a command line needs that aren&#x27;t installed, and how to install them.</td></tr>
-<tr><th scope="row"><a href="tools-install.html"><code>tools install</code></a></th><td>Download and install the Pixi environment that provides an optional tool (e.g. gatk).</td></tr>
+<tr><th scope="row"><a href="tools-get.html"><code>tools get</code></a></th><td>Download and install the Pixi environment that provides an optional tool (e.g. gatk).</td></tr>
 <tr><th scope="row"><a href="tools-remove.html"><code>tools remove</code></a></th><td>Remove the Pixi environment that provides an optional tool, and the other tools in it.</td></tr>
 <tr><th scope="row"><a href="tools-model-clair3-onnx.html"><code>tools model clair3-onnx</code></a></th><td>Export a pinned local Clair3 checkpoint to ONNX on Linux x64.</td></tr>
 <tr><th scope="row"><a href="tools-model-deepvariant.html"><code>tools model deepvariant</code></a></th><td>Convert Google&#x27;s downloaded DeepVariant 1.10.0 WGS model to the weights wgse-deepvariant uses, on this computer.</td></tr>
 </tbody></table></details>
-<details><summary><code>library</code> · 13 commands</summary><table class="commands"><tbody>
+<details><summary><code>library</code> · 15 commands</summary><table class="commands"><tbody>
 <tr><th scope="row"><a href="library-list.html"><code>library list</code></a></th><td>List entries with their files, size and result kinds.</td></tr>
 <tr><th scope="row"><a href="library-show.html"><code>library show</code></a></th><td>Show an entry&#x27;s files.</td></tr>
 <tr><th scope="row"><a href="library-scan.html"><code>library scan</code></a></th><td>Propose entries for lab result folders.</td></tr>
@@ -135,11 +135,13 @@
 <tr><th scope="row"><a href="library-remove.html"><code>library remove</code></a></th><td>Remove an entry or some of its files.</td></tr>
 <tr><th scope="row"><a href="library-set.html"><code>library set</code></a></th><td>Change an entry&#x27;s details.</td></tr>
 <tr><th scope="row"><a href="library-migrate.html"><code>library migrate</code></a></th><td>Migrate retired command names in manifests and job records.</td></tr>
-<tr><th scope="row"><a href="library-facts.html"><code>library facts</code></a></th><td>Show recorded sample facts (sex, sequencing platform, build, depth) and overrides in wgsextract.sample.toml.</td></tr>
+<tr><th scope="row"><a href="library-facts-show.html"><code>library facts show</code></a></th><td>Show recorded sample facts (sex, sequencing platform, build, depth) and overrides in wgsextract.sample.toml.</td></tr>
 <tr><th scope="row"><a href="library-facts-set.html"><code>library facts set</code></a></th><td>Set an override (--sex, --platform) that commands use instead of what they detect: a sex for the whole genome folder, else for --input alone.</td></tr>
 <tr><th scope="row"><a href="library-facts-unset.html"><code>library facts unset</code></a></th><td>Remove an override so commands detect that fact again: the folder-wide one and, with --input, that file&#x27;s own.</td></tr>
 <tr><th scope="row"><a href="library-facts-detect-sex.html"><code>library facts detect-sex</code></a></th><td>Detect sample sex quickly from an indexed BAM/CRAM, indexed single-sample VCF, microarray raw file or consensus FASTA without building indexes or overriding declarations.</td></tr>
-<tr><th scope="row"><a href="library-examples.html"><code>library examples</code></a></th><td>List or download curated 1000 Genomes example datasets, or manage the small hg19 benchmark test genome.</td></tr>
+<tr><th scope="row"><a href="library-examples-list.html"><code>library examples list</code></a></th><td>List curated 1000 Genomes example datasets, or report the small hg19 benchmark test genome (--test-genome).</td></tr>
+<tr><th scope="row"><a href="library-examples-get.html"><code>library examples get</code></a></th><td>Download curated 1000 Genomes example datasets, or the small hg19 benchmark test genome (--test-genome, 84 MB).</td></tr>
+<tr><th scope="row"><a href="library-examples-remove.html"><code>library examples remove</code></a></th><td>Remove the small hg19 benchmark test genome and its download.</td></tr>
 </tbody></table></details>
 <details><summary><code>config</code> · 1 command</summary><table class="commands"><tbody>
 <tr><th scope="row"><a href="config.html"><code>config</code></a></th><td>Show the settings in use and the config.toml path.</td></tr>

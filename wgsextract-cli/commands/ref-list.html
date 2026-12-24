@@ -36,14 +36,16 @@
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract ref list</span></nav>
       <article class="doc">
 <h1><code>wgsextract ref list</code></h1>
-<p class="doc-lede">List catalog reference genomes and their local library status.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract ref list [-h] [--remote-sizes] [--catalog-only]</code></pre>
+<p class="doc-lede">List catalog reference genomes and their local library status, or a FASTA&#x27;s --dense-sa files.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract ref list [-h] [--remote-sizes] [--catalog-only] [--dense-sa]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--remote-sizes</code></dt><dd>Look up download sizes online (cached 30 days).</dd>
-<dt><code>--catalog-only</code></dt><dd>List the shipped catalog, not local inventory.</dd></dl>
+<dt><code>--catalog-only</code></dt><dd>List the shipped catalog, not local inventory.</dd>
+<dt><code>--dense-sa</code></dt><dd>List the dense suffix-array files of the FASTA --ref names.</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract ref list</code></pre>
+<pre><code>wgsextract ref list --dense-sa --ref hs38.fa</code></pre>
 <h2>Output</h2><p>Prints catalog genomes with their local status; writes no files unless --remote-sizes refreshes the cached size table.</p>
 <h2>Certification</h2><p><a href="../reference/certification.html#command-ref-list">Tested</a>: Local reference inventory and resource state checked.</p>
 <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">Test evidence</a>

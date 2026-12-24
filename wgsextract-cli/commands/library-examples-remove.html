@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/library-facts.html">
-  <title>wgsextract library facts | WGS Extract</title>
-  <meta name="description" content="wgsextract library facts">
-  <meta property="og:title" content="wgsextract library facts | WGS Extract">
-  <meta property="og:description" content="wgsextract library facts">
-  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/library-facts.html">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/library-examples-remove.html">
+  <title>wgsextract library examples remove | WGS Extract</title>
+  <meta name="description" content="wgsextract library examples remove">
+  <meta property="og:title" content="wgsextract library examples remove | WGS Extract">
+  <meta property="og:description" content="wgsextract library examples remove">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/library-examples-remove.html">
   <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../logo.svg" type="image/svg+xml">
@@ -33,21 +33,22 @@
   </header>
   <main id="main">
     <div class="wrap doc-wrap">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract library facts</span></nav>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract library examples remove</span></nav>
       <article class="doc">
-<h1><code>wgsextract library facts</code></h1>
-<p class="doc-lede">Show recorded sample facts (sex, sequencing platform, build, depth) and overrides in wgsextract.sample.toml.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract library facts [-h] [--workspace DIR] &lt;command&gt; ...</code></pre>
+<h1><code>wgsextract library examples remove</code></h1>
+<p class="doc-lede">Remove the small hg19 benchmark test genome and its download.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract library examples remove [-h] [--test-genome] [--help-all]</code></pre>
 <h2>Options and arguments</h2>
-<dl class="options"><dt><code>--workspace WORKSPACE</code></dt><dd>Sample folder holding wgsextract.sample.toml (default: --genome or --input folder).</dd></dl>
+<dl class="options"><dt><code>--test-genome</code></dt><dd>Remove the hg19 benchmark test genome and its download.</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--mygenomes-library MYGENOMES_LIBRARY</code></dt><dd>My Genomes library folder (default: config mygenomes_library or workspace mygenomes/).</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
-<pre><code>wgsextract library facts --genome HG002</code></pre>
-<pre><code>wgsextract library facts --input sample.cram --json</code></pre>
-<h2>Output</h2><p>Prints overrides, detected facts and indexed results; writes no files.</p>
-<h2>Certification</h2><p><a href="../reference/certification.html#command-library-facts">Tested</a>: Local sample metadata lookup checked.</p>
-<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_sample_workspace.py">Test evidence</a>
-<p class="doc-source">Generated from <code>wgsextract library facts --help</code>.</p>
+<pre><code>wgsextract library examples remove --test-genome</code></pre>
+<h2>Output</h2><p>Deletes wgsextract-benchmark-hg19-mini/ and its download from the library.</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-library-examples-remove">Experimental</a>: Catalog listing, test-genome install/removal and local HTTP download resume are exercised locally, but public example sources and all transports are not qualified.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract library examples remove --help</code>.</p>
       </article>
     </div>
   </main>

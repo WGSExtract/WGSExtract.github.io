@@ -36,15 +36,17 @@
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract ref remove</span></nav>
       <article class="doc">
 <h1><code>wgsextract ref remove</code></h1>
-<p class="doc-lede">Delete a catalog reference genome and its indexes from the library.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract ref remove [-h] [--expected EXPECTED] GENOME</code></pre>
+<p class="doc-lede">Remove a catalog reference genome and its indexes from the library, or only a FASTA&#x27;s --dense-sa files.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract ref remove [-h] [--expected EXPECTED] [--dense-sa] [GENOME]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>GENOME</code></dt><dd>Catalog genome code (e.g. hs38) or file name (e.g. hs38.fa.gz).</dd>
-<dt><code>--expected EXPECTED</code></dt><dd>Require a matching catalog removal token.</dd></dl>
+<dt><code>--expected EXPECTED</code></dt><dd>Require a matching catalog removal token.</dd>
+<dt><code>--dense-sa</code></dt><dd>Remove only the dense suffix-array files of the FASTA --ref names.</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract ref remove hs38</code></pre>
-<h2>Output</h2><p>Deletes the catalog reference genome and its indexes from Into the reference library (reflib).</p>
+<pre><code>wgsextract ref remove --dense-sa --ref hs38.fa</code></pre>
+<h2>Output</h2><p>Deletes the catalog reference genome and its indexes from Into the reference library (reflib), or with --dense-sa only a FASTA&#x27;s &lt;FASTA&gt;.wgse-sa&lt;N&gt; files.</p>
 <h2>Certification</h2><p><a href="../reference/certification.html#command-ref-remove">Tested</a>: Catalog reference genome removal checked in fixture libraries.</p>
 <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_ref_commands.py">Test evidence</a>
 <p class="doc-source">Generated from <code>wgsextract ref remove --help</code>.</p>

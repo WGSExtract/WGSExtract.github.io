@@ -36,23 +36,21 @@
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract ref index</span></nav>
       <article class="doc">
 <h1><code>wgsextract ref index</code></h1>
-<p class="doc-lede">Index a FASTA (.fai, .dict, aligner index), or manage --dense-sa files.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract ref index [-h] [--download | --no-download] [--aligner {bwa,bwa-mem2,minimap2}] [--preset {map-ont,map-pb,map-hifi}] [--dense-sa] [--interval N] [--list | --delete]</code></pre>
+<p class="doc-lede">Index a FASTA (.fai, .dict, aligner index), or build its --dense-sa file.</p>
+<h2>Usage</h2><pre><code>usage: wgsextract ref index [-h] [--download | --no-download] [--aligner {bwa,bwa-mem2,minimap2}] [--preset {map-ont,map-pb,map-hifi}] [--dense-sa] [--interval N]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
 <dt><code>--aligner {bwa, bwa-mem2, minimap2}</code></dt><dd>Aligner index to make. --download fetches only hs38DH&#x27;s bwa-mem2 index.</dd>
 <dt><code>--preset {map-ont, map-pb, map-hifi}</code></dt><dd>Required for minimap2.</dd>
-<dt><code>--dense-sa</code></dt><dd>Build, --list or --delete wgse-bwa&#x27;s dense suffix-array file.</dd>
-<dt><code>--interval {2, 4, 8, 16}</code></dt><dd>Dense-SA row stride (with --dense-sa; default 16).</dd>
-<dt><code>--list</code></dt><dd>With --dense-sa, list dense suffix-array files.</dd>
-<dt><code>--delete</code></dt><dd>With --dense-sa, delete dense suffix-array files.</dd></dl>
+<dt><code>--dense-sa</code></dt><dd>Build wgse-bwa&#x27;s optional dense suffix-array file.</dd>
+<dt><code>--interval {2, 4, 8, 16}</code></dt><dd>Dense-SA row stride (with --dense-sa; default 16).</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract ref index --ref hs38.fa</code></pre>
 <pre><code>wgsextract ref index --ref hs38.fa --aligner bwa-mem2</code></pre>
 <pre><code>wgsextract ref index --ref hs38.fa --aligner minimap2 --preset map-ont</code></pre>
 <pre><code>wgsextract ref index --ref hs38.fa --dense-sa</code></pre>
-<h2>Output</h2><p>Beside the FASTA: .fai, .dict and the aligner&#x27;s index files; with minimap2, a .&lt;preset&gt;.mmi and .mmi.json pair for reads align and reads realign. With --dense-sa, builds, lists (--list) or deletes (--delete) wgse-bwa&#x27;s optional &lt;FASTA&gt;.wgse-sa&lt;N&gt; dense suffix-array file.</p>
+<h2>Output</h2><p>Beside the FASTA: .fai, .dict and the aligner&#x27;s index files; with minimap2, a .&lt;preset&gt;.mmi and .mmi.json pair for reads align and reads realign. With --dense-sa, builds wgse-bwa&#x27;s optional &lt;FASTA&gt;.wgse-sa&lt;N&gt; dense suffix-array file.</p>
 <h2>Required tools</h2><p>samtools</p>
 <h2>Optional tools</h2><p>bwa, bwa-mem2, minimap2</p>
 <h2>Certification</h2><p><a href="../reference/certification.html#command-ref-index">Validated</a>: Canonical hs38 BWA index used in the HG002 30× Windows qualification; other indexes and --dense-sa were not part of that run.</p>

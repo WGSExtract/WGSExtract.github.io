@@ -49,7 +49,7 @@
 <dt><code>--dense-suffix-array, --no-dense-suffix-array</code></dt><dd>Use wgse-bwa dense SA file (`ref index --dense-sa`) in RAM; default: config or off.</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>Sample name for the read group (default: the reads&#x27; file name).</dd>
 <dt><code>--format {BAM, CRAM}</code></dt><dd>Output format (default: BAM)</dd>
-<dt><code>--output-profile {default, archive, calling, fast}</code></dt><dd>CRAM profile (archive: ~3.7x decode CPU, ~10% less disk; docs/ont.md).</dd>
+<dt><code>--output-profile {default, archive, calling, fast}</code></dt><dd>CRAM profile (archive: 3.1x write time, 9.4% smaller on HG002; docs/ont.md).</dd>
 <dt><code>--input-ref INPUT_REF</code></dt><dd>Decoding FASTA for CRAM --r1 (default: --ref if matching).</dd>
 <dt><code>--force, --no-resume</code></dt><dd>Rerun all steps, ignoring prior completions.</dd>
 <dt><code>--force-step {align, index}</code></dt><dd>Rerun STEP and the steps that use its outputs (repeatable).</dd>

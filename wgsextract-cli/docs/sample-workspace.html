@@ -59,16 +59,16 @@ wgsextract microarray make --genome &quot;ken mcdonald&quot; --formats 23andme_v
 wgsextract vcf filter --genome joe --expr &#x27;QUAL&gt;30&#x27;</code></pre>
 <p>For commands that accept <code>--vcf-input</code> and <code>--input</code> for the same VCF, <code>--vcf-input</code> wins over <code>--input</code>. Either explicit option skips VCF selection from the genome folder, even when it has multiple VCFs. <code>call phase</code> and <code>vcf trio</code> have separate input roles.</p>
 <h2 id="example-genomes">Example genomes<a class="heading-anchor" href="#example-genomes" aria-label="Link to section">#</a></h2>
-<p><code>library examples</code> downloads curated 1000 Genomes/HGSVC2 datasets into the library. Check size with <code>--dry-run</code>: some are very large. Interrupted downloads resume; <code>--force</code> starts over and bypasses developer cache reads/writes. Switching an interrupted segmented HTTP download to Aspera discards sparse partial data before resuming.</p>
-<pre><code class="language-bash">wgsextract library examples
-wgsextract library examples --download hgsvc2-hg00733-pacbio-hifi-bam --dry-run
-wgsextract library examples --download hgsvc2-hg00733-pacbio-hifi-bam
+<p><code>library examples get</code> downloads curated 1000 Genomes/HGSVC2 datasets into the library. Check size with <code>--dry-run</code>: some are very large. Interrupted downloads resume; <code>--force</code> starts over and bypasses developer cache reads/writes. Switching an interrupted segmented HTTP download to Aspera discards sparse partial data before resuming.</p>
+<pre><code class="language-bash">wgsextract library examples list
+wgsextract library examples get hgsvc2-hg00733-pacbio-hifi-bam --dry-run
+wgsextract library examples get hgsvc2-hg00733-pacbio-hifi-bam
 
 pixi run -e pacbio wgsextract --genome test-1000genomes/hgsvc2-hg00733-pacbio-hifi-bam reads align --platform hifi --ref /path/to/hs38.fa
 pixi run -e pacbio wgsextract --genome test-1000genomes/hgsvc2-hg00733-pacbio-hifi-bam call sv --pacbio --ref /path/to/hs38.fa</code></pre>
 <p>See <a href="reference-genomes.html#download-safety">download safety</a> for partial-file identity and checksum handling.</p>
 <h2 id="what-it-records">What it records<a class="heading-anchor" href="#what-it-records" aria-label="Link to section">#</a></h2>
-<p>The bundled <code>assets/schemas/wgsextract.sample.1.schema.json</code> is generated from the Python types in <code>core/sample_document.py</code> (<code>scripts/regen.py</code> regenerates it). It describes the TOML document below, not the JSON view returned by <code>library facts</code>. Unknown document keys and detected facts remain compatible with schema version 1. Python writers use fact-name-specific value types, so a <code>sex</code> record accepts <code>&quot;Male&quot;</code> or <code>&quot;Female&quot;</code>, while an ancestry record accepts numeric mixture shares. The CLI still normalizes user override aliases such as <code>m</code> and <code>nanopore</code>.</p>
+<p>The bundled <code>assets/schemas/wgsextract.sample.1.schema.json</code> is generated from the Python types in <code>core/sample_document.py</code> (<code>scripts/regen.py</code> regenerates it). It describes the TOML document below, not the JSON view returned by <code>library facts show</code>. Unknown document keys and detected facts remain compatible with schema version 1. Python writers use fact-name-specific value types, so a <code>sex</code> record accepts <code>&quot;Male&quot;</code> or <code>&quot;Female&quot;</code>, while an ancestry record accepts numeric mixture shares. The CLI still normalizes user override aliases such as <code>m</code> and <code>nanopore</code>.</p>
 <pre><code class="language-toml">schema = &quot;wgsextract.sample/1&quot;
 
 [override]
@@ -114,10 +114,10 @@ at = &quot;2026-11-04T22:31:02+00:00&quot;</code></pre>
 <tr><td><code>platform</code></td><td>read-group <code>PL</code> tag, else the first read name or a bounded FASTQ header/length/quality sample (see <a href="ont.html">platform detection</a>)</td><td><code>call small</code>, <code>call small --caller deepvariant</code>, <code>call sv</code>, <code>methylation</code>, <code>reads align</code></td></tr>
 <tr><td><code>build</code></td><td>header contig MD5s or lengths</td><td>reference resolution for every command</td></tr>
 <tr><td><code>target_depths</code></td><td><code>inspect --detailed</code>, else a read count on first use</td><td>the low-depth warning of <code>call small</code>/<code>indel</code>, <code>microarray</code> and <code>lineage</code>; how <code>ancestry admixture --paint</code> reads a BAM/CRAM</td></tr>
-<tr><td><code>read_length</code>, <code>mean_coverage</code></td><td><code>inspect</code></td><td><code>target_depths</code>; shown by <code>library facts</code></td></tr>
+<tr><td><code>read_length</code>, <code>mean_coverage</code></td><td><code>inspect</code></td><td><code>target_depths</code>; shown by <code>library facts show</code></td></tr>
 <tr><td><code>somalier_sex</code></td><td><code>ancestry relate</code> (chrX heterozygosity, chrY depth)</td><td>checked against <code>sex</code>: a disagreement is a <code>sex_mismatch</code> warning</td></tr>
-<tr><td><code>superpopulation</code></td><td><code>ancestry relate</code> with <code>data get somalier</code></td><td>shown by <code>library facts</code></td></tr>
-<tr><td><code>ancestry</code></td><td><code>ancestry admixture</code> (K=7 reference mixture shares of at least 0.5%)</td><td>the personal report; shown by <code>library facts</code></td></tr>
+<tr><td><code>superpopulation</code></td><td><code>ancestry relate</code> with <code>data get somalier</code></td><td>shown by <code>library facts show</code></td></tr>
+<tr><td><code>ancestry</code></td><td><code>ancestry admixture</code> (K=7 reference mixture shares of at least 0.5%)</td><td>the personal report; shown by <code>library facts show</code></td></tr>
 <tr><td><code>contamination</code></td><td><code>qc contamination</code> (VerifyBamID2 FREEMIX)</td><td>the contamination warning of <code>call small</code>/<code>indel</code>, <code>microarray</code> and <code>lineage</code>; confidence labels of rare and clinical findings in the genome folder; the personal report</td></tr>
 </tbody>
 </table></div>
@@ -128,12 +128,12 @@ at = &quot;2026-11-04T22:31:02+00:00&quot;</code></pre>
 <p>An unavailable measurement (for example, a missing index or CRAM reference) is not persisted as observed evidence. It is retried on the next call; a cached <code>inspect</code> result with that failure is also recomputed after prerequisites are restored; other cached metrics are retained while an index is still missing. Detection reads alignment headers for both BAM and CRAM, so an unindexed BAM does not undergo a whole-file <code>idxstats</code> scan just to discover it cannot be sampled.</p>
 <p>An <code>Unknown</code> call <strong>refuses sex-dependent variant-caller ploidy</strong> (bcftools, DeepVariant, Clair3 and GATK), rather than assuming female X/Y ploidy. Declare sex with <code>wgsextract library facts set --input FILE --sex Male</code> (or <code>Female</code>), limit <code>--region</code> to sex-independent regions, or explicitly choose numeric <code>--ploidy</code> or a sex-independent custom ploidy file. Autosomal-only regions, PAR-only regions, and sex-independent ploidy need no sex scan. For whole-file calls, the alignment's header supplies the called contigs. Autosomal-only trio calls likewise do not require a proband sex. <code>health repeats</code> likewise refuses Unknown sex-dependent repeat ploidy; its run-specific <code>--sex male|female</code> option is an explicit declaration.</p>
 <h2 id="commands">Commands<a class="heading-anchor" href="#commands" aria-label="Link to section">#</a></h2>
-<pre><code class="language-sh">wgsextract library facts --genome HG002            # overrides, facts, results
+<pre><code class="language-sh">wgsextract library facts show --genome HG002       # overrides, facts, results
 wgsextract library facts set --genome HG002 --sex Female
 wgsextract library facts unset --genome HG002 --sex
 wgsextract library facts set --input ~/Downloads/mom.bam --sex Female --platform ont
-wgsextract library facts --input ~/genomes/HG002/HG002.cram --json</code></pre>
-<p><code>--workspace DIR</code> names the folder directly. Without it, <code>--genome</code> or the <code>--input</code>'s folder is used. <code>library facts</code> lists the facts in effect for the input, the facts and overrides recorded for each file (and whether that file has changed since) and the results. <code>--json</code> prints the same data as the result's <code>details</code>. The <a href="../reference/api.html">typed API</a> has the same operations: <code>api.sample.show</code>, <code>api.sample.set_overrides</code> and <code>api.sample.unset_overrides</code>.</p>
+wgsextract library facts show --input ~/genomes/HG002/HG002.cram --json</code></pre>
+<p><code>--workspace DIR</code> names the folder directly. Without it, <code>--genome</code> or the <code>--input</code>'s folder is used. <code>library facts show</code> lists the facts in effect for the input, the facts and overrides recorded for each file (and whether that file has changed since) and the results. <code>--json</code> prints the same data as the result's <code>details</code>. The <a href="../reference/api.html">typed API</a> has the same operations: <code>api.library.facts_show</code>, <code>api.library.facts_set</code> and <code>api.library.facts_unset</code>.</p>
 <h2 id="overrides">Overrides<a class="heading-anchor" href="#overrides" aria-label="Link to section">#</a></h2>
 <p>An override changes how commands work (chrX/chrY ploidy, keeping chrY, aligner presets, the DeepVariant model), so it applies only where it is sure to be right:</p>
 <ul>

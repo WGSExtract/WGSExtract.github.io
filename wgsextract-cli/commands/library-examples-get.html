@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/commands/library-examples-get.html">
+  <title>wgsextract library examples get | WGS Extract</title>
+  <meta name="description" content="wgsextract library examples get">
+  <meta property="og:title" content="wgsextract library examples get | WGS Extract">
+  <meta property="og:description" content="wgsextract library examples get">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/commands/library-examples-get.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract library examples get</span></nav>
+      <article class="doc">
+<h1><code>wgsextract library examples get</code></h1>
+<p class="doc-lede">Download curated 1000 Genomes example datasets, or the small hg19 benchmark test genome (--test-genome, 84 MB).</p>
+<h2>Usage</h2><pre><code>usage: wgsextract library examples get [-h] [--starter] [--tag TAG] [--all] [--test-genome] [--method {auto,https,aspera}] [--force] [--dry-run] [--help-all] [EXAMPLE_ID ...]</code></pre>
+<h2>Options and arguments</h2>
+<dl class="options"><dt><code>EXAMPLE_ID</code></dt><dd>Example IDs to download, as &#x27;library examples list&#x27; gives them.</dd>
+<dt><code>--starter</code></dt><dd>Download the small starter set.</dd>
+<dt><code>--tag TAG</code></dt><dd>Download examples with this tag (repeatable, e.g. --tag pacbio).</dd>
+<dt><code>--all</code></dt><dd>Download all curated examples.</dd>
+<dt><code>--test-genome</code></dt><dd>Download and unpack the hg19 benchmark test genome (84 MB).</dd>
+<dt><code>--method {auto, https, aspera}</code></dt><dd>Transfer method (auto uses HTTPS; pass aspera explicitly).</dd>
+<dt><code>--force</code></dt><dd>Redownload existing/partial files instead of resuming.</dd>
+<dt><code>--dry-run</code></dt><dd>Print planned downloads without writing files.</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--mygenomes-library MYGENOMES_LIBRARY</code></dt><dd>My Genomes library folder (default: config mygenomes_library or workspace mygenomes/).</dd>
+<dt><code>--aspera-key ASPERA_KEY</code></dt><dd>With --method aspera: private key for ascp.</dd></dl>
+<p><a href="index.html#global">Global options</a></p>
+<h2>Examples</h2>
+<pre><code>wgsextract library examples get na12878-lowcov-bam</code></pre>
+<pre><code>wgsextract library examples get --starter --dry-run</code></pre>
+<pre><code>wgsextract library examples get --test-genome</code></pre>
+<h2>Output</h2><p>&lt;mygenomes_library&gt;/test-1000genomes/&lt;ID&gt;/, or with --test-genome &lt;mygenomes_library&gt;/wgsextract-benchmark-hg19-mini/.</p>
+<h2>Certification</h2><p><a href="../reference/certification.html#command-library-examples-get">Experimental</a>: Catalog listing, test-genome install/removal and local HTTP download resume are exercised locally, but public example sources and all transports are not qualified.</p>
+<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_download_file_http.py">Test evidence</a>
+<p class="doc-source">Generated from <code>wgsextract library examples get --help</code>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>

@@ -82,7 +82,7 @@ wgsextract library import plan.json</code></pre>
 <li><code>library set ID --lab FILE ...</code> or <code>--generated FILE ...</code> marks files as the lab's originals or as made from them, when the import guessed wrong. A file the entry's folder holds is catalogued as it is marked.</li>
 <li><code>library remove ID --file FILE ...</code> stops listing files. Nothing is deleted.</li>
 <li>With <code>&quot;Microarray Singlets&quot;</code> as the ID, <code>--file</code>, <code>--lab</code> and <code>--generated</code> change each file in its own tester's entry.</li>
-<li><code>library remove ID</code> removes an entry's catalog. If its folder holds outputs, add <code>--delete-outputs</code> to delete them too. An entry folder that holds lab files (an older <code>--genome</code> folder) is never deleted.</li>
+<li><code>library remove ID</code> removes an entry's catalog. If its folder holds outputs, add <code>--remove-outputs</code> to delete them too. An entry folder that holds lab files (an older <code>--genome</code> folder) is never deleted.</li>
 </ul>
 <p>Lab files are never deleted by any <code>mygenomes</code> command.</p>
 <h2 id="migrating-saved-manifests">Migrating saved manifests<a class="heading-anchor" href="#migrating-saved-manifests" aria-label="Link to section">#</a></h2>

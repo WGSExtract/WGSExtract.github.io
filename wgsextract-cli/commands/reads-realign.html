@@ -48,7 +48,7 @@
 <dt><code>--platform {illumina, dnbseq, ultima, pacbio, hifi, clr, ont, nanopore}</code></dt><dd>Sequencing platform (default: auto-detected, else illumina).</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>Sample name for read-group metadata.</dd>
 <dt><code>--format {BAM, CRAM}</code></dt><dd>Output format (default: BAM)</dd>
-<dt><code>--output-profile {default, archive, calling, fast}</code></dt><dd>CRAM profile (archive: ~3.7x decode CPU, ~10% less disk; docs/ont.md).</dd>
+<dt><code>--output-profile {default, archive, calling, fast}</code></dt><dd>CRAM profile (archive: 3.1x write time, 9.4% smaller on HG002; docs/ont.md).</dd>
 <dt><code>--chunk-size CHUNK_SIZE</code></dt><dd>ONT/PacBio chunk size (K/M/G/T; 0: one pass; sorted indexed input + minimap2).</dd>
 <dt><code>--force, --no-resume</code></dt><dd>Rerun all steps, ignoring prior completions.</dd>
 <dt><code>--force-step {extract, align, index}</code></dt><dd>Rerun STEP and the steps that use its outputs (repeatable).</dd>
