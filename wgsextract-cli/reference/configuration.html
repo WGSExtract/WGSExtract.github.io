@@ -136,7 +136,7 @@ Outputs and manifests outside the job store are untouched. See
 overrides.</p>
 <h2>Temporary files and atomic outputs</h2>
 <p>Set <code>temp_directory = &quot;/data/scratch&quot;</code> or pass <code>--tmp-dir DIRECTORY</code> for
-samtools/sambamba sort spills, GATK temp files and realign staging.
+samtools sort spills, GATK temp files and realign staging.
 It must exist and be writable. Each run owns a workspace, normally removed
 on success/failure; final files stay in <code>--outdir</code>. If realign fails after
 extracting FASTQs, it retains the workspace and prints <code>--r1</code>/<code>--r2</code> reuse

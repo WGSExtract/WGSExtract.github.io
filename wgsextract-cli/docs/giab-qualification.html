@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/giab-qualification.html">
+  <title>HG002 small-variant qualification | WGS Extract</title>
+  <meta name="description" content="HG002 small-variant qualification">
+  <meta property="og:title" content="HG002 small-variant qualification | WGS Extract">
+  <meta property="og:description" content="HG002 small-variant qualification">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/giab-qualification.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">HG002 small-variant qualification</span></nav>
+      <article class="doc">
+<h1 id="hg002-small-variant-qualification">HG002 small-variant qualification</h1>
+<p>Keep the existing GIAB v4.2.1 baseline for autosomal caller comparisons. Use these additional cases to measure accuracy by reference, region and expected HG002 ploidy:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Case</th><th>Truth</th><th>Reference used to produce truth</th></tr></thead>
+<tbody>
+<tr><td><code>xy-grch38</code></td><td>[GIAB chrXY v1.0][xy]</td><td>GRCh38 no-alt analysis set</td></tr>
+<tr><td><code>q100-grch38</code></td><td>[GIAB v5.0q][q100], based on the HG002 Q100 v1.1 assembly</td><td>GRCh38 GIABv3 masked no-alt analysis set with decoys</td></tr>
+<tr><td><code>q100-chm13</code></td><td>GIAB v5.0q, based on the same HG002 assembly</td><td>T2T-CHM13v2.0 with the Y PAR masked</td></tr>
+</tbody>
+</table></div>
+<p><code>chrXY_v1.0</code> was published for GRCh38 only. The HG002 Q100 assembly is the basis of the truth, not the reference to align reads to. Align and call against the exact reference for each case; do not lift calls or BEDs from one assembly to another. Treat v5.0q as a draft as specified by GIAB. Its structural variant VCF and BED are separate inputs for Truvari with <code>--refine</code>; this small-variant workflow does not score SVs.</p>
+<h2 id="prepare-inputs">Prepare inputs<a class="heading-anchor" href="#prepare-inputs" aria-label="Link to section">#</a></h2>
+<p>Use the locked Pixi environment for WGS Extract, bcftools and samtools. Run the driver on Linux or macOS. Install hap.py with RTG Tools <code>vcfeval</code> separately, record both versions, and disable RTG usage reporting. For instance, hap.py 0.3.15 with RTG Tools 3.13 can run in an offline container. The script accepts paths to the installed executables (or to a wrapper) via <code>--happy</code> and <code>--rtg</code>.</p>
+<p>Choose a shared writable cache outside worktrees. <code>fetch</code> is the only qualification step that downloads files; it verifies the checksum of each download before use. The [qualification manifest][manifest] pins exact URLs and checksums for references, truth, indexes and selected GIAB v3.6 BEDs. Scoring verifies the unpacked FASTA and its index against pinned checksums. If the unpacked FASTA no longer matches, remove it from the cache and run <code>fetch</code> again to extract and index a clean copy. Allow disk for the compressed archives and unpacked, indexed FASTAs.</p>
+<pre><code class="language-sh">cache=&quot;$HOME/scratch/giab&quot;
+case_id=xy-grch38  # Or q100-grch38 or q100-chm13.
+pixi run python -m scripts.giab_qualification fetch &quot;$case_id&quot; --cache &quot;$cache&quot;</code></pre>
+<p>Use local, indexed HG002 BAM/CRAM data and record its platform, source and reference. For a first XY slice, include confident bases inside chrX PAR1, an interval across the PAR1 boundary, and a non-PAR chrY interval. For Q100, start with a chr20 slice. Call slightly beyond the scoring slice so that interval edges do not also become caller edges.</p>
+<p>For the default small-variant caller, run both bcftools passes and join them into one indexed query. Here <code>ref</code> is the unpacked FASTA from the selected manifest entry, <code>bam</code> is the local HG002 alignment, <code>caller_args</code> is a Bash array holding the explicit caller region and ploidy arguments, and the sample workspace records HG002 as male. Use <code>--ploidy GRCh38</code> on GRCh38; on CHM13 use a library ploidy file or <code>--ploidy-file</code> with the CHM13v2.0 boundaries (see <a href="caller-ploidy.html">caller ploidy</a>).</p>
+<pre><code class="language-bash">mkdir -p out/giab/query
+stem=$(basename &quot;$bam&quot;)
+stem=${stem%.*}
+for type in snp indel; do
+  pixi run wgsextract call small --caller bcftools --variants &quot;$type&quot; --reference-evidence none \
+    --input &quot;$bam&quot; --ref &quot;$ref&quot; --outdir out/giab/query &quot;${caller_args[@]}&quot;
+done
+pixi run bcftools concat -a -Oz -o out/giab/query/HG002.vcf.gz \
+  &quot;out/giab/query/${stem}_snp.vcf.gz&quot; &quot;out/giab/query/${stem}_indel.vcf.gz&quot;
+pixi run bcftools index -t out/giab/query/HG002.vcf.gz</code></pre>
+<p>For DeepVariant, Clair3 or another small-variant caller, use its own single-sample, indexed variant VCF and label the caller and model. Do not feed reference-confidence gVCFs to this comparison.</p>
+<h2 id="score-and-record-results">Score and record results<a class="heading-anchor" href="#score-and-record-results" aria-label="Link to section">#</a></h2>
+<pre><code class="language-sh">pixi run python -m scripts.giab_qualification run xy-grch38 --cache &quot;$cache&quot; \
+  --query out/giab/query/HG002.vcf.gz --caller &#x27;bcftools 1.25&#x27; \
+  --region chrX:265001-365000 --region chrX:2755001-2845000 \
+  --region chrY:2805001-2895000 \
+  --output out/giab/xy-slice --notify &quot;$agent&quot;</code></pre>
+<p>The scorer checks query contig lengths and VCF REF alleles, clips the assessment BED, and calls hap.py with <code>vcfeval</code>, male sex, and PASS scoring. <code>slice/happy.metrics.tsv</code> reports SNP and indel precision, recall and F1, counts and assessed bases for each nonempty region. The HG002 ploidy strata are diploid autosomes (Q100 only), diploid chrX PAR, haploid non-PAR chrX and haploid non-PAR chrY. The Y PAR is not counted a second time. Each ploidy row also has difficult and not-difficult subsets where covered by the matching GIAB v3.6 tracks. The rows overlap: do not sum them to obtain an overall result. Blank metrics are undefined rather than zero. The v5.0q CHM13 benchmark has no confident bases in the X PAR, so <code>q100-chm13</code> reports no diploid chrX row; use the GRCh38 cases to check the PAR.</p>
+<p><code>query-ploidy.json</code> separately counts PASS non-reference GTs by expected ploidy in the assessed regions. Homozygous diploid encodings such as <code>1/1</code> in a haploid region get their own count; heterozygous non-PAR calls are unexpected. Use this audit alongside the allele comparison: hap.py can expand haploid X genotypes during preprocessing.</p>
+<p>For a full run, first record a passing, representative sizing slice with the same benchmark, caller and comparator. Give the <code>run</code> command the genome-wide VCF in a new output directory, replace <code>--region</code> with <code>--slice-from out/giab/xy-slice</code>, and use the [long-run procedure][longrun] to reserve compute and disk. The driver records the query hash, benchmark version and comparison command; <code>metrics.json</code> records its wall time and peak RSS. If the comparator runs in Docker, measure its memory separately: the driver's RSS does not account for processes started by the Docker daemon. Record caller time and peak RSS separately. Publish per-region counts, precision, recall and F1, noting the alignment platform, tool versions and whether the measurement was a slice or a full run.</p>
+<p>[xy]: https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/chrXY_v1.0/GRCh38/SmallVariant/ [q100]: https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q/ [manifest]: ../scripts/giab_qualification.toml [longrun]: developer_setup.md#long-run-benchmark-drivers</p>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/giab-qualification.md">docs/giab-qualification.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>
