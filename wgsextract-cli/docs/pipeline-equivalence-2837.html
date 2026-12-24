@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/pipeline-equivalence-2837.html">
+  <title>Pipeline comparisons for #2837 | WGS Extract</title>
+  <meta name="description" content="Pipeline comparisons for #2837">
+  <meta property="og:title" content="Pipeline comparisons for #2837 | WGS Extract">
+  <meta property="og:description" content="Pipeline comparisons for #2837">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/pipeline-equivalence-2837.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Pipeline comparisons for #2837</span></nav>
+      <article class="doc">
+<h1 id="pipeline-comparisons-for-2837">Pipeline comparisons for #2837</h1>
+<p>On 2026-12-23, revision <code>919a743fe190d9932a8b7ecffb43deb2a52c0ebf</code> ran on macOS arm64 with the locked Pixi <code>dev</code> environment. The comparisons used samtools, bcftools and bgzip 1.25 on both sides. They exercise the current implementation against explicit reference operations, not two installations of the CLI. The <a href="improvement-audit-2026-12.html">audit</a> gives the CLI item numbers.</p>
+<h2 id="public-mini-genome">Public mini genome<a class="heading-anchor" href="#public-mini-genome" aria-label="Link to section">#</a></h2>
+<p>The HG00096 hg19 mini archive had SHA-256 <code>ad0f8070dc5ca35c4a6de540493a81df082d160417f747ae68d9c098c110a9f6</code>. The run checked the archive and its internal checksums before testing. Times below include both paths and validation. Peak RSS is the stage high-water mark from <code>scripts/longrun.py</code>, not the sum across processes. Each lease reserved two cores and 2 GiB.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Check</th><th>Matching output</th><th>Seconds</th><th>Peak MiB</th></tr></thead>
+<tbody>
+<tr><td>CLI-6 interrupted gzip conversion and restart</td><td>FASTA, FAI, dictionary sequence identities and indexed contigs</td><td>1.50</td><td>77.7</td></tr>
+<tr><td>CLI-7 streamed query vs materialized split, normalize and sort</td><td>34,501 records</td><td>2.03</td><td>131.9</td></tr>
+<tr><td>CLI-7 streamed vs materialized biallelic table</td><td>33,580 records</td><td>0.63</td><td>67.8</td></tr>
+<tr><td>CLI-7 chained vs forced fresh annotation</td><td>34,501 records</td><td>1.94</td><td>118.2</td></tr>
+<tr><td>CLI-11 BAM sort</td><td>333,633 records</td><td>5.35</td><td>1,021.0</td></tr>
+<tr><td>CLI-11 CRAM sort</td><td>333,633 records</td><td>4.84</td><td>979.7</td></tr>
+<tr><td>BAM / CRAM sort restricted to contig 20</td><td>49,239 each</td><td>1.50 / 1.40</td><td>271.0 / 251.4</td></tr>
+<tr><td>CRAM to BAM / BAM to CRAM 3.0</td><td>333,633 each</td><td>3.34 / 4.22</td><td>1,044.0 / 1,043.3</td></tr>
+</tbody>
+</table></div>
+<p>For CLI-7, compare ordered <code>bcftools view -H</code> lines, including INFO and sample fields. The query and table checks also compared indexed retrieval. The table used biallelic keys from the real query with a constant SCORE of 7 to test propagation, not real population frequencies. The second annotation reused normalization (zero calls, 0.351 s); forcing one fresh normalization took 0.514 s. Both output record streams had SHA-256 <code>9580ef11e0d1477c734a102386dc2b56829b27b6719f3de0c898ec7c9875c7fb</code> when joined with LF and no final newline.</p>
+<p>For CLI-8, each executable came directly from the active environment. One version probe per tool served cold, memory and persisted-cache lookups. Cold / memory / persisted times in milliseconds were 122.10 / 0.11 / 0.21 for samtools, 6.02 / 0.09 / 0.16 for bcftools and 3.06 / 0.07 / 0.13 for bgzip. The stage took 0.26 s and 39.5 MiB.</p>
+<p>For CLI-11 the sort command builder used <code>samtools view -@ 1</code> and <code>sort --write-index</code> against a single-threaded decoder, <code>sort -@ 1</code> and a separate <code>samtools index</code>. The conversion checks compared <code>view --write-index</code> to a separate index pass. <code>quickcheck</code> and indexed retrieval of contig 20 passed on each pair. The comparison retained record order, all 11 mandatory SAM fields and all auxiliary values, sorting only the auxiliary fields within each record. SAM tag order has no meaning. Container bytes and program headers can vary with compression and command paths; these were record comparisons, not file identity tests. The BAM outputs were 30,317,957 vs 30,317,960 bytes and the CRAM outputs 19,810,885 vs 19,810,861 bytes.</p>
+<p>After #2831, <code>commands/reads/files.py:run_sort</code> passes <code>prefer_sambamba=False</code>. It still calls <code>run_sam_index</code> if a BAM index is missing. The table tests the generated pipelines, not that fallback, the publication wrapper or a sambamba sort. The earlier small-run <a href="https://github.com/WGSExtract/wgsextract-cli/issues/2837" target="_blank" rel="noopener noreferrer">issue evidence</a> covers fallback and wrapper tests at a different revision.</p>
+<h2 id="cli-6-full-hs38-recovery">CLI-6: full hs38 recovery<a class="heading-anchor" href="#cli-6-full-hs38-recovery" aria-label="Link to section">#</a></h2>
+<p>The compressed hs38 reference matched its catalog SHA-256 <code>3006daf69d79db2ec6796937975015986f2114d1da145e5a838304945fe34d57</code>. Its decompressed bytes matched the shared plain FASTA. Before the full run, the driver exercised an exit-66 alert and compared the first 1.2% of each contig (37,198,968 bases). That slice took 2.40 s and 266.0 MiB. <code>LongRun.require_slice</code> checked its pass marker before the full stage.</p>
+<p>For each run, extract the sequences with <code>samtools faidx -r</code> in FAI order and gzip the result at level 1. Use the resulting SHA-256 as the local source pin. Cancel <code>download_and_process_genome</code> at the dictionary callback, after BGZF conversion. Restart with the same pin and downloads disabled. Check the BGZF hash before and after restart, run <code>samtools dict</code> and <code>samtools faidx --fai-idx fresh.fai --gzi-idx fresh.gzi</code> against that same BGZF, then retrieve every contig through the resumed indexes. Using the same file preserves dictionary URIs and compressed offsets. This baseline measures fresh indexing, not downloading.</p>
+<p>All 195 contigs (3,099,922,541 bases) matched. The resumed FAI, GZI and dictionary were byte-identical to fresh outputs. The SHA-256 of the complete indexed FASTA retrieval matched the original extraction: <code>1f9044e207a4891e4002c102ae1615faea452bcee25497a87852fd3a5deddb0a</code>. No download occurred and the BGZF digest stayed unchanged.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Interrupted install</th><th>Resume</th><th>Fresh indexing</th><th>Entire stage</th><th>Peak RSS</th><th>Final allocated space</th></tr></thead>
+<tbody>
+<tr><td>136.23 s</td><td>50.80 s</td><td>20.79 s</td><td>251.15 s</td><td>480.9 MiB</td><td>6.62 GiB</td></tr>
+</tbody>
+</table></div>
+<p>The full stage included preparation and validation. The lease reserved 11 GiB of disk; final space is not a peak measurement.</p>
+<h2 id="remaining-work">Remaining work<a class="heading-anchor" href="#remaining-work" aria-label="Link to section">#</a></h2>
+<p>No whole-genome reads or complete population resource were tested here. The mini results do not establish equivalence for those datasets.</p>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/pipeline-equivalence-2837.md">docs/pipeline-equivalence-2837.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
