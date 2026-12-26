@@ -37,7 +37,7 @@
       <article class="doc">
 <h1><code>wgsextract workflow run</code></h1>
 <p class="doc-lede">Run a full-chain analysis: QC, lineage, variant calling, annotation, and significant variant filtering.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract workflow run [-h] [--vcf-inputs VCF_INPUTS [VCF_INPUTS ...]] [--sample SAMPLE] [--skip-calling] [--batch BATCH] [--force] [--force-step STEP] [--dry-run] [--help-all]</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract workflow run [-h] [--vcf-inputs VCF_INPUTS [VCF_INPUTS ...]] [--sample SAMPLE] [--skip-calling] [--batch BATCH] [--force] [--force-step STEP] [--dry-run] [--entry ENTRY] [--help-all]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--vcf-inputs VCF_INPUTS</code></dt><dd>One or more input VCF files (e.g., SNV, CNV, SV).</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>Name in multi-sample VCF inputs.</dd>
@@ -45,7 +45,8 @@
 <dt><code>--batch BATCH</code></dt><dd>Path to a CSV/TSV file for batch processing multiple samples.</dd>
 <dt><code>--force, --no-resume</code></dt><dd>Rerun all steps, ignoring prior completions.</dd>
 <dt><code>--force-step {info, mt-haplogroup, y-haplogroup, snp, indel, annotate, discovery}</code></dt><dd>Rerun STEP and the steps that use its outputs (repeatable).</dd>
-<dt><code>--dry-run</code></dt><dd>Print planned/skipped steps and exit.</dd></dl>
+<dt><code>--dry-run</code></dt><dd>Print planned/skipped steps and exit.</dd>
+<dt><code>--entry ENTRY</code></dt><dd>My Genomes library entry ID whose alignment and VCF files serve as default inputs.</dd></dl>
 <h2>Advanced options</h2>
 <dl class="options"><dt><code>--confidence-depth CONFIDENCE_DEPTH</code></dt><dd>LOW/HIGH depth thresholds for call confidence (default: config confidence_*_depth; halved if haploid).</dd>
 <dt><code>--confidence-gq CONFIDENCE_GQ</code></dt><dd>LOW/HIGH GQ thresholds for call confidence (default: config confidence_*_gq).</dd></dl>

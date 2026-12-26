@@ -41,7 +41,7 @@
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>VCF sample name.</dd>
-<dt><code>--tree TREE</code></dt><dd>Haplogrep 3 tree(s) (default: phylotree-fu-rcrs; phylotree-fu-rcrs, phylotree-rcrs, mitotree-rcrs, yfull-mtree-rcrs, or [mt_trees.&lt;id&gt;]). mitotree-rcrs: non-commercial.</dd>
+<dt><code>--tree TREE</code></dt><dd>Haplogrep 3 tree(s) (default: phylotree-fu-rcrs; phylotree-fu-rcrs, phylotree-rcrs, mitotree-rcrs, yfull-mtree-rcrs, mitoleaf-rcrs, or [mt_trees.&lt;id&gt;]). mitotree-rcrs: non-commercial; mitoleaf-rcrs: MIT; yfull-mtree-rcrs always runs.</dd>
 <dt><code>--tree-file TREE_FILE</code></dt><dd>Haplogrep 3 tree.yaml or folder (overrides --tree).</dd>
 <dt><code>--contamination</code></dt><dd>Check mtDNA contamination with haplocheck; keeps BAM/CRAM heteroplasmy calls for `report` (VCF needs FORMAT/AF).</dd>
 <dt><code>--closest CLOSEST</code></dt><dd>Also list the N (default 10) closest published mitogenomes in mitoLEAF Table S4, with every tie at the Nth; needs --contamination on a BAM/CRAM.</dd>
