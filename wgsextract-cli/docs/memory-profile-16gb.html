@@ -140,6 +140,41 @@
 </table></div>
 <p><code>core/_resource_callers.py</code> takes the largest DeepVariant stage plus 1 GiB, including postprocessing. Docker inference on x64 budgets 14 instead of 30 GiB per 1,024 examples plus a 2 GiB base. The CLI can split partitions and reduce postprocessing workers to fit available RAM and the Docker VM. The admission check uses one thread and at most batch 256. The <a href="resource_estimates.html">Parabricks</a> GPU low-memory options do not solve host RAM limits: the whole-genome allowances for mapping, DeepVariant and HaplotypeCaller are 41, 25 and 18 GiB respectively.</p>
 <p>For <a href="imputation.html#resources">low-depth imputation</a>, outside this 30× workload, GLIMPSE2 schedules chunks against 80% of available RAM, with at least one chunk running. On an earlier chr20 test, four concurrent chunks used 5.8 GB in 277 s; one used 2.6 GB in 958 s with identical genotypes, dosages and probabilities.</p>
+<h3 id="deepvariant-batches-on-arm64">DeepVariant batches on ARM64<a class="heading-anchor" href="#deepvariant-batches-on-arm64" aria-label="Link to section">#</a></h3>
+<p><strong>On Linux ARM64, batch 128 gave the same calls as the default 256 with about 40% less inference memory, on a quiet and on a busy computer.</strong> This is the experimental <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/native/deepvariant/README.md#linux-arm64-cpu-package" target="_blank" rel="noopener noreferrer">native CPU package</a>, which you run directly: <code>call small</code> on Linux ARM64 uses the <a href="deepvariant-arm64.html">DeepVariant image</a> instead. We kept every default.</p>
+<p>On 2026-12-26 we ran a source build of native DeepVariant 0.4.2 (WGS 1.10.0, FP32, ONNX Runtime 1.31.0) on a 16 GB, 18-core Snapdragon laptop, with the case-study BAM and hs38 reference used above. DeepVariant had four threads on four fixed cores. For the busy runs, four other processes on those same cores kept copying 1 GiB of memory, so DeepVariant got about half of each core. Other work was running elsewhere on the laptop. DeepVariant and the load shared a <strong>4 GiB</strong> cgroup limit without swap.</p>
+<p>Chr20:10,000,001–11,000,000, median of three alternating runs:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Batch</th><th>Inference peak RSS (MiB), quiet / busy</th><th>Pipeline wall time (s), quiet / busy</th><th>Busy cgroup peak (MiB)</th></tr></thead>
+<tbody>
+<tr><td>256 (default)</td><td>1,366 / 1,363</td><td>7.3 / 19.7</td><td>2,553</td></tr>
+<tr><td>128</td><td>828 / 829</td><td>7.2 / 21.8</td><td>2,025</td></tr>
+<tr><td>64</td><td>503 / 509</td><td>7.4 / 20.8</td><td>1,705</td></tr>
+</tbody>
+</table></div>
+<p>All of chr20, busy, one run per batch. Both batches used the same <code>make_examples</code> output, because the batch only changes inference:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>Batch 256: peak RSS (MiB), wall (s)</th><th>Batch 128: peak RSS (MiB), wall (s)</th></tr></thead>
+<tbody>
+<tr><td><code>make_examples</code> (shared)</td><td>191, 626</td><td>191, 626</td></tr>
+<tr><td><code>call_variants</code></td><td>1,440, 1,736</td><td>806, 1,823</td></tr>
+<tr><td><code>postprocess_variants</code></td><td>805, 15</td><td>801, 12</td></tr>
+<tr><td>Cgroup peak, load and file cache included</td><td>2,747</td><td>2,223</td></tr>
+</tbody>
+</table></div>
+<p>We compared every VCF and gVCF record in order, all columns, excluding headers. All 18 slice runs matched (2,457 VCF and 23,777 gVCF records), as did both chr20 runs (210,390 and 1,743,980). They also match 0.4.1, which gave identical chr20 records at 256, 128 and 64 in earlier quiet runs. A copy with one changed QUAL failed the comparison, as it should.</p>
+<p>On the slice, differences in wall time between batches were smaller than those between repeats. For chr20, inference at batch 128 took 5% longer than at 256 in this busy run, but 11% less in the earlier quiet one, so we can't say which is faster. Going down to 64 saves little there: <code>postprocess_variants</code> peaks as high as inference does at 128. The runs finished under 4 GiB, so they also fit under 8 or 10 GiB. They don't cover a whole genome, where postprocessing needs more memory.</p>
+<p>On a 16 GiB Apple Silicon Mac, we ran native DeepVariant 0.4.1 (WGS 1.10.0, Metal FP32, three shards) on the same 1 Mb. All VCF and gVCF records matched the default batch, in order, excluding headers.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Batch</th><th>Peak process-tree RSS (KiB)</th><th>Pipeline wall time (s)</th></tr></thead>
+<tbody>
+<tr><td>512 (default)</td><td>1,465,184</td><td>4.408</td></tr>
+<tr><td>256</td><td>1,013,712</td><td>3.700</td></tr>
+<tr><td>128</td><td>747,792</td><td>3.522</td></tr>
+</tbody>
+</table></div>
+<p>This slice produced only 478 inference examples, fewer than one full default batch. Sampling RSS once a second can miss brief peaks and excludes some Metal allocations. These single runs cannot establish whole-chromosome memory use or speed on a Mac.</p>
+<p><strong>The Linux ARM64 image</strong> runs a different inference engine (TensorFlow) and needs much more memory. At batch 128 the estimate is 6.75 GiB including the driver, but four <code>make_examples</code> shards budget 9 GiB. With 8 GiB free, start with <code>--batch-size 128 -t 3</code>. The image's calls have been compared at 1024 and 256 only, so check the calls at 128 before relying on them.</p>
 <h2 id="what-still-needs-testing">What still needs testing<a class="heading-anchor" href="#what-still-needs-testing" aria-label="Link to section">#</a></h2>
 <p>The 3 GiB jobs could not cover GATK's 6 GiB worker budget, DeepVariant or Clair3. The Linux account lacked Docker access, and the development build of native ARM Linux DeepVariant is not a selectable engine at this revision. ClinVar measurements do not predict VEP use. The later <a href="vep-engines.html#building-the-full-grch38-cache-with-8-gib-free">full vep-rs comparison</a> used separate 8 and 10 GiB limits.</p>
 <p>Follow-ups to <a href="https://github.com/WGSExtract/wgsextract-cli/issues/2976" target="_blank" rel="noopener noreferrer">#2976 (16 GB qualification)</a>:</p>
@@ -165,7 +200,7 @@
 </table></div>
 <p>This slice did not fill a default batch. The default job peaked at 9.37 GiB committed with the higher limit. Both smaller-batch runs matched the default byte for byte apart from <code>@PG</code>: 197 header lines and 16,776 ordered records, all with MM and ML. No record was paired. These single runs used different limits on a shared host. They do not establish a speedup, a whole-genome fit or a fit with concurrent sorting.</p>
 <p>For the cutoff we used the first 53,164 primary reads (1,050,008,901 bases) from the same release's <code>hg002_ont_r1041_chr20_part1.cram</code>. At four threads under a 24 GiB job limit, upstream minimap2 mapped 25,270, 25,053 and 2,841 reads in successive batches. The default reached 10.68 GiB working set and 10.91 GiB job commit in 257.37 s. With <code>-K 10M</code> the working set peaked at 7.99 GiB in 231.90 s. All 64,187 ordered records, including MM and ML, matched the default. The SAM checksums excluded only <code>@PG</code>.</p>
-<p>Adding 15% to the default committed peak and rounding up gives <strong>13 GiB</strong>. Below that much available RAM or Windows commit headroom, <code>reads align</code> and <code>reads realign</code> use <code>-K 10M</code> for single-end ONT reads with a verified saved index and upstream minimap2. The realignment admission floor stays unchanged.</p>
+<p>Adding 15% to the default committed peak and rounding up gives <strong>13 GiB</strong>. Below that much available RAM or Windows commit headroom, <code>reads align</code> and <code>reads realign</code> use <code>-K 10M</code> for single-end ONT reads with a verified saved index and upstream minimap2. They now also pass <code>--cap-kalloc 100M</code> (<a href="#saved-ont-index-on-linux-arm64-batches-and-thread-buffers">Linux ARM64 measurements</a>). The realignment admission floor stays unchanged.</p>
 <h2 id="saved-ont-index-on-apple-silicon-chr20-sizing-slice">Saved ONT index on Apple silicon: chr20 sizing slice<a class="heading-anchor" href="#saved-ont-index-on-apple-silicon-chr20-sizing-slice" aria-label="Link to section">#</a></h2>
 <p>On 2026-12-24 the Mac mini ran minimap2 2.31-r1302 and samtools 1.25 on 1,348 primary reads (26.0 million bases) sampled from the pinned HG002 <code>hg002_ont_r1041_chr20_part1.cram</code>. Both batch sizes used the same saved, single-part <code>map-ont</code> index of <strong>chr20 only</strong>. We checked the chr20 sequence length and MD5 against the CRAM header. The mapper ran with two threads, soft clipping and tags copied from FASTQ comments. Decoding and sorting ran separately. The coordinator reserved 2 GiB; macOS did not enforce a memory cap.</p>
 <div class="table-wrap"><table>
@@ -181,6 +216,45 @@
 <p>The default mapped the reads in one batch; <code>-K 10M</code> used three and peaked higher in both run orders. Mapper output and coordinate-sorted BAMs decoded to the same ordered SAM records apart from <code>@PG</code>. All 2,300 records retained MM and ML. Global swap counters did not move during any comparison.</p>
 <p>With one mapper thread on the same input, default peaked at 925 MiB in 21.57 s and <code>-K 10M</code> peaked at 1,010 MiB in 20.00 s. Both unsorted and sorted records still matched the two-thread runs.</p>
 <p>The slice did not fill a 500M batch or load the whole hs38 index. Neither the Mac mini nor the Windows ARM64 host could admit the 8 or 10 GiB leases for the whole-reference trial. These results do not establish that smaller batches save memory on ARM with whole hs38. The batch cutoff and realignment admission floor remain unchanged.</p>
+<h2 id="saved-ont-index-on-linux-arm64-batches-and-thread-buffers">Saved ONT index on Linux ARM64: batches and thread buffers<a class="heading-anchor" href="#saved-ont-index-on-linux-arm64-batches-and-thread-buffers" aria-label="Link to section">#</a></h2>
+<p>On 2026-12-26 a shared 16 GB Linux ARM64 laptop ran minimap2 2.31-r1302 with saved, single-part <code>map-ont</code> indexes of <strong>parts of hs38</strong>: chr20 alone (64 million bases) and chr1–3 with chr20 (754 million). Each job had a cgroup memory limit of 3–4.5 GiB and no swap. The table gives minimap2's own peak RSS; decoding and sorting did not run at the same time.</p>
+<p>We used three sets of public HG002 reads from the release above:</p>
+<ul>
+<li><strong>Slice:</strong> the 13,714 reads (280 million bases) of chr20:10–15 Mb.</li>
+<li><strong>Full batches:</strong> the 53,164 reads (1.05 billion bases) used for the cutoff.</li>
+<li><strong>Long tail:</strong> the 3,000 longest of the 91,257 reads in <code>hg002_ont_r1041_chr20_part1.cram</code>: 61–733 kb, 242 million bases.</li>
+</ul>
+<p>Peak RSS in MiB (a range covers repeated runs):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Reads and index</th><th>Threads</th><th>Default</th><th><code>--cap-kalloc 100M</code></th><th><code>-K 10M</code></th><th>Both</th></tr></thead>
+<tbody>
+<tr><td>Index only, chr20</td><td>4</td><td>364</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>Slice, chr20</td><td>4</td><td>2,310–2,379</td><td>1,607–1,622</td><td>1,157–1,171</td><td>1,128–1,167</td></tr>
+<tr><td>Slice, chr20</td><td>2</td><td>1,732–1,733</td><td>–</td><td>970–973</td><td>–</td></tr>
+<tr><td>Full batches, chr20</td><td>4</td><td>4,030</td><td>3,193</td><td>1,284</td><td>1,229</td></tr>
+<tr><td>Long tail, chr20</td><td>4</td><td>–</td><td>2,096</td><td>2,678–2,822</td><td>1,812–2,068</td></tr>
+<tr><td>Long tail, chr20</td><td>1</td><td>–</td><td>–</td><td>1,339</td><td>1,137</td></tr>
+<tr><td>Index only, chr1–3 and chr20</td><td>4</td><td>3,442</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>Slice, chr1–3 and chr20</td><td>4</td><td>–</td><td>–</td><td>4,195</td><td>4,134</td></tr>
+<tr><td>Slice, chr1–3 and chr20</td><td>1</td><td>–</td><td>–</td><td>–</td><td>3,947</td></tr>
+</tbody>
+</table></div>
+<p>Every run on the same reads and index wrote the same SAM byte for byte apart from <code>@PG</code>: 18,236 records for the slice, 68,977 for full batches and 16,856 for the long tail on chr20, and 17,626 for the slice on the larger index. All records kept MM and ML. We did not run the default settings on the long tail or the larger index.</p>
+<ul>
+<li><strong>Smaller batches save the most.</strong> On full batches <code>-K 10M</code> cut the peak by 2.7 GiB. Both runs took 116 s. The higher peak seen on the Mac mini did not recur.</li>
+<li><strong>Very long reads need the second option.</strong> minimap2 keeps up to 500 MB of buffers per thread after a long read; <code>--cap-kalloc 100M</code> releases them sooner. On the long tail at four threads the median peak of five runs fell from 2,759 to 2,052 MiB. Wall times overlapped: 96–111 s without it and 97–110 s with it.</li>
+<li><strong>Mapping memory did not grow with the index.</strong> Above the loaded index, the slice at <code>-K 10M</code> took 793 MiB on chr20 and 753 MiB on the larger index.</li>
+<li><strong>Index memory does not scale with reference length.</strong> The larger index is 2.08 GB on disk but took 3.4 GiB to load, so these runs cannot replace a load measurement of whole hs38.</li>
+</ul>
+<p>Adding the long tail's extra memory to the 7.69 GiB hs38 load on Windows gives an <strong>estimate</strong> for the mapper alone:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Threads</th><th><code>-K 10M</code></th><th>With <code>--cap-kalloc 100M</code></th></tr></thead>
+<tbody>
+<tr><td>4</td><td>10.0–10.1 GiB</td><td>9.1–9.4 GiB</td></tr>
+<tr><td>1</td><td>8.6 GiB</td><td>8.4 GiB</td></tr>
+</tbody>
+</table></div>
+<p>By that estimate, reads this long do not fit whole hs38 in 8 GiB at any tested setting: the index alone leaves about 0.3 GiB. A 10 GiB limit leaves little room for decoding and sorting beside four mapper threads. Whole hs38 under 8 and 10 GiB limits on Linux ARM64 is still unmeasured, because the laptop could not reserve 8 GiB beside its other work. The memory estimates and admission floor stay unchanged.</p>
 <p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/memory-profile-16gb.md">docs/memory-profile-16gb.md</a></p>
       </article>
     </div>
