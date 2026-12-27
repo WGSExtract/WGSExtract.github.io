@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/release-notes/v0.18.2.html">
+  <title>WGS Extract 0.18.2 | WGS Extract</title>
+  <meta name="description" content="WGS Extract 0.18.2">
+  <meta property="og:title" content="WGS Extract 0.18.2 | WGS Extract">
+  <meta property="og:description" content="WGS Extract 0.18.2">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/release-notes/v0.18.2.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../../index.html"><img src="../../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../../get.html">Get WGS Extract</a></li>
+        <li><a href="../../files.html">File types</a></li>
+        <li><a href="../../learn/index.html">Learn</a></li>
+        <li><a href="../../docs.html">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../releases.html">Releases</a> / <span aria-current="page">WGS Extract 0.18.2</span></nav>
+      <article class="doc">
+<h1 id="wgs-extract-0182">WGS Extract 0.18.2</h1>
+<p>0.18.2 is the first published 0.18 release. It includes all changes documented in <a href="v0.18.0.html">0.18.0</a> and <a href="v0.18.1.html">0.18.1</a>, neither of which was published, plus the shared DNA segment comparison, low-memory alignment, DeepVariant error-handling, <code>rgatk</code> 0.2.1, and uninstall fixes below. Compared with 0.17.2, it adds the <code>data</code> command group, <code>cFASTA</code> (<code>.cfa</code>/<code>.bfa</code>) and haploid <code>hFASTA</code> (<code>.hfna</code>), <code>microarray to-vcf</code>, <code>call impute --raw-input</code>, <code>qc segments</code>, <code>reads bin-quality</code>, <code>vcf site-evidence</code>, Clade Finder Y-DNA scoring, closest mitogenomes, CNVpytor and Spectre CNV calling, dbSNP 157 with prebuilt indexes and FASTA sidecars, opt-in remote <code>data-catalog.json</code> updates, and Classic/Next UI parity with IGV ideogram, live track controls, and Shared DNA views.</p>
+<p>For upgrades from 0.17.2, finish any in-progress chunked alignments with v0.17.2 before updating (v0.18.2 stores intermediate chunks as lightly compressed BAM files and cannot resume older chunks). Review the <code>data</code> group and <code>cFASTA</code> command renames in the 0.18.0 notes before updating scripts; saved jobs and results migrate automatically.</p>
+<h2 id="changed">Changed<a class="heading-anchor" href="#changed" aria-label="Link to section">#</a></h2>
+<ul>
+<li><code>reads align</code> and <code>reads realign</code> of Ultima reads to CRAM no longer write a full-size BAM between GATK's duplicate marking and the CRAM on macOS and Linux. A test slice needed 29% less disk space at its peak and took 32% less time. <code>rgatk</code> and Windows keep the temporary BAM (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1125" target="_blank" rel="noopener noreferrer">#1125, full-size temporary files</a>).</li>
+<li><code>wgsextract tools get rgatk</code> now installs rgatk 0.2.1, which is licensed under Apache-2.0 instead of GPL-3.0-or-later. With it, <code>call small --caller gatk</code> accepts BAM and CRAM files that have no read group and names their sample <code>sample</code>. It also reads a CRAM that only has a <code>.cram.bai</code> index (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2689" target="_blank" rel="noopener noreferrer">#2689, Rust GATK replacement</a>).</li>
+<li>The server's folder scan and import responses now have closed schemas: <code>LibraryScanFile</code>, <code>LibraryScanProposal</code>, <code>LibraryScanLimited</code>, <code>LibraryScanResult</code>, <code>LibraryQuickScan</code>, <code>LibraryScanProgress</code> and <code>LibraryImportItem</code>. The responses themselves are unchanged. An incomplete reply from the scan helper now fails the scan instead of leaving files out (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2839" target="_blank" rel="noopener noreferrer">#2839, generated Go response models</a>).</li>
+<li><code>call small</code>, its gVCF and <code>microarray make</code> now run fewer contigs at once when the available RAM can't hold one per thread. The calls are the same. The RAM estimate for bcftools follows the size of each contig, so an 8-thread run on hs38 is budgeted at 3.7 GiB instead of 8.25 GiB. <code>--no-parallel</code> now also makes the gVCF call one contig at a time, and the estimate covers whichever of the variant and gVCF passes needs more (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2976" target="_blank" rel="noopener noreferrer">#2976, running well on a 16 GB computer</a>).</li>
+<li>With less than 13 GiB of available RAM or Windows commit headroom, <code>reads align</code> and <code>reads realign</code> now also free minimap2's per-thread buffers after very long ONT reads. This applies to single-end reads with a saved <code>map-ont</code> index and upstream minimap2. On the 3,000 longest reads of a public HG002 sample, peak memory fell by about 0.7 GiB at four threads and the alignments were identical (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3040" target="_blank" rel="noopener noreferrer">#3040, minimap2 mapping memory</a>).</li>
+<li>Tools and command results now label <code>rgatk</code> Experimental. WGS Extract has not yet verified that its whole-genome results match Java GATK.</li>
+<li>With the optional compact bwa-mem3 build installed, <code>reads align</code> and <code>reads realign</code> can now map first, then mark duplicates and sort. They do this when running the steps together needs more memory than is free. For a 30× genome the estimate falls from about 17–20 GiB to 12 GiB. The records are the same, but the run needs more temporary disk space (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3056" target="_blank" rel="noopener noreferrer">#3056, compact bwa-mem3</a>).</li>
+</ul>
+<h2 id="new">New<a class="heading-anchor" href="#new" aria-label="Link to section">#</a></h2>
+<ul>
+<li><code>qc segments</code> now also reads microarray raw data files. Two files are compared at the markers they share, without a SNP panel; a microarray file and a VCF are compared at the panel sites the microarray covers. The block size adapts to the shared marker density, and files with too few shared markers are refused instead of reported as unrelated. Any two inputs with no called SNP in common are refused too, VCFs included. Segments gain a linear cM estimate (<code>length_cm</code>), with <code>--min-cm</code> to filter by it (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2161" target="_blank" rel="noopener noreferrer">#2161, shared segments</a>).</li>
+<li><code>qc segments</code> and <code>ancestry relate --segments</code> record the reference build and autosome lengths in each <code>summary.json</code>, so a result can be drawn without the original files (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2163" target="_blank" rel="noopener noreferrer">#2163, Shared DNA page</a>).</li>
+<li><code>ancestry relate --segments</code> finds the shared autosomal segments of every pair of VCF samples at a local SNP panel (<code>--segment-sites</code>), as <code>qc segments</code> does for one pair. <code>relate.pairs.tsv</code> gains each pair's segment count, totals and results file, or the reason the pair was skipped, and the Result Card links the files (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2164" target="_blank" rel="noopener noreferrer">#2164, segments for every pair</a>).</li>
+<li><code>lineage y</code> now accepts microarray files, such as 23andMe and AncestryDNA downloads, and places them on the Y tree with Clade Finder-style scoring. The file must establish its genome build and strand; uncertain calls stay unknown. Expect a broader branch than from sequencing (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2165" target="_blank" rel="noopener noreferrer">#2165, Clade Finder engine</a>).</li>
+<li><code>lineage y --cross-check</code> also scores Yleaf's evidence with Clade Finder-style scoring and records whether the two agree on each tree.</li>
+<li>Clade Finder-style reports list the best-scoring clade on another branch, to show how clear the placement is.</li>
+<li><code>lineage mt --closest</code> also ranks published mitogenomes from a gVCF, an all-sites VCF, a cFASTA or an hFASTA on the rCRS, without <code>--contamination</code>. Positions the file doesn't call are left out, and a VCF with variants only is declined with the reason (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2167" target="_blank" rel="noopener noreferrer">#2167, closest published mitogenomes</a>).</li>
+<li><code>lineage mt</code> accepts haploid consensus FASTA (<code>.hfna</code>), such as <code>consensus hfasta --target mt</code> writes (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2167" target="_blank" rel="noopener noreferrer">#2167, closest published mitogenomes</a>).</li>
+<li>On Linux ARM64, <code>call small --caller deepvariant</code> now runs the native <code>wgse-deepvariant</code> build without Docker when 0.4.2 or later is on <code>PATH</code> and <code>deepvariant_weights</code> is set. It calls the WGS model on the CPU. You build the package yourself for now, and WGS Extract never installs it. Otherwise the Docker image is used as before; <code>deepvariant_native = &quot;off&quot;</code> always uses it (<a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/deepvariant-arm64.md#native-build-without-docker" target="_blank" rel="noopener noreferrer">setup</a>, <a href="https://github.com/WGSExtract/wgsextract-cli/issues/3021" target="_blank" rel="noopener noreferrer">#3021, native DeepVariant on Linux ARM64</a>).</li>
+</ul>
+<h2 id="fixes">Fixes<a class="heading-anchor" href="#fixes" aria-label="Link to section">#</a></h2>
+<ul>
+<li>A failed or cancelled alignment of Ultima reads no longer leaves a new or partial duplicate metrics file beside the previous alignment (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/1125" target="_blank" rel="noopener noreferrer">#1125, full-size temporary files</a>).</li>
+<li><code>lineage y --engine clade-finder</code> now counts positive markers along the whole path from the root, not only at the clade itself. The old score favoured the ancestor with the most known SNPs: it placed HG002, a haplogroup J sample, at A0-T. Rerun results made with this engine in 0.18.0. A tie also names the deepest clade its candidates share (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2165" target="_blank" rel="noopener noreferrer">#2165, Clade Finder engine</a>).</li>
+<li><code>microarray to-vcf</code> now refuses a file whose header names more than one genome build, unless its coordinates match a known chip version exactly.</li>
+<li><code>microarray to-vcf</code> and <code>report hirisplex-s</code> now recognize a strand line however it is spaced, such as <code>#strand:reverse</code>. A header that states both strands no longer counts as forward (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2165" target="_blank" rel="noopener noreferrer">#2165, Clade Finder engine</a>).</li>
+<li><code>lineage y-str</code> no longer reports one value for both copies of DYS385, DYS459, YCAII, DYF395S1 or DYS413 when a few reads show a second value, or when there are too few reads to rule one out. Those copies are now <code>low_support</code>. Against lab typings of 562 men, wrong DYS385 values fell from 13 of 894 to 2 of 856 (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2166" target="_blank" rel="noopener noreferrer">#2166, Y-STR lab benchmark</a>).</li>
+<li><code>lineage mt --closest</code> on a BAM or CRAM no longer counts insertions, such as 309.1C and 315.1C, as differences: its heteroplasmy caller doesn't look for them, so a published mitogenome that has one could rank below a more distant one. The result lists the indels left out (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2167" target="_blank" rel="noopener noreferrer">#2167, closest published mitogenomes</a>).</li>
+<li>If an AADR installation is still running after 30 seconds, <code>data remove aadr</code> and <code>data remove microarray-targets</code> now leave the files in place and ask you to try again (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2294" target="_blank" rel="noopener noreferrer">#2294, concurrent removal</a>).</li>
+<li><code>reads sort</code> now reduces its automatic memory budget when other programs are using RAM. It may write more temporary files, but the sorted records stay the same. An explicit memory setting is unaffected by the new limit.</li>
+<li><code>reads align</code> and <code>reads realign</code> no longer suggest setting up bwa-mem2 when WGS Extract's own <code>wgse-bwa</code> is aligning. It is about as fast as bwa-mem2 or faster, and setting up bwa-mem2 would change which alignments <code>--aligner auto</code> writes (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3012" target="_blank" rel="noopener noreferrer">#3012, faster aligners on Mac</a>).</li>
+<li>Native DeepVariant 0.4.2 uses less memory when producing gVCF output. WGS runs with 0.4.2 or newer now get a smaller preflight memory estimate; ONT runs and older or unknown native versions keep the previous estimate. Earlier versions kept all parsed variant calls in memory during this step. The chr20 comparison produced byte-identical VCF and gVCF files. Whole-genome testing covered the updated postprocessing step, not a complete 0.4.2 package; other stages can still require more memory (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3021" target="_blank" rel="noopener noreferrer">#3021, Linux ARM64 qualification</a>).</li>
+<li>Native DeepVariant now stops if it cannot write or format a variant call. In affected gVCF runs, a full disk or a write error could leave calls missing from both the VCF and gVCF while reporting success. A formatting error could also silently omit calls in VCF-only runs. Fixed in native 0.4.2 (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3084" target="_blank" rel="noopener noreferrer">#3084, native output errors</a>).</li>
+</ul>
+<p>Affected native versions: macOS Apple Silicon 0.1.0, 0.1.1, 0.3.1, 0.4.0 and 0.4.1; Linux x86-64 0.2.0, 0.3.0, 0.3.1 and 0.4.0.</p>
+<ul>
+<li>On macOS 26 and later, repeated checks of a large download on a local exFAT drive now reuse its checksum during one run. WGS Extract checks the file again after any write, including one from another program with its modification time restored, and you can still eject the drive. FAT32 and network drives are checked in full each time (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3046" target="_blank" rel="noopener noreferrer">#3046, download verification</a>).</li>
+<li>On a local exFAT drive, aligning with a saved minimap2 index no longer reads the reference FASTA twice to verify it when the same run has already checked it and can tell that it has not changed (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3046" target="_blank" rel="noopener noreferrer">#3046, download verification</a>).</li>
+<li>On macOS, a path that spells a drive's name in different case, such as <code>/volumes/usb</code> for <code>/Volumes/USB</code>, no longer lets a changed download on an exFAT or network drive pass its checksum check (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3046" target="_blank" rel="noopener noreferrer">#3046, download verification</a>).</li>
+<li><code>lineage mt --contamination</code> warns about low read depth near mitochondrial position <code>1</code> or <code>16,569</code> even when only one of the two is affected, and names the affected end.</li>
+<li>Native DeepVariant 0.4.2 now stops if it cannot read back the calls it wrote while creating a gVCF. It also checks for missing or damaged reference-block files and stops on unreadable call records. Previously, a run could report success with missing calls in both the VCF and gVCF (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3084" target="_blank" rel="noopener noreferrer">#3084, missing calls</a>).</li>
+<li>Native DeepVariant also stops on read errors while combining phased reads. Previously, it could use incomplete phasing information without reporting the error.</li>
+<li>Native DeepVariant now stops on write errors during variant calling. Previously, a full disk could leave files incomplete while the run still reported success. Variant calls could be missing from the VCF and gVCF, and reference blocks from the gVCF. Fixed in native 0.4.2 (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3084" target="_blank" rel="noopener noreferrer">#3084, native output errors</a>).</li>
+</ul>
+<p>Affected native versions: macOS Apple Silicon 0.1.0, 0.1.1, 0.3.1, 0.4.0 and 0.4.1; Linux x86-64 0.2.0, 0.3.0, 0.3.1 and 0.4.0.</p>
+<ul>
+<li>Standalone native trio runs now stop if intermediate results are missing, unreadable or cannot be written completely. WGS Extract's single-sample commands are not affected by this trio-specific fix.</li>
+<li>Native DeepVariant now stops if a full disk or a write error leaves incomplete read-phasing results. Previously, ONT calls could have incorrect phased genotype orientation or phase-set boundaries without an error; variant presence and unphased alleles were unchanged. This affects Linux <code>call small --caller deepvariant --model-type ONT_R104</code>, standalone native ONT or PacBio runs, and direct postprocessing with read phasing. Ordinary WGS runs without read phasing are not affected. Fixed in native 0.4.2 (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3084" target="_blank" rel="noopener noreferrer">#3084, native output errors</a>).</li>
+</ul>
+<p>Affected native versions: Linux x86-64 0.3.0, 0.3.1 and 0.4.0; macOS Apple Silicon 0.3.1, 0.4.0 and 0.4.1.</p>
+<ul>
+<li>Native DeepVariant now stops if an intermediate file loses records between steps, or if the hidden <code>.wgse-count</code> file that would show the loss is missing. An interrupted <code>call small --caller deepvariant</code> repeats a step whose count files are gone. If you run the steps of <code>wgse-deepvariant</code> yourself, copy the <code>.wgse-count</code> files with the data, and pass <code>--allow_missing_record_counts=true</code> only for files from an older version (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3087" target="_blank" rel="noopener noreferrer">#3087, incomplete intermediate files</a>).</li>
+<li>Native DeepVariant now stops immediately if it cannot read an alignment, reference or population variant file, and reports the file and region. Previously, some damaged CRAM inputs could produce a successful run with missing calls. WGS Extract already rejects inputs with a missing end marker, but that check does not detect damage inside the file. Tested damaged BAM inputs already failed at close; they now fail at the read error instead. Fixed in native 0.4.2 (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3088" target="_blank" rel="noopener noreferrer">#3088, native input read errors</a>).</li>
+</ul>
+<p>Affected native versions: macOS Apple Silicon 0.1.0, 0.1.1, 0.3.1, 0.4.0 and 0.4.1; Linux x86-64 0.2.0, 0.3.0, 0.3.1 and 0.4.0.</p>
+<ul>
+<li>WGS Extract now detects changes made through an open memory mapping when checking a download against its recorded checksum. On Windows, it reads the file again on each check (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3096" target="_blank" rel="noopener noreferrer">#3096, download checksums</a>).</li>
+<li>Aligning Ultima reads now fails if the BAM that GATK or <code>rgatk</code> writes is cut short. It could report success for a BAM, or with <code>rgatk</code> or on Windows a CRAM, with reads missing (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3099" target="_blank" rel="noopener noreferrer">#3099, incomplete alignments</a>).</li>
+<li>Native DeepVariant now stops if it cannot query or read the panel of normals during somatic filtering. Previously a missing index could leave variants marked <code>PASS</code> (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3100" target="_blank" rel="noopener noreferrer">#3100, panel lookup errors</a>).</li>
+<li>Uninstalling no longer leaves saved tool versions in <code>~/.cache/wgsextract</code>. They are now kept with the install and removed with it. Files that 0.18.0 or 0.18.1 left in <code>~/.cache/wgsextract/tool-versions</code> are no longer used and can be deleted (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3104" target="_blank" rel="noopener noreferrer">#3104, uninstall leftovers</a>).</li>
+</ul>
+<h2 id="desktop-app">Desktop app<a class="heading-anchor" href="#desktop-app" aria-label="Link to section">#</a></h2>
+<h3 id="added">Added<a class="heading-anchor" href="#added" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>New UI:</strong> Shared DNA results show the total in cM with the method used to estimate it, a chart of all 22 autosomes and a table of the shared segments. Start a comparison from <em>Compare with a relative's file</em> on a person's page, from a pair in a relatedness result, from two people selected in the Library, or from <em>Shared DNA segments</em> in Tasks. The relative's file doesn't have to be in the Library (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2163" target="_blank" rel="noopener noreferrer">#2163, Shared DNA page</a>).</li>
+<li>The Relatedness tool can also list the DNA segments each pair of VCF samples shares, at a SNP panel you choose (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2164" target="_blank" rel="noopener noreferrer">#2164, segments for every pair</a>).</li>
+<li><strong>Y haplogroup</strong> now accepts microarray files, and can cross-check Yleaf's result with Clade Finder-style scoring (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2165" target="_blank" rel="noopener noreferrer">#2165, Clade Finder engine</a>).</li>
+</ul>
+<h3 id="changed-1">Changed<a class="heading-anchor" href="#changed-1" aria-label="Link to section">#</a></h3>
+<ul>
+<li>Shared segment comparison now accepts microarray files as well as VCFs (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2161" target="_blank" rel="noopener noreferrer">#2161, shared segments</a>).</li>
+<li>The mtDNA haplogroup tool's "Closest published mitogenomes" option also works on a gVCF, all-sites VCF or cFASTA, without the contamination check (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2167" target="_blank" rel="noopener noreferrer">#2167, closest published mitogenomes</a>).</li>
+</ul>
+<h3 id="fixed">Fixed<a class="heading-anchor" href="#fixed" aria-label="Link to section">#</a></h3>
+<ul>
+<li>In German, French and Brazilian Portuguese, about 100 messages that still appeared in English are now translated. They include job steps and history, batch results, conversion status, microarray upload instructions, file picker errors and time and space estimates.</li>
+<li>A job removed while the New UI is reconnecting no longer stays in the job list, and reconnecting reads the list once instead of several times.</li>
+<li>Stop a tool form from resetting, and dropping your choices, when the Library finishes loading. A form for a linked file now appears once the Library has loaded.</li>
+<li>Show one current-source marker in the file picker. If a filter hides the selected file, keep the marker on the person.</li>
+<li>Give files the full width of the person page when there are no task suggestions, without removing the link to more tasks.</li>
+<li>On Windows ARM64, where the CLI can't be installed yet, setup now stops before it creates the Pixi folders <code>%LOCALAPPDATA%\WGSExtractPixi</code> and <code>~\.pixi</code>. Uninstalling the app didn't remove them (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2951" target="_blank" rel="noopener noreferrer">#2951, Windows ARM64 app</a>).</li>
+<li>On ReFS drives, the Library no longer treats a lab file as generated, and so deletable, because it shares an older Windows file index with a generated file. Deleting a generated file no longer removes a BAM, CRAM or variant index that such a file still needs. For the same reason, app setup no longer skips updated app files, and the Library no longer rescans everything at each start (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/2995" target="_blank" rel="noopener noreferrer">#2995, ReFS file identities</a>).</li>
+<li>On Windows, uninstall now keeps folders replaced by links during cleanup. It reports locked links and cloud placeholders so you can check what remains.</li>
+<li>On Windows, uninstalling after using the app no longer reports that some files were kept because of the empty lock files saved with result cards (<a href="https://github.com/WGSExtract/wgsextract-cli/issues/3104" target="_blank" rel="noopener noreferrer">#3104, uninstall leftovers</a>).</li>
+</ul>
+<p><strong>Full changelog:</strong> <a href="https://github.com/WGSExtract/wgsextract-cli/compare/v0.17.2...v0.18.2" target="_blank" rel="noopener noreferrer">https://github.com/WGSExtract/wgsextract-cli/compare/v0.17.2...v0.18.2</a></p>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/release-notes/v0.18.2.md">docs/release-notes/v0.18.2.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../../releases.html" aria-current="page">Releases</a></li>
+        <li><a href="../../about.html">About</a></li>
+        <li><a href="../../credits.html">Credits</a></li>
+        <li><a href="../../history.html">History</a></li>
+        <li><a href="../../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
