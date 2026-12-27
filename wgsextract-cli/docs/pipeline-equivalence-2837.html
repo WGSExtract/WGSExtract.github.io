@@ -84,8 +84,47 @@
 <p>The same revision ran with the existing native Windows ARM64 Pixi environment (samtools, bcftools and HTSlib 1.24). The three native executables were resolved directly. Each was probed once across cold, in-memory and persisted version lookups.</p>
 <p>On a 1.2% genomic-span HG002 slice, bcftools 1.24 used the uppercase stage after normalization and indexed during sort without <code>--threads</code>. All 158,665 decoded VCF records and indexed retrieval matched the macOS ARM64 bcftools 1.25 result.</p>
 <p>On the public HG002 35× case-study chr20 BAM, a 773,330-base slice passed before sorting the complete chromosome file. The separate sort and index took 75.95 s; <code>run_sort</code> with threaded decode and inline indexing took 45.67 s. The two paths matched all 19,467,155 ordered SAM records, 197 non-program header lines, and 213,482 records read through the new indexes. The comparator ignored only per-record auxiliary tag order. This is a chromosome comparison, not a whole-genome read sort.</p>
+<h2 id="before-and-after-2815-on-complete-public-files">Before and after #2815 on complete public files<a class="heading-anchor" href="#before-and-after-2815-on-complete-public-files" aria-label="Link to section">#</a></h2>
+<p>On 2026-12-26, two source trees ran on the same macOS ARM64 machine and public inputs: <code>e4312dc0a</code> (the parent of #2815, the CLI performance changes) and <code>f780d6f25</code> (current <code>main</code>). Both used one locked Pixi environment with samtools, bcftools and HTSlib 1.25, so only the CLI code differed. Each full run followed a passing 1.2% slice and an exit-66 alert test through <code>scripts/longrun.py</code>, in a two-core lease. The machine was busy with other work, so compare CPU time before wall time.</p>
+<h3 id="hg002-vcf">HG002 VCF<a class="heading-anchor" href="#hg002-vcf" aria-label="Link to section">#</a></h3>
+<p>The input was PacBio's public Revio <a href="https://downloads.pacbcloud.com/public/revio/2024Q4/WGS/GIAB_trio/HG002_rep1/analysis/v3.0.2/" target="_blank" rel="noopener noreferrer">HG002 replicate 1 small-variant VCF</a> (2024Q4 release, analysis v3.0.2, SHA-256 <code>3b3046a9…a3c58</code>): 7,156,106 records on 25 contigs, unfiltered. The reference was hs38 (SHA-256 <code>3006daf6…e34d57</code>) and ClinVar was the complete GRCh38 file dated 2026-11-15 (4,620,758 records).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Step</th><th>Records</th><th>Wall before / after</th><th>CPU before / after</th><th>Peak disk before / after</th></tr></thead>
+<tbody>
+<tr><td><code>_normalize_query</code></td><td>7,271,814</td><td>223.8 / 100.8 s</td><td>194.9 / 136.5 s</td><td>3.77 / 0.68 GiB</td></tr>
+<tr><td><code>annotate clinvar</code></td><td>7,271,831</td><td>531.8 / 540.5 s</td><td>539.1 / 508.3 s</td><td>5.27 / 1.90 GiB</td></tr>
+</tbody>
+</table></div>
+<p>Ordered <code>bcftools view -H</code> output was byte-identical for the normalized query and for the annotated, pathogenic (103 records) and conflict (212 records) files. Headers matched after dropping bcftools and WGS Extract command lines, and so did indexed retrieval over the slice windows. Compressed sizes differed by less than 70 bytes.</p>
+<h3 id="hg00096-whole-genome-reads">HG00096 whole-genome reads<a class="heading-anchor" href="#hg00096-whole-genome-reads" aria-label="Link to section">#</a></h3>
+<p>The input was the 1000 Genomes low-coverage <a href="https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000_genomes_project/data/GBR/HG00096/alignment/" target="_blank" rel="noopener noreferrer">HG00096 CRAM</a> on GRCh38 with decoys and HLA contigs (4.42 GB, 154,183,879 records, 3,366 contigs). Its MD5 matched the project's index file, and every contig MD5 matched the FASTA. <code>reads sort --region</code> ran three times, each on a BED of complete contigs, because the shared machine could not reserve the roughly 17 GB of disk a one-pass sort needs. Each CRAM sort merged 10 spill files and two in-memory blocks.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Complete contigs</th><th>Records</th><th>Wall before / after</th><th>CPU before / after</th></tr></thead>
+<tbody>
+<tr><td>chr1-chr5</td><td>53,683,525</td><td>309.9 / 287.2 s</td><td>301.8 / 321.9 s</td></tr>
+<tr><td>chr6-chr12</td><td>50,185,161</td><td>130.8 / 150.5 s</td><td>235.7 / 270.6 s</td></tr>
+<tr><td>chr13-chrY, chrM, all others</td><td>50,184,175</td><td>184.7 / 191.9 s</td><td>294.0 / 299.1 s</td></tr>
+</tbody>
+</table></div>
+<p>BAM writing used each version's own <code>run_sort</code> commands on the same CRAM: one-thread decoding, then a separate index pass before; threaded decoding with an inline index after. This tests the generated pipelines, not the <code>reads sort</code> wrapper with a BAM input. No spill count was logged.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Complete contigs</th><th>Records</th><th>Wall before / after</th><th>CPU before / after</th></tr></thead>
+<tbody>
+<tr><td>chr1-chr4</td><td>44,598,250</td><td>248.6 / 192.8 s</td><td>399.1 / 340.7 s</td></tr>
+<tr><td>chr5-chr9</td><td>38,905,892</td><td>145.8 / 140.8 s</td><td>270.7 / 269.0 s</td></tr>
+<tr><td>chr10-chr16</td><td>38,667,350</td><td>139.9 / 137.5 s</td><td>263.0 / 259.0 s</td></tr>
+<tr><td>chr17-chrY, chrM, all others</td><td>31,881,369</td><td>121.4 / 120.8 s</td><td>227.8 / 226.4 s</td></tr>
+</tbody>
+</table></div>
+<p>For every CRAM and BAM group, the SAM text of all records was byte-identical before and after, in order and with all tags. Headers without <code>@PG</code> lines, <code>samtools checksum -a</code> and indexed retrieval also matched, and <code>samtools quickcheck</code> passed. The groups for each format plus 131,018 unplaced reads add up to the whole file. The unplaced reads were not in the full sorts; an unrestricted <code>reads sort</code> of the slice covered 1,578 of them and matched.</p>
+<p>Against the input, <code>samtools checksum -a</code> matched in every column except the mate fields of two read pairs (one near chr2:238,576,031 and one near chr21:45,499,481). Their template length changed by one base (for example, 13 to 14). A plain <code>samtools view -C</code> of the same reads makes the same change, so it comes from writing CRAM with samtools 1.25, not from the sort, and both CLI versions share it. BAM output kept the original values.</p>
+<p>Peak stage RSS was 2.7 GiB for CRAM and 2.1 GiB for BAM, and work-disk use peaked at 4.7 and 5.8 GiB. At two threads on this busy machine, the new version used 2% to 15% more CPU for CRAM and was not clearly faster. Its BAM pipelines used no more CPU and were slightly faster.</p>
 <h2 id="remaining-work">Remaining work<a class="heading-anchor" href="#remaining-work" aria-label="Link to section">#</a></h2>
-<p>The whole-genome BAM/CRAM pipelines and the complete gnomAD population table still need comparisons. Comparing the complete unfiltered HG002 input needs the reference with its additional scaffolds.</p>
+<ul>
+<li><strong>One-pass whole-genome sort:</strong> a 30x BAM or CRAM, including unplaced reads, needs a host with at least 300 GB of free local SSD.</li>
+<li><strong>Complete gnomAD population table:</strong> building it streams 877 GB, about 17 hours at this machine's 14 MB/s.</li>
+<li><strong>Original HG002 VCF with extra scaffolds:</strong> its complete comparison needs that file and the GIAB v3 reference. No public VCF checked for this run has records on those scaffolds.</li>
+</ul>
 <p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/pipeline-equivalence-2837.md">docs/pipeline-equivalence-2837.md</a></p>
       </article>
     </div>

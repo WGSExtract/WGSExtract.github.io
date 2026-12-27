@@ -84,7 +84,7 @@
 <ul>
 <li><code>ubuntu_ci.yml</code>, <code>windows_ci.yml</code>, <code>macos_ci.yml</code>, and <code>linux_arm64.yml</code> (full test suites; these workflows also run nightly on <code>main</code>).</li>
 <li><code>linux_aligners.yml</code>, <code>macos_aligners.yml</code>, <code>linux_deepvariant.yml</code>, <code>macos_deepvariant.yml</code>, and <code>macos_clair3.yml</code> (build/test only; no native tool releases).</li>
-<li><code>gui-tauri-installer.yml</code> (Windows install/uninstall lifecycle) and <code>gui-distribution.yml</code> (signed installers and <code>latest.json</code> as artifacts).</li>
+<li><code>gui-tauri-installer.yml</code> (Windows x64 install/uninstall lifecycle; its ARM64 run is <a href="../app/devdocs/distribution.html#windows-installer-lifecycle-test">on demand</a>) and <code>gui-distribution.yml</code> (signed installers and <code>latest.json</code> as artifacts).</li>
 <li><code>pharmcat_e2e.yml</code>, <code>gkl_windows.yml</code>, <code>gatk_windows.yml</code>, and <code>cli_smoke.yml</code> (package and real-data benchmark smoke).</li>
 <li><code>install_lab.yml</code>, after GUI distribution succeeds. It receives the distribution run ID and exercises those installers against the candidate CLI from the tree, with Windows negative controls. The publicly pinned CLI install is tested after publication (section 3).</li>
 </ul>

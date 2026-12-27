@@ -9485,7 +9485,7 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM, CRAM, VCF, or cFASTA with chrM/MT.</td>
+<td>BAM, CRAM, VCF, cFASTA, or hFASTA with chrM/MT.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -9534,7 +9534,7 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td><code>int | None</code></td>
 <td><code>None</code></td>
 <td><code>--closest</code></td>
-<td>Rank the N closest mitoLEAF Table S4 records (the CLI's bare --closest means 10); needs <code>contamination</code> on a BAM/CRAM and the installed table (<code>data get mitoleaf</code> or <code>download</code>). Writes <code>closest_mitogenomes.tsv</code> and <code>details.closest_mitogenomes</code>; rules in docs/mitochondrial-comparison.md.</td>
+<td>Rank the N closest mitoLEAF Table S4 records (the CLI's bare --closest means 10); needs <code>contamination</code> on a BAM/CRAM, or an all-sites VCF, gVCF or consensus FASTA, on the rCRS, and the installed table (<code>data get mitoleaf</code> or <code>download</code>). Writes <code>closest_mitogenomes.tsv</code> and <code>details.closest_mitogenomes</code>; rules in docs/mitochondrial-comparison.md.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>

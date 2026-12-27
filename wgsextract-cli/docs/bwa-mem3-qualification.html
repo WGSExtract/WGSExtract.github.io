@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/bwa-mem3-qualification.html">
+  <title>bwa-mem3 qualification | WGS Extract</title>
+  <meta name="description" content="bwa-mem3 qualification">
+  <meta property="og:title" content="bwa-mem3 qualification | WGS Extract">
+  <meta property="og:description" content="bwa-mem3 qualification">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/bwa-mem3-qualification.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">bwa-mem3 qualification</span></nav>
+      <article class="doc">
+<h1 id="bwa-mem3-qualification">bwa-mem3 qualification</h1>
+<p><code>scripts/bwa_mem3_qualification.py</code> maps the same read pairs with bwa-mem3, BWA-MEM2 and BWA, then compares every SAM record and, when given truth files, the variant calls. It never fetches inputs. bwa-mem3 stays Experimental until a full genome passes (#3052).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Mode</th><th>Command</th></tr></thead>
+<tbody>
+<tr><td><code>mem3</code></td><td><code>bwa-mem3 mem</code></td></tr>
+<tr><td><code>mem3-as-mem2</code></td><td><code>bwa-mem3 mem --compat=bwa-mem2</code></td></tr>
+<tr><td><code>mem3-as-bwa</code></td><td><code>bwa-mem3 mem --compat=bwa-mem</code></td></tr>
+<tr><td><code>compact-as-bwa</code></td><td><code>wgse-bwa-mem3-compact mem --compat=bwa-mem</code></td></tr>
+<tr><td><code>mem2</code></td><td><code>bwa-mem2 mem</code></td></tr>
+<tr><td><code>bwa</code></td><td><code>bwa mem</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="what-it-compares">What it compares<a class="heading-anchor" href="#what-it-compares" aria-label="Link to section">#</a></h2>
+<ul>
+<li><strong>Records.</strong> <code>records_sha256</code> covers every alignment line in input order, with all tags. <code>sam_sha256</code> also covers the header, without <code>@PG</code>; it is the hash used by <code>native/bench</code> and the <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/native/bwa-mem3/compact/README.md" target="_blank" rel="noopener noreferrer">compact build's measurements</a>.</li>
+<li><strong>Differences.</strong> Where the hashes differ, records are paired by read and mate, and each differing field or tag is counted. Two tags are left out where only one side writes them: <code>HN</code> (bwa-mem3's own) and <code>MQ</code> (absent from BWA-MEM2). <code>result.json</code> keeps the first 20 examples.</li>
+<li><strong>Calls.</strong> bcftools with the default caller's SNP and indel settings, scored by position and allele inside the truth BED, not by genotype. Duplicates are not marked. A slice calls every distinct record set. A full run calls once for modes whose records agree in all columns before the tags.</li>
+</ul>
+<h2 id="run-it">Run it<a class="heading-anchor" href="#run-it" aria-label="Link to section">#</a></h2>
+<p>Start with two slices of 1–2% of the reads: whole-genome pairs for run time and memory, and one region at full depth for calls. Extract the region's pairs from a public 30x BAM with <code>samtools view</code>, <code>collate</code> and <code>fastq</code>.</p>
+<pre><code class="language-sh">common=(--bwa &quot;$(command -v bwa)&quot; --bwa-mem2 &quot;$(command -v bwa-mem2)&quot;
+  --bwa-mem3 &quot;$mem3&quot; --compact &quot;$compact&quot; --index &quot;$ref/hs38.fa&quot;
+  --pins pins.sha256 --threads 16 --lease --notify &quot;$agent&quot;)
+truth=(--fasta hs38.fa.gz --truth-vcf &quot;$truth_vcf&quot; --truth-bed &quot;$truth_bed&quot;)
+
+python -m scripts.bwa_mem3_qualification slice &quot;${common[@]}&quot; \
+  --r1 5m_R1.fastq.gz --r2 5m_R2.fastq.gz --pairs 5000000 --output out/mem3/sizing
+python -m scripts.bwa_mem3_qualification slice &quot;${common[@]}&quot; &quot;${truth[@]}&quot; \
+  --r1 chr20_R1.fastq.gz --r2 chr20_R2.fastq.gz --pairs 3866702 \
+  --region chr20:10000001-40000000 --output out/mem3/depth
+python -m scripts.bwa_mem3_qualification full &quot;${common[@]}&quot; &quot;${truth[@]}&quot; \
+  --r1 HG002_R1.fastq.gz --r2 HG002_R2.fastq.gz --pairs 355791257 \
+  --slice-from out/mem3/sizing --slice-from out/mem3/depth --output out/mem3/full</code></pre>
+<p><code>pins.sha256</code> has <code>sha256sum</code> lines for every index file, read file and truth file. The driver refuses an input without a matching pin. The index pins are in <code>native/bench/data.tsv</code>. <code>plan.json</code> records the checked SHA-256 of every input, so an output directory can't be resumed after an input and its pin change.</p>
+<p>The full run refuses to start unless both slices passed with the same mappers, modes, threads, batch size, and index and reference contents: one of whole-genome pairs, run without <code>--region</code>, and one of a region's pairs, run with <code>--region</code> and the truth files. One slice can't stand for both, and they must map different reads. It follows the <a href="developer_setup.html#long-run-benchmark-drivers">long-run rules</a>: rerun the same command to resume after a failure. Finished steps are kept.</p>
+<p><code>--lease</code> runs each step under its own <code>agent-coord</code> lease, sized from the index files the mapper loads. With hs38 and <code>-K 100000000</code> that is about 15 GiB for bwa-mem3, 20 GiB for BWA-MEM2, and 10–11 GiB each for the compact build and BWA. Use <code>--mode</code> to leave out mappers that do not fit. Every mode that runs must have another to be compared with, or the driver refuses: <code>mem3-as-mem2</code> needs BWA-MEM2 or BWA.</p>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/bwa-mem3-qualification.md">docs/bwa-mem3-qualification.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>
