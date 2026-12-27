@@ -37,7 +37,7 @@
       <article class="doc">
 <h1><code>wgsextract ancestry relate</code></h1>
 <p class="doc-lede">Check sex, kinship and continental ancestry with somalier.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract ancestry relate [-h] [--require-pair] [--sites SITES] [--ped PED] [--pedigree-record INPUT,FATHER,MOTHER,SEX] [--ancestry | --no-ancestry] [--format {tsv,parquet}] FILE [FILE ...]</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract ancestry relate [-h] [--require-pair] [--sites SITES] [--ped PED] [--pedigree-record INPUT,FATHER,MOTHER,SEX] [--ancestry | --no-ancestry] [--segments] [--segment-sites SEGMENT_SITES] [--segment-min-cm SEGMENT_MIN_CM] [--format {tsv,parquet}] [--help-all] FILE [FILE ...]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>FILE</code></dt><dd>BAMs, CRAMs, VCFs or saved .somalier sketches.</dd>
 <dt><code>--require-pair</code></dt><dd>Require two or more samples; a joint VCF can supply both.</dd>
@@ -45,13 +45,19 @@
 <dt><code>--ped PED</code></dt><dd>PED/FAM file to check expected kinship and sex.</dd>
 <dt><code>--pedigree-record PEDIGREE_RECORDS</code></dt><dd>Repeatable alternative to --ped.</dd>
 <dt><code>--ancestry, --no-ancestry</code></dt><dd>Predict superpopulation (auto with installed 1000 Genomes sketches).</dd>
+<dt><code>--segments</code></dt><dd>Also find each pair&#x27;s shared segments, as qc segments does (VCF inputs only).</dd>
+<dt><code>--segment-sites SEGMENT_SITES</code></dt><dd>Local SNP sites VCF to compare segments at; required with --segments.</dd>
+<dt><code>--segment-min-cm SEGMENT_MIN_CM</code></dt><dd>Minimum estimated segment length in cM (default: at least 6 Mb instead).</dd>
 <dt><code>--format {tsv, parquet}</code></dt><dd>Table format; Parquet needs pyarrow.</dd></dl>
+<h2>Advanced options</h2>
+<dl class="options"><dt><code>--segment-block-size SEGMENT_BLOCK_SIZE</code></dt><dd>Segment block width in bases (100000); a sparse panel needs wider blocks.</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract ancestry relate me.cram</code></pre>
 <pre><code>wgsextract ancestry relate child.cram mother.cram father.cram --ped trio.ped</code></pre>
 <pre><code>wgsextract ancestry relate me.cram somalier/cousin.somalier --no-ancestry</code></pre>
-<h2>Output</h2><p>relate.samples.tsv, relate.pairs.tsv, HTML and somalier/ sketches. See docs/relate.md.</p>
+<pre><code>wgsextract ancestry relate a.vcf.gz b.vcf.gz c.vcf.gz --segments --segment-sites panel.vcf.gz</code></pre>
+<h2>Output</h2><p>relate.samples.tsv, relate.pairs.tsv, HTML and somalier/ sketches; --segments adds a segments_*/ folder with one folder per pair. See docs/relate.md.</p>
 <h2>Required tools</h2><p>bcftools, samtools, somalier</p>
 <h2>Optional tools</h2><p>bgzip, tabix</p>
 <h2>Certification</h2><p><a href="../reference/certification.html#command-ancestry-relate">Tested</a>: Relatedness inputs and output checked on fixture genotypes.</p>

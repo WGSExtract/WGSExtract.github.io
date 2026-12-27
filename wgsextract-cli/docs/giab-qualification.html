@@ -48,6 +48,7 @@
 <p><code>chrXY_v1.0</code> was published for GRCh38 only. The HG002 Q100 assembly is the basis of the truth, not the reference to align reads to. Align and call against the exact reference for each case; do not lift calls or BEDs from one assembly to another. Treat v5.0q as a draft as specified by GIAB. Its structural variant VCF and BED are separate inputs for Truvari with <code>--refine</code>; this small-variant workflow does not score SVs.</p>
 <h2 id="prepare-inputs">Prepare inputs<a class="heading-anchor" href="#prepare-inputs" aria-label="Link to section">#</a></h2>
 <p>Use the locked Pixi environment for WGS Extract, bcftools and samtools. Run the driver on Linux or macOS. Install hap.py with RTG Tools <code>vcfeval</code> separately, record both versions, and disable RTG usage reporting. For instance, hap.py 0.3.15 with RTG Tools 3.13 can run in an offline container. The script accepts paths to the installed executables (or to a wrapper) via <code>--happy</code> and <code>--rtg</code>.</p>
+<p>hap.py has no Linux ARM64 or Apple silicon build. On those hosts, add <code>--comparator vcfeval</code> to run RTG Tools directly; only RTG Tools (Java) needs installing. RTG reads its memory limit from <code>RTG_MEM</code>, for example <code>RTG_MEM=3G</code>. Compare callers with the same comparator: indel F1 in diploid regions differed by about 0.01 between the two (see <a href="#comparators">Comparators</a>).</p>
 <p>Choose a shared writable cache outside worktrees. <code>fetch</code> is the only qualification step that downloads files; it verifies the checksum of each download before use. The [qualification manifest][manifest] pins exact URLs and checksums for references, truth, indexes and selected GIAB v3.6 BEDs. Scoring verifies the unpacked FASTA and its index against pinned checksums. If the unpacked FASTA no longer matches, remove it from the cache and run <code>fetch</code> again to extract and index a clean copy. Allow disk for the compressed archives and unpacked, indexed FASTAs.</p>
 <pre><code class="language-sh">cache=&quot;$HOME/scratch/giab&quot;
 case_id=xy-grch38  # Or q100-grch38 or q100-chm13.
@@ -73,7 +74,52 @@ pixi run bcftools index -t out/giab/query/HG002.vcf.gz</code></pre>
   --output out/giab/xy-slice --notify &quot;$agent&quot;</code></pre>
 <p>The scorer checks query contig lengths and VCF REF alleles, clips the assessment BED, and calls hap.py with <code>vcfeval</code>, male sex, and PASS scoring. <code>slice/happy.metrics.tsv</code> reports SNP and indel precision, recall and F1, counts and assessed bases for each nonempty region. The HG002 ploidy strata are diploid autosomes (Q100 only), diploid chrX PAR, haploid non-PAR chrX and haploid non-PAR chrY. The Y PAR is not counted a second time. Each ploidy row also has difficult and not-difficult subsets where covered by the matching GIAB v3.6 tracks. The rows overlap: do not sum them to obtain an overall result. Blank metrics are undefined rather than zero. The v5.0q CHM13 benchmark has no confident bases in the X PAR, so <code>q100-chm13</code> reports no diploid chrX row; use the GRCh38 cases to check the PAR.</p>
 <p><code>query-ploidy.json</code> separately counts PASS non-reference GTs by expected ploidy in the assessed regions. Homozygous diploid encodings such as <code>1/1</code> in a haploid region get their own count; heterozygous non-PAR calls are unexpected. Use this audit alongside the allele comparison: hap.py can expand haploid X genotypes during preprocessing.</p>
+<h3 id="comparators">Comparators<a class="heading-anchor" href="#comparators" aria-label="Link to section">#</a></h3>
+<p><code>--comparator vcfeval</code> writes <code>slice/vcfeval.metrics.tsv</code> with the same columns and rows as the hap.py table, and <code>vcfeval-status.json</code> with the raw counts. Read it with these differences in mind:</p>
+<ul>
+<li>It counts VCF records as each caller wrote them; hap.py first splits and left-aligns them. A record is an indel when a called allele changes length, so MNPs count as SNPs.</li>
+<li>Each record belongs to the region holding its POS. <code>QUERY.UNK</code> in a region row counts calls outside the confident bases; hap.py's region rows cover confident bases only. Neither affects precision, recall or F1.</li>
+<li><code>FP.gt</code> counts false positives that share an allele with the truth but have the wrong genotype, such as <code>0/1</code> in a haploid region. <code>1</code> and <code>1/1</code> match.</li>
+<li>vcfeval leaves out variants with an allele longer than 1,000 bp and those in regions too complex to compare. <code>vcfeval-status.json</code> counts the confident ones as <code>SKIPPED</code> and <code>HARD</code>; they are in no total, so check both are small.</li>
+</ul>
 <p>For a full run, first record a passing, representative sizing slice with the same benchmark, caller and comparator. Give the <code>run</code> command the genome-wide VCF in a new output directory, replace <code>--region</code> with <code>--slice-from out/giab/xy-slice</code>, and use the [long-run procedure][longrun] to reserve compute and disk. The driver records the query hash, benchmark version and comparison command; <code>metrics.json</code> records its wall time and peak RSS. If the comparator runs in Docker, measure its memory separately: the driver's RSS does not account for processes started by the Docker daemon. Record caller time and peak RSS separately. Publish per-region counts, precision, recall and F1, noting the alignment platform, tool versions and whether the measurement was a slice or a full run.</p>
+<h2 id="results">Results<a class="heading-anchor" href="#results" aria-label="Link to section">#</a></h2>
+<p><strong>Measured</strong> on 2026-12-26 on Linux ARM64 with RTG Tools 3.13 (<code>--comparator vcfeval</code>). Reads: Google's public HG002 NovaSeq PCR-free 35x BAM, aligned with bwa mem to the GRCh38 no-alt analysis set. Callers: bcftools 1.25 with <code>call small</code> defaults and <code>--ploidy GRCh38</code>, and native DeepVariant 1.10.0 (WGS model). The DeepVariant calls reuse one set of make_examples and call_variants output; "haploid" adds <code>--haploid_contigs</code> and the PAR BED at postprocess_variants, as <code>call small</code> does for a male sample, and "diploid" leaves them out.</p>
+<h3 id="giab-chrxy-v10-full-chrx-and-chry">GIAB chrXY v1.0, full chrX and chrY<a class="heading-anchor" href="#giab-chrxy-v10-full-chrx-and-chry" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Region (ploidy)</th><th>Type</th><th>Truth variants</th><th>Caller</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+<tbody>
+<tr><td>chrX PAR (2)</td><td>SNP</td><td>4,904</td><td>bcftools</td><td>0.9076</td><td>0.9590</td><td>0.9326</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant</td><td>0.9956</td><td>0.9847</td><td>0.9901</td></tr>
+<tr><td></td><td>indel</td><td>1,467</td><td>bcftools</td><td>0.8731</td><td>0.8555</td><td>0.8642</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant</td><td>0.9780</td><td>0.9380</td><td>0.9576</td></tr>
+<tr><td>chrX non-PAR (1)</td><td>SNP</td><td>80,840</td><td>bcftools</td><td>0.9756</td><td>0.9831</td><td>0.9793</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant, haploid</td><td>0.9990</td><td>0.9774</td><td>0.9881</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant, diploid</td><td>0.9864</td><td>0.9701</td><td>0.9782</td></tr>
+<tr><td></td><td>indel</td><td>21,917</td><td>bcftools</td><td>0.9665</td><td>0.9471</td><td>0.9567</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant, haploid</td><td>0.9959</td><td>0.9552</td><td>0.9751</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant, diploid</td><td>0.9629</td><td>0.9301</td><td>0.9462</td></tr>
+<tr><td>chrY non-PAR (1)</td><td>SNP</td><td>1,698</td><td>bcftools</td><td>0.7993</td><td>0.8316</td><td>0.8151</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant, haploid</td><td>0.9180</td><td>0.8074</td><td>0.8591</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant, diploid</td><td>0.4961</td><td>0.7986</td><td>0.6120</td></tr>
+<tr><td></td><td>indel</td><td>889</td><td>bcftools</td><td>0.8947</td><td>0.8673</td><td>0.8808</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant, haploid</td><td>0.9832</td><td>0.8515</td><td>0.9126</td></tr>
+<tr><td></td><td></td><td></td><td>DeepVariant, diploid</td><td>0.8380</td><td>0.8110</td><td>0.8243</td></tr>
+</tbody>
+</table></div>
+<p>Haploid handling cut DeepVariant's chrY SNP false positives from 1,371 to 122. The ploidy audit found no heterozygous non-PAR calls from bcftools or haploid DeepVariant, against 3,148 without haploid handling. In the not-difficult part of non-PAR chrX, SNP F1 was 0.9961 for bcftools and 0.9993 for haploid DeepVariant. Each full comparison took under 50 s and 2.7 GiB; the bcftools calls took 7.5 minutes on 3 cores.</p>
+<p>hap.py 0.3.15, run on the same bcftools and haploid DeepVariant calls, gave the same non-PAR precision, recall and F1 to four decimals. In the PAR its indel F1 was higher (0.8710 for bcftools and 0.9677 for DeepVariant).</p>
+<h3 id="giab-v50q-q100-grch38-chr20-only">GIAB v5.0q (Q100) GRCh38, chr20 only<a class="heading-anchor" href="#giab-v50q-q100-grch38-chr20-only" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Truth variants</th><th>Caller</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+<tbody>
+<tr><td>SNP</td><td>75,944</td><td>bcftools</td><td>0.9436</td><td>0.9850</td><td>0.9638</td></tr>
+<tr><td></td><td></td><td>DeepVariant</td><td>0.9963</td><td>0.9892</td><td>0.9927</td></tr>
+<tr><td>indel</td><td>18,252</td><td>bcftools</td><td>0.8751</td><td>0.8534</td><td>0.8641</td></tr>
+<tr><td></td><td></td><td>DeepVariant</td><td>0.9711</td><td>0.9427</td><td>0.9567</td></tr>
+</tbody>
+</table></div>
+<p>This is a slice, not a qualification: the reads were aligned to the no-alt set rather than the masked reference with decoys. chr20 itself is identical in both (same sequence MD5). vcfeval left out 52 truth records in complex regions. hap.py gave DeepVariant F1 of 0.9941 for SNPs and 0.9663 for indels. Full Q100 runs still need reads aligned to each benchmark's own reference.</p>
 <p>[xy]: https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/chrXY_v1.0/GRCh38/SmallVariant/ [q100]: https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q/ [manifest]: ../scripts/giab_qualification.toml [longrun]: developer_setup.md#long-run-benchmark-drivers</p>
 <p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/giab-qualification.md">docs/giab-qualification.md</a></p>
       </article>

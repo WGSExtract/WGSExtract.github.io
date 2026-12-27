@@ -783,11 +783,13 @@ ancestry PCs; recorded as the sample's <code>contamination</code> fact. Optional
 </table></div>
 <h3><code>api.qc.segments(QcSegmentsParams)</code></h3>
 <p>CLI: <code>wgsextract qc segments</code>.
-Certification: Tested. Fixed-panel VCF comparisons checked on synthetic pairs; physical Mb only, no Chromato parity or real-pair qualification.</p>
+Certification: Tested. VCF and microarray comparisons checked on synthetic pairs and GIAB genotypes at microarray markers; linear cM estimate only, no Chromato parity.</p>
 <p>Find shared segments (roles segments, segment_blocks, segments_summary).</p>
-<p><code>QcSegmentsParams</code>: Compare two single-sample VCFs on a named local autosomal SNP panel.</p>
-<p>Writes segments.tsv, blocks.tsv.gz and summary.json in a separate run
-folder. Lengths are physical Mb, not genetic-map cM.</p>
+<p><code>QcSegmentsParams</code>: Find shared autosomal segments in two single-sample VCFs or microarray files.</p>
+<p>A VCF needs a named local SNP panel; two microarray files are compared at
+the markers they share. Writes segments.tsv, blocks.tsv.gz and summary.json
+in a separate run folder. Lengths are physical Mb with a linear cM
+estimate, not genetic-map cM.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -818,21 +820,21 @@ folder. Lengths are physical Mb, not genetic-map cM.</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>First single-sample VCF (same confirmed build).</td>
+<td>First single-sample VCF or microarray file (same confirmed build).</td>
 </tr>
 <tr>
 <td><code>input2</code></td>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input2</code></td>
-<td>Second single-sample VCF.</td>
+<td>Second single-sample VCF or microarray file.</td>
 </tr>
 <tr>
 <td><code>sites</code></td>
-<td><code>Path</code></td>
-<td>required</td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
 <td><code>--sites</code></td>
-<td>Named local SNP sites VCF with build contig lengths.</td>
+<td>Named local SNP sites VCF with build contig lengths; required when an input is a VCF.</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
@@ -850,31 +852,38 @@ folder. Lengths are physical Mb, not genetic-map cM.</p>
 </tr>
 <tr>
 <td><code>min_mb</code></td>
-<td><code>float</code></td>
-<td><code>6.0</code></td>
+<td><code>float | None</code></td>
+<td><code>None</code></td>
 <td><code>--min-mb</code></td>
-<td>Minimum physical segment length in Mb (6).</td>
+<td>Minimum physical segment length in Mb (6, or none with --min-cm).</td>
+</tr>
+<tr>
+<td><code>min_cm</code></td>
+<td><code>float | None</code></td>
+<td><code>None</code></td>
+<td><code>--min-cm</code></td>
+<td>Minimum estimated segment length in cM, spread evenly along each chromosome.</td>
 </tr>
 <tr>
 <td><code>block_size</code></td>
-<td><code>int</code></td>
-<td><code>100000</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
 <td><code>--block-size</code></td>
-<td>Block width in bases (100000).</td>
+<td>Block width in bases (100000; with a microarray file, sized to the shared markers).</td>
 </tr>
 <tr>
 <td><code>max_gap</code></td>
-<td><code>int</code></td>
-<td><code>500000</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
 <td><code>--max-gap</code></td>
-<td>Maximum gap between called sites in bases (500000).</td>
+<td>Maximum gap between called sites in bases (500000, or the block width if larger).</td>
 </tr>
 <tr>
 <td><code>hard_match_snps</code></td>
-<td><code>int</code></td>
-<td><code>100</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
 <td><code>--hard-match-snps</code></td>
-<td>Matching SNPs needed for a hard shared block (100).</td>
+<td>Matching SNPs needed for a hard shared block (100; with a microarray file, 30 that vary within the pair).</td>
 </tr>
 <tr>
 <td><code>hard_mismatch_snps</code></td>
@@ -1012,7 +1021,8 @@ intervals, from a BAM/CRAM, VCF, consensus FASTA or microarray file. Writes
 <p>CLI: <code>wgsextract ancestry relate</code>.
 Certification: Tested. Relatedness inputs and output checked on fixture genotypes.</p>
 <p>Sex, kinship and ancestry with somalier (output roles <code>relate_samples</code>,
-<code>relate_pairs</code>, <code>relate_report</code>, <code>somalier_sketch</code>).</p>
+<code>relate_pairs</code>, <code>somalier_report</code>, <code>somalier_sketch</code>; with <code>segments</code>
+also <code>segments</code>, <code>segment_blocks</code> and <code>segments_summary</code> per pair).</p>
 <p><code>AncestryRelateParams</code>: Sex, relatedness and continental ancestry with somalier.</p>
 <p>Requires optional somalier (Linux/macOS) and sites from
 <code>data get somalier</code> or <code>--sites</code>. See docs/relate.md for
@@ -1104,6 +1114,34 @@ sketch reuse, output tables and sample-swap checks.</p>
 <td><code>None</code></td>
 <td><code>--ancestry</code></td>
 <td>Predict superpopulation (auto with installed 1000 Genomes sketches).</td>
+</tr>
+<tr>
+<td><code>segments</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--segments</code></td>
+<td>Also find each pair's shared segments, as qc segments does (VCF inputs only).</td>
+</tr>
+<tr>
+<td><code>segment_sites</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--segment-sites</code></td>
+<td>Local SNP sites VCF to compare segments at; required with --segments.</td>
+</tr>
+<tr>
+<td><code>segment_min_cm</code></td>
+<td><code>float | None</code></td>
+<td><code>None</code></td>
+<td><code>--segment-min-cm</code></td>
+<td>Minimum estimated segment length in cM (default: at least 6 Mb instead).</td>
+</tr>
+<tr>
+<td><code>segment_block_size</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
+<td><code>--segment-block-size</code></td>
+<td>Segment block width in bases (100000); a sparse panel needs wider blocks.</td>
 </tr>
 <tr>
 <td><code>table_format</code></td>
@@ -9537,9 +9575,12 @@ Certification: Tested. Fixture lineage results compared across reference builds.
 and <code>path_ancestral_markers</code> for its full lineage, and Yleaf's <code>qc_score</code>
 and <code>qc1_score</code> through <code>qc3_score</code>. <code>details[&quot;predictions&quot;]</code> holds
 every Yleaf prediction row and <code>details[&quot;tree&quot;]</code> the tree's <code>id</code>,
-<code>name</code>, <code>version</code>, <code>date</code> and <code>license</code>.</p>
-<p><code>LineageYParams</code>: Predict the Y haplogroup with the bundled native Yleaf from a BAM, CRAM
-or VCF/BCF, or opt into independent Clade Finder-style scoring.
+<code>name</code>, <code>version</code>, <code>date</code> and <code>license</code>. <code>cross_check</code> adds
+<code>engine_agreement</code> to both. A microarray file, or the clade-finder engine,
+gives only <code>haplogroup</code> in <code>metrics</code> and its report in <code>details</code>.</p>
+<p><code>LineageYParams</code>: Predict the Y haplogroup with the bundled native Yleaf from a BAM, CRAM,
+cFASTA or VCF/BCF, or with independent Clade Finder-style scoring, the
+default for a microarray file, which must state its genome build.
 Outputs go to <code>yleaf/</code> or <code>clade_finder/</code> in the output folder.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -9578,7 +9619,7 @@ Outputs go to <code>yleaf/</code> or <code>clade_finder/</code> in the output fo
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM, CRAM, cFASTA, or VCF/BCF.</td>
+<td>BAM, CRAM, cFASTA, VCF/BCF, or a microarray file.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -9638,10 +9679,17 @@ Outputs go to <code>yleaf/</code> or <code>clade_finder/</code> in the output fo
 </tr>
 <tr>
 <td><code>engine</code></td>
-<td><code>str</code></td>
-<td><code>'yleaf'</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
 <td><code>--engine</code></td>
-<td>Scoring engine (default: yleaf). clade-finder: terminal positives minus all path negatives; independent Clade Finder-style scoring, not YSEQ parity. One of: <code>yleaf</code>, <code>clade-finder</code></td>
+<td>Scoring engine (default: yleaf; clade-finder for microarray files). clade-finder: positives minus negatives from root to clade; independent Clade Finder-style scoring, not YSEQ parity. One of: <code>yleaf</code>, <code>clade-finder</code></td>
+</tr>
+<tr>
+<td><code>cross_check</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--cross-check</code></td>
+<td>Also score Yleaf's evidence with clade-finder and record whether they agree; Yleaf's result stays the main one.</td>
 </tr>
 <tr>
 <td><code>min_reads</code></td>

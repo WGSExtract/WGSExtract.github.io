@@ -39,14 +39,15 @@
 <p><code>wgsextract ancestry relate</code> answers three questions with <a href="https://github.com/brentp/somalier" target="_blank" rel="noopener noreferrer">somalier</a> (Pedersen et al. 2020, <em>Genome Medicine</em>):</p>
 <ul>
 <li><strong>Is this file really mine?</strong> It infers the sex from chrX and chrY and checks it against the sex already recorded for the file.</li>
-<li><strong>Are these samples from relatives?</strong> It estimates the relatedness of every pair of inputs: about 1 for the same person, 0.5 for parent and child or full siblings, 0.25 for second-degree relatives, ~0.125 for third-degree relatives (such as first cousins), and about 0 for unrelated people. somalier's ~17,800-SNP kinship estimate is reliable out to about <strong>third-degree</strong> relatives. For fourth-degree and more distant relatives, low scores can overlap those of unrelated pairs. A low score or an <code>unrelated</code> label does not rule out a distant relationship. Use a method that compares shared segments inherited from a common ancestor (IBD) for that question; <code>ancestry relate</code> does not report those segments.</li>
+<li><strong>Are these samples from relatives?</strong> It estimates the relatedness of every pair of inputs: about 1 for the same person, 0.5 for parent and child or full siblings, 0.25 for second-degree relatives, ~0.125 for third-degree relatives (such as first cousins), and about 0 for unrelated people. somalier's ~17,800-SNP kinship estimate is reliable out to about <strong>third-degree</strong> relatives. For fourth-degree and more distant relatives, low scores can overlap those of unrelated pairs. A low score or an <code>unrelated</code> label does not rule out a distant relationship. For that question, look at shared segments: <a href="#shared-segments-for-every-pair"><code>--segments</code></a> lists them for each pair of VCF samples.</li>
 <li><strong>Which continental group?</strong> It predicts one of the five 1000 Genomes superpopulations (AFR, AMR, EAS, EUR, SAS). This is a coarse continental estimate, not an ancestry breakdown.</li>
 </ul>
 <pre><code class="language-sh">pixi install -e somalier                 # once: the optional somalier tool
 wgsextract data get somalier        # once: sites and 1000 Genomes sketches (~85 MB)
 wgsextract ancestry relate me.cram
 wgsextract ancestry relate child.cram mother.cram father.cram --ped trio.ped
-wgsextract ancestry relate me.cram somalier/cousin.somalier</code></pre>
+wgsextract ancestry relate me.cram somalier/cousin.somalier
+wgsextract ancestry relate a.vcf.gz b.vcf.gz c.vcf.gz --segments --segment-sites panel.vcf.gz</code></pre>
 <h2 id="inputs">Inputs<a class="heading-anchor" href="#inputs" aria-label="Link to section">#</a></h2>
 <p>BAM, CRAM and VCF files, and <code>.somalier</code> sketches from an earlier run. Each BAM, CRAM or VCF is sketched at about 17,800 common SNPs (a few seconds for a VCF, a few minutes for a 30x CRAM). The reference is found from the file's header, as for other commands, or given with <code>--ref</code>. The sketches are kept in <code>&lt;outdir&gt;/somalier/</code>: they are a few hundred kilobytes, so a relative can send theirs instead of a whole genome.</p>
 <p>somalier picks the sites file that matches each input's build and contig names (GRCh38, GRCh37 and T2T-CHM13). Samples on different builds can be compared. <code>--sites</code> uses your own sites VCF instead, for example for an exome.</p>
@@ -65,12 +66,42 @@ wgsextract ancestry relate me.cram somalier/cousin.somalier</code></pre>
 <tbody>
 <tr><td><code>relate.samples.tsv</code></td><td>One row per sample: inferred sex and its confidence, the sex recorded before, the superpopulation and its probability, depths and chrX heterozygosity</td></tr>
 <tr><td><code>relate.pairs.tsv</code></td><td>One row per pair: relatedness, likely relationship, IBS0/IBS2, sites shared, expected relatedness from <code>--ped</code>, and whether it is flagged</td></tr>
+<tr><td><code>segments_*/</code></td><td>With <code>--segments</code>: one folder per compared pair (see below)</td></tr>
 <tr><td><code>relate.html</code>, <code>relate.ancestry.html</code></td><td>somalier's interactive reports</td></tr>
 <tr><td><code>somalier/&lt;sample&gt;.somalier</code></td><td>The sketches</td></tr>
 <tr><td><code>relate.manifest.json</code></td><td>The <a href="result-manifest.html">result manifest</a></td></tr>
 </tbody>
 </table></div>
 <p><code>--format parquet</code> writes the two tables as Parquet.</p>
+<h2 id="shared-segments-for-every-pair">Shared segments for every pair<a class="heading-anchor" href="#shared-segments-for-every-pair" aria-label="Link to section">#</a></h2>
+<p><code>--segments</code> also runs the <a href="qc-segments.html"><code>qc segments</code></a> comparison on every pair of samples, including the samples of a joint VCF. <code>--segment-sites</code> names the local SNP panel to compare at. It has the same requirements as <code>qc segments --sites</code>: autosomal SNPs on the samples' build. somalier's own sites are far too sparse. The method, its limits and the linear cM estimate are described in <a href="qc-segments.html">Shared autosomal segments</a>, and a pair gets the same result from either command.</p>
+<p>Each pair has its own folder, such as <code>segments_ab12cd34/01_mother_child/</code>, with <code>segments.tsv</code>, <code>blocks.tsv.gz</code> and <code>summary.json</code>. A rerun makes a new <code>segments_*</code> folder and points <code>relate.pairs.tsv</code> to it. That table gains these columns:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Column</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>segments</code></td><td>Number of shared segments kept</td></tr>
+<tr><td><code>segment_total_mb</code>, <code>segment_total_cm</code></td><td>Their total length, in Mb and as a linear cM estimate</td></tr>
+<tr><td><code>largest_segment_cm</code></td><td>The longest one, as a linear cM estimate</td></tr>
+<tr><td><code>segments_file</code></td><td>The pair's <code>segments.tsv</code>, relative to the folder of <code>relate.pairs.tsv</code></td></tr>
+<tr><td><code>segments_skipped</code></td><td>Why the pair wasn't compared; the other segment columns are then empty</td></tr>
+</tbody>
+</table></div>
+<p>The Result Card lists the compared pairs with a link to each file. The links work while the card stays beside its results.</p>
+<p>A pair is skipped, with a <code>segments_skipped</code> warning, when:</p>
+<ul>
+<li>either sample comes from a BAM, CRAM, consensus FASTA or <code>.somalier</code> sketch, which aren't compared by segments yet;</li>
+<li>either VCF is on another build than the panel, names its chromosomes differently, or lists only variants without passing the whole-genome checks;</li>
+<li>too few SNPs are called in both samples, or no block holds enough of them to show sharing, so that a report of no segments would be misleading.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Default</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><code>--segment-min-cm</code></td><td>none; segments of at least 6 Mb are kept</td><td>Keep segments by linear cM estimate instead</td></tr>
+<tr><td><code>--segment-block-size</code></td><td>100000 bases</td><td>Widen the blocks for a panel with less than about one SNP per kb</td></tr>
+</tbody>
+</table></div>
+<p>For the other thresholds, run <code>qc segments</code> on the pair. The relatedness estimate and the segments are separate results: neither changes the other.</p>
+<p>Each sample's genotypes at the panel are read once, and not again for each pair. They are kept in memory at one byte per site and sample. The number of pairs grows with the square of the number of samples: 10 samples make 45 pairs and 100 make 4,950. At a panel of 2.4 million sites, five whole-genome VCFs took 2.6 minutes and 3.8 GB of memory, against 1.2 minutes and 3.7 GB for two; comparing a pair took about 0.15 seconds. Reading a joint VCF needs memory for all of its samples' calls at the panel, so split a large one into one VCF per person, for example with <code>bcftools +split</code>, keeping the reference calls.</p>
 <h2 id="warnings">Warnings<a class="heading-anchor" href="#warnings" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
@@ -78,6 +109,7 @@ wgsextract ancestry relate me.cram somalier/cousin.somalier</code></pre>
 <tr><td><code>sex_mismatch</code></td><td>somalier's sex disagrees with the sex recorded for the file: your override, a sex detected earlier, or for a BAM its chrX/chrY read counts (a CRAM is compared only once <code>inspect</code> or another command has recorded its sex)</td></tr>
 <tr><td><code>vcf_called_sites_only</code></td><td>A VCF sample isn't a whole-genome variant call set: its pairs are <code>uncertain</code></td></tr>
 <tr><td><code>same_person</code></td><td>Two inputs are the same person</td></tr>
+<tr><td><code>segments_skipped</code></td><td>With <code>--segments</code>: some pairs weren't compared; the pairs table says why</td></tr>
 <tr><td><code>relationship_mismatch</code></td><td>With <code>--ped</code>: a pair is more than 0.1 away from the relatedness the pedigree implies, for example a swapped file</td></tr>
 <tr><td><code>ped_sex_mismatch</code></td><td>With <code>--ped</code>: a sample's sex disagrees with the pedigree</td></tr>
 </tbody>

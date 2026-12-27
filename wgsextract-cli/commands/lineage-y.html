@@ -37,14 +37,15 @@
       <article class="doc">
 <h1><code>wgsextract lineage y</code></h1>
 <p class="doc-lede">Predict paternal haplogroups with native Yleaf-derived analysis (BAM/CRAM/VCF).</p>
-<h2>Usage</h2><pre><code>usage: wgsextract lineage y [-h] [--download | --no-download] [--sample SAMPLE] [--force] [--build {hg19,hg38,t2t}] [--tree TREE] [--engine {yleaf,clade-finder}] [--ancient] [--tree-links] [--help-all]</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract lineage y [-h] [--download | --no-download] [--sample SAMPLE] [--force] [--build {hg19,hg38,t2t}] [--tree TREE] [--engine {yleaf,clade-finder}] [--cross-check] [--ancient] [--tree-links] [--help-all]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>VCF sample name.</dd>
 <dt><code>--force</code></dt><dd>Run Y-DNA analysis even when the sample is declared or detected female.</dd>
 <dt><code>--build {hg19, hg38, t2t}</code></dt><dd>Override the detected reference build for this run.</dd>
 <dt><code>--tree TREE</code></dt><dd>Y tree(s): yfull (default/config), theytree, ftdna, isogg (frozen 2020), or [y_trees.&lt;id&gt;].</dd>
-<dt><code>--engine {yleaf, clade-finder}</code></dt><dd>Scoring engine (default: yleaf). clade-finder: terminal positives minus all path negatives; independent Clade Finder-style scoring, not YSEQ parity.</dd>
+<dt><code>--engine {yleaf, clade-finder}</code></dt><dd>Scoring engine (default: yleaf; clade-finder for microarray files). clade-finder: positives minus negatives from root to clade; independent Clade Finder-style scoring, not YSEQ parity.</dd>
+<dt><code>--cross-check</code></dt><dd>Also score Yleaf&#x27;s evidence with clade-finder and record whether they agree; Yleaf&#x27;s result stays the main one.</dd>
 <dt><code>--ancient</code></dt><dd>Use ancient-DNA marker tables for low-pass Y tree placement.</dd>
 <dt><code>--tree-links</code></dt><dd>Print YFull and FTDNA tree links.</dd></dl>
 <h2>Advanced options</h2>
@@ -60,7 +61,8 @@
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract lineage y --input sample.cram</code></pre>
-<h2>Output</h2><p>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and tree version. --engine clade-finder: clade_finder/clade_finder.json, tied candidates and branch evidence.</p>
+<pre><code>wgsextract lineage y --input sample_23andMe.txt</code></pre>
+<h2>Output</h2><p>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and tree version. --engine clade-finder or a microarray file: clade_finder/clade_finder.json, tied candidates and branch evidence; --cross-check: yleaf/clade_finder.json.</p>
 <h2>Required tools</h2><p>bcftools, samtools</p>
 <h2>Certification</h2><p><a href="../reference/certification.html#command-lineage-y">Tested</a>: Fixture lineage results compared across reference builds.</p>
 <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_lineage_chm13_parity.py">Test evidence</a>
