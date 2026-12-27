@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://wgse.bio/wgsextract-cli/guides/desktop-app-history.html">
   <title>WGS Extract CLI made GUI-for-CLI prove itself. | WGS Extract</title>
-  <meta name="description" content="WGSExtract v0.17.2 workflows and how the first real app shaped GUI-for-CLI.">
+  <meta name="description" content="WGSExtract v0.18.2 workflows and how the first real app shaped GUI-for-CLI.">
   <meta property="og:title" content="WGS Extract CLI made GUI-for-CLI prove itself. | WGS Extract">
-  <meta property="og:description" content="WGSExtract v0.17.2 workflows and how the first real app shaped GUI-for-CLI.">
+  <meta property="og:description" content="WGSExtract v0.18.2 workflows and how the first real app shaped GUI-for-CLI.">
   <meta property="og:url" content="https://wgse.bio/wgsextract-cli/guides/desktop-app-history.html">
   <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -62,7 +62,7 @@
 <section>
 
 <h2>What the app exposes</h2>
-<p>The desktop app bundles <strong>WGSExtract <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> v0.17.2</strong>. Basic mode keeps everyday controls up front. Advanced mode shows more options, but experimental bonefish alignment is available only from the <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr>. Hidden settings use their defaults in Basic mode. Nanopore reads work through the actions already in the app, and opt-in controls start blank or unchecked so automatic detection and <code>config.toml</code> defaults keep applying.</p>
+<p>The desktop app bundles <strong>WGSExtract <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> v0.18.2</strong>. Basic mode keeps everyday controls up front. Advanced mode shows more options, but experimental bonefish alignment is available only from the <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr>. Hidden settings use their defaults in Basic mode. Nanopore reads work through the actions already in the app, and opt-in controls start blank or unchecked so automatic detection and <code>config.toml</code> defaults keep applying.</p>
 <h3>Oxford Nanopore in existing actions</h3>
 <p>Nanopore (<abbr title="ONT: Oxford Nanopore Technologies: a long-read sequencing platform; variant calling in WGS Extract is not yet validated.">ONT</abbr>) reads are detected from <code>PL:ONT</code> read groups or UUID read names.</p>
 <ul>
@@ -101,7 +101,7 @@
 </ul>
 <p><abbr title="AADR: Allen Ancient DNA Resource: curated research datasets and marker panels used in population genetics.">AADR</abbr> 2M is excluded from <code>all</code>: explicitly install its pinned metadata from Library first. It supports GRCh37/38 only; GRCh38 also needs an already-installed forward chain. It does not support <abbr title="CHM13: Complete hydatidiform mole 13: the cell line behind the T2T-CHM13 human reference assembly.">CHM13</abbr>/<abbr title="T2T: Telomere-to-Telomere: a newer reference approach that aims to represent chromosomes end to end.">T2T</abbr>, and extraction never downloads missing metadata or chains. Use non-identifying <abbr title="AADR: Allen Ancient DNA Resource: curated research datasets and marker panels used in population genetics.">AADR</abbr> sample labels.</p>
 <p><abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> setup is native on Windows, without <abbr title="WSL: Windows Subsystem for Linux: a Windows feature for running Linux environments.">WSL</abbr> or <a class="term-link" href="https://www.msys2.org/" title="MSYS2: Minimal SYStem 2: a Windows environment that provides Unix-like tools and package management.">MSYS2</a>, and <abbr title="GUI: Graphical User Interface of windows with menus, buttons and pages to adjust settings before initiating a command to the back-end CLI.">GUI</abbr> settings save real <abbr title="TOML: Tom&#x27;s Obvious Minimal Language: a human-readable configuration file format.">TOML</abbr> booleans and numbers, including <code>false</code>. Earlier <abbr title="CLI: Command-Line Interface: a terminal-based way to run repeatable commands and automate workflows.">CLI</abbr> releases also fixed fresh Windows installation, added warnings for invalid configuration values, and improved alignment reproducibility, memory preflight, and native Windows full-genome validation. Tool and platform requirements still vary by workflow.</p>
-<p><a href="../get.html">Download v0.17.2</a>, read the <a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.17.2">v0.17.2 release notes</a> and <a href="../docs/ont.html" title="ONT: Oxford Nanopore Technologies: a long-read sequencing platform; variant calling in WGS Extract is not yet validated.">ONT limitations</a>, or see the <a href="../app/devdocs/wgsextract-post-v063.html">workflow details and prerequisites</a>.</p>
+<p><a href="../get.html">Download v0.18.2</a>, read the <a href="https://github.com/WGSExtract/wgsextract-cli/releases/tag/v0.18.2">v0.18.2 release notes</a> and <a href="../docs/ont.html" title="ONT: Oxford Nanopore Technologies: a long-read sequencing platform; variant calling in WGS Extract is not yet validated.">ONT limitations</a>, or see the <a href="../app/devdocs/wgsextract-post-v063.html">workflow details and prerequisites</a>.</p>
 
 </section>
 <section>
