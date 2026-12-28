@@ -36,7 +36,7 @@
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../commands/index.html">Command reference</a> / <span aria-current="page">wgsextract consensus hfasta</span></nav>
       <article class="doc">
 <h1><code>wgsextract consensus hfasta</code></h1>
-<p class="doc-lede">Build guaranteed-haploid consensus FASTA (.hfna.gz) for chrM or chrY.</p>
+<p class="doc-lede">Build guaranteed-haploid consensus FASTA (.cfa.gz) for chrM or chrY.</p>
 <h2>Usage</h2><pre><code>usage: wgsextract consensus hfasta [-h] --target {mt,y} [--output OUTPUT] [--compress | --no-compress] [--sample SAMPLE] [--help-all]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--target {mt, y}</code></dt><dd>Haploid target: mt (chrM) or y (chrY).</dd>
@@ -54,7 +54,7 @@
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract consensus hfasta --input sample.cram --target mt</code></pre>
-<h2>Output</h2><p>&lt;stem&gt;_chrM.hfna.gz or _chrY.hfna.gz (+ .fai/.gzi) guaranteed-haploid FASTA.</p>
+<h2>Output</h2><p>&lt;stem&gt;_chrM.cfa.gz or _chrY.cfa.gz (+ .fai/.gzi) guaranteed-haploid consensus FASTA.</p>
 <h2>Required tools</h2><p>bcftools, bgzip, samtools, tabix</p>
 <h2>Certification</h2><p><a href="../reference/certification.html#command-consensus-hfasta">Tested</a>: Guaranteed-haploid single-contig .hfna/.hfna.gz generation for chrM and chrY from BAM, gVCF/VCF, and cFASTA covering SNVs, deletions, anchored insertions, female chrY safeguards, and inspect metadata.</p>
 <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_hfasta.py">Test evidence</a>

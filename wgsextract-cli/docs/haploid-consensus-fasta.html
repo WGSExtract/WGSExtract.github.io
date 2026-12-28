@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/haploid-consensus-fasta.html">
-  <title>Haploid consensus FASTA (.hfna) | WGS Extract</title>
-  <meta name="description" content="Haploid consensus FASTA (.hfna)">
-  <meta property="og:title" content="Haploid consensus FASTA (.hfna) | WGS Extract">
-  <meta property="og:description" content="Haploid consensus FASTA (.hfna)">
+  <title>Haploid consensus FASTA (.cfa) | WGS Extract</title>
+  <meta name="description" content="Haploid consensus FASTA (.cfa)">
+  <meta property="og:title" content="Haploid consensus FASTA (.cfa) | WGS Extract">
+  <meta property="og:description" content="Haploid consensus FASTA (.cfa)">
   <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/haploid-consensus-fasta.html">
   <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -33,16 +33,16 @@
   </header>
   <main id="main">
     <div class="wrap doc-wrap">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Haploid consensus FASTA (.hfna)</span></nav>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Haploid consensus FASTA (.cfa)</span></nav>
       <article class="doc">
-<h1 id="haploid-consensus-fasta-hfna">Haploid consensus FASTA (<code>.hfna</code>)</h1>
-<p><code>consensus hfasta</code> produces a coordinate-preserving haploid consensus for one reference contig: mtDNA (<code>--target mt</code>) or chrY (<code>--target y</code>). Inputs may be BAM/CRAM alignments, gVCF/VCF/BCF variant calls, or diploid consensus FASTA (<code>.dfna</code> / <code>.dfna.gz</code>). The library and desktop app identify these files as <strong>hFASTA</strong>, with an icon paired with dFASTA.</p>
+<h1 id="haploid-consensus-fasta-cfa">Haploid consensus FASTA (<code>.cfa</code>)</h1>
+<p><code>consensus hfasta</code> produces a coordinate-preserving haploid consensus FASTA (<code>.cfa</code> / <code>.cfa.gz</code>) for one reference contig: mtDNA (<code>--target mt</code>) or chrY (<code>--target y</code>). Inputs may be BAM/CRAM alignments, gVCF/VCF/BCF variant calls, or consensus FASTA (<code>.cfa</code> / <code>.cfa.gz</code>). All consensus FASTA outputs use the <code>.cfa</code> / <code>.cfa.gz</code> extension; whether a file is diploid or haploid internally is recorded in its header tags (<code>assembly_type=haploid</code> and <code>format=wgse-haploid-fasta/1</code>).</p>
 <h2 id="generate-and-inspect">Generate and inspect<a class="heading-anchor" href="#generate-and-inspect" aria-label="Link to section">#</a></h2>
 <pre><code class="language-bash">wgsextract consensus hfasta --input sample.g.vcf.gz --ref hs38.fa.gz --target mt
 wgsextract consensus hfasta --input sample.bam --ref hs38.fa.gz --target y
-wgsextract consensus hfasta --input sample.dfna.gz --target mt --no-compress
-wgsextract inspect --input sample_chrM.hfna.gz --detailed</code></pre>
-<p>Results default to <code>WGSEv6/</code> beside the input. Use <code>--outdir</code> or <code>--output</code> to choose another destination. Compressed output uses BGZF, not ordinary gzip, and has <code>.fai</code> and <code>.gzi</code> indexes; plain <code>.hfna</code> has a <code>.fai</code> index. The commands use local tools and references by default.</p>
+wgsextract consensus hfasta --input sample.cfa.gz --target mt --no-compress
+wgsextract inspect --input sample_chrM.cfa.gz --detailed</code></pre>
+<p>Results default to <code>WGSEv6/</code> beside the input. Use <code>--outdir</code> or <code>--output</code> to choose another destination. Compressed output uses BGZF, not ordinary gzip, and has <code>.fai</code> and <code>.gzi</code> indexes; plain <code>.cfa</code> has a <code>.fai</code> index. The commands use local tools and references by default.</p>
 <p>Fast inspection reads metadata and index readiness without computing base counts on indexed files. <code>--detailed</code> streams the sequences to report lengths, unread bases (<code>N</code>), callability and integrity issues. Add <code>--verify-md5 --ref</code> with a reference path to check the reference sequence against header <code>M5</code> tags. <code>M5</code> describes the reference, not the sample consensus.</p>
 <h2 id="coordinate-preserving-encoding">Coordinate-preserving encoding<a class="heading-anchor" href="#coordinate-preserving-encoding" aria-label="Link to section">#</a></h2>
 <p>The main contig has exactly one character per reference position. Deletions and insertions do not shift downstream reference coordinates.</p>
@@ -62,9 +62,14 @@ AcGT
 GG</code></pre>
 <p>The main sequence still has length 4. The insertion contig has length 2 and a 1-based anchor. Generated main-contig headers also carry reference <code>M5</code> and sample/provenance metadata when available.</p>
 <p>Detailed inspection checks the main sequence alphabet, insertion lengths and anchor counts. For <code>wgse-haploid-fasta/1</code> files it also reports characters other than uppercase <code>ACGT</code> in insertion contigs as integrity issues. An issue is reported in the inspection result; inspection does not rewrite the file.</p>
-<h2 id="calling-and-compatibility">Calling and compatibility<a class="heading-anchor" href="#calling-and-compatibility" aria-label="Link to section">#</a></h2>
-<p>Diploid heterozygous calls are masked to <code>N</code> by default. <code>--het-policy alt</code> selects an alternative allele instead; it does not retain two alleles. BED masks can further mark positions unread for all inputs; depth and quality thresholds also apply to BAM/CRAM and gVCF/VCF/BCF inputs, but not dFASTA inputs. A haploid consensus is not a representation of mtDNA heteroplasmy or all variation in a sample.</p>
-<p><code>consensus phase</code> also produces <code>.hfna.gz</code> files for maternal/paternal haplotypes. Phased files declare <code>wgse-diploid-fasta/1</code> together with <code>assembly_type=haploid</code>. They remain recognized as hFASTA; the strict <code>wgse-haploid-fasta/1</code> insertion-alphabet check does not change their cFASTA-alphabet encoding. See <a href="consensus-fasta.html">consensus FASTA</a> for that encoding.</p>
+<h2 id="ploidy-par-masking-and-compatibility">Ploidy, PAR masking, and compatibility<a class="heading-anchor" href="#ploidy-par-masking-and-compatibility" aria-label="Link to section">#</a></h2>
+<ul>
+<li><strong>chrY PAR masking:</strong> Pseudoautosomal regions (PAR1 and PAR2) on chrY are always masked to <code>N</code> (and any insertions anchored inside them are dropped), whether or not the reference FASTA is PAR-masked (including T2T-CHM13v2.0). Human-scale chrY inputs with an unrecognized reference build are refused so PAR regions are never emitted unmasked.</li>
+<li><strong>chrM and chrY:</strong> Always encoded as haploid in both <code>consensus hfasta</code>, <code>consensus cfasta</code>, and yFull Y+MT <code>.cfa.gz</code> exports.</li>
+<li><strong>chrX:</strong> PAR1 and PAR2 are always diploid (for both male and female samples); non-PAR chrX is haploid for male samples when the reference build's PAR coordinates are known, and diploid for female or unknown-sex samples.</li>
+<li><strong>Heterozygous calls:</strong> Diploid heterozygous calls on haploid targets are masked to <code>N</code> by default. <code>--het-policy alt</code> in <code>consensus hfasta</code> selects an alternative allele instead; it does not retain two alleles. BED masks can further mark positions unread for all inputs; depth and quality thresholds also apply to BAM/CRAM and gVCF/VCF/BCF inputs, but not <code>.cfa</code> inputs. A haploid consensus is not a representation of mtDNA heteroplasmy or all variation in a sample.</li>
+</ul>
+<p><code>consensus phase</code> also produces <code>.cfa.gz</code> files for maternal/paternal haplotypes. Phased files declare <code>assembly_type=haploid</code> in their header. See <a href="consensus-fasta.html">consensus FASTA</a> for the full <code>.cfa</code> encoding.</p>
 <p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/haploid-consensus-fasta.md">docs/haploid-consensus-fasta.md</a></p>
       </article>
     </div>
