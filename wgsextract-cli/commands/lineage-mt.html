@@ -37,10 +37,11 @@
       <article class="doc">
 <h1><code>wgsextract lineage mt</code></h1>
 <p class="doc-lede">Predict your maternal haplogroup using Haplogrep 3, optionally checking mtDNA contamination with haplocheck.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract lineage mt [-h] [--download | --no-download] [--sample SAMPLE] [--tree TREE | --tree-file TREE_FILE] [--contamination] [--closest [N]] [--haplogrep-path HAPLOGREP_PATH] [--haplocheck-path HAPLOCHECK_PATH] [--tree-links] [--help-all]</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract lineage mt [-h] [--download | --no-download] [--sample SAMPLE] [--build {hg19,hg38,t2t}] [--tree TREE | --tree-file TREE_FILE] [--contamination] [--closest [N]] [--haplogrep-path HAPLOGREP_PATH] [--haplocheck-path HAPLOCHECK_PATH] [--tree-links] [--help-all]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>VCF sample name.</dd>
+<dt><code>--build {hg19, hg38, t2t}</code></dt><dd>Override the detected reference build for this run.</dd>
 <dt><code>--tree TREE</code></dt><dd>Haplogrep 3 tree(s) (default: phylotree-fu-rcrs; phylotree-fu-rcrs, phylotree-rcrs, mitotree-rcrs, yfull-mtree-rcrs, mitoleaf-rcrs, or [mt_trees.&lt;id&gt;]). mitotree-rcrs: non-commercial; mitoleaf-rcrs: MIT; yfull-mtree-rcrs always runs.</dd>
 <dt><code>--tree-file TREE_FILE</code></dt><dd>Haplogrep 3 tree.yaml or folder (overrides --tree).</dd>
 <dt><code>--contamination</code></dt><dd>Check mtDNA contamination with haplocheck; keeps BAM/CRAM heteroplasmy calls for `report` (VCF needs FORMAT/AF).</dd>

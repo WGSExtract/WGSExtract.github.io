@@ -9435,8 +9435,9 @@ full Haplogrep row (<code>haplogrep</code>), <code>haplogrep_version</code>, the
 (id, version, name), the haplocheck row (<code>haplocheck</code>) and, when
 CHM13v2.0's chrM was mapped onto the rCRS, <code>mt_reference</code>.</p>
 <p><code>LineageMtParams</code>: Predict the mtDNA haplogroup with Haplogrep 3 from a BAM/CRAM (chrM
-called first; needs the reference) or a VCF, into
-<code>haplogrep_results.txt</code>; a missing tree needs <code>download</code> permission.
+called first; needs the reference), a VCF, a cFASTA/hFASTA, or a microarray
+RAW file, into <code>haplogrep_results.txt</code>; a missing tree needs <code>download</code>
+permission.
 With <code>contamination</code>, haplocheck also looks for a mixture of
 two haplogroups (<code>haplocheck_contamination.txt</code>); on a BAM/CRAM, mutserve's
 calls and per-position read table are kept for <code>report</code>
@@ -9447,7 +9448,9 @@ through the bundled alignment (<code>details.mt_reference</code>); a VCF on it n
 reference calls at all sites, and <code>contamination</code> its BAM/CRAM. Another
 chrM that isn't the rCRS is refused: hg19's Yoruba sequence or another
 rotation. One the header MD5, the reference or a VCF's REF alleles can't
-confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
+confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>). Microarray
+RAW files are scored from their called rCRS chrM positions via HSD Range
+without needing a reference FASTA, samtools, or bcftools.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -9485,7 +9488,7 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>BAM, CRAM, VCF, cFASTA, or hFASTA with chrM/MT.</td>
+<td>BAM, CRAM, VCF, cFASTA, hFASTA, or microarray RAW file with chrM/MT.</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
@@ -9500,6 +9503,13 @@ confirm as the rCRS is warned of (<code>mt_reference_unconfirmed</code>).</p>
 <td><code>None</code> (config <code>reference_fasta</code>)</td>
 <td><code>--ref</code></td>
 <td>Reference FASTA or library (default: reference_fasta, else header).</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>str | None</code></td>
+<td><code>None</code></td>
+<td><code>--build</code></td>
+<td>Override the detected reference build for this run. One of: <code>hg19</code>, <code>hg38</code>, <code>t2t</code></td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
