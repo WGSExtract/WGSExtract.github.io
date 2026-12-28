@@ -38,7 +38,7 @@
 <h1 id="lookup-a-genotype-its-evidence-and-what-your-results-say">Lookup: a genotype, its evidence and what your results say</h1>
 <p><code>wgsextract lookup variant</code> answers one question about one sample: what is its genotype at an rsID, a position or a gene, how sure can we be, and what do the analyses already run on it say there? It reads local files only and writes none; nothing is sent over the network.</p>
 <pre><code class="language-console">$ wgsextract lookup variant --input HG002.vcf.gz --rsid rs429358
-$ wgsextract lookup variant --input HG002.vcf.gz --locus GRCh38:chr19:44908684:T&gt;C
+$ wgsextract lookup variant --input HG002.vcf.gz --locus &quot;GRCh38:chr19:44908684:T&gt;C&quot;
 $ wgsextract lookup variant --input HG002.vcf.gz --gene APOE --json</code></pre>
 <p>The same lookup is <code>api.lookup.variant(api.LookupVariantParams(...))</code> in the <a href="../reference/api.html">typed API</a> and the read-only <code>lookup/variant</code> operation of <a href="server.html"><code>wgsextract serve</code></a>: <code>POST /v1/ops/lookup/variant</code> over HTTP and the <code>lookup_variant</code> tool over MCP, offered without <code>--allow-jobs</code>. All three return the same <code>wgsextract.lookup/1</code> document as the result's <code>details</code>.</p>
 <h2 id="inputs">Inputs<a class="heading-anchor" href="#inputs" aria-label="Link to section">#</a></h2>
