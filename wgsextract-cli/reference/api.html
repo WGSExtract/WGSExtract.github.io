@@ -9682,7 +9682,21 @@ Outputs go to <code>yleaf/</code> or <code>clade_finder/</code> in the output fo
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--engine</code></td>
-<td>Scoring engine (default: yleaf; clade-finder for microarray files). clade-finder: positives minus negatives from root to clade; independent Clade Finder-style scoring, not YSEQ parity. One of: <code>yleaf</code>, <code>clade-finder</code></td>
+<td>Scoring engine (default: yleaf for sequencing; clade-finder for microarray files). yleaf: fast targeted caller for modern 15x-30x WGS and BigY. callysnps: recommended for ancient DNA (aDNA) and low-pass (&lt;5x) WGS; retains C&gt;T/G&gt;A sites with deamination heuristics, YFull TMRCA gap penalties, terminal-split tolerance, and optional --sample-age. clade-finder: positives minus negatives from root to clade; independent Clade Finder-style scoring, not YSEQ parity. One of: <code>yleaf</code>, <code>callysnps</code>, <code>clade-finder</code></td>
+</tr>
+<tr>
+<td><code>sample_age</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
+<td><code>--sample-age</code></td>
+<td>callYsnps: archaeological sample age in years before 2000; excludes haplogroups formed after this age (requires a tree with TMRCA ages, e.g. yfull).</td>
+</tr>
+<tr>
+<td><code>tmrca_file</code></td>
+<td><code>Path | None</code></td>
+<td><code>None</code></td>
+<td><code>--tmrca-file</code></td>
+<td>callYsnps: optional two-column TSV of haplogroup TMRCA ages (years BP) for gap-penalty and --sample-age scoring on trees without bundled TMRCAs.</td>
 </tr>
 <tr>
 <td><code>cross_check</code></td>
@@ -9693,10 +9707,10 @@ Outputs go to <code>yleaf/</code> or <code>clade_finder/</code> in the output fo
 </tr>
 <tr>
 <td><code>min_reads</code></td>
-<td><code>int</code></td>
-<td><code>10</code></td>
+<td><code>int | None</code></td>
+<td><code>None</code></td>
 <td><code>--min-reads</code></td>
-<td>Reads needed at a marker; VCF requires AD, DP or callable-block MIN_DP.</td>
+<td>Reads needed at a marker (default: 10 for yleaf/clade-finder, 1 for callysnps); VCF requires AD, DP or callable-block MIN_DP.</td>
 </tr>
 <tr>
 <td><code>base_quality</code></td>

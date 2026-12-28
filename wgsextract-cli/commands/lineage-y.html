@@ -37,14 +37,16 @@
       <article class="doc">
 <h1><code>wgsextract lineage y</code></h1>
 <p class="doc-lede">Predict paternal haplogroups with native Yleaf-derived analysis (BAM/CRAM/VCF).</p>
-<h2>Usage</h2><pre><code>usage: wgsextract lineage y [-h] [--download | --no-download] [--sample SAMPLE] [--force] [--build {hg19,hg38,t2t}] [--tree TREE] [--engine {yleaf,clade-finder}] [--cross-check] [--ancient] [--tree-links] [--help-all]</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract lineage y [-h] [--download | --no-download] [--sample SAMPLE] [--force] [--build {hg19,hg38,t2t}] [--tree TREE] [--engine {yleaf,callysnps,clade-finder}] [--sample-age SAMPLE_AGE] [--tmrca-file TMRCA_FILE] [--cross-check] [--ancient] [--tree-links] [--help-all]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>VCF sample name.</dd>
 <dt><code>--force</code></dt><dd>Run Y-DNA analysis even when the sample is declared or detected female.</dd>
 <dt><code>--build {hg19, hg38, t2t}</code></dt><dd>Override the detected reference build for this run.</dd>
 <dt><code>--tree TREE</code></dt><dd>Y tree(s): yfull (default/config), theytree, ftdna, isogg (frozen 2020), or [y_trees.&lt;id&gt;].</dd>
-<dt><code>--engine {yleaf, clade-finder}</code></dt><dd>Scoring engine (default: yleaf; clade-finder for microarray files). clade-finder: positives minus negatives from root to clade; independent Clade Finder-style scoring, not YSEQ parity.</dd>
+<dt><code>--engine {yleaf, callysnps, clade-finder}</code></dt><dd>Scoring engine (default: yleaf for sequencing; clade-finder for microarray files). yleaf: fast targeted caller for modern 15x-30x WGS and BigY. callysnps: recommended for ancient DNA (aDNA) and low-pass (&lt;5x) WGS; retains C&gt;T/G&gt;A sites with deamination heuristics, YFull TMRCA gap penalties, terminal-split tolerance, and optional --sample-age. clade-finder: positives minus negatives from root to clade; independent Clade Finder-style scoring, not YSEQ parity.</dd>
+<dt><code>--sample-age SAMPLE_AGE</code></dt><dd>callYsnps: archaeological sample age in years before 2000; excludes haplogroups formed after this age (requires a tree with TMRCA ages, e.g. yfull).</dd>
+<dt><code>--tmrca-file TMRCA_FILE</code></dt><dd>callYsnps: optional two-column TSV of haplogroup TMRCA ages (years BP) for gap-penalty and --sample-age scoring on trees without bundled TMRCAs.</dd>
 <dt><code>--cross-check</code></dt><dd>Also score Yleaf&#x27;s evidence with clade-finder and record whether they agree; Yleaf&#x27;s result stays the main one.</dd>
 <dt><code>--ancient</code></dt><dd>Use ancient-DNA marker tables for low-pass Y tree placement.</dd>
 <dt><code>--tree-links</code></dt><dd>Print YFull and FTDNA tree links.</dd></dl>
@@ -61,8 +63,9 @@
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract lineage y --input sample.cram</code></pre>
+<pre><code>wgsextract lineage y --input ancient.bam --engine callysnps --sample-age 4500</code></pre>
 <pre><code>wgsextract lineage y --input sample_23andMe.txt</code></pre>
-<h2>Output</h2><p>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json; prints the haplogroup and tree version. --engine clade-finder or a microarray file: clade_finder/clade_finder.json, tied candidates and branch evidence; --cross-check: yleaf/clade_finder.json.</p>
+<h2>Output</h2><p>yleaf/: hg_prediction.hg, the per-sample .out/.fmf/.info reports and run.json (default — fast targeted caller for modern 15x-30x WGS and BigY). --engine callysnps: callysnps/callysnps.json with top-scoring paths, aDNA damage flags and TMRCA gap penalties (recommended for ancient DNA and low-pass &lt;5x WGS; supports --sample-age). --engine clade-finder or a microarray file: clade_finder/clade_finder.json, tied candidates and branch evidence; --cross-check: yleaf/clade_finder.json.</p>
 <h2>Required tools</h2><p>bcftools, samtools</p>
 <h2>Certification</h2><p><a href="../reference/certification.html#command-lineage-y">Tested</a>: Fixture lineage results compared across reference builds.</p>
 <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/tests/test_lineage_chm13_parity.py">Test evidence</a>
