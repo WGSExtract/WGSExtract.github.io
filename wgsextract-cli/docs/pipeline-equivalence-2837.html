@@ -37,6 +37,7 @@
       <article class="doc">
 <h1 id="pipeline-comparisons-for-2837">Pipeline comparisons for #2837</h1>
 <p>On 2026-12-23, revision <code>919a743fe190d9932a8b7ecffb43deb2a52c0ebf</code> ran on macOS arm64 with the locked Pixi <code>dev</code> environment. The comparisons used samtools, bcftools and bgzip 1.25 on both sides. They exercise the current implementation against explicit reference operations, not two installations of the CLI. The <a href="improvement-audit-2026-12.html">audit</a> gives the CLI item numbers.</p>
+<p>These are measured matches for the stated inputs, not a guarantee of identical call confidence after arbitrary alignment tie reordering. For re-sorts and shard merges, see <a href="call-equivalence.html">call equivalence and overlap correction</a>. Same-ordered-input VCF-body checks remain exact.</p>
 <h2 id="public-mini-genome">Public mini genome<a class="heading-anchor" href="#public-mini-genome" aria-label="Link to section">#</a></h2>
 <p>The HG00096 hg19 mini archive had SHA-256 <code>ad0f8070dc5ca35c4a6de540493a81df082d160417f747ae68d9c098c110a9f6</code>. The run checked the archive and its internal checksums before testing. Times below include both paths and validation. Peak RSS is the stage high-water mark from <code>scripts/longrun.py</code>, not the sum across processes. Each lease reserved two cores and 2 GiB.</p>
 <div class="table-wrap"><table>

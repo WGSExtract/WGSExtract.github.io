@@ -73,7 +73,7 @@ Stop with Ctrl-C.</code></pre>
 <tr><td>401</td><td>Missing or wrong token</td></tr>
 <tr><td>403</td><td>A path outside the allowed folders (<code>path_not_allowed</code>), a request that deletes data (<code>destructive</code>), or a bad Host or Origin</td></tr>
 <tr><td>404</td><td>Unknown operation or job</td></tr>
-<tr><td>409</td><td>Cancelling a finished job, rerunning active work, unsupported resume, unavailable conversion or verification receipt, <code>in_use</code> during guarded removal, or a stale library edit (<code>library_changed</code>)</td></tr>
+<tr><td>409</td><td>Cancelling a finished job, rerunning active work, unsupported resume, unavailable conversion or verification receipt, <code>in_use</code> during guarded removal, a stale library edit (<code>library_changed</code>), or a change of job server before the job was accepted (<code>workspace_changed</code>; refresh and try again)</td></tr>
 <tr><td>411</td><td>Missing <code>Content-Length</code> on an operation submission</td></tr>
 </tbody>
 </table></div>
