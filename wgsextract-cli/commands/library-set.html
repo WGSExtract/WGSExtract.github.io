@@ -37,7 +37,7 @@
       <article class="doc">
 <h1><code>wgsextract library set</code></h1>
 <p class="doc-lede">Change an entry&#x27;s details.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract library set [-h] [--name NAME] [--sample-id SAMPLE_ID] [--first-tested FIRST_TESTED] [--sex SEX] [--primary FILE] [--lab FILE [FILE ...]] [--generated FILE [FILE ...]] [--help-all] ENTRY</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract library set [-h] [--name NAME] [--sample-id SAMPLE_ID] [--first-tested FIRST_TESTED] [--sex SEX] [--primary FILE] [--r1 PATH] [--r2 PATH] [--lab FILE [FILE ...]] [--generated FILE [FILE ...]] [--help-all] ENTRY</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>ENTRY</code></dt><dd>Entry ID (folder in library, e.g. &#x27;Joe&#x27;).</dd>
 <dt><code>--name NAME</code></dt><dd>The entry&#x27;s name.</dd>
@@ -45,6 +45,8 @@
 <dt><code>--first-tested FIRST_TESTED</code></dt><dd>When the tester was first tested, e.g. 2021 or 2021-06.</dd>
 <dt><code>--sex {Male, Female}</code></dt><dd>The tester&#x27;s sex (m and f are accepted too).</dd>
 <dt><code>--primary PRIMARY</code></dt><dd>Use this alignment, VCF or FASTQ of the entry by default.</dd>
+<dt><code>--r1 R1</code></dt><dd>Use this read 1 file with --r2 as the default pair (names may be unlabelled).</dd>
+<dt><code>--r2 R2</code></dt><dd>Use this read 2 file with --r1 as the default pair.</dd>
 <dt><code>--lab LAB</code></dt><dd>Mark these files of the entry as the lab&#x27;s own.</dd>
 <dt><code>--generated GENERATED</code></dt><dd>Mark these files of the entry as made from the lab&#x27;s files.</dd></dl>
 <h2>Advanced options</h2>

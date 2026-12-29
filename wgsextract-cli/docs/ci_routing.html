@@ -182,7 +182,7 @@ agent-coord run --label &quot;batch preflight&quot; --cores 8 --mem 5G -- \
 <tbody>
 <tr><td><code>static</code></td><td>Routing (including missing <code>CI_POLICY</code> markers), Ruff, types, workflow lint and security, settings, machine-path and wording checks, output contracts, release-note fragments, test smells, and the site build when routed</td></tr>
 <tr><td><code>policy</code></td><td>The routed CI-policy and documentation tests, plus every repository guard, such as the import and fan-out limits</td></tr>
-<tr><td><code>gui</code></td><td>When GUI CI would start: app lint and unit tests. The Tools form check against the CLI's options also runs for any CLI change</td></tr>
+<tr><td><code>gui</code></td><td>When GUI CI would start: compile all daemon Go packages, including test files, without running Go tests; then run app lint and unit tests. The Tools form check against the CLI's options also runs for any CLI change</td></tr>
 <tr><td><code>browser</code></td><td>The New UI browser suite, or only its live-daemon test for a daemon-only change, when GUI CI would run it. Needs Chromium: <code>npx playwright install chromium</code> in <code>gui/next</code></td></tr>
 <tr><td><code>bugfix</code></td><td>The red-green replay, for the bugs that <code>--pr-body</code> closes or that <code>--bug N</code> names</td></tr>
 <tr><td><code>tests</code></td><td>The remaining tests CI's Ubuntu lane would select. For most batches that is nearly the whole suite</td></tr>
