@@ -96,6 +96,45 @@
 <ol>
 <li><strong>Pin the output-contract baseline</strong> once the tag exists, in a follow-up PR: <code>git fetch origin tag vX.Y.Z</code>, then <code>python scripts/output_contracts.py pin --release vX.Y.Z</code> writes <code>contracts/baselines/vX.Y.Z.json</code> (the tag, its commit and a digest) from the tag's own files, and the PR removes any <code>approved_breaks</code> entries the new baseline absorbed. After <code>vX.Y.Z</code> is published and all assets are live, you can also run <code>python scripts/update_site_release.py --from-github --verify-urls</code> in the same PR to bring the committed fallback copies in <code>site_src/</code> and <code>docs/installation.md</code> up to date (<code>pages.yml</code> already resolves the newest published complete release when deploying). Later changes are compared with the pinned baseline; see <a href="output-contracts.html">output contracts</a>.</li>
 </ol>
+<h3 id="recover-a-skipped-rolling-catalog-update">Recover a skipped rolling catalog update<a class="heading-anchor" href="#recover-a-skipped-rolling-catalog-update" aria-label="Link to section">#</a></h3>
+<p>A release can publish its app and per-release catalog successfully while skipping an update of the rolling <code>data-catalog</code> release. The Release job summary lists entries that would be removed, replaced by older content, or restricted to a narrower app-version range. Unchanged compatible entries keep their existing bounds; new entries alone do not require an override.</p>
+<p>The <code>allow_rolling_catalog_removals</code> manual Release input is an explicit override for an <strong>unpublished</strong> release. Once the app tag is published, dispatching Release again stops at "already released; nothing to do". To approve those removals after publication, rebuild and upload only the rolling catalog as follows. This does not republish the app, change its per-release assets, or move its tag.</p>
+<p>Use a checkout containing the current <code>scripts/data_catalog.py</code>. The commands below copy that helper into a detached worktree of the published tag, so it reads that tag's bundled data rather than current main's data. Replace <code>vX.Y.Z</code> with the published tag. Coordinate with release maintainers so no Release run or other catalog upload overlaps this recovery.</p>
+<pre><code class="language-sh">set -e
+repo=WGSExtract/wgsextract-cli
+tag=vX.Y.Z
+git fetch origin &quot;refs/tags/$tag:refs/tags/$tag&quot;
+gh release view &quot;$tag&quot; --repo &quot;$repo&quot; --json isDraft --jq &#x27;.isDraft&#x27; | grep -qx false
+git worktree add --detach out/catalog-recovery/source &quot;$tag&quot;
+mkdir -p out/catalog-recovery/source/scratch
+cp scripts/data_catalog.py out/catalog-recovery/source/scratch/data_catalog.py
+cd out/catalog-recovery/source
+mkdir -p out/catalog-recovery
+gh release download data-catalog --repo &quot;$repo&quot; -p data-catalog.json \
+  -O out/catalog-recovery/existing.json
+pixi run --locked -e default python scratch/data_catalog.py sync-release \
+  --tag &quot;$tag&quot; --existing out/catalog-recovery/existing.json \
+  --output out/catalog-recovery/data-catalog.json \
+  --github-output out/catalog-recovery/decision.txt \
+  --github-summary out/catalog-recovery/summary.md \
+  --allow-rolling-removals
+pixi run --locked -e default python scratch/data_catalog.py validate \
+  out/catalog-recovery/data-catalog.json
+cat out/catalog-recovery/decision.txt
+if [ -f out/catalog-recovery/summary.md ]; then cat out/catalog-recovery/summary.md; fi</code></pre>
+<p>Review the generated catalog and every reported blocker before continuing. The explicit flag permits the reported losses; it does not make them compatible with older apps. Keep the original catalog as rollback evidence. Immediately before upload, re-download the rolling catalog and compare it with the original. If it changed, stop and rebuild against the new catalog instead of overwriting it.</p>
+<pre><code class="language-sh">if grep -qx &#x27;action=create&#x27; out/catalog-recovery/decision.txt &amp;&amp; \
+   grep -qx &#x27;update_rolling=true&#x27; out/catalog-recovery/decision.txt; then
+  gh release download data-catalog --repo &quot;$repo&quot; -p data-catalog.json \
+    -O out/catalog-recovery/latest.json
+  cmp out/catalog-recovery/existing.json out/catalog-recovery/latest.json &amp;&amp; \
+    gh release upload data-catalog --repo &quot;$repo&quot; --clobber \
+      out/catalog-recovery/data-catalog.json \
+      out/catalog-recovery/data-catalog.json.sha256
+else
+  echo &quot;No rolling update requested; nothing uploaded.&quot;
+fi</code></pre>
+<p>The upload replaces only the rolling JSON and its matching checksum. Keep this worktree until its evidence has been archived, then follow the normal <a href="developer_setup.html#retire-stale-agent-worktrees">worktree retirement procedure</a>.</p>
 <h2 id="2-what-the-apps-release-needs">2. What the app's release needs<a class="heading-anchor" href="#2-what-the-apps-release-needs" aria-label="Link to section">#</a></h2>
 <ul>
 <li><strong>Secrets and variables.</strong> The app's build reads the Apple signing and notarization secrets (<code>APPLE_CERTIFICATE_P12</code>, <code>APPLE_CERTIFICATE_PASSWORD</code>, <code>APPLE_SIGNING_IDENTITY</code>, and <code>APPLE_API_KEY_P8</code>, <code>APPLE_API_KEY_ID</code>, <code>APPLE_API_ISSUER_ID</code> or <code>APPLE_ID</code>, <code>APPLE_APP_SPECIFIC_PASSWORD</code>, <code>APPLE_TEAM_ID</code>), the updater signing key (<code>TAURI_SIGNING_PRIVATE_KEY</code>, optional <code>TAURI_SIGNING_PRIVATE_KEY_PASSWORD</code>) and the <code>TAURI_UPDATER_PUBKEY</code> variable. A release's macOS build fails without the Apple secrets. App publishing fails before uploading assets if any expected platform lacks a uniquely matched updater artifact with a nonempty signature. See <a href="../app/devdocs/distribution.html">gui/devdocs/distribution.md</a>.</li>

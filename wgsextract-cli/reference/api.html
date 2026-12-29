@@ -2041,8 +2041,9 @@ Certification: Validated. HG002 ONT repeats compared with GIAB and PacBio PureTa
 those outside the normal range, with ExpansionHunter for short reads and
 LongTR (or STRkit) for Nanopore and PacBio; not a diagnosis. Metrics:
 <code>sex</code>, <code>x_copies</code>, <code>declared_x_copies</code>, <code>repeat_caller</code>,
-<code>disease_repeats</code>, <code>flagged_repeats</code> and
-<code>unconfirmed_repeats</code> and <code>normal_repeats</code>. The result's
+<code>disease_repeats</code>, <code>flagged_repeats</code>, <code>unconfirmed_repeats</code> and
+<code>normal_repeats</code>. Custom catalogs also record <code>unclassified_repeats</code>
+for sized repeats without a disease classification. The result's
 <code>details.repeat_calls</code> holds the same per-locus rows as the summary table;
 each flagged repeat is a <code>repeat_outside_normal_range</code> warning
 (<code>repeat_unconfirmed</code> for a low-support-only finding or an unresolved

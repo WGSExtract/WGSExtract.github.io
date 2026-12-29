@@ -88,6 +88,15 @@
 <li><strong>Bundle Workspace</strong> (in your OS Application Support / AppData folder): Holds the app's internal bundle copy, UI state, and session logs. You do not need to move it, and uninstalling removes it while keeping your Users Workspace unless you explicitly ask to delete it.</li>
 </ul>
 <p>If <code>~/wgs-extract</code> already exists and belongs to something else, the app never overwrites it — it chooses <code>~/wgs-extract-2</code> (or the next free name) instead.</p>
+<h2 id="remote-access">Remote access<a class="heading-anchor" href="#remote-access" aria-label="Link to section">#</a></h2>
+<p><strong>Allow signing in from other devices</strong> is off by default. To use HTTPS, first add these two paths to the <code>[server]</code> table in <code>config.toml</code>:</p>
+<pre><code class="language-toml">[server]
+remote_tls_cert = &quot;~/certs/fullchain.pem&quot;
+remote_tls_key = &quot;~/certs/private.pem&quot;</code></pre>
+<p>Use your own PEM certificate chain (server certificate first) and matching unencrypted PEM private key. Keep the key outside shared folders and restrict access to its owner. Relative paths start in the folder containing the active <code>config.toml</code>. Restart the app, then enable remote access and set a password. In <strong>Settings → Remote access</strong>, choose an <code>https://</code> address whose name or IP address appears on the certificate. The other device must trust its issuer. The desktop loopback listener does not change.</p>
+<p>The app does not create, renew or watch certificates. Restart after changing paths or replacing files. Turning remote access on or changing the password also reloads the files. An invalid pair stops the remote listener from starting and leaves any running listener unchanged. Remove both settings and restart to use unencrypted HTTP (the default). Use Tailscale or a VPN for HTTP connections.</p>
+<p>When moving from HTTP to HTTPS, change the remote access password to end all previous sessions. Devices must sign in again over HTTPS. The app checks certificate dates when it loads the files. If a certificate expires while the app is running, it keeps serving that certificate until you reload it. Remote access will not start with an expired certificate.</p>
+<p>If you start <code>wgsextractd</code> manually, keep the default <code>--host 127.0.0.1</code>. With <code>--host 0.0.0.0</code> or <code>--host ::</code>, the separate desktop port can also accept remote sign-in over unencrypted HTTP, even when the remote port uses HTTPS.</p>
 <h2 id="users-workspace-settings-configtoml">Users Workspace Settings (<code>config.toml</code>)<a class="heading-anchor" href="#users-workspace-settings-configtoml" aria-label="Link to section">#</a></h2>
 <p>Available in both Basic and Advanced mode, collapsed by default. The <strong>Users Workspace Settings</strong> card starts with the users workspace itself. <strong>Current {{usersWorkspace}}</strong> shows where it is; use <strong>Change {{usersWorkspace}}</strong> to move it (for example, to a larger or faster SSD):</p>
 <ol>
@@ -137,5 +146,6 @@
       </ul>
     </div>
   </footer>
+  <script defer src="../../copy.js"></script>
 </body>
 </html>

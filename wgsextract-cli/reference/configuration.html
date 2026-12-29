@@ -121,6 +121,35 @@ searched folders. See <a href="https://github.com/WGSExtract/wgsextract-cli/blob
 per-thread budget, still subject to the sort caps. See
 <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/hardware.md#threads-and-memory">threads and memory</a> rather than treating it
 as a whole-pipeline RAM cap.</p>
+<h2>HTTPS for desktop remote access</h2>
+<p>Remote access is off by default. Before enabling it in the desktop app, you
+can set both file paths under <code>[server]</code> in <code>config.toml</code>:</p>
+<pre><code class="language-toml">[server]
+remote_tls_cert = &quot;~/certs/fullchain.pem&quot;
+remote_tls_key = &quot;~/certs/private.pem&quot;
+</code></pre>
+<p>These settings select HTTPS for the separate remote listener only. They do
+not enable sign-in or change the desktop loopback address or the CLI job
+server. Omit both to use HTTP. The daemon expands <code>~</code> and resolves relative
+paths from the folder of the active <code>config.toml</code>. Specify the file paths,
+not the contents. Use a PEM certificate chain (server certificate first) and
+its matching unencrypted PEM private key. Keep the key outside shared folders,
+readable only by its owner. On macOS and Linux the daemon logs a warning for
+group or other permissions.</p>
+<p>Restart the app after changing either setting or replacing either file.
+The daemon also reloads both files when you enable remote access or change
+its password. It does not monitor the files or renew certificates. If either
+file is missing or invalid, remote access cannot start. A failed change leaves
+the previous listener running with its previous settings.</p>
+<p>When moving from HTTP to HTTPS, change the remote access password to end
+all previous sessions. Devices must sign in again over HTTPS. The app checks
+certificate dates when it loads the files. If a certificate expires while the
+app is running, it keeps serving that certificate until you reload it. Remote
+access will not start with an expired certificate.</p>
+<p>If you start <code>wgsextractd</code> manually, keep the default <code>--host 127.0.0.1</code>.
+With <code>--host 0.0.0.0</code> or <code>--host ::</code>, the separate desktop port can also
+accept remote sign-in over unencrypted HTTP, even when the remote port uses
+HTTPS.</p>
 <h2>HTTP job history</h2>
 <p>The HTTP job server keeps the latest 100 finished jobs with their logs.
 Above that minimum it prunes the oldest history once the saved records, logs
@@ -1096,6 +1125,18 @@ other operation-specific consent. See
 <td>integer, 0 to 65535</td>
 <td><code>0</code></td>
 <td>Port for the optional remote web UI listener when [remote_access] is enabled (0: automatically choose the next free port after the desktop port)</td>
+</tr>
+<tr>
+<td><code>remote_tls_cert</code></td>
+<td>string, path (<code>~</code> expands)</td>
+<td>unset</td>
+<td>PEM certificate chain for HTTPS on the desktop remote listener. Set together with remote_tls_key</td>
+</tr>
+<tr>
+<td><code>remote_tls_key</code></td>
+<td>string, path (<code>~</code> expands)</td>
+<td>unset</td>
+<td>Unencrypted PEM private key file matching remote_tls_cert. Omit both settings for HTTP</td>
 </tr>
 </tbody>
 </table></div>
