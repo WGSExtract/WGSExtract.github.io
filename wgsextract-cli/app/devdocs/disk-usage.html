@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/app/devdocs/disk-usage.html">
+  <title>Disk-usage identities | WGS Extract</title>
+  <meta name="description" content="Disk-usage identities">
+  <meta property="og:title" content="Disk-usage identities | WGS Extract">
+  <meta property="og:description" content="Disk-usage identities">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/app/devdocs/disk-usage.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../../index.html"><img src="../../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../../get.html">Get WGS Extract</a></li>
+        <li><a href="../../files.html">File types</a></li>
+        <li><a href="../../learn/index.html">Learn</a></li>
+        <li><a href="../../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../docs.html">Docs</a> / <a href="../../app/devdocs/index.html">Desktop app developer docs</a> / <span aria-current="page">Disk-usage identities</span></nav>
+      <article class="doc">
+<h1 id="disk-usage-identities">Disk-usage identities</h1>
+<p>The shipped app runs its data-source transforms in Go, through the registry in <code>daemon/internal/classic/registry.go</code>. Its disk-usage walker in <code>daemon/internal/classic/disk_usage.go</code> deduplicates hardlinks using <code>confined.FileMeta.CompleteID()</code>. On Windows this includes the full native file identity, including 128-bit ReFS IDs. Distinct files sharing a legacy 64-bit index are not treated as hardlinks. When a complete identity is unavailable, the walker does not use the truncated index as proof that two files are equal.</p>
+<p>The Node modules under <code>gui/examples/WGSExtract/transforms/</code> are example and test code, not the app's transform runtime. Their <code>disk-usage.mjs</code> helper uses Node's bigint device and inode values. This avoids JavaScript number rounding above 2^53, but Node exposes only the legacy 64-bit Windows file index, not a full 128-bit ReFS ID. This limitation does not affect the shipped app's Go walker. There is no Node-to-daemon disk-usage bridge or fallback.</p>
+<p>The separate build helper <code>gui/app/scripts/wgsextractd-bin.mjs</code> also uses bigint metadata when checking a cached daemon binary's identity. It compares inode, device, size and modification time; it does not claim to distinguish full 128-bit ReFS IDs.</p>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/devdocs/disk-usage.md">gui/devdocs/disk-usage.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../../releases.html">Releases</a></li>
+        <li><a href="../../about.html">About</a></li>
+        <li><a href="../../credits.html">Credits</a></li>
+        <li><a href="../../history.html">History</a></li>
+        <li><a href="../../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

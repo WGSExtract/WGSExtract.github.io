@@ -47,23 +47,20 @@
 }</code></pre>
 <p>It must exit 0 within 15 seconds (60 on Windows, where starting a bundle script through PowerShell takes longer), or the <code>timeoutSeconds</code> it declares. It runs with <code>WGSEXTRACT_GUI_DATA_SOURCE=1</code>, and each field and config value as <code>WGSEXTRACT_GUI_FIELD_&lt;ID&gt;</code> and <code>WGSEXTRACT_GUI_CONFIG_&lt;ID&gt;</code>.</p>
 <h2 id="transforms">Transforms<a class="heading-anchor" href="#transforms" aria-label="Link to section">#</a></h2>
-<p>When the command prints JSON of its own, such as a CLI's <code>--json</code> output, <code>transform</code> maps it to the payload instead of a wrapper script:</p>
+<p>When the command prints JSON of its own, such as a CLI's <code>--json</code> output, <code>transform</code> selects a built-in Go transform that maps it to the payload instead of a wrapper script:</p>
 <pre><code class="language-jsonc">&quot;dataSource&quot;: {
   &quot;path&quot;: &quot;scripts/run-tool.sh&quot;,
   &quot;arguments&quot;: [&quot;--json&quot;, &quot;list&quot;],
-  &quot;transform&quot;: { &quot;module&quot;: &quot;transforms/genomes.mjs&quot;, &quot;export&quot;: &quot;options&quot; }
-}</code></pre>
-<pre><code class="language-js">// transforms/genomes.mjs
-export function options(output) {
-  return { options: output.details.genomes.map((genome) =&gt; ({ id: genome.path, title: genome.label })) };
+  &quot;transform&quot;: { &quot;module&quot;: &quot;transforms/reference-genomes.mjs&quot;, &quot;export&quot;: &quot;options&quot; }
 }</code></pre>
 <ul>
-<li><strong><code>module</code></strong> is an ES module in the bundle; <strong><code>export</code></strong> names one of its functions. The app calls it in its own Node process with the parsed output and shows the object it returns (it may return a promise). It runs with the same trust as the bundle's scripts.</li>
-<li>The command must print valid JSON. A missing export, a throw or anything but an object fails the data source with that message, as a failing script does.</li>
-<li>An edited module is loaded again on the next run.</li>
-<li>Bundle test plans' <code>dataSource</code> steps run the transform too, and their output checks (<code>requiredOutput</code>, <code>forbiddenOutput</code>) see the payload it returned as indented JSON rather than the command's output.</li>
+<li><strong><code>module</code></strong> and <strong><code>export</code></strong> identify a registered Go implementation in <code>daemon/internal/classic/registry.go</code>. The module name retains the <code>.mjs</code> spelling, but the app does not load that file or start a Node process. Only the pairs listed by <code>BuiltinTransforms()</code> are supported; arbitrary JavaScript transforms are not executed.</li>
+<li>The command must print valid JSON. An unsupported module/export pair or a transform error fails the data source with that message, as a failing script does.</li>
+<li>Editing an example <code>.mjs</code> file does not change the app's behavior. A runtime transform change belongs in Go and requires rebuilding the daemon.</li>
+<li>Bundle test plans' <code>dataSource</code> steps run the same Go transforms, and their output checks (<code>requiredOutput</code>, <code>forbiddenOutput</code>) see the payload returned as indented JSON rather than the command's output.</li>
 </ul>
-<p>WGSExtract's reference genome dropdowns and Reference Genomes table run <code>wgsextract --json ref list</code> through <code>transforms/reference-genomes.mjs</code>.</p>
+<p>WGSExtract's reference genome dropdowns and Reference Genomes table run <code>wgsextract --json ref list</code> through the Go implementation registered as <code>transforms/reference-genomes.mjs</code>.</p>
+<p>The Node modules under <code>gui/examples/WGSExtract/transforms/</code> are example and test code, not the app's transform runtime. Their disk-usage helper uses bigint 64-bit inodes; the shipped Go walker uses full native identities, including 128-bit ReFS IDs. See <a href="disk-usage.html">disk-usage identities</a>.</p>
 <p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/devdocs/data-sources.md">gui/devdocs/data-sources.md</a></p>
       </article>
     </div>
