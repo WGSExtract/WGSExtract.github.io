@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/app/devdocs/library-identities.html">
+  <title>Library removal on ReFS | WGS Extract</title>
+  <meta name="description" content="Library removal on ReFS">
+  <meta property="og:title" content="Library removal on ReFS | WGS Extract">
+  <meta property="og:description" content="Library removal on ReFS">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/app/devdocs/library-identities.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../../index.html"><img src="../../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../../get.html">Get WGS Extract</a></li>
+        <li><a href="../../files.html">File types</a></li>
+        <li><a href="../../learn/index.html">Learn</a></li>
+        <li><a href="../../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../docs.html">Docs</a> / <a href="../../app/devdocs/index.html">Desktop app developer docs</a> / <span aria-current="page">Library removal on ReFS</span></nav>
+      <article class="doc">
+<h1 id="library-removal-on-refs">Library removal on ReFS</h1>
+<p>ReFS can give two files the same 64-bit Windows index. A path and that index, including a match on size and times, cannot establish that the file is the one reviewed. A partial match can still <strong>protect</strong> a lab file or shared index.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Boundary</th><th>Reading older data and saving changes</th></tr></thead>
+<tbody>
+<tr><td>Library scan cache (<code>FileStamp</code>)</td><td>Keep old <code>dev</code> and <code>ino</code> integers readable without floating-point conversion. Use <code>ino128</code> when present. A live full ID must agree with a separately saved full ID before reusing that identity. A short-only record cannot supply that proof. A fresh scan can record a new observation, not backfill the previous one.</td></tr>
+<tr><td><code>genome-config.toml</code>, <code>wgsextract.sample.toml</code>, <code>library.json</code></td><td>No new schema. The documents describe paths, facts and ownership, not proof of the current file's identity. Check the complete stamp from the confined read under the writer lock. Keep the registry revision check.</td></tr>
+<tr><td>Library version and removable-output confirmation</td><td>These are opaque hashes, not saved file IDs. Keep signed five-integer hash input for POSIX and NTFS. Use the exact full ID for ReFS, including sidecars. An old short-only confirmation requires a refresh and new review.</td></tr>
+<tr><td>Optional <code>file_stamps</code> request field</td><td>Keep the signed five-integer format. A submitted short stamp cannot authorize a wide ID. Refresh and submit the newly reviewed version instead. No 128-bit number passes through JavaScript.</td></tr>
+</tbody>
+</table></div>
+<p>The first scan discovers ownership, including catalogs in the enclosing folders of external outputs when only My Genomes is scanned. A preview covers the whole person even when the user selects a subset. The second scan runs with the registry and participating catalogs locked in normalized path order. These include records for the selected outputs, candidate indexes and aliases, and the person catalog when removing the person. Keep the locks through persistence. The CLI and app both use <code>.genome-config.toml.lock</code> for a catalog save. On macOS, folder spellings share a lock only if the open folders have the same complete identity and the filenames match. This keeps distinct folders on case-sensitive volumes separate. Before unlinking anything, the app checks that writers sharing a lock agree on which records each unlink removes and what the resulting catalog would contain. It saves that cleanup once and shares the new stamp before saving any separate person removal. A catalog listing a hard link to a selected file still needs a lock; removal stops if its folder cannot accept one.</p>
+<p>Removal uses the active folder permissions under the server and Library policy locks. It does not write or lock <code>config.toml</code> or sample facts. The app's sample-facts writer uses <code>.wgsextract.sample.toml.lock</code> and the CLI uses <code>.wgsextract.sample.toml.guard</code>. Those locks do not exclude one another.</p>
+<p>Before each unlink the app rereads all observed catalogs, checks for new catalogs in enclosing folders and rechecks lab aliases recorded in catalogs. The cost grows with both the catalog data and the number of unlinks. It has not been measured on large libraries. Unrelated folders need no write access.</p>
+<p>A new claim after the last check, or a new catalog outside the observed folders and output ancestors, can still race the unlink. The late alias check does not cover a lab path recorded only in <code>library.json</code> that someone relinks to the output during removal. Windows checks the final file identity on the deletion handle without reading the output. POSIX checks the name immediately before unlinking it, leaving a short interval for replacement.</p>
+<p>After the first unlink, cancellation stops further unlinks but does not cancel cleanup of completed paths. Partial removal leaves the person in the Library. Rollback gets its own time limit; the final refresh uses the request context. A failure after deletion reports completed paths and requires a refresh, not a replay. The separate file replacements are not a crash-atomic transaction; process failure or an editor ignoring the shared locks can still interrupt it.</p>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/devdocs/library-identities.md">gui/devdocs/library-identities.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../../releases.html">Releases</a></li>
+        <li><a href="../../about.html">About</a></li>
+        <li><a href="../../credits.html">Credits</a></li>
+        <li><a href="../../history.html">History</a></li>
+        <li><a href="../../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
