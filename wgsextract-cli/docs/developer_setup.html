@@ -87,6 +87,7 @@ just typecheck</code></pre>
 <thead><tr><th>Environment</th><th>Used for</th></tr></thead>
 <tbody>
 <tr><td><code>default</code></td><td>Standard commands</td></tr>
+<tr><td><code>delly</code></td><td>Structural-variant and CNV calling (<code>call sv</code>, <code>call cnv</code>) and <code>tests/test_structural.py</code> / <code>test_35_vcf_cnv_chrm</code>; Linux/macOS</td></tr>
 <tr><td><code>pacbio</code></td><td>pbmm2/pbsv on Linux x64; Sniffles on Linux (x64/ARM64) and macOS; <code>pixi run -e pacbio wgsextract call sv --pacbio</code></td></tr>
 <tr><td><code>vep-rs</code></td><td>Default <code>annotate vep</code> / <code>data get vep</code>, all platforms; <a href="vep-engines.html">engines</a></td></tr>
 <tr><td><code>vep</code></td><td><code>annotate vep --engine ensembl</code>, not native Windows</td></tr>
@@ -556,7 +557,7 @@ pixi run python scripts/dev_annotate_proxy.py queue done ann-1234abcd</code></pr
 <thead><tr><th>Task</th><th><code>--label</code></th><th><code>--cores</code></th><th><code>--mem</code></th><th>Observed peak RAM</th></tr></thead>
 <tbody>
 <tr><td><code>just lint</code> (without typing)</td><td><code>wgse lint</code></td><td>2</td><td><code>1G</code></td><td>0.1 GB for batch lint</td></tr>
-<tr><td><code>just typecheck</code> or <code>pixi run -e lint typecheck-platforms</code></td><td><code>wgse typecheck</code></td><td>3</td><td><code>3G</code></td><td>2–2.3 GB with a cold cache</td></tr>
+<tr><td><code>just typecheck</code> or <code>pixi run --no-install -e dev typecheck-platforms</code></td><td><code>wgse typecheck</code></td><td>3</td><td><code>3G</code></td><td>2–2.3 GB with a cold cache</td></tr>
 <tr><td>Focused pytest selection</td><td><code>wgse focused pytest</code></td><td>2</td><td><code>2G</code></td><td>Usually 0.2–1.5 GB</td></tr>
 <tr><td>Full pytest suite, four workers</td><td><code>wgse full pytest</code></td><td>4</td><td><code>6G</code></td><td>3.3–5.5 GB on macOS</td></tr>
 <tr><td>GUI lint, tests or browser checks (not native builds)</td><td><code>wgse gui checks</code></td><td>2</td><td><code>3G</code></td><td>1.4–2.3 GB</td></tr>
