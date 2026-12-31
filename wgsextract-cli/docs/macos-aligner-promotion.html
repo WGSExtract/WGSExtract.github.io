@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://wgse.bio/wgsextract-cli/docs/macos-aligner-promotion.html">
+  <title>Exact macOS aligner promotion | WGS Extract</title>
+  <meta name="description" content="Exact macOS aligner promotion">
+  <meta property="og:title" content="Exact macOS aligner promotion | WGS Extract">
+  <meta property="og:description" content="Exact macOS aligner promotion">
+  <meta property="og:url" content="https://wgse.bio/wgsextract-cli/docs/macos-aligner-promotion.html">
+  <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html"><img src="../logo.svg" alt="" width="28" height="28">WGS Extract</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="../get.html">Get WGS Extract</a></li>
+        <li><a href="../files.html">File types</a></li>
+        <li><a href="../learn/index.html">Learn</a></li>
+        <li><a href="../docs.html" aria-current="page">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap doc-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../docs.html">Docs</a> / <a href="../docs/index.html">Command-line guides</a> / <span aria-current="page">Exact macOS aligner promotion</span></nav>
+      <article class="doc">
+<h1 id="exact-macos-aligner-promotion">Exact macOS aligner promotion</h1>
+<p>The build and promotion workflows have separate jobs. <code>macos_aligners.yml</code> only builds and tests; release preflight still uses that workflow. The manual <code>macos_aligner_promotion.yml</code> workflow publishes already-qualified bytes and never invokes a compiler, package builder, package installer or native executable. It does not change pins, CLI defaults or qualification requirements.</p>
+<h2 id="permissions-and-separate-release-approval">Permissions and separate release approval<a class="heading-anchor" href="#permissions-and-separate-release-approval" aria-label="Link to section">#</a></h2>
+<p>The validation job uses <strong><code>actions: read</code></strong>, in addition to <code>contents: read</code>, to inspect a prior run and download its artifact. This permission is confined to validation. The publication job retains only <code>contents: write</code>, as the former macOS aligner publisher did. There are no repository settings changes or new secrets. Workflow permissions do not authorize a dispatch or release; candidate qualification and explicit release approval remain separate.</p>
+<h2 id="candidate-and-reviewed-receipt">Candidate and reviewed receipt<a class="heading-anchor" href="#candidate-and-reviewed-receipt" aria-label="Link to section">#</a></h2>
+<ol>
+<li>For #3247, create a <strong>new <code>main</code> build after the #3248 correction lands</strong>; do not qualify or promote a pre-correction family. MEM2 0.5.5 has a proven path-limit defect. The #3248 correction bumps it to 0.5.6 and runs the MEM2 path gate before packaging. Review the candidate source and require its receipt to name <code>wgse-bwa-mem2-0.5.6-macos-arm64.tar.gz</code> (or a subsequently reviewed corrected version). The retained December <code>v0.18.2</code> tag build is ineligible, regardless of its BWA qualification. The promotion workflow does not infer the correction from a version string; reviewers must verify that the source includes the fix and that the new build passed its gates. Build without publishing. Retain the successful run ID and attempt, source SHA, artifact ID, GitHub artifact SHA-256 and downloaded ZIP SHA-256. They must agree. Only the canonical repository's successful <code>macos_aligners.yml</code> <code>workflow_dispatch</code> on <code>main</code> is eligible. Source must be an ancestor of the promotion's reviewed main SHA. Tag/branch builds, forks, failed runs, expired artifacts and artifacts left over from an earlier attempt are not accepted. Historical artifacts without GitHub's digest metadata are not accepted.</li>
+<li>Download the candidate once and retain all seven packages unchanged. Hash each package and the extracted executables. Verify the BWA conda and tarball executables agree. Run the downloaded-conda path gate on Apple silicon and the required full-genome comparison on CPU <strong>and</strong> Metal against stock BWA. Record input identities, CLI/configuration, actual executable/backend, commands, results and executable SHA-256. Follow the existing slice, host-space and resource requirements. None of these checks is performed by promotion.</li>
+<li>Obtain owner approval covering the source, exact artifact/packages, all four tools, release tag and release notes. A BWA comparison does not qualify MEM2, MEM3 or minimap2. Disclose MEM2 0.5.5's known path-limit defect and identify the corrected candidate's actual gate evidence; do not describe 0.5.5 as merely untested. This full-family publication must include the correction, even though the BWA defect is independent. Preserve #3067's distinction between scientific qualification and delivery.</li>
+<li>Submit a JSON receipt under <code>packaging/macos-aligners/promotions/</code> in a reviewed PR. Do not edit the candidate packages. No receipt authorizing publication is included with the workflow implementation. Required fields:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td><code>schema</code></td><td>Integer <code>1</code></td></tr>
+<tr><td><code>repository</code></td><td><code>WGSExtract/wgsextract-cli</code></td></tr>
+<tr><td><code>tag</code></td><td>Approved unused <code>macos-aligners-N</code></td></tr>
+<tr><td><code>source_sha</code></td><td>Full build commit SHA</td></tr>
+<tr><td><code>run_id</code>, <code>run_attempt</code>, <code>artifact_id</code></td><td>Positive integer GitHub identifiers</td></tr>
+<tr><td><code>artifact_sha256</code></td><td>SHA-256 of the exact downloaded Actions ZIP</td></tr>
+<tr><td><code>packages</code></td><td>Object mapping all seven flat package filenames to SHA-256</td></tr>
+<tr><td><code>release_notes</code></td><td>Reviewed family notes, including qualification limitations</td></tr>
+<tr><td><code>qualification</code></td><td>Object with the fields below</td></tr>
+</tbody>
+</table></div>
+<p><code>qualification</code> includes <code>bwa_conda_sha256</code> (must equal that package's approved digest), <code>bwa_executable_sha256</code>, and HTTPS evidence references named <code>cpu_comparison</code>, <code>metal_comparison</code>, <code>conda_path_gate</code>, and <code>owner_approval</code>. Reviewers must check that each referenced result covers the same conda package and executable, and that the owner's approval covers this receipt. These references are reviewed attestations, not machine-verified scientific results; accepting a URL does not establish a passing comparison. Keep private data out of receipts and release notes; qualification references will be public. Promotion checks <code>bwa_executable_sha256</code> against the single regular <code>bin/wgse-bwa</code> member in the approved tarball, without extracting or executing it. The conda-to-tarball executable equality remains a reviewed qualification check, not an automated conda extraction. Standard upstream-version, CPU/ experimental-Metal context and a source-pinned usage/licence link are added automatically before the receipt's release-specific notes.</p>
+<h2 id="promotion-and-trust-boundaries">Promotion and trust boundaries<a class="heading-anchor" href="#promotion-and-trust-boundaries" aria-label="Link to section">#</a></h2>
+<p>After the receipt lands and dispatch is explicitly authorized, select <code>main</code> in <strong>macOS Aligner Promotion</strong> and supply the receipt's repository-relative path. The workflow reads code and receipt from the same immutable dispatch SHA. It cannot use an approval from an arbitrary URL, artifact or unreviewed branch. The build archive contains data only: no code from it is checked out or executed.</p>
+<p>The read-only job validates the run's repository, head repository, workflow ID and path, source SHA, main branch, successful conclusion and attempt. It checks artifact ID/name, source/run linkage, expiry, creation within that attempt and GitHub's digest against the receipt. It then verifies the downloaded ZIP digest before reading its exact flat package set. Extra entries, duplicate entries, path traversal and package hash differences fail. Files are copied as bytes, not extracted with archive-provided paths or permissions.</p>
+<p>Only those verified packages cross the same-run artifact handoff. The write job checks the exact set, every package hash and the tarball BWA executable hash again against its own checkout's receipt. It does not read artifacts from another run or execute anything from packages. Both jobs check that the release/tag and every filename are unused; publication rechecks immediately before creation. Publication uses the <strong>build source SHA</strong>, not the later receipt commit, as tag target. Notes record the run/attempt, source, artifact digest, approval revision, qualification references and package hashes. The tag is created with the create-only ref API, then publication uses <code>--verify-tag</code>: an intervening tag collision fails rather than selecting a different source. A failure after tag creation leaves it for explicit owner recovery; rerunning does not overwrite it. The result remains a prerelease with <code>--latest=false</code>. There is no update, clobber or overwrite path. Promotion jobs are serialized; unrelated publishers must not race the unused-name check, which is not a transactional GitHub lock.</p>
+<h3 id="older-source-tags-and-token-limitations">Older source tags and token limitations<a class="heading-anchor" href="#older-source-tags-and-token-limitations" aria-label="Link to section">#</a></h3>
+<p>GitHub's official <a href="https://docs.github.com/en/rest/git/refs#create-a-reference" target="_blank" rel="noopener noreferrer">Create a reference API documentation</a> lists two fine-grained permission sets: <code>Contents: write</code>, or <code>Contents: write</code> with <code>Workflows: write</code>. It does <strong>not</strong> specify there which older source commits require the second set. The official <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions" target="_blank" rel="noopener noreferrer">workflow permissions reference</a> does not offer <code>workflows: write</code> for <code>GITHUB_TOKEN</code>. Consequently these docs do not establish that every ancestor commit can be tagged by this workflow; nor do they establish that every older commit fails. Workflow-file differences at the candidate SHA remain a publication qualification risk, not a confirmed failure on this repository. No live tag creation was attempted to resolve it.</p>
+<p>Keep the existing fail-closed behavior: any create-ref permission error stops before release creation. Do not broaden permissions, substitute another token, retarget the tag to newer source, or accept a manually created tag. Existing tags are still refused. Any fallback requires a separately reviewed owner change; none is supplied here. Resolve this limitation before authorizing the first real promotion, without treating permission approval as release approval.</p>
+<p>After publication, verify downloaded release bytes and executable hashes against this evidence. Repeat the applicable published/installed-copy checks from the release plan. Any later BWA-only pin remains a separate reviewed change and must state the CLI's automatic CPU/Metal selection implications. Publication is not proof that the fix is pinned or shipped in a CLI release.</p>
+<h2 id="local-review-and-stop-point">Local review and stop point<a class="heading-anchor" href="#local-review-and-stop-point" aria-label="Link to section">#</a></h2>
+<p>The regression suite uses synthetic ZIPs, mocked GitHub metadata and a mocked publication subprocess; it neither builds native tools nor contacts GitHub. It covers trusted source identity, failed/fork/branch runs, stale attempts, artifact and package tampering, unsafe ZIP entries, release collisions and the same-run publication boundary. Run:</p>
+<pre><code class="language-sh">pixi run --locked -e dev pytest tests/test_macos_aligner_promotion.py tests/test_publish_native_release.py
+pixi run --locked -e dev python scripts/validate_github_actions.py
+pixi run --locked -e dev python scripts/run_actionlint.py</code></pre>
+<p>Independent review, release approval and hosted workflow qualification are still required. Do not dispatch merely to test this diff. No release, tag, pin, package version or native-code change is part of this implementation.</p>
+<p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/docs/macos-aligner-promotion.md">docs/macos-aligner-promotion.md</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WGS Extract is free, open-source software under the GPL-3.0-or-later licence.</p>
+      <ul>
+        <li><a href="../releases.html">Releases</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../credits.html">Credits</a></li>
+        <li><a href="../history.html">History</a></li>
+        <li><a href="../docs.html#report-a-problem">Report a problem</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/WGSExtract/wgsextract-cli">Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script defer src="../copy.js"></script>
+</body>
+</html>
