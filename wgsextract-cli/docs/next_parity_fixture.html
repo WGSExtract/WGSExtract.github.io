@@ -37,24 +37,27 @@
       <article class="doc">
 <h1 id="next-desktop-parity-fixture">Next desktop parity fixture</h1>
 <p>Use this disposable workspace to compare the Next desktop UI with the v2 mockups. It has no real genomes, downloaded references, or sample-derived results. The fixture generator does not contact the network, start the app, install tools, or change an existing workspace. It refuses to overwrite a destination. Create a fresh fixture if you want to undo changes made during a review.</p>
-<h2 id="run-the-desktop-host-on-linux">Run the desktop host on Linux<a class="heading-anchor" href="#run-the-desktop-host-on-linux" aria-label="Link to section">#</a></h2>
-<p>From the repository root, with the CLI's default Pixi environment and GUI development dependencies already provisioned:</p>
-<pre><code class="language-sh">npm --prefix gui/app run build
-npm --prefix gui/app run build:next
-pixi run --no-install --frozen python scripts/next_parity_fixture.py out/next-review
-
-fixture=&quot;$PWD/out/next-review&quot;
-mkdir -p &quot;$fixture/data&quot; &quot;$fixture/config&quot; &quot;$fixture/cache&quot; &quot;$fixture/tmp&quot;
-HOME=&quot;$fixture/home&quot; \
-XDG_DATA_HOME=&quot;$fixture/data&quot; \
-XDG_CONFIG_HOME=&quot;$fixture/config&quot; \
-XDG_CACHE_HOME=&quot;$fixture/cache&quot; \
-TMPDIR=&quot;$fixture/tmp&quot; \
-WGSEXTRACT_APP_DIR=&quot;$PWD&quot; \
-node gui/app/dist/web/src/server/main.js \
-  --bundle gui/examples/WGSExtract --host 127.0.0.1 --port 8803 --ui next --locale en</code></pre>
-<p>Open <code>http://127.0.0.1:8803/next/</code> in Chromium and choose <strong>Stay offline</strong> in Setup. This runs the production Next build through the desktop's real Node host and CLI bridge, not the Vite preview. <code>HOME</code> and the XDG directories keep both the users workspace and app support data separate from your regular installation. Stop this process with Ctrl-C when finished.</p>
-<p>If running the same host with the installed app-data container instead of the development container, pass <code>--installed</code> to the fixture generator and <code>WGSEXTRACT_GUI_APP_DATA_NAME=WGSExtract-gui</code> to the host. Keep the same isolated <code>HOME</code> and XDG directories.</p>
+<h2 id="prepare-the-fixture-on-linux">Prepare the fixture on Linux<a class="heading-anchor" href="#prepare-the-fixture-on-linux" aria-label="Link to section">#</a></h2>
+<p><strong>The desktop-host procedure is not yet qualified for the Go daemon.</strong> The former Node entry point, <code>gui/app/dist/web/src/server/main.js</code>, is no longer built. There is no verified replacement launch recipe for this fixture here; the viewer and coverage commands below remain pending that qualification.</p>
+<p>Preparation requires the CLI's locked default Pixi environment, including <code>samtools</code>, <code>bgzip</code> and <code>bcftools</code>, already provisioned. From the repository root:</p>
+<pre><code class="language-sh">pixi run --locked --no-install python scripts/next_parity_fixture.py out/next-review</code></pre>
+<p>This creates the fixture without starting the desktop host.</p>
+<h2 id="current-desktop-launcher-and-remaining-qualification">Current desktop launcher and remaining qualification<a class="heading-anchor" href="#current-desktop-launcher-and-remaining-qualification" aria-label="Link to section">#</a></h2>
+<p>The supported development entry point is <code>make -C gui run</code> (see <a href="../app/readme.html#getting-started">GUI development</a>). It builds the Web UI and uses <code>node gui/app/scripts/run-daemon.mjs</code> to launch the local Go daemon, <code>wgsextractd</code>, rather than a Node server. The launcher accepts the daemon's <code>--bundle</code>, <code>--host</code>, <code>--port</code> and <code>--ui</code> flags; there is no <code>--locale</code> flag. <strong>The normal development command is not an isolated fixture launch.</strong></p>
+<p>Prerequisites for that host and the checks below are:</p>
+<ul>
+<li>Node.js and the locked GUI npm dependencies described in <a href="../app/devdocs/developer_setup.html">developer setup</a>, with Classic and Next assets built by <code>npm --prefix gui/app run build</code> and <code>npm --prefix gui/app run build:next</code> when calling the launcher directly.</li>
+<li>A compatible existing <code>wgsextractd</code>, supplied with <code>WGSEXTRACTD_BIN</code>, or the Go version declared in <code>daemon/go.mod</code> and its build dependencies. Without the override, the launcher may compile or rebuild the daemon; starting it is not necessarily a build-free operation.</li>
+<li>An existing CLI Python runtime and the native tools needed by the fixture and coverage jobs. Building the Web UI or daemon does not provision those tools. The daemon accepts <code>--python</code> to select the worker interpreter.</li>
+<li>The existing Playwright browser used by the viewer and coverage checks (Chromium by default, or WebKit for <code>--browser webkit</code>).</li>
+</ul>
+<p>A daemon-based fixture launch still needs to verify these details:</p>
+<ol>
+<li>Keep <code>HOME</code> at the fixture's <code>home</code> directory and <code>XDG_DATA_HOME</code>, <code>XDG_CONFIG_HOME</code>, <code>XDG_CACHE_HOME</code> and <code>TMPDIR</code> in separate directories inside the fixture. On Linux, the launcher derives its default app-support folder from <code>XDG_DATA_HOME</code>; a fresh development container derives the default users workspace as <code>$HOME/wgs-extract-dev</code>. These source defaults support isolation, but have not been exercised end-to-end with this fixture under the daemon. Any explicit storage paths must also point inside the fixture.</li>
+<li>Match the generated state paths. The generator writes saved jobs and the Library registry under <code>home/wgs-extract-dev/state/server/</code>; the daemon's default paths are under the users workspace's <code>server/</code> directory instead. It exposes <code>--jobs-dir</code> and <code>--library-registry</code>, but simply replacing the old executable path does not establish that it reads all fixture records correctly. Verify the workspace config, CLI runtime and saved results too.</li>
+<li>Verify Setup with <strong>Stay offline</strong>, the viewer check, and the complete <code>installed-coverage.mjs</code> run against the isolated host before calling this procedure qualified. The focused Vite/mock tooltip checks do not test daemon startup or scientific jobs.</li>
+</ol>
+<p>The generator's <code>--installed</code> option selects <code>home/wgs-extract</code> instead of <code>home/wgs-extract-dev</code>. The corresponding <code>WGSExtract-gui</code> app-data container also needs separate qualification; do not treat the development and installed storage layouts as interchangeable.</p>
 <h2 id="what-to-compare">What to compare<a class="heading-anchor" href="#what-to-compare" aria-label="Link to section">#</a></h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Screen</th><th>Fixture</th></tr></thead>
@@ -69,12 +72,12 @@ node gui/app/dist/web/src/server/main.js \
 </table></div>
 <p>Real samtools, bgzip, and bcftools generate and index the tiny files. The BAM headers carry GRCh37 or GRCh38 primary-contig lengths for the CLI’s build detection, not full reference dictionaries. The CRAMs use the actual tiny FASTA so their reference checks are honest. Accordingly, the fixture cannot establish that those files use the exact catalog aliases <code>hs38</code>, <code>hs37d5</code>, or <code>hs38d1</code>, and the CLI must not report them as verified against those references. Do not install or substitute a catalog genome merely to make the review labels match. The toolchains, free space, and timing estimates shown by the app are the current host’s values, not the illustrative values from the mockups.</p>
 <h2 id="check-that-reads-render">Check that reads render<a class="heading-anchor" href="#check-that-reads-render" aria-label="Link to section">#</a></h2>
-<p>With the development host running on this fixture, run the Chromium check from the repository root with <code>samtools</code> on <code>PATH</code>:</p>
+<p>After verifying isolated daemon startup and storage as described above, run the Chromium check from the repository root with <code>samtools</code> on <code>PATH</code>. The command assumes the fixture is served on loopback port 8803:</p>
 <pre><code class="language-sh">node gui/app/scripts/verify-viewer-parity.mjs --url http://127.0.0.1:8803 \
   --fixture out/next-review --out out/next-review/viewer-proof</code></pre>
 <p>The check opens Reginald’s scoped CRAM and clicks its read at <code>chr1:101–200</code>. It checks the person and filename on the track, locus navigation, toggling the scoped track, and recovery from Alex’s missing BAM index. It also decodes the CRAM to a BAM with the same reference dictionary and opens it with New UI's manual local-file picker. It checks the filename labels on the BAM and a synthetic BED overlay, then follows the link to the Learn read pileup. Pass <code>--browser webkit</code> to repeat the proof in WebKit. If that environment does not have samtools, pass <code>--bam</code> with the BAM from the first run; its index must be beside it. The screenshots and browser console/byte-response log stay in the requested output directory.</p>
 <h2 id="check-saved-coverage">Check saved coverage<a class="heading-anchor" href="#check-saved-coverage" aria-label="Link to section">#</a></h2>
-<p>Run this only against the disposable fixture host. The check runs regional sampled coverage and whole-file detailed coverage with depth bands, then checks the saved job pages, Reginald’s chart and table, and the Library depth. Pass <code>--browser webkit</code> to repeat with WebKit.</p>
+<p>Run this only against the disposable fixture host after verifying isolated daemon startup and storage. The check runs regional sampled coverage and whole-file detailed coverage with depth bands, then checks the saved job pages, Reginald’s chart and table, and the Library depth. Pass <code>--browser webkit</code> to repeat with WebKit.</p>
 <pre><code class="language-sh">node gui/next/tests/installed-coverage.mjs --url http://127.0.0.1:8803 \
   --ref out/next-review/home/wgs-extract-dev/references/genomes/parity-hs38.fa.gz \
   --out out/next-review/coverage-proof</code></pre>
