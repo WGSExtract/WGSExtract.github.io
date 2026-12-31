@@ -1013,7 +1013,7 @@ intervals, from a BAM/CRAM, VCF, consensus FASTA or microarray file. Writes
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--paint</code></td>
-<td>Also paint each chromosome with local ancestry, by the seven continental genetic regions. A BAM/CRAM or gVCF is read through its consensus FASTA, made first when missing; a BAM/CRAM too shallow for diploid calls is read directly. One of: <code>continental</code></td>
+<td>Also paint each chromosome with local ancestry, using the K=7 continental ('continental') or K=12 sub-continental ('subcontinental') ADMIXTURE components. A BAM/CRAM or gVCF is read through its consensus FASTA, made first when missing; a BAM/CRAM too shallow for diploid calls is read directly. One of: <code>continental</code>, <code>subcontinental</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -2157,11 +2157,14 @@ all-weak or incomplete call,
 <p>CLI: <code>wgsextract health pgs</code>.
 Certification: Experimental. Research-only polygenic scores; fixture checks are not clinical calibration.</p>
 <p>Compute an additive polygenic score without imputing missing genotypes.</p>
-<p><code>HealthPgsParams</code>: Score one sample's VCF on the specified build. Research only, not
-medical advice. Explicit calls and reference blocks are supported; a
-variants-only VCF needs a matching confident BED and reference FASTA to
-infer absent reference calls. Custom scoring files take precedence over
-Catalog selection.</p>
+<p><code>HealthPgsParams</code>: Score one sample's VCF/gVCF, cFASTA (.cfa), or consumer microarray raw
+file on the specified build. Research only, not medical advice. Explicit
+calls and reference blocks are supported; a variants-only VCF needs a
+matching confident BED and reference FASTA to infer absent reference calls.
+Microarray raw files are imputed to GRCh38 (reusing an existing imputed VCF
+when present) and scored from the imputed VCF; scores from imputed
+microarrays are less accurate than direct WGS. Custom scoring files take
+precedence over Catalog selection.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2199,14 +2202,14 @@ Catalog selection.</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Single-sample VCF/gVCF, or choose --sample.</td>
+<td>Single-sample VCF/gVCF, cFASTA (.cfa), or microarray raw file, or choose --sample.</td>
 </tr>
 <tr>
 <td><code>build</code></td>
-<td><code>Literal['GRCh37', 'GRCh38']</code></td>
-<td>required</td>
+<td><code>Literal['GRCh37', 'GRCh38'] | None</code></td>
+<td><code>None</code></td>
 <td><code>--build</code></td>
-<td>Input/scoring coordinate build (must match). One of: <code>GRCh37</code>, <code>GRCh38</code></td>
+<td>Input/scoring coordinate build (auto-detected from the input file when omitted). One of: <code>GRCh37</code>, <code>GRCh38</code></td>
 </tr>
 <tr>
 <td><code>pgs_id</code></td>
@@ -5444,6 +5447,20 @@ the output doesn't depend on how many.</p>
 <td><code>--min-info</code></td>
 <td>Opt-in INFO/DR2 site filter; meaningful only for multi-sample cohorts.</td>
 </tr>
+<tr>
+<td><code>emit_raw</code></td>
+<td><code>bool | None</code></td>
+<td><code>None</code></td>
+<td><code>--emit-raw</code></td>
+<td>Also write an imputed microarray file for --raw-input (default: true).</td>
+</tr>
+<tr>
+<td><code>merge_original</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--merge-original</code></td>
+<td>Merge original calls back into imputed output (keeps X/Y/MT/non-panel).</td>
+</tr>
 </tbody>
 </table></div>
 <h3><code>api.call.clair3_onnx(CallClair3OnnxParams)</code></h3>
@@ -6190,9 +6207,9 @@ microarray RAW files.</p>
 <p>CLI: <code>wgsextract consensus phase</code>.
 Certification: Tested. Mendelian trio and duo phasing of child .cfa into maternal and paternal .hfna.gz across autosomes, deletions, insertion contigs, chrM, chrY, and male chrX.</p>
 <p>Phase a child <code>.cfa</code> into maternal and paternal haploid FASTAs.</p>
-<p><code>ConsensusPhaseParams</code>: Phase a child's consensus FASTA (<code>.cfa</code> / <code>.cfa.gz</code>) into
-maternal and paternal haploid FASTAs (<code>.hfna.gz</code>) using one or both parent
-<code>.cfa</code> files via Mendelian transmission.</p>
+<p><code>ConsensusPhaseParams</code>: Phase a child's consensus FASTA (<code>.cfa</code> / <code>.cfa.gz</code>) or microarray RAW
+file into maternal and paternal phased outputs using one or both parent files
+via Mendelian transmission.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -6223,21 +6240,21 @@ maternal and paternal haploid FASTAs (<code>.hfna.gz</code>) using one or both p
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>Child cFASTA (.cfa or .cfa.gz).</td>
+<td>Child cFASTA (.cfa/.cfa.gz) or consumer microarray RAW file.</td>
 </tr>
 <tr>
 <td><code>mother</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--mother</code></td>
-<td>Maternal cFASTA (.cfa or .cfa.gz).</td>
+<td>Maternal cFASTA (.cfa/.cfa.gz) or microarray RAW file.</td>
 </tr>
 <tr>
 <td><code>father</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--father</code></td>
-<td>Paternal cFASTA (.cfa or .cfa.gz).</td>
+<td>Paternal cFASTA (.cfa/.cfa.gz) or microarray RAW file.</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -11410,7 +11427,7 @@ Certification: Tested. Managed dataset download, build and import checked on fix
 <td><code>str</code></td>
 <td>required</td>
 <td><code>DATASET</code></td>
-<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>mitoleaf</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
+<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>mitoleaf</code>, <code>pgs</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -11617,7 +11634,7 @@ Certification: Tested. Offline dataset and VEP cache verification checked on fix
 <td><code>str</code></td>
 <td>required</td>
 <td><code>DATASET</code></td>
-<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>mitoleaf</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
+<td>Managed dataset name. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>bootstrap</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>mitoleaf</code>, <code>pgs</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
 </tr>
 <tr>
 <td><code>ref</code></td>
@@ -11761,7 +11778,7 @@ Certification: Tested. Managed dataset and VEP cache removal checked on fixtures
 <td><code>str</code></td>
 <td>required</td>
 <td><code>DATASET</code></td>
-<td>Managed dataset to remove. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>mitoleaf</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
+<td>Managed dataset to remove. One of: <code>aadr</code>, <code>acmg-data</code>, <code>alphamissense</code>, <code>ancestry</code>, <code>cadd</code>, <code>clinvar</code>, <code>cytobands</code>, <code>dbsnp</code>, <code>gene-map</code>, <code>gerp</code>, <code>gnomad</code>, <code>gnomad-sv</code>, <code>gtex</code>, <code>haplogrep</code>, <code>imputation</code>, <code>microarray-targets</code>, <code>mitoleaf</code>, <code>pgs</code>, <code>pharmgkb</code>, <code>phylop</code>, <code>regulatory</code>, <code>revel</code>, <code>somalier</code>, <code>spliceai</code>, <code>vep</code>, <code>ybrowse</code>, <code>yleaf</code></td>
 </tr>
 <tr>
 <td><code>ref</code></td>

@@ -37,10 +37,10 @@
       <article class="doc">
 <h1><code>wgsextract health pgs</code></h1>
 <p class="doc-lede">Score a PGS Catalog or custom polygenic score locally (research only).</p>
-<h2>Usage</h2><pre><code>usage: wgsextract health pgs [-h] [--download | --no-download] --build {GRCh37,GRCh38} [--pgs-id PGS_ID | --pgs-ids PGS_ID [PGS_ID ...] | --trait TRAIT] [--scoring-file SCORING_FILE] [--sample SAMPLE] [--plink2-check] [--keep-ambiguous | --no-keep-ambiguous] [--confident-bed CONFIDENT_BED] [--min-match MIN_MATCH]</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract health pgs [-h] [--download | --no-download] [--build {GRCh37,GRCh38}] [--pgs-id PGS_ID | --pgs-ids PGS_ID [PGS_ID ...] | --trait TRAIT] [--scoring-file SCORING_FILE] [--sample SAMPLE] [--plink2-check] [--keep-ambiguous | --no-keep-ambiguous] [--confident-bed CONFIDENT_BED] [--min-match MIN_MATCH]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
-<dt><code>--build {GRCh37, GRCh38}</code></dt><dd>Input/scoring coordinate build (must match).</dd>
+<dt><code>--build {GRCh37, GRCh38}</code></dt><dd>Input/scoring coordinate build (auto-detected from the input file when omitted).</dd>
 <dt><code>--pgs-id PGS_ID</code></dt><dd>Catalog PGS ID; uncurated IDs carry a warning.</dd>
 <dt><code>--pgs-ids PGS_IDS</code></dt><dd>Catalog PGS IDs to score together.</dd>
 <dt><code>--trait TRAIT</code></dt><dd>Curated trait (see docs/pgs.md).</dd>

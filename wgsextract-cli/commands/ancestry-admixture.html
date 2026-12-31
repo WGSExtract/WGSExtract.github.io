@@ -37,13 +37,13 @@
       <article class="doc">
 <h1><code>wgsextract ancestry admixture</code></h1>
 <p class="doc-lede">Estimate Ancestral Roots (Admixture, HGDP+1KG) from BAM/CRAM, VCF or microarray.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract ancestry admixture [-h] [--download | --no-download] [--sample NAME] [--build {hg19,hg38,t2t}] [--bootstrap N] [--paint {continental}]</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract ancestry admixture [-h] [--download | --no-download] [--sample NAME] [--build {hg19,hg38,t2t}] [--bootstrap N] [--paint {continental,subcontinental}]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--download, --no-download</code></dt><dd>Allow public reference/model downloads (no sample data uploaded; docs/privacy.md).</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>The sample of a multi-sample VCF</dd>
 <dt><code>--build {hg19, hg38, t2t}</code></dt><dd>The input&#x27;s build, when its header doesn&#x27;t tell</dd>
 <dt><code>--bootstrap BOOTSTRAP</code></dt><dd>Bootstrap replicates for the 95% intervals; 0 skips them</dd>
-<dt><code>--paint {continental}</code></dt><dd>Also paint each chromosome with local ancestry, by the seven continental genetic regions.</dd></dl>
+<dt><code>--paint {continental, subcontinental}</code></dt><dd>Also paint each chromosome with local ancestry, using the K=7 continental (&#x27;continental&#x27;) or K=12 sub-continental (&#x27;subcontinental&#x27;) ADMIXTURE components.</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract ancestry admixture --input sample.cram</code></pre>

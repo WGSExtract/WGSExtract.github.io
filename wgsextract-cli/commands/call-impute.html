@@ -37,7 +37,7 @@
       <article class="doc">
 <h1><code>wgsextract call impute</code></h1>
 <p class="doc-lede">Impute GRCh38 genotypes using the 1000 Genomes 30x panel.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract call impute [-h] [--vcf-input VCF_INPUT] [--raw-input RAW_INPUT] [--build {hg18,hg19,hg38,t2t}] [--sample SAMPLE] [--chromosomes CHROMOSOMES] [--min-gp MIN_GP] [--min-info MIN_INFO]</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract call impute [-h] [--vcf-input VCF_INPUT] [--raw-input RAW_INPUT] [--build {hg18,hg19,hg38,t2t}] [--sample SAMPLE] [--chromosomes CHROMOSOMES] [--min-gp MIN_GP] [--min-info MIN_INFO] [--emit-raw | --no-emit-raw] [--merge-original]</code></pre>
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--vcf-input VCF_INPUT</code></dt><dd>Genotype-only VCF (e.g. chip calls) to impute with Beagle instead.</dd>
 <dt><code>--raw-input RAW_INPUT</code></dt><dd>Microarray raw-data file (23andMe, AncestryDNA, FTDNA) to lift to GRCh38 and impute.</dd>
@@ -45,7 +45,9 @@
 <dt><code>--sample SAMPLE</code></dt><dd>VCF sample name.</dd>
 <dt><code>--chromosomes CHROMOSOMES</code></dt><dd>Chromosomes, e.g. chr20 or chr1-22 (default: every installed one).</dd>
 <dt><code>--min-gp MIN_GP</code></dt><dd>Minimum max GP (default: GLIMPSE2 0.9; Beagle 0.95).</dd>
-<dt><code>--min-info MIN_INFO</code></dt><dd>Opt-in INFO/DR2 site filter; meaningful only for multi-sample cohorts.</dd></dl>
+<dt><code>--min-info MIN_INFO</code></dt><dd>Opt-in INFO/DR2 site filter; meaningful only for multi-sample cohorts.</dd>
+<dt><code>--emit-raw, --no-emit-raw</code></dt><dd>Also write an imputed microarray file for --raw-input (default: true).</dd>
+<dt><code>--merge-original</code></dt><dd>Merge original calls back into imputed output (keeps X/Y/MT/non-panel).</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract call impute --input lowpass.bam --chromosomes chr20</code></pre>
