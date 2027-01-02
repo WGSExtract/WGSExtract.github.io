@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="https://wgse.bio/wgsextract-cli/app/devdocs/classic-retirement.html">
-  <title>Classic UI Retirement Criteria | WGS Extract</title>
-  <meta name="description" content="Classic UI Retirement Criteria">
-  <meta property="og:title" content="Classic UI Retirement Criteria | WGS Extract">
-  <meta property="og:description" content="Classic UI Retirement Criteria">
+  <title>Classic UI support decision | WGS Extract</title>
+  <meta name="description" content="Classic UI support decision">
+  <meta property="og:title" content="Classic UI support decision | WGS Extract">
+  <meta property="og:description" content="Classic UI support decision">
   <meta property="og:url" content="https://wgse.bio/wgsextract-cli/app/devdocs/classic-retirement.html">
   <meta property="og:image" content="https://wgse.bio/wgsextract-cli/assets/social-preview.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -33,14 +33,15 @@
   </header>
   <main id="main">
     <div class="wrap doc-wrap">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../docs.html">Docs</a> / <a href="../../app/devdocs/index.html">Desktop app developer docs</a> / <span aria-current="page">Classic UI Retirement Criteria</span></nav>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../docs.html">Docs</a> / <a href="../../app/devdocs/index.html">Desktop app developer docs</a> / <span aria-current="page">Classic UI support decision</span></nav>
       <article class="doc">
-<h1 id="classic-ui-retirement-criteria">Classic UI Retirement Criteria</h1>
+<h1 id="classic-ui-support-decision">Classic UI support decision</h1>
 <blockquote>
-<p><strong>Status:</strong> Draft parity checklist and proposed freeze criteria (GUI-10). Activating a Classic feature freeze or removing <code>/classic/</code> requires explicit owner sign-off.</p>
+<p><strong>Status:</strong> Retirement dropped from GUI-10 in <a href="https://github.com/WGSExtract/wgsextract-cli/issues/2785" target="_blank" rel="noopener noreferrer">#2785</a>. On 2026-12-23, the owner decided not to retire Classic. Classic stays supported. This supersedes the draft freeze and removal criteria previously recorded here.</p>
 </blockquote>
-<p>The Svelte New UI (<code>gui/next/</code>, served at <code>/next/</code>) is now the default desktop interface unless a user saves <code>ui = &quot;classic&quot;</code> or passes <code>--ui classic</code> (<code>daemon/internal/server/routes_assets.go</code>). Maintaining both UIs in parallel doubles test, localization, and review churn. This document records what Classic (<code>gui/app/web/src/client/</code>) still provides relative to the New UI and the objective criteria for freezing and eventually retiring Classic.</p>
-<h2 id="parity-checklist">Parity checklist<a class="heading-anchor" href="#parity-checklist" aria-label="Link to section">#</a></h2>
+<p>The Svelte New UI (<code>gui/next/</code>, served at <code>/next/</code>) is the default desktop interface unless a user saves <code>ui = &quot;classic&quot;</code> or passes <code>--ui classic</code> (<code>daemon/internal/server/routes_assets.go</code>). Classic (<code>gui/app/web/src/client/</code>, served at <code>/classic/</code>) remains supported; the New UI being the default does not imply a Classic feature freeze or retirement.</p>
+<h2 id="capability-comparison">Capability comparison<a class="heading-anchor" href="#capability-comparison" aria-label="Link to section">#</a></h2>
+<p>The following comparison is retained from the retirement draft as background, not as current parity certification or gates for retiring Classic. The generic third-party bundle scope question is separate from the decision to keep Classic.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Capability</th><th>Classic (<code>/classic/</code>)</th><th>New UI (<code>/next/</code>)</th><th>Gap / Notes</th></tr></thead>
 <tbody>
@@ -50,25 +51,12 @@
 <tr><td>Jobs, live progress, logs, reruns, alternate output, history removal</td><td>Classic job status strip &amp; terminal stream</td><td>Shared global SSE Jobs store, incremental log tail, failure advice, step timeline</td><td>Parity reached</td></tr>
 <tr><td>Reference genomes &amp; reference data</td><td>Bundle prerequisite pages &amp; install tables</td><td>Native Reference genomes &amp; Reference data pages with consent dialogs</td><td>Parity reached</td></tr>
 <tr><td>Installed programs &amp; setup</td><td>Classic setup &amp; prerequisites modal</td><td>Native Installed programs &amp; onboarding setup flow</td><td>Parity reached</td></tr>
-<tr><td>Built-in Genome Viewer (<code>igv.js</code>) &amp; offline Gene Page</td><td>Hosted inside Classic client (<code>app/web/src/client/viewer*</code>, <code>gene-page*</code>)</td><td>Embedded/routed via <code>ViewerView.svelte</code> and Gene task route</td><td>Verify standalone packaging if Classic shell is removed</td></tr>
+<tr><td>Built-in Genome Viewer (<code>igv.js</code>) &amp; offline Gene Page</td><td>Hosted inside Classic client (<code>app/web/src/client/viewer*</code>, <code>gene-page*</code>)</td><td>Embedded/routed via <code>ViewerView.svelte</code> and Gene task route</td><td>Shared Classic-hosted assets</td></tr>
 <tr><td>Settings, workspace moves, remote access, privacy/consent, Report issue</td><td>Classic settings page</td><td>Native Settings, Remote Access, Report issue pages</td><td>Parity reached</td></tr>
 <tr><td>Arbitrary third-party JSON bundle conformance (<code>tests/conformance/*</code>)</td><td>Generic JSON bundle renderer</td><td>WGS Extract–specific views</td><td><strong>Classic-only:</strong> generic bundle runner (decide whether third-party bundles remain in scope for v1.0)</td></tr>
 <tr><td>Custom JS data-source transform modules in external bundles</td><td>Supported by Classic page renderer</td><td>Not used by New UI</td><td><strong>Classic-only:</strong> tied to generic bundle renderer decision</td></tr>
 </tbody>
 </table></div>
-<h2 id="proposed-phase-gates">Proposed phase gates<a class="heading-anchor" href="#proposed-phase-gates" aria-label="Link to section">#</a></h2>
-<h3 id="gate-1-freeze-classic-owner-approval-required">Gate 1 — Freeze Classic (owner approval required)<a class="heading-anchor" href="#gate-1-freeze-classic-owner-approval-required" aria-label="Link to section">#</a></h3>
-<ol>
-<li>Confirm whether third-party generic JSON bundles remain a v1.0 deliverable or move out of scope for the desktop app.</li>
-<li>Confirm no open release-blocker regressions exist in the New UI across Windows, macOS, and Linux (including Genome Viewer and Gene Page).</li>
-<li>Once approved, freeze <code>gui/app/web/src/client/</code> to security, crash, and data-loss fixes only; stop adding new feature parity work or routine refactors to Classic.</li>
-</ol>
-<h3 id="gate-2-remove-classic-ui-future-majorminor-release-owner-approval-required">Gate 2 — Remove Classic UI (future major/minor release, owner approval required)<a class="heading-anchor" href="#gate-2-remove-classic-ui-future-majorminor-release-owner-approval-required" aria-label="Link to section">#</a></h3>
-<ol>
-<li>One full shipped release cycle with the New UI as default and Classic frozen without user-reported workflow blockers requiring Classic fallback.</li>
-<li>Extract any still-shared viewer/picker modules (<code>browser-path-picker.ts</code>, IGV/Gene Page assets) out of <code>gui/app/web/src/client/</code> into shared modules.</li>
-<li>Announce removal in release notes and migrate saved <code>ui = &quot;classic&quot;</code> settings cleanly to <code>next</code>.</li>
-</ol>
 <p class="doc-source">From <a href="https://github.com/WGSExtract/wgsextract-cli/blob/main/gui/devdocs/classic-retirement.md">gui/devdocs/classic-retirement.md</a></p>
       </article>
     </div>
