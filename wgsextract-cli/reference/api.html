@@ -13679,8 +13679,8 @@ diagnostics are cut at a line if the link would exceed <code>max_length</code>.<
 <p>Open <code>report.url</code> in the browser; False when no browser could start.
 Only call this after the user has seen the report and agreed.</p>
 <h3><code>api.support.IssueReport</code></h3>
-<p>A redacted bug report, ready to show the user and open on GitHub.</p>
-<p><code>diagnostics</code> is the full redacted text, saved locally by
+<p>A bug report, ready to show the user and open on GitHub.</p>
+<p><code>diagnostics</code> is the complete text, saved locally by
 <code>save</code>; <code>link_diagnostics</code> is what fits in <code>url</code> (see
 <code>truncated</code>). Edit <code>title</code>, <code>description</code> or <code>link_diagnostics</code>
 with <code>dataclasses.replace</code> and call <code>issue_url</code> for a new link.</p>
