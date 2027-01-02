@@ -41,12 +41,12 @@
 <h2>Options and arguments</h2>
 <dl class="options"><dt><code>--vcf-input VCF_INPUT</code></dt><dd>Input VCF file path.</dd>
 <dt><code>-r, --region REGION</code></dt><dd>Only build this region (e.g. chr21 or 21:30000000-31000000); default: the whole reference.</dd>
-<dt><code>--sample SAMPLE</code></dt><dd>Sample to use from a multi-sample VCF.</dd>
-<dt><code>--haplotype {iupac, alt, 1, 2}</code></dt><dd>How genotypes are applied: iupac (default) writes heterozygous SNVs as IUPAC codes (e.g. R for A/G) and applies homozygous ALTs; alt applies every ALT; 1 or 2 applies that haplotype of a phased VCF (for unphased genotypes, the first or second allele, so 1 keeps the reference at heterozygous sites).</dd>
-<dt><code>--uncalled {auto, n, ref}</code></dt><dd>What to write where the VCF has no passing call: n (an N), ref (the reference base), or auto (default): n for a gVCF, whose reference blocks say which positions were called, ref for a variant-only VCF.</dd>
-<dt><code>--include-filtered</code></dt><dd>Also apply variants whose FILTER is not PASS.</dd>
-<dt><code>--mask MASK</code></dt><dd>BED file of regions to replace with N (e.g. low coverage).</dd>
-<dt><code>--chain</code></dt><dd>Also write a chain file mapping reference coordinates to the consensus (indels shift positions).</dd></dl>
+<dt><code>--sample SAMPLE</code></dt><dd>Sample from a multi-sample VCF.</dd>
+<dt><code>--haplotype {iupac, alt, 1, 2}</code></dt><dd>Genotype mode: iupac (default), alt, or phased haplotype 1/2.</dd>
+<dt><code>--uncalled {auto, n, ref}</code></dt><dd>Uncalled sites: auto (default: n for gVCF, ref for VCF), n, or ref.</dd>
+<dt><code>--include-filtered</code></dt><dd>Include non-PASS variants.</dd>
+<dt><code>--mask MASK</code></dt><dd>BED regions to replace with N.</dd>
+<dt><code>--chain</code></dt><dd>Also write a coordinate liftover chain file.</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract consensus apply --vcf-input sample.vcf.gz --ref hs38.fa</code></pre>

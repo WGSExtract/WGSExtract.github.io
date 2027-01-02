@@ -37,14 +37,17 @@
       <article class="doc">
 <h1><code>wgsextract consensus compare</code></h1>
 <p class="doc-lede">Compare two .cfa files, or a .cfa against a microarray RAW file.</p>
-<h2>Usage</h2><pre><code>usage: wgsextract consensus compare [-h] --input2 INPUT2 [-r REGION] [--min-cm MIN_CM] [--help-all]</code></pre>
+<h2>Usage</h2><pre><code>usage: wgsextract consensus compare [-h] --input2 INPUT2 [-r REGION] [--min-cm MIN_CM] [--min-snps MIN_SNPS] [--prevent-hard-breaks | --no-prevent-hard-breaks] [--sections SECTIONS] [--help-all]</code></pre>
 <h2>Options and arguments</h2>
-<dl class="options"><dt><code>--input2 INPUT2</code></dt><dd>Second file (.cfa/.cfa.gz/.bfa or consumer microarray RAW).</dd>
+<dl class="options"><dt><code>--input2 INPUT2</code></dt><dd>Second file (.cfa/.cfa.gz/.bfa or RAW).</dd>
 <dt><code>-r, --region REGION</code></dt><dd>Chromosomal region (e.g. chrM, chrY:10000-20000)</dd>
-<dt><code>--min-cm MIN_CM</code></dt><dd>Minimum shared segment length in centiMorgans for cFASTA vs cFASTA comparisons (default: 1.0).</dd></dl>
+<dt><code>--min-cm MIN_CM</code></dt><dd>Min segment cM (default: 7.0).</dd>
+<dt><code>--min-snps MIN_SNPS</code></dt><dd>Min SNPs per segment (default: 300).</dd>
+<dt><code>--prevent-hard-breaks, --no-prevent-hard-breaks</code></dt><dd>Span gaps up to 25 Mb (instead of 500 kb).</dd>
+<dt><code>--sections SECTIONS</code></dt><dd>Sections: segments, snps (default: both).</dd></dl>
 <h2>Advanced options</h2>
-<dl class="options"><dt><code>--max-mismatches MAX_MISMATCHES</code></dt><dd>Maximum discordant rows in the mismatches TSV (default: 100000).</dd>
-<dt><code>--html, --no-html</code></dt><dd>Write a standalone HTML report (default: on).</dd></dl>
+<dl class="options"><dt><code>--max-mismatches MAX_MISMATCHES</code></dt><dd>Max discordant rows in mismatches TSV (default: 100000).</dd>
+<dt><code>--html, --no-html</code></dt><dd>Write standalone HTML report (default: on).</dd></dl>
 <p><a href="index.html#global">Global options</a></p>
 <h2>Examples</h2>
 <pre><code>wgsextract consensus compare --input a.cfa.gz --input2 b.cfa.gz</code></pre>

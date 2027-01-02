@@ -49,6 +49,8 @@
 <li><strong>Users Workspace (<code>{{usersWorkspace}}</code>, default <code>~/wgs-extract</code>)</strong>: Shared with the standalone CLI (<code>config.toml</code>, <code>mygenomes/</code>, Reference Data, Reference Genomes, temp/logs). Movable to another drive from Settings or library pages.</li>
 <li><strong>Bundle Workspace (<code>{{bundleWorkspace}}</code>)</strong>: App-managed bundle copy, saved UI state, and run logs in the OS Application Support / LocalAppData folder.</li>
 </ul>
+<h2 id="reference-build-naming">Reference build naming<a class="heading-anchor" href="#reference-build-naming" aria-label="Link to section">#</a></h2>
+<p>Do not use <code>GRCh</code> or <code>HG</code> (<code>GRCh37</code>, <code>GRCh38</code>, <code>hg19</code>, <code>hg38</code>) as a <strong>major build</strong> designation in the UI, reports, or exports; those name specific reference models with distinct N regions, contig names, and mitochondrial sequences. Use <strong>Build 36</strong> (<code>36</code>), <strong>Build 37</strong> (<code>37</code>), <strong>Build 38</strong> (<code>38</code>), and <strong>T2T CHM13</strong> (or specific T2T builds like <strong>T2T PR1</strong>, <strong>T2T HG002</strong>). See <a href="../../docs/terminology.html#reference-genomes"><code>docs/terminology.md#reference-genomes</code></a> for the full four-part reference model rules, including why <code>18</code>/<code>19</code> are reserved for Yoruba-mtDNA models rather than major build aliases.</p>
 <h2 id="privacy-and-network-boundary">Privacy and network boundary<a class="heading-anchor" href="#privacy-and-network-boundary" aria-label="Link to section">#</a></h2>
 <p>WGS Extract serves two audiences with different expectations:</p>
 <ul>

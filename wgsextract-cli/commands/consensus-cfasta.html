@@ -39,9 +39,9 @@
 <p class="doc-lede">Convert gVCF/VCF or BAM/CRAM to consensus FASTA (.cfa.gz).</p>
 <h2>Usage</h2><pre><code>usage: wgsextract consensus cfasta [-h] [--output OUTPUT] [--compress | --no-compress] [--binary] [--sample SAMPLE] [-r REGION] [--help-all]</code></pre>
 <h2>Options and arguments</h2>
-<dl class="options"><dt><code>--output OUTPUT</code></dt><dd>Explicit output path ending in .cfa.gz, .cfa, or .bfa (default: &lt;outdir&gt;/&lt;stem&gt;.cfa.gz, .cfa with --no-compress, or .bfa with --binary).</dd>
-<dt><code>--compress, --no-compress</code></dt><dd>BGZF-compress the output as .cfa.gz and build .fai/.gzi indexes (default: on; use --no-compress for plain .cfa + .fai).</dd>
-<dt><code>--binary</code></dt><dd>Write binary consensus FASTA (.bfa) with 8-bit base encoding and embedded index.</dd>
+<dl class="options"><dt><code>--output OUTPUT</code></dt><dd>Output .cfa.gz, .cfa, or .bfa path.</dd>
+<dt><code>--compress, --no-compress</code></dt><dd>BGZF-compress as .cfa.gz with .fai/.gzi (default: on).</dd>
+<dt><code>--binary</code></dt><dd>Write binary .bfa with embedded index.</dd>
 <dt><code>--sample SAMPLE</code></dt><dd>Sample from a multi-sample gVCF/VCF.</dd>
 <dt><code>-r, --region REGION</code></dt><dd>Chromosomal region (e.g. chrM, chrY:10000-20000)</dd></dl>
 <h2>Advanced options</h2>

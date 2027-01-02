@@ -5679,42 +5679,42 @@ Certification: Tested. Consensus sequence checked on fixture variants and refere
 <td><code>str | None</code></td>
 <td><code>None</code></td>
 <td><code>--sample</code></td>
-<td>Sample to use from a multi-sample VCF.</td>
+<td>Sample from a multi-sample VCF.</td>
 </tr>
 <tr>
 <td><code>haplotype</code></td>
 <td><code>str</code></td>
 <td><code>'iupac'</code></td>
 <td><code>--haplotype</code></td>
-<td>How genotypes are applied: iupac (default) writes heterozygous SNVs as IUPAC codes (e.g. R for A/G) and applies homozygous ALTs; alt applies every ALT; 1 or 2 applies that haplotype of a phased VCF (for unphased genotypes, the first or second allele, so 1 keeps the reference at heterozygous sites). One of: <code>iupac</code>, <code>alt</code>, <code>1</code>, <code>2</code></td>
+<td>Genotype mode: iupac (default), alt, or phased haplotype 1/2. One of: <code>iupac</code>, <code>alt</code>, <code>1</code>, <code>2</code></td>
 </tr>
 <tr>
 <td><code>uncalled</code></td>
 <td><code>str</code></td>
 <td><code>'auto'</code></td>
 <td><code>--uncalled</code></td>
-<td>What to write where the VCF has no passing call: n (an N), ref (the reference base), or auto (default): n for a gVCF, whose reference blocks say which positions were called, ref for a variant-only VCF. One of: <code>auto</code>, <code>n</code>, <code>ref</code></td>
+<td>Uncalled sites: auto (default: n for gVCF, ref for VCF), n, or ref. One of: <code>auto</code>, <code>n</code>, <code>ref</code></td>
 </tr>
 <tr>
 <td><code>include_filtered</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--include-filtered</code></td>
-<td>Also apply variants whose FILTER is not PASS.</td>
+<td>Include non-PASS variants.</td>
 </tr>
 <tr>
 <td><code>mask</code></td>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--mask</code></td>
-<td>BED file of regions to replace with N (e.g. low coverage).</td>
+<td>BED regions to replace with N.</td>
 </tr>
 <tr>
 <td><code>chain</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--chain</code></td>
-<td>Also write a chain file mapping reference coordinates to the consensus (indels shift positions).</td>
+<td>Also write a coordinate liftover chain file.</td>
 </tr>
 </tbody>
 </table></div>
@@ -5722,22 +5722,8 @@ Certification: Tested. Consensus sequence checked on fixture variants and refere
 <p>CLI: <code>wgsextract consensus cfasta</code>.
 Certification: Tested. gVCF-to-.cfa conversion covering IUPAC het SNVs, BDHV het deletions, homozygous deletions, insertion contigs, ref-N vs unread '.', and header M5/LN checked on synthetic and multi-contig fake genomes.</p>
 <p>Convert a gVCF or VCF into a consensus FASTA (<code>.cfa.gz</code>).</p>
-<p><code>ConsensusCfastaParams</code>: Build a coordinate-preserving consensus multi-FASTA
-(<code>&lt;stem&gt;.cfa.gz</code> + <code>.fai</code>/<code>.gzi</code>, <code>&lt;stem&gt;.cfa</code> with
-<code>--no-compress</code>, or <code>&lt;stem&gt;.bfa</code> with <code>--binary</code>) from a gVCF or VCF
-and its matching reference FASTA.</p>
-<p>Encodes heterozygous SNVs with standard IUPAC codes (<code>RYSWKM</code>),
-heterozygous deletions with overloaded tertiary codes (<code>BDHV</code> =
-<code>-A/-C/-G/-T</code>), homozygous deletions with <code>-</code>, unread / undetermined
-sites with <code>N</code>, and insertions via lowercase anchor bases (and <code>=</code> for
-a lowercase <code>-</code>) paired with trailing <code>&lt;chrom&gt;_&lt;pos&gt;</code> insertion contigs
-so every reference chromosome keeps exact 1:1 coordinate concordance.
-Alphabetic case changes only when an insertion occurs immediately after the
-base.</p>
-<p>From a BAM/CRAM it first reuses or creates the sample's SNP, InDel and CNV
-gVCF in the output folder (<code>&lt;stem&gt;_snp.indel.cnv.g.vcf.gz</code>, as
-<code>call all --types snp,indel,cnv --reference-evidence gvcf --merge</code> writes
-it), then converts that.</p>
+<p><code>ConsensusCfastaParams</code>: Build a coordinate-preserving consensus FASTA (.cfa.gz, .cfa, or .bfa)
+from a gVCF/VCF or BAM/CRAM and its matching reference FASTA.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -5789,21 +5775,21 @@ it), then converts that.</p>
 <td><code>Path | None</code></td>
 <td><code>None</code></td>
 <td><code>--output</code></td>
-<td>Explicit output path ending in .cfa.gz, .cfa, or .bfa (default: &lt;outdir&gt;/&lt;stem&gt;.cfa.gz, .cfa with --no-compress, or .bfa with --binary).</td>
+<td>Output .cfa.gz, .cfa, or .bfa path.</td>
 </tr>
 <tr>
 <td><code>compress</code></td>
 <td><code>bool</code></td>
 <td><code>True</code></td>
 <td><code>--compress</code></td>
-<td>BGZF-compress the output as .cfa.gz and build .fai/.gzi indexes (default: on; use --no-compress for plain .cfa + .fai).</td>
+<td>BGZF-compress as .cfa.gz with .fai/.gzi (default: on).</td>
 </tr>
 <tr>
 <td><code>binary</code></td>
 <td><code>bool</code></td>
 <td><code>False</code></td>
 <td><code>--binary</code></td>
-<td>Write binary consensus FASTA (.bfa) with 8-bit base encoding and embedded index.</td>
+<td>Write binary .bfa with embedded index.</td>
 </tr>
 <tr>
 <td><code>threads</code></td>
@@ -6116,10 +6102,7 @@ tabix-indexed gVCF (<code>&lt;stem&gt;.g.vcf.gz</code> + <code>.tbi</code>).</p>
 <p>CLI: <code>wgsextract consensus compare</code>.
 Certification: Tested. Pairwise cFASTA-vs-cFASTA (SNVs, deletions, insertion contigs, regions) and cFASTA-vs-microarray concordance and mismatch reporting checked on synthetic fixtures.</p>
 <p>Compare two <code>.cfa</code> files, or a <code>.cfa</code> and a microarray RAW file.</p>
-<p><code>ConsensusCompareParams</code>: Compare any two files: two consensus FASTAs (<code>.cfa</code> / <code>.bfa</code>) for
-GEDMatch-style shared segment matching (&gt;= 1 cM), one cFASTA against a
-microarray RAW file (projected to the same microarray form), or two
-microarray RAW files.</p>
+<p><code>ConsensusCompareParams</code>: Compare two cFASTA or microarray RAW files for shared segments and SNP concordance.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -6150,14 +6133,14 @@ microarray RAW files.</p>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input</code>, <code>-i</code></td>
-<td>First file (.cfa/.cfa.gz/.bfa or consumer microarray RAW).</td>
+<td>First file (.cfa/.cfa.gz/.bfa or RAW).</td>
 </tr>
 <tr>
 <td><code>input2</code></td>
 <td><code>Path</code></td>
 <td>required</td>
 <td><code>--input2</code></td>
-<td>Second file (.cfa/.cfa.gz/.bfa or consumer microarray RAW).</td>
+<td>Second file (.cfa/.cfa.gz/.bfa or RAW).</td>
 </tr>
 <tr>
 <td><code>region</code></td>
@@ -6176,23 +6159,44 @@ microarray RAW files.</p>
 <tr>
 <td><code>min_cm</code></td>
 <td><code>float</code></td>
-<td><code>1.0</code></td>
+<td><code>7.0</code></td>
 <td><code>--min-cm</code></td>
-<td>Minimum shared segment length in centiMorgans for cFASTA vs cFASTA comparisons (default: 1.0).</td>
+<td>Min segment cM (default: 7.0).</td>
+</tr>
+<tr>
+<td><code>min_snps</code></td>
+<td><code>int</code></td>
+<td><code>300</code></td>
+<td><code>--min-snps</code></td>
+<td>Min SNPs per segment (default: 300).</td>
+</tr>
+<tr>
+<td><code>prevent_hard_breaks</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><code>--prevent-hard-breaks</code></td>
+<td>Span gaps up to 25 Mb (instead of 500 kb).</td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td><code>str</code></td>
+<td><code>'segments,snps'</code></td>
+<td><code>--sections</code></td>
+<td>Sections: segments, snps (default: both).</td>
 </tr>
 <tr>
 <td><code>max_mismatches</code></td>
 <td><code>int</code></td>
 <td><code>100000</code></td>
 <td><code>--max-mismatches</code></td>
-<td>Maximum discordant rows in the mismatches TSV (default: 100000).</td>
+<td>Max discordant rows in mismatches TSV (default: 100000).</td>
 </tr>
 <tr>
 <td><code>html</code></td>
 <td><code>bool</code></td>
 <td><code>True</code></td>
 <td><code>--html</code></td>
-<td>Write a standalone HTML report (default: on).</td>
+<td>Write standalone HTML report (default: on).</td>
 </tr>
 <tr>
 <td><code>outdir</code></td>
